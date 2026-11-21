@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **53** (51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **54** (53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -68,6 +68,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 50 | Pilot readiness: the master key from the environment, a state backup, and a pilot runbook | 3 | **READY** — decided 2026-11-02 (operator); checklist amended 2026-11-04 | **DONE** — PR #58. Sign-in mode refuses to start without `SIGHTLINE_SECRET_KEY`; `python -m sightline.backup` (online backup API, `--check`); `docs/PILOT.md` |
 | 51 | Sign-in admits only members of a users group (or the admin group) | 3 | **READY** — decided 2026-11-04 (operator) | **DONE** — PR #57. `SIGHTLINE_SIGNIN_USER_GROUP`, exact; anybody in neither group gets a 403 page naming it; unset admits all and logs so |
 | 52 | Does a larger model on the existing model host settle the disagreement set? | 3 | **NEEDS MEASUREMENT** — on the pilot's corpus runs, as 12b; filed 2026-11-04 | — |
+| 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **BUILT** — the workflow PR runs the full lane; DONE when a docs-only PR proves the light one |
 
 ---
 
@@ -490,6 +491,51 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**53 · FILED 2026-11-21 from `~/docker` TODO I295 (operator, interactive). BUILT. A docs-only pull
+request runs a light CI lane, and two roadmap items sharing a number fail CI.** I295's decision is
+final: docs PRs land on their own and right away, because this file is the only number registry and
+a number filed on an unmerged branch is invisible to the next session. So CI makes them cheap
+instead. Six of this repository's 25 merges in the 30 days to 2026-11-21 were Markdown only, and
+each ran the full suite (about eleven minutes locally) and both image builds.
+
+*As built.* The template is van1sh's `changes` job.
+- **`changes`** (`pull_request` only) runs `scripts/ci_docs_only.py BASE HEAD` on the runner's own
+  `python3`. It diffs from the merge base with `--no-renames` (a `.py` renamed to `.md` lists both
+  names) and sets `docs_only=true` only when every path is Markdown that nothing reads as input.
+  An empty diff, a git failure or a missing sha is `false`, and the script always exits 0.
+- **Markdown that counts as code**, found by reading `src/`, `tests/`, `scripts/`, the workflows,
+  the Dockerfile and `pyproject.toml` (there is no `tools/`): `README.md` (the package `readme`,
+  copied by both images, read by `tests/test_canvas_scopes.py` and `tests/test_agreement.py`);
+  `docs/SPEC.md` (copied by the dev image, read by `tests/test_sample_course.py`,
+  `tests/test_extract_extractors.py` and `tests/test_agreement.py`); everything under `examples/`
+  (`examples/README.md`, `examples/sample-course/README.md`: the sample course is a fixture,
+  `tests/test_sample_course.py` reads its README, `tests/test_agreement.py` scans the tree, both
+  images copy it); everything under `assets/` (`assets/fonts/README.md`: both images copy the
+  directory). `docs/ROADMAP.md` is not on the list: its one reader is the number check, which runs
+  in both lanes. `tests/test_ci_docs_only.py` keeps the list true: every Markdown file a Dockerfile
+  `COPY` reaches, and the package readme, must classify as code.
+- **The five required jobs** (`lint`, `format`, `test`, `secrets`, `image`) keep their names and
+  always report: `lint`, `format`, `test` and `image` are `needs: changes` with `if: always()`, and
+  only their heavy steps carry `if: needs.changes.outputs.docs_only != 'true'`. A failed or skipped
+  `changes` leaves the output empty, which is the full run; a push to `main` never runs `changes`.
+  Branch protection's five required contexts were read before and after and did not change.
+- **The light lane still runs:** `secrets` in full (it does not depend on `changes`); the number
+  check; and, in `test`, the project install and the test files that read Markdown
+  (`ci_docs_only.py --markdown-tests`: `test_agreement`, `test_canvas_scopes`, `test_ci_docs_only`,
+  `test_dockerignore`, `test_extract_extractors`, `test_roadmap_numbers`, `test_sample_course`).
+  A test guards the list: any test file naming a `.md` file in a string literal must be on it. It
+  skips `ruff`, `black`, the PDF libraries, the full suite, the detector integrity guard and all of
+  `image`'s docker steps.
+- **`scripts/check_roadmap_numbers.py`** reads the `## Status` table, the registry: one row per
+  item, the first cell a number with an optional sub-letter (`12a` and `12b` are two items). The
+  notes repeat numbers on purpose and are not read. A file with no rows there is refused. There
+  were no duplicates on `main` when it landed, so its allowlist is empty. It runs in `lint`, both
+  lanes, on the runner's `python3` before any install.
+- **Tests that failed first:** both test files error with the scripts absent, and nine mutants
+  (duplicate threshold, sub-letter dropped, wrong heading, `.md` test, a non-Markdown path
+  ignored, the code-Markdown list emptied, an empty diff passing, renames detected, the diff from
+  the base tip instead of the merge base) each turned their test red.
 
 **22 · DONE. Part 1 2026-09-29 (PR #32): model-proposed bindings with a command-line review.
 Part 2 2026-10-30 (PR #49): the screen that proposes, confirms and reverts them.**

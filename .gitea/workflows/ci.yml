@@ -5,10 +5,20 @@ on:
   push:
     branches: [main]
 
-# Five jobs, and they are deliberately five rather than one. `lint` and `format` are separate so
-# that black can fail on its own and be seen to fail: chaining `ruff && black` behind one step
-# means the exit code that survives is the last one, and a black failure has hidden behind that
-# before now.
+# Five required jobs, and they are deliberately five rather than one. `lint` and `format` are
+# separate so that black can fail on its own and be seen to fail: chaining `ruff && black` behind
+# one step means the exit code that survives is the last one, and a black failure has hidden behind
+# that before now.
+#
+# DOCS-ONLY PULL REQUESTS (roadmap item 53, ~/docker I295). A sixth job, `changes`, runs on
+# pull_request only and sets `docs_only` when every path the PR touches is Markdown that nothing
+# reads as input (scripts/ci_docs_only.py says which Markdown counts as code, and why). The five
+# required jobs still run and still report under the names branch protection requires -- skipping
+# a required job, or `paths-ignore`, would leave the PR waiting for a status that never comes --
+# but their heavy steps carry `if: needs.changes.outputs.docs_only != 'true'`. In the docs lane
+# these still run: `secrets` in full, the roadmap number check, and the tests that read Markdown.
+# It fails open: a failed or skipped `changes` leaves the output empty, which is the full run, and
+# a push to main never runs `changes`, so it is always the full run.
 #
 # Runner labels (~/docker TODO I226): a job that needs nothing from the host runs on `lan`
 # (chromaserv or casper, the two runners on the LAN); `image` needs chromaserv's docker-in-docker
@@ -22,61 +32,104 @@ env:
   UV_VERSION: "0.9.5"
 
 jobs:
+  # The docs-only detector. pull_request only; on a push it is skipped, and so is its output.
+  changes:
+    runs-on: lan
+    if: github.event_name == 'pull_request'
+    outputs:
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the merge base with the PR's base commit, not just HEAD
+      - id: filter
+        # The runner image's own python3: the script is stdlib only, so deciding whether to skip
+        # the install does not need the install. It always exits 0 and prints the paths it read.
+        run: |
+          git config --global --add safe.directory "$PWD"
+          python3 scripts/ci_docs_only.py "${{ github.event.pull_request.base.sha }}" HEAD
+
   lint:
+    needs: changes
+    if: always()  # run when `changes` was skipped (push) or failed -- fail open to the full run
     runs-on: lan
     steps:
       - uses: actions/checkout@v4
+      # Both lanes: a docs-only PR is where a new roadmap number arrives. Stdlib only.
+      - name: Roadmap item numbers are unique
+        run: python3 scripts/check_roadmap_numbers.py docs/ROADMAP.md
       - name: Install uv
+        if: needs.changes.outputs.docs_only != 'true'
         run: |
           curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install project
+        if: needs.changes.outputs.docs_only != 'true'
         run: uv sync --frozen --extra dev --python 3.12
       - name: ruff
+        if: needs.changes.outputs.docs_only != 'true'
         run: uv run ruff check .
 
   format:
+    needs: changes
+    if: always()
     runs-on: lan
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
+        if: needs.changes.outputs.docs_only != 'true'
         run: |
           curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install project
+        if: needs.changes.outputs.docs_only != 'true'
         run: uv sync --frozen --extra dev --python 3.12
       - name: black
+        if: needs.changes.outputs.docs_only != 'true'
         run: uv run black --check .
 
   test:
+    needs: changes
+    if: always()
     runs-on: lan
     steps:
       - uses: actions/checkout@v4
+      # The install runs in both lanes: the tests that read Markdown import the package.
       - name: Install uv
         run: |
           curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install project
         run: uv sync --frozen --extra dev --python 3.12
+      # The docs lane's suite: only the test files that read a Markdown file (the list is
+      # scripts/ci_docs_only.py MARKDOWN_TESTS, and tests/test_ci_docs_only.py keeps it complete).
+      # A docs-only PR that broke one of them would otherwise merge green and break the push run.
+      - name: The tests that read Markdown (docs-only pull requests)
+        if: needs.changes.outputs.docs_only == 'true'
+        run: uv run pytest -q $(python3 scripts/ci_docs_only.py --markdown-tests)
       # The native text stack WeasyPrint needs to render the PDF report (the Dockerfile's PDF_LIBS).
       # This job runs on the runner's own image, not the dev image, so its pango and harfbuzz are
       # a different release from the image's: tests/test_sample_report.py skips its byte
       # comparison here, and the image job below runs it in the dev image, where it must pass.
       - name: Install the PDF libraries
+        if: needs.changes.outputs.docs_only != 'true'
         run: |
           apt-get update
           apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libfontconfig1
       - name: pytest
+        if: needs.changes.outputs.docs_only != 'true'
         run: uv run pytest -q
       # Run again, alone, for the same reason lint and format are separate jobs: a guard folded
       # into a hundred other results is a guard nobody reads. `-s` prints the counts it measured,
       # so the log says how many detectors are registered and how many have a fixture test behind
       # them rather than saying "passed". A detector added with no test fails here by name.
       - name: Detector integrity guard
+        if: needs.changes.outputs.docs_only != 'true'
         run: uv run pytest tests/test_detector_integrity.py -q -s
 
   # Not decoration on a public repository. A secret committed once is a secret burned, and git
-  # history keeps it after a later deletion — hence the full-depth fetch.
+  # history keeps it after a later deletion — hence the full-depth fetch. It runs in full on
+  # docs-only PRs too (no `needs: changes`): a doc is exactly where a pasted token would leak.
   secrets:
     runs-on: lan
     steps:
@@ -104,6 +157,8 @@ jobs:
   # A Dockerfile that is never built in CI rots within a month. This job builds it and then starts
   # it, because an image that builds but cannot serve its own health endpoint has not been tested.
   image:
+    needs: changes
+    if: always()
     runs-on: cserv
     container:
       image: node:20
@@ -114,6 +169,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install the docker CLI
+        if: needs.changes.outputs.docs_only != 'true'
         run: |
           curl -fsSL -o /tmp/docker.tgz \
             https://download.docker.com/linux/static/stable/x86_64/docker-27.5.1.tgz
@@ -121,11 +177,14 @@ jobs:
           install /tmp/docker/docker /usr/local/bin/docker
           docker version
       - name: Build the runtime image
+        if: needs.changes.outputs.docs_only != 'true'
         run: docker build --target runtime -t "sightline:ci-${GITHUB_SHA}" .
       - name: Build the dev image
+        if: needs.changes.outputs.docs_only != 'true'
         # scripts/dev.sh runs tests, lint and format out of this stage, so it has to build too.
         run: docker build --target dev -t "sightline:ci-dev-${GITHUB_SHA}" .
       - name: The committed sample report re-renders byte for byte in the dev image
+        if: needs.changes.outputs.docs_only != 'true'
         # The environment the sample was made in. SIGHTLINE_SAMPLE_REPORT_REQUIRED is set in that
         # stage, so the comparison fails there rather than skips. Named, and removed first and in
         # the cleanup step, because cancelling the job kills the `docker run` client and leaves the
@@ -139,11 +198,12 @@ jobs:
           docker run --rm --name "$name" --memory 512m --memory-swap 512m \
             "sightline:ci-dev-${GITHUB_SHA}" pytest -q -rs tests/test_sample_report.py
       - name: The image starts and answers its own health endpoint
+        if: needs.changes.outputs.docs_only != 'true'
         # The one health check (scripts/image-healthcheck.sh); release.yml runs it too, on the
         # image it is about to publish (roadmap item 49).
         run: ./scripts/image-healthcheck.sh "sightline:ci-${GITHUB_SHA}" "sightline-ci-${GITHUB_SHA}"
       - name: Clean up the containers and images this job created
-        if: always()
+        if: always() && needs.changes.outputs.docs_only != 'true'
         run: |
           docker rm -f "sightline-ci-sample-${GITHUB_SHA}" "sightline-ci-${GITHUB_SHA}" || true
           docker image rm -f "sightline:ci-${GITHUB_SHA}" "sightline:ci-dev-${GITHUB_SHA}" || true
