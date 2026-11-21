@@ -68,7 +68,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 50 | Pilot readiness: the master key from the environment, a state backup, and a pilot runbook | 3 | **READY** — decided 2026-11-02 (operator); checklist amended 2026-11-04 | **DONE** — PR #58. Sign-in mode refuses to start without `SIGHTLINE_SECRET_KEY`; `python -m sightline.backup` (online backup API, `--check`); `docs/PILOT.md` |
 | 51 | Sign-in admits only members of a users group (or the admin group) | 3 | **READY** — decided 2026-11-04 (operator) | **DONE** — PR #57. `SIGHTLINE_SIGNIN_USER_GROUP`, exact; anybody in neither group gets a 403 page naming it; unset admits all and logs so |
 | 52 | Does a larger model on the existing model host settle the disagreement set? | 3 | **NEEDS MEASUREMENT** — on the pilot's corpus runs, as 12b; filed 2026-11-04 | — |
-| 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **BUILT** — the workflow PR runs the full lane; DONE when a docs-only PR proves the light one |
+| 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **DONE** — PR #65 (the workflow, full lane), PR #66 (the docs-only proof). Required contexts unchanged; `secrets`, the number check and the Markdown-reading tests run in both lanes |
 
 ---
 
@@ -492,8 +492,9 @@ default `/24` collides.
 
 ## Notes carried forward
 
-**53 · FILED 2026-11-21 from `~/docker` TODO I295 (operator, interactive). BUILT. A docs-only pull
-request runs a light CI lane, and two roadmap items sharing a number fail CI.** I295's decision is
+**53 · FILED 2026-11-21 from `~/docker` TODO I295 (operator, interactive). DONE 2026-11-21 — PR #65
+(the workflow) and PR #66 (the docs-only proof). A docs-only pull request runs a light CI lane, and
+two roadmap items sharing a number fail CI.** I295's decision is
 final: docs PRs land on their own and right away, because this file is the only number registry and
 a number filed on an unmerged branch is invisible to the next session. So CI makes them cheap
 instead. Six of this repository's 25 merges in the 30 days to 2026-11-21 were Markdown only, and
@@ -536,6 +537,13 @@ each ran the full suite (about eleven minutes locally) and both image builds.
   (duplicate threshold, sub-letter dropped, wrong heading, `.md` test, a non-Markdown path
   ignored, the code-Markdown list emptied, an empty diff passing, renames detected, the diff from
   the base tip instead of the merge base) each turned their test red.
+- **Proved.** PR #65 (run 4147) ran the full lane: `changes` read 8 paths and said `false`, the
+  suite ran (2306 passed, 4 skipped) and both images built. The push run after it (4149) skipped
+  `changes` and ran in full. PR #66 changes only this file and is the light lane's proof: its
+  timings are in its description and in `~/docker` I295. The comparison is PR #64
+  (`docs/RELEASING.md`, `docs/ROADMAP.md`), the last docs-only PR before the change: run 3576 took
+  564 s, nearly all of it `test` (562 s on casper). Branch protection's required contexts read
+  identically before and after #65 merged.
 
 **22 · DONE. Part 1 2026-09-29 (PR #32): model-proposed bindings with a command-line review.
 Part 2 2026-10-30 (PR #49): the screen that proposes, confirms and reverts them.**
