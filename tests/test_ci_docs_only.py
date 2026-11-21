@@ -61,7 +61,7 @@ def test_a_markdown_suffix_must_be_the_suffix() -> None:
     assert docs_only.is_docs_only(["docs/notes.mdx"]) is False
 
 
-# -- reading the diff from git ----------------------------------------------------------------------
+# -- reading the diff from git ---------------------------------------------------------------
 
 
 @pytest.fixture
@@ -153,7 +153,7 @@ def test_main_writes_the_output_and_exits_zero(
     assert output.read_text(encoding="utf-8") == "docs_only=false\ndocs_only=false\n"
 
 
-# -- the classification is kept true ----------------------------------------------------------------
+# -- the classification is kept true ---------------------------------------------------------
 
 #: A string literal naming a Markdown file, or the ``.md`` suffix itself.
 _MARKDOWN_LITERAL = re.compile(r"""["'][^"'\n]*\.md["']""")

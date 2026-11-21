@@ -50,7 +50,8 @@ def test_a_duplicated_sub_letter_fails() -> None:
 
 def test_numbers_outside_the_status_table_are_not_items() -> None:
     """The notes repeat numbers by design, and other tables start rows with digits too."""
-    notes = "**14 · FILED.** A note.\n\n**14 · DONE.** Another.\n\n| 2 | rows per call |\n| 2 | x |\n"
+    notes = "**14 · FILED.** A note.\n\n**14 · DONE.** Another.\n\n"
+    notes += "| 2 | rows per call |\n| 2 | x |\n"
     assert check.problems(_roadmap("14", notes=notes)) == []
 
 

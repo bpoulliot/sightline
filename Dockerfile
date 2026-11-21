@@ -57,6 +57,9 @@ RUN uv sync --frozen --extra dev
 COPY tests ./tests
 # tests/test_release_script.py exercises the release workflow's decisions (roadmap item 49).
 COPY scripts/release.py ./scripts/release.py
+# tests/test_ci_docs_only.py and tests/test_roadmap_numbers.py exercise CI's docs-only detector and
+# its roadmap number check (roadmap item 53). Both scripts are stdlib only.
+COPY scripts/ci_docs_only.py scripts/check_roadmap_numbers.py ./scripts/
 COPY docs/tokens.css ./docs/tokens.css
 # The suite reads the detector inventory out of SPEC §05 — tests/test_sample_course.py checks that
 # every planted defect names a detector the spec actually lists — so the dev stage needs the spec.

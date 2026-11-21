@@ -1484,11 +1484,11 @@ load web fonts: a locally-run review tool should not make an outbound request to
 
 ## Continuous integration
 
-Gitea Actions, five jobs on every pull request:
+Gitea Actions, five required jobs on every pull request:
 
 | Job | What it does |
 |---|---|
-| `lint` | `ruff check .` |
+| `lint` | `ruff check .`, and `scripts/check_roadmap_numbers.py` (no two roadmap items share a number) |
 | `format` | `black --check .` |
 | `test` | `pytest -q`, with the PDF report's native libraries installed on the runner first |
 | `secrets` | `gitleaks` over the full history, plus a scan for token shapes and for the configured Canvas hostname |
@@ -1498,6 +1498,15 @@ The `secrets` job's hostname check reads a repository secret, `FORBIDDEN_HOST_RE
 expression matching hostnames that must never appear in the tree. The real Canvas hostname lives
 there and nowhere else. With the secret unset the job still runs gitleaks and the token-shape scan,
 and says which check it skipped rather than passing quietly.
+
+**A docs-only pull request runs a light lane** (roadmap item 53). A sixth job, `changes`, runs
+`scripts/ci_docs_only.py` on pull requests and sets `docs_only` when every path touched is Markdown
+that nothing reads as input. `README.md`, `docs/SPEC.md` and anything under `examples/` or
+`assets/` are read by the tests or copied into the images, so a change to one of them is a code
+change. In the light lane all five required jobs still run and report under the same names, but
+the installs, the full suite and the image builds step aside. What still runs: `secrets` in full,
+the roadmap number check, and the test files that read Markdown. A failed or skipped detector
+means the full run, and a push to `main` is always the full run.
 
 ## Repository layout
 
@@ -1510,7 +1519,8 @@ rubrics/maps/    the authored mapping files: capability tags, determinacy tiers,
 rubrics/packs/   the two generated rubric packs, committed
 scripts/         dev.sh (container-backed test/lint/format), build-packs.sh, scan-secrets.sh,
                  make-sample-report.sh (regenerates examples/sample-report/),
-                 image-healthcheck.sh and release.py (CI and the release workflow, RELEASING.md)
+                 image-healthcheck.sh and release.py (CI and the release workflow, RELEASING.md),
+                 ci_docs_only.py and check_roadmap_numbers.py (CI's docs-only lane, roadmap item 53)
 src/sightline/   the application
   canvas/        the Canvas connector: client, connection test, reference resolution, sanitizer
   acquire/       acquisition and normalization: the API reader, the fetch/unzip layer, the cache
