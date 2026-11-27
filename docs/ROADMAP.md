@@ -69,7 +69,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 51 | Sign-in admits only members of a users group (or the admin group) | 3 | **READY** — decided 2026-11-04 (operator) | **DONE** — PR #57. `SIGHTLINE_SIGNIN_USER_GROUP`, exact; anybody in neither group gets a 403 page naming it; unset admits all and logs so |
 | 52 | Does a larger model on the existing model host settle the disagreement set? | 3 | **NEEDS MEASUREMENT** — on the pilot's corpus runs, as 12b; filed 2026-11-04 | — |
 | 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **DONE** — PR #65 (the workflow, full lane), PR #66 (the docs-only proof). Required contexts unchanged; `secrets`, the number check and the Markdown-reading tests run in both lanes |
-| 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #PRNUM. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
+| 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
 
 ---
 
@@ -494,7 +494,7 @@ default `/24` collides.
 ## Notes carried forward
 
 **54 · FILED 2026-11-27 by the operator's decision (interactive), from a defect item 24's session
-noted and did not file (its handoff, 2026-10-29). DONE 2026-11-27 — PR #PRNUM. The near-boundary
+noted and did not file (its handoff, 2026-10-29). DONE 2026-11-27 — PR #67. The near-boundary
 legend said the lowest margin is *wider*, and an effort-cost override could make that false.**
 `EffortModel` only checks each margin is a finite non-negative number, so an override with
 `lowest <= between_bands` loaded and the legend then stated a comparison the applied margins did not
