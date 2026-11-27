@@ -309,7 +309,7 @@ async def answer(document: object, codes: list[str]) -> tuple[RowExtraction, ...
 async def test_the_other_routed_rows_survive_one_that_crashes(
     sample: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Item 56's measurement for rows. On main before the fix: ``answer_requests`` raised, 0 of 3."""
+    """Item 56's measurement for rows. On main before the fix ``answer_requests`` raised: 0 of 3."""
     document = load_bundle(sample)
     codes = ["GSOV 1", "GSOV 2", "GSOV 3"]
     alone = {row.criterion: row for row in await answer(document, codes)}
