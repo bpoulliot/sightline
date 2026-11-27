@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **56** (54 and 55 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **57** (54–56 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -71,6 +71,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **DONE** — PR #65 (the workflow, full lane), PR #66 (the docs-only proof). Required contexts unchanged; `secrets`, the number check and the Markdown-reading tests run in both lanes |
 | 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
 | 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
+| 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | — |
 
 ---
 
@@ -493,6 +494,8 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**56 · FILED 2026-11-27 by the operator's decision (interactive), from item 27's handoff (2026-09-28): the extract layer's runner (`extract/runner.py`) was not audited for the shape item 27 fixed in the detector runner. READY.** Does one extractor's crash take the whole extraction with it? Probe an extractor whose `accept`, and separately whose passage selection, raises `ValueError`, beside the shipped extractors over `examples/sample-course` on the recorded Ollama transport, and one routed row through `answer_requests`; contain it with item 27's pattern if the gap is real (per extractor and per routed row, never `FATAL` or `BaseException`; type and location in the report, message and traceback scrubbed to the log), or record the audit if it is not.
 
 **55 · FILED 2026-11-27 by the operator's decision (interactive), from item 48's handoff
 (2026-11-05): the register lint walked local-mode pages only, so the person page's sentences were
