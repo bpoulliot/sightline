@@ -116,9 +116,17 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 libfontconfig1
+      # Four workers, fixed (roadmap item 58, ~/docker I66). Never `-n auto`: it counts the host's
+      # threads, not the CPU budget the runner's dind shares between concurrent jobs (chromaserv 6
+      # CPUs / 4 job slots, casper 5 / 3, from their configs), and more workers than that slow every
+      # other job on the runner. The first line prints what this job actually sees, so a runner
+      # change shows up in the log. Only this step: the Markdown tests, the detector guard (its
+      # `-s` counts) and the image job's docker run stay serial.
       - name: pytest
         if: needs.changes.outputs.docs_only != 'true'
-        run: uv run pytest -q
+        run: |
+          echo "runner CPUs: nproc=$(nproc) cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo n/a)"
+          uv run pytest -q -n 4
       # Run again, alone, for the same reason lint and format are separate jobs: a guard folded
       # into a hundred other results is a guard nobody reads. `-s` prints the counts it measured,
       # so the log says how many detectors are registered and how many have a fixture test behind
