@@ -416,10 +416,55 @@ def test_the_extraction_outcomes_read_differently(reference) -> None:
         )
         .by_role("evidence")[0]
         .shape,
+        "crashed": render_row(row, extraction=result(**CRASHED)).by_role("evidence")[0].shape,
     }
     assert len(set(shapes.values())) == len(shapes), shapes
     unread = render_row(row, extraction=result(answered=12)).by_role("evidence")[0]
     assert "3 of 15 passages" in unread.text
+
+
+#: An extraction that raised (item 56): reported as not examined, with the exception type.
+CRASHED = {
+    "state": ResultState.NOT_EXAMINED,
+    "examined": 0,
+    "passages": 0,
+    "answered": 0,
+    "crashed": "ValueError",
+    "not_examined_because": "This extractor crashed: it raised ValueError at x.py:1 (f).",
+}
+
+
+def test_a_crashed_extraction_never_says_the_course_held_nothing(reference, extractions) -> None:
+    """The not-examined sentence is a claim about the course; a crash is not one. Tier B and Tier
+    C each get the crash sentence, and the closing narrative names the rows among its limits."""
+    projection, report = reference
+    crashed = {}
+    for code, entry in extractions.items():
+        crashed[code] = dataclasses.replace(
+            entry,
+            result=ExtractorResult(
+                extractor=entry.result.extractor,
+                title=entry.result.title,
+                tier=entry.result.tier,
+                **CRASHED,
+            ),
+        )
+    review = render_review(projection, report=report, extractions=crashed)
+    # A row that needs extraction reads it as evidence, or as context for its question at Tier C.
+    shapes = {
+        (row.tier is Tier.C, row.by_role("question" if row.tier is Tier.C else "evidence")[0].shape)
+        for row in review.rows
+        if row.code in crashed
+    }
+    assert shapes == {(False, "B.quotes_crashed"), (True, "C.question_crashed")}
+    for row in review.rows:
+        for sentence in row.sentences:
+            assert "nothing of the kinds searched" not in sentence.text, sentence.text
+            assert "held nothing" not in sentence.text, sentence.text
+    limits = review.narrative.slot("limits")
+    named = [s for s in limits.sentences if s.shape == "D.narrative_evidence_crashed"]
+    assert len(named) == 1
+    assert all(code in named[0].text for code in crashed)
 
 
 def test_a_band_says_its_hours_come_from_a_placeholder(rendered, reference) -> None:

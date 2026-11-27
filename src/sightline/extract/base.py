@@ -39,7 +39,9 @@ Four outcomes, and a report that blurs any two of them is worse than one that re
     Every passage was sent, answered and verified, and nothing in the course bears on the question.
     A complete, successful, expected answer.
 ``nothing was examined``
-    There was nothing to send. Acquisition says why. Never a pass.
+    There was nothing to send. Acquisition says why. Never a pass. An extractor that **crashed**
+    is reported in this state too, with :attr:`ExtractorResult.crashed` naming the exception type
+    (item 56), so it is told apart from a course that held nothing of the kinds it reads.
 ``nothing carried any text``
     Artifacts were opened and every one of them was empty. Not the same as finding nothing in them.
 ``could not be read``
@@ -301,6 +303,10 @@ class ExtractorResult:
     #: Tier C only: the question a reviewer is asked, assembled from those counts. Never answered.
     question: str | None = None
     not_examined_because: str | None = None
+    #: The exception type, when the extractor could not run because it raised (item 56). Only ever
+    #: set with ``NOT_EXAMINED``, so a crash can never read as "no evidence found"; it names the
+    #: type alone, because the message can quote course content and stays in the log.
+    crashed: str | None = None
 
     @property
     def complete(self) -> bool:
@@ -371,6 +377,8 @@ class ExtractorResult:
             payload["question"] = self.question
         if self.not_examined_because is not None:
             payload["not_examined_because"] = self.not_examined_because
+        if self.crashed is not None:
+            payload["crashed"] = self.crashed
         return payload
 
     @classmethod
@@ -391,6 +399,8 @@ class ExtractorResult:
             summary=dict(payload.get("summary") or {}),
             question=payload.get("question"),
             not_examined_because=payload.get("not_examined_because"),
+            # Absent from every result stored before item 56, which loads as "did not crash".
+            crashed=payload.get("crashed"),
         )
 
 

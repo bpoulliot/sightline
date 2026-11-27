@@ -392,19 +392,28 @@ class ReviewPipeline:
         quotes = len(topics.evidence) + sum(len(row.result.evidence) for row in rows)
         discarded = len(topics.discarded) + sum(len(row.result.discarded) for row in rows)
         failures = len(topics.failures) + sum(len(row.result.failures) for row in rows)
+        # A routed row whose extraction crashed was asked and not answered. Named, never counted
+        # among the rows answered, because its rubric row would otherwise read as one that found
+        # nothing (item 56).
+        crashed_rows = [row.criterion for row in rows if row.result.crashed is not None]
+        answered = len(rows) - len(crashed_rows)
+        statement = f"{topics.statement()} {answered} routed row(s) answered"
+        if crashed_rows:
+            statement += (
+                f"; {len(crashed_rows)} crashed and could not run ({', '.join(crashed_rows)})"
+            )
         return StageOutcome(
             stage=Stage.EXTRACT,
             examined=examined,
-            statement=(
-                f"{topics.statement()} {len(rows)} routed row(s) answered; "
-                f"{quotes} verified quote(s) in total."
-            ),
+            statement=f"{statement}; {quotes} verified quote(s) in total.",
             detail={
                 "model": topics.model,
                 "quotes": quotes,
                 "discarded": discarded,
                 "failures": failures,
-                "rows_answered": len(rows),
+                "rows_answered": answered,
+                "crashed": [result.extractor for result in topics.crashed],
+                "rows_crashed": crashed_rows,
             },
         )
 

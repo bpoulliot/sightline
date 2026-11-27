@@ -603,6 +603,11 @@ def _evidence(
         yield voice.say(f"{head}_not_run", key, role, code=code)
         return
     result: ExtractorResult = extraction.result
+    if result.crashed is not None:
+        # Before the not-examined branch, whose sentence says the *course* held nothing: a crashed
+        # search says nothing about the course at all (item 56).
+        yield voice.say(f"{head}_crashed", key, role, code=code)
+        return
     if result.state is ResultState.NOT_EXAMINED:
         yield voice.say(f"{head}_nothing_examined", key, role, code=code)
         return

@@ -174,7 +174,7 @@ def run_detectors(
 def _crashed(detector: Detector, exc: Exception) -> DetectorResult:
     """A detector that raised, as a named non-result. The message stays in the log."""
     kind = type(exc).__name__
-    where = _raised_at(exc.__traceback__)
+    where = raised_at(exc.__traceback__)
     log.error(
         "detector_crashed",
         detector=detector.id,
@@ -201,7 +201,7 @@ def _crashed(detector: Detector, exc: Exception) -> DetectorResult:
     )
 
 
-def _raised_at(tb: TracebackType | None) -> str:
+def raised_at(tb: TracebackType | None) -> str:
     """Where the exception was raised, as code locations only — never a source line or a value.
 
     The innermost frame, and the innermost frame in Sightline's own code when that is a different
@@ -242,4 +242,4 @@ def tier_counts(report: DetectionReport) -> dict[str, int]:
     return tally
 
 
-__all__ = ["DetectionReport", "run_detectors", "tier_counts"]
+__all__ = ["DetectionReport", "raised_at", "run_detectors", "tier_counts"]

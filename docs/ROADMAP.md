@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **56** (54 and 55 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **58** (54–57 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -71,6 +71,8 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **DONE** — PR #65 (the workflow, full lane), PR #66 (the docs-only proof). Required contexts unchanged; `secrets`, the number check and the Markdown-reading tests run in both lanes |
 | 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
 | 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
+| 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
+| 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **NEEDS DECISION** — filed 2026-11-27 by item 56's session | — |
 
 ---
 
@@ -493,6 +495,62 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**57 · FILED 2026-11-27 by item 56's session. NEEDS DECISION.** The batch loop's catch-all
+(`src/sightline/batch/runner.py`, the `except Exception` after `StageError` in the per-course stage
+loop) writes the exception's **message** into the course's failure reason: `f"The {stage} stage
+stopped with an unexpected {type}: {exc}"` goes to `set_course_status(..., error=...)`, the
+`stage_failed` event's `summary`, and the run page. Measured during item 56 on origin/main `98be99f`:
+a probe extractor raising `ValueError("probe: synthetic crash quoting course text")` left the course
+`failed` with exactly that text in `course.error`. `scrub` runs on the way into the store, so a
+registered host or token does not survive, but course text does, and item 27's rule (SPEC §11,
+*Silent under-detection*) is that a crash reaches reviewer surfaces as its type and code location,
+never its message. Item 56 removed the extract stage's own crashes from this path; detect, project
+and score crashes not contained in their own layer still reach it. The decision: whether the run
+page may show a crash's message (it helps whoever debugs it, and the store is local), or whether it
+follows item 27 and names the type and `raised_at` location, with the message left in the log.
+Shares the cause: none — sightline's own batch loop.
+
+**56 · FILED 2026-11-27 by the operator's decision (interactive), from item 27's handoff
+(2026-09-28). DONE 2026-11-27 — PR #69. One extractor's crash no longer takes the whole
+extraction with it.**
+
+- **Measured first, on an extract of origin/main `98be99f`** (harness:
+  `~/docker/overnight/projects/sightline/runs/56-2026-11-27/probe.py`; recorded Ollama transport,
+  `examples/sample-course`, one verifiable quote per answer so the quote check ran on every passage).
+  A probe extractor `E99` raising `ValueError` beside the 10 shipped extractors: from `accept`,
+  `run_extractors` raised and produced **0 of 11** results; from passage selection, **0 of 11**. One
+  of three routed rows raising through `answer_requests`: **0 of 3**. Through the batch: the course
+  **failed** at the extract stage, **no review was written**, and its **37 detector results** went with
+  it. The extract CLI: an uncaught traceback, nothing printed. Nothing above the runner contained it:
+  the pipeline catches `ModelHostError` only, and the batch loop's catch-all fails the course (item 57).
+- **After: 11 of 11** for both probes, the other 10 results identical (latency aside) to a run without
+  the probe; **3 of 3** rows, the other 2 identical; the batch course **succeeds** with all 37
+  detector and 11 topic results in its review; the CLI prints all 11 and exits 1.
+- **Contained in `run_extractor`, per extractor over one course**, which the topic pass, every routed
+  row and every router run go through. Per passage was not needed: the measured loss was every other
+  extractor and row, not the rest of one extractor's passages. A crash discards that one extractor's
+  partial work: like item 27's detectors, a broken extractor's half-result is not evidence.
+  `ModelHostError` (the `FATAL` run conditions among it) and `BaseException` still propagate, both
+  pinned by tests.
+- **Reported as item 27 reports a detector**: `NOT_EXAMINED`, `found_nothing` and `complete` false,
+  with the new `ExtractorResult.crashed` naming the exception type. The reason carries the type and
+  code location (`detect.runner.raised_at`, made public for this); the message and traceback go to the
+  log as `extractor_crashed`, scrubbed at the call site. `crashed` is written only when set, so
+  results stored before this load unchanged and the committed sample's bytes do not move.
+- **Named apart everywhere a reviewer reads it.** `ExtractionReport.statement()`: `N crashed and
+  could not run (…)` before the call counts. The extract stage's statement and detail (`crashed`,
+  `rows_crashed`; `rows_answered` no longer counts a crashed row). A crashed routed row's review line
+  is new: `B.quotes_crashed` / `C.question_crashed`. Before this it would have rendered
+  `quotes_nothing_examined`, which says the *course* held nothing. The closing narrative's limits now
+  name such rows (`D.narrative_evidence_crashed`). Screenshot-QA'd at 1400px and 390px on the review
+  screen (no horizontal overflow).
+- **Tests**: `tests/test_extract_crash.py` (13) and one in `tests/test_voice.py`. On origin/main 11 of
+  the 13 fail (the other 2 pin that a host condition and Ctrl-C still end the run); removing the
+  `except Exception` from `run_extractor` turns the same 11 red. A crashed extractor's model calls
+  are in the log and not in the report's call count.
+- **Recorded, not changed**: the batch loop's catch-all still stores a crash message from other stages
+  (item 57).
 
 **55 · FILED 2026-11-27 by the operator's decision (interactive), from item 48's handoff
 (2026-11-05): the register lint walked local-mode pages only, so the person page's sentences were
