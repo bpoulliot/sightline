@@ -859,6 +859,30 @@ def test_a_marked_row_shows_12as_persisted_marker_after_the_proposals_effort(
     assert seen == set(rows), "every row was looked at"
 
 
+def test_the_legend_follows_inverted_margins_the_review_was_computed_with(
+    paths, payload, settings, loaded
+) -> None:
+    """The lowest margin set below the others by an override: the legend on a marked row says both
+    margins and never calls the lowest one wider."""
+    inverted = copy.deepcopy(payload)
+    inverted["projection"]["effort_margins"] = {"lowest": 0.05, "between_bands": 0.1}
+    section = next(row.section for row in loaded.projection.rows if row.near_boundary is not None)
+    course_id = finished_course(paths, inverted)
+    with TestClient(create_app(settings)) as test_client:
+        html = category(test_client, course_id, section)
+    legends = [
+        p.text()
+        for n in articles(html)
+        for p in n.walk()
+        if p.tag == "p" and p.has_class("near-legend")
+    ]
+    assert legends, "the section has a marked row"
+    (text,) = set(legends)
+    assert "within 0.1 h of a threshold between two bands" in text
+    assert "within 0.05 h of the Sufficiently Present / Minor Revision boundary" in text
+    assert "wider" not in text and "because" not in text
+
+
 def test_the_marker_is_rendered_from_the_review_file_never_recomputed(paths, payload, settings):
     """Change a persisted marker and the screen says what the file says, not what 12a would."""
     tampered = copy.deepcopy(payload)

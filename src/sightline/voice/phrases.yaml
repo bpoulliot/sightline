@@ -105,6 +105,9 @@ formats:
   # it reads as a fact about the proposal's estimated hours and never about a reviewer's rating.
   near_boundary_fact: {register: A, text: "Near a band threshold: {marker}"}
   near_boundary_legend: {register: A, text: "A proposal marked near a band threshold has estimated hours within {between} of a threshold between two bands, or within {lowest} of the Sufficiently Present / Minor Revision boundary; that margin is wider because {at_lowest} of the {disagreements} disagreements between human reviewers fell at that boundary."}
+  # The same explanation for margins an override set level or inverted (the lowest no wider than the
+  # other): it states both and the figure, and never says the lowest one is wider, because it is not.
+  near_boundary_legend_level: {register: A, text: "A proposal marked near a band threshold has estimated hours within {between} of a threshold between two bands, or within {lowest} of the Sufficiently Present / Minor Revision boundary; {at_lowest} of the {disagreements} disagreements between human reviewers fell at that boundary."}
   # The PDF course report (roadmap item 14). One document for the instructional designer, written so
   # it can be forwarded to the instructor unchanged: every word here is read by both.
   report_title: {register: A, text: "{course}: a review pass against {instrument}"}

@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **54** (53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **55** (54 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -69,6 +69,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 51 | Sign-in admits only members of a users group (or the admin group) | 3 | **READY** — decided 2026-11-04 (operator) | **DONE** — PR #57. `SIGHTLINE_SIGNIN_USER_GROUP`, exact; anybody in neither group gets a 403 page naming it; unset admits all and logs so |
 | 52 | Does a larger model on the existing model host settle the disagreement set? | 3 | **NEEDS MEASUREMENT** — on the pilot's corpus runs, as 12b; filed 2026-11-04 | — |
 | 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **DONE** — PR #65 (the workflow, full lane), PR #66 (the docs-only proof). Required contexts unchanged; `secrets`, the number check and the Markdown-reading tests run in both lanes |
+| 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
 
 ---
 
@@ -491,6 +492,18 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**54 · FILED 2026-11-27 by the operator's decision (interactive), from a defect item 24's session
+noted and did not file (its handoff, 2026-10-29). DONE 2026-11-27 — PR #67. The near-boundary
+legend said the lowest margin is *wider*, and an effort-cost override could make that false.**
+`EffortModel` only checks each margin is a finite non-negative number, so an override with
+`lowest <= between_bands` loaded and the legend then stated a comparison the applied margins did not
+satisfy, on both surfaces that print it (the PDF and the review screen). The legend is now chosen
+from the `EffortModel` the marker was computed with: strictly wider keeps the sentence byte for
+byte; equal or narrower gets the bank phrase `near_boundary_legend_level`, which states both margins
+and the disagreement figure and makes no comparison. An override is still not refused at load time —
+the margins are uncalibrated and the operator's to set. Tests: the exact default text, the equal and
+inverted cases, and one test through each surface; forcing the "wider" phrase fails five of them.
 
 **53 · FILED 2026-11-21 from `~/docker` TODO I295 (operator, interactive). DONE 2026-11-21 — PR #65
 (the workflow) and PR #66 (the docs-only proof). A docs-only pull request runs a light CI lane, and

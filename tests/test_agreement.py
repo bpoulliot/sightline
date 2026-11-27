@@ -334,6 +334,47 @@ def test_the_legend_is_a_distance_from_a_threshold_not_a_confidence() -> None:
     assert "0.5 h" in near_boundary_legend(wider).text
 
 
+_DEFAULT_LEGEND = (
+    "A proposal marked near a band threshold has estimated hours within 0.1 h of a threshold "
+    "between two bands, or within 0.25 h of the Sufficiently Present / Minor Revision boundary; "
+    "that margin is wider because 29 of the 34 disagreements between human reviewers fell at "
+    "that boundary."
+)
+
+
+def _legend_for(lowest: float, between_bands: float) -> Sentence:
+    model = dataclasses.replace(
+        default_effort_model(), margins=Margins(lowest=lowest, between_bands=between_bands)
+    )
+    return near_boundary_legend(model)
+
+
+def test_the_default_and_a_wider_legend_keep_their_exact_text() -> None:
+    assert near_boundary_legend().text == _DEFAULT_LEGEND
+    wider = _legend_for(0.5, 0.2)
+    assert wider.text == _DEFAULT_LEGEND.replace("0.1 h", "0.2 h").replace("0.25 h", "0.5 h")
+    assert "that margin is wider because" in wider.text
+
+
+@pytest.mark.parametrize(("lowest", "between_bands"), [(0.1, 0.1), (0.05, 0.1), (0.0, 0.1)])
+def test_a_legend_never_calls_the_lowest_margin_wider_when_it_is_not(
+    lowest: float, between_bands: float
+) -> None:
+    """An override may set the margins level or inverted; the legend then says only what is so."""
+    legend = _legend_for(lowest, between_bands)
+    text = legend.text
+    assert f"within {between_bands:g} h of a threshold between two bands" in text
+    assert f"within {lowest:g} h of the Sufficiently Present / Minor Revision boundary" in text
+    assert "29 of the 34 disagreements" in text
+    assert not re.search(
+        r"\b(?:wider|narrower|broader|larger|smaller|greater|bigger|more|less|than|because)\b",
+        text,
+        re.IGNORECASE,
+    )
+    assert "%" not in text
+    assert legend.lint() == []
+
+
 # -- not in the workbook --------------------------------------------------------------------------
 
 

@@ -496,7 +496,7 @@ Findings become hours, hours become a band, and the band is the rating. Three pa
 |---|---|---|
 | **Bands** (≤ ½ h / ½–2 h / 2 h +) | the pack's `rating_scale.bands` | The instrument's own: `Instructional Designer` `T4`–`V4`. Sufficiently Present has no band. |
 | **Per-defect costs** | `src/sightline/rubric/costs.yaml` | **An uncalibrated placeholder**, every line marked. Roadmap item 12b fits it. |
-| **Near-boundary margins** | the same file | Uncalibrated; the lowest margin is wider on purpose (below). |
+| **Near-boundary margins** | the same file | Uncalibrated; the lowest margin is wider on purpose (below), and the legend follows whatever margins an override applies. |
 
 **The cost table is keyed on the detector id**, not on the finding's severity: severity says what
 a defect means for a learner, cost is what fixing it takes, and an uncaptioned video and a missing
@@ -524,7 +524,9 @@ after the proposal's *Estimated effort* in a criterion in full and after the pro
 compact line, and the review screen as a field after *Estimated effort* (item 24): with the
 proposal, never beside a reviewer's rating. Both explain it with
 `sightline.voice.agreement.near_boundary_legend` — the PDF once, in its *what this document is*
-block, the review screen on each marked row. A row reading Sufficiently Present carries none — it
+block, the review screen on each marked row. The legend follows the margins applied: it says the
+lowest margin is wider, and why, only when it is; an override that sets the two level or inverted
+gets a sentence stating both margins and the disagreement figure, with no comparison. A row reading Sufficiently Present carries none — it
 has no effort figure to measure from.
 
 **Overrides are the calibration data.** `sightline.rubric.overrides.record_override` appends a

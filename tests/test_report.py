@@ -533,6 +533,22 @@ def test_the_about_block_states_how_often_human_reviewers_agree(model, loaded, p
     assert flat.count("Human reviewers rating the same course") == 1, "said once, not per row"
 
 
+def test_the_legend_follows_inverted_margins_the_review_was_computed_with(review_text) -> None:
+    """An override may set the lowest margin below the others; the legend then says only what is so,
+    on the model the PDF is drawn from and in the about block it prints."""
+    payload = json.loads(review_text)
+    payload["projection"]["effort_margins"] = {"lowest": 0.05, "between_bands": 0.1}
+    inverted = parse_review(saved(payload))
+    legend = build_report(inverted, created=OPENED).legend
+    assert legend is not None
+    assert "within 0.1 h of a threshold between two bands" in legend.text
+    assert "within 0.05 h of the Sufficiently Present / Minor Revision boundary" in legend.text
+    assert "wider" not in legend.text and "because" not in legend.text
+    assert legend.lint() == []
+    assert legend == agreement.near_boundary_legend(inverted.projection.effort)
+    assert ("near-legend", legend.text) in _about(build_report(inverted, created=OPENED))
+
+
 def test_the_agreement_statement_comes_before_the_reviewers_rating_paragraph(loaded) -> None:
     some_row = next(row.code for row in loaded.projection.rows if row.tier is not Tier.C)
     reviewed = build_report(loaded, created=OPENED, overrides={some_row: Rating.MAJOR})

@@ -391,16 +391,19 @@ def near_boundary_legend(
 ) -> Sentence:
     """The near-boundary marker's one explanation, for the surface where a reader first meets it.
 
-    The margins come from the effort model the marker was computed with, and the reason the lowest
-    one is wider comes from the figures above. Nothing here is a percentage or a word about how sure
-    anything is: the marker is a distance from a threshold.
+    The margins come from the effort model the marker was computed with. The reason the lowest one
+    is wider comes from the figures above, and is given only when it is wider: an override may set
+    the margins level or inverted, and the legend never claims a comparison they do not satisfy.
+    Nothing here is a percentage or a word about how sure anything is: the marker is a distance
+    from a threshold.
     """
     model = effort or default_effort_model()
     data = agreement or default_agreement()
     words = voice or Voice()
+    wider = model.margins.lowest > model.margins.between_bands
     return _say(
         words,
-        "near_boundary_legend",
+        "near_boundary_legend" if wider else "near_boundary_legend_level",
         between=plain(f"{model.margins.between_bands:g} h"),
         lowest=plain(f"{model.margins.lowest:g} h"),
         at_lowest=data.disagreements.sufficiently_present_vs_minor,
