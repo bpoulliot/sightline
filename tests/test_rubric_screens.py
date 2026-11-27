@@ -1000,7 +1000,14 @@ def picker_only(html: str) -> str:
 def test_no_confidence_shaped_word_is_on_any_page_or_in_any_template(client: TestClient) -> None:
     for html in all_pages(client):
         assert CONFIDENCE.findall(text_of(html)) == []
-    for name in ("rubric.html", "rubrics.html", "proposals.html", "rubric_missing.html"):
+    for name in (
+        "rubric.html",
+        "rubrics.html",
+        "proposals.html",
+        "rubric_missing.html",
+        "rubric_person.html",
+        "_bindings.html",
+    ):
         source = (TEMPLATE_DIR / name).read_text(encoding="utf-8")
         visible = re.sub(r"{[{%#].*?[}%#]}", " ", re.sub(r"<[^>]+>", " ", source), flags=re.S)
         assert CONFIDENCE.findall(visible) == [], name
@@ -1034,30 +1041,37 @@ def verbatim(client: TestClient) -> list[str]:
     return values
 
 
+def lint_register(rules: Any, html: str, values: list[str]) -> int:
+    """Item 15's lint over each element's visible text in ``html``'s ``<main>``, with the verbatim
+    ``values`` masked: no grading, aggregate or self-assessment wording, and no percentage in
+    Sightline's own words. Returns how many elements it read, so a caller can show it reads."""
+    read = 0
+    for node in main_of(html).walk():
+        if node.tag not in _TEXT_TAGS:
+            continue
+        flat = node.text()
+        if not flat:
+            continue
+        spans = _spans(flat, values)
+        violations = [
+            v
+            for v in rules.lint(flat, "B", where=node.tag, sentence=False, spans=spans)
+            if v.rule in {"grading", "aggregate", "self_assessment"}
+        ]
+        assert violations == [], [v.line() for v in violations]
+        own = mask(flat, spans)
+        assert not re.search(r"\d\s*%|\bper ?cent", own), flat
+        read += 1
+    return read
+
+
 def test_the_register_lint_passes_over_every_new_page(client: TestClient) -> None:
     """Item 15's lint, in the register every tier shares, over each element's visible text with
     the verbatim values masked — and a planted aggregate fires, so the pass reads something."""
     rules = default_register()
     pages = all_pages(client)
     values = verbatim(client)
-    read = 0
-    for html in pages:
-        for node in main_of(html).walk():
-            if node.tag not in _TEXT_TAGS:
-                continue
-            flat = node.text()
-            if not flat:
-                continue
-            spans = _spans(flat, values)
-            violations = [
-                v
-                for v in rules.lint(flat, "B", where=node.tag, sentence=False, spans=spans)
-                if v.rule in {"grading", "aggregate", "self_assessment"}
-            ]
-            assert violations == [], [v.line() for v in violations]
-            own = mask(flat, spans)
-            assert not re.search(r"\d\s*%|\bper ?cent", own), flat
-            read += 1
+    read = sum(lint_register(rules, html, values) for html in pages)
     assert read > 100
     planted = rules.lint(
         "12 of 67 rows asked; the overall score is 80%.", "B", where="x", sentence=False
