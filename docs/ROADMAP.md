@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **58** (54–57 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **59** (54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -73,6 +73,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
 | 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
 | 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **NEEDS DECISION** — filed 2026-11-27 by item 56's session | — |
+| 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **IN PROGRESS** — PR pending |
 
 ---
 
@@ -495,6 +496,37 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**58 · FILED 2026-11-27 by the operator's decision (interactive), sightline's half of `~/docker`
+I66. CI's plain pytest step runs with `pytest-xdist -n 4`.**
+
+- **Step duration, from the Actions API (`/actions/runs/{id}/jobs`, the `pytest` step), last 3 green
+  full-lane runs on `main`:** run 4495 (`98be99f`) **8m07s** on casper; run 4490 (`b045244`)
+  **5m06s** on chromaserv; run 4154 (`6cce74a`) **9m38s** on chromaserv. All over I66's ~3 min
+  bar, so the change goes ahead. (The detector guard, re-running one file serially, is a further
+  51 s to 1m44s and stays as it is.)
+- **Locally, `/tmp/sl-` worktree of origin/main `f826164`, 24 threads:** serial **2333 passed, 3
+  skipped, 0 failed in 305 s**; `-n 4`, three runs, **2333 passed, 3 skipped, 0 failed in 82 s, 78
+  s, 78 s**. The counts are identical and the same three tests skip (no live token, no `.env`, the
+  sample-report byte comparison on another pango). No test failed in parallel, so none was named or
+  changed; `grep` finds no fixed port and no shared scratch path in `tests/`. Warnings read 3 →
+  12 because each worker prints the same three (a count, not a new warning). Order-dependence
+  (`-p randomly`) is out of scope and was not tried. Sample: 1 serial + 3 parallel runs of one
+  machine, so the speed-up (3.9x here) is not a prediction of the runner's.
+- **The job's CPUs.** The runners' configs: chromaserv's dind is `cpus: 6` with `capacity: 4` job
+  slots, casper's `cpus: 5` with `capacity: 3`, so each can give a lone job at least 4 CPUs and
+  gives less when its slots are full. The workflow's `pytest` step now prints `nproc` and
+  `/sys/fs/cgroup/cpu.max` before it runs; the reading is recorded below once the PR's run has it.
+  The number stays fixed at 4, never `auto` (I66's rule).
+- **The change.** `pytest-xdist>=3.6` in the `dev` extra; `uv.lock` gains `pytest-xdist 3.8.0` and
+  `execnet 2.1.2` and nothing else (24 added lines; `uv lock` under uv 0.12.10 also dropped twelve
+  unrelated `greenlet` wheel entries, which were put back by hand because the lock diff must touch
+  only the new packages). `-n 4` on the `pytest` step only; the docs lane's Markdown tests, the
+  detector integrity guard and the image job's `docker run` are serial as before. The runtime image
+  is unchanged (a `--no-dev` sync installs no pytest, xdist or execnet); the dev image grows by the
+  two packages. Dependency licences are read from the lock's packages at merge: both are MIT.
+Shares the cause: none — a per-repo CI speed choice; abtidy's half is its PR #144, van1sh and
+accesslens are I66's.
 
 **57 · FILED 2026-11-27 by item 56's session. NEEDS DECISION.** The batch loop's catch-all
 (`src/sightline/batch/runner.py`, the `except Exception` after `StageError` in the per-course stage
