@@ -360,6 +360,10 @@ B:
     - "{code}: nothing of the kinds searched for located evidence was available in this course."
     - "{code}: no artifact of the kinds searched for located evidence was available in this course."
     - "For {code}, the course held nothing of the kinds searched for located evidence."
+  quotes_crashed:
+    - "{code}: the search for located evidence stopped with an error and examined nothing. The error is in the log, not here, because it can quote course content."
+    - "{code}: located evidence could not be gathered, because the search stopped with an error; the error is in the log rather than here, because it can quote course content."
+    - "For {code}, the search for located evidence stopped with an error before examining anything. The error is in the log, not in this review, because it can quote course content."
   quotes_not_run:
     - "{code}: located evidence for this row was not gathered in this run."
     - "{code}: this run did not gather located evidence for this row."
@@ -396,6 +400,10 @@ C:
     - "{code}: the course held nothing of the kinds searched for context. The criterion is your call."
     - "{code}: nothing of the kinds searched for context was available, so the criterion is for the reviewer to decide unaided."
     - "For {code}, no artifact of the kinds searched for context was available; the criterion is yours to decide."
+  question_crashed:
+    - "{code}: the search for context stopped with an error and examined nothing, so the criterion is your call without it. The error is in the log, not here, because it can quote course content."
+    - "{code}: no context was gathered, because the search stopped with an error; the criterion is for the reviewer to decide unaided. The error is in the log rather than here, because it can quote course content."
+    - "For {code}, the search for context stopped with an error before examining anything, and the criterion is yours to decide. The error is in the log, not in this review, because it can quote course content."
   question_not_run:
     - "{code}: context for this criterion was not gathered in this run, and it is your call."
     - "{code}: this run gathered no context for this criterion; it is for the reviewer to decide."
@@ -456,6 +464,10 @@ D:
     - "{checks} stopped with an error and examined nothing: {names}."
     - "{checks} could not run, having stopped with an error: {names}."
     - "An error stopped {checks} before examining anything: {names}."
+  narrative_evidence_crashed:
+    - "The search for located evidence stopped with an error on {rows}, and examined nothing for them: {codes}."
+    - "For {rows}, the search for located evidence stopped with an error before examining anything: {codes}."
+    - "An error stopped the search for located evidence on {rows} before it examined anything: {codes}."
   narrative_limits_none:
     - "Every row in this pass was reached by a check or by located evidence. What the checks see is still limited to what the course artifacts contain."
     - "Nothing in this pass went unreached by a check or by located evidence, and what the checks see is still limited to the course artifacts."

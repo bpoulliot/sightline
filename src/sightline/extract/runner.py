@@ -16,6 +16,19 @@ model that is not installed, a model refused for memory or one that cannot take 
 are conditions of the *run*: every remaining call would fail the same way, slowly, and the useful
 thing to do with 300-second timeouts is stop. Those propagate.
 
+**An extractor that crashes is contained here, at the level of one extractor over one course.**
+Anything else raised between the passage and the record — a ``ValueError`` out of an extractor's
+hook, out of passage selection, out of the quote check — used to propagate out of
+:func:`run_extractors` and :func:`answer_requests`, so every extractor and every routed row went
+missing at once, and in a batch the course failed and its detector results were never written
+(item 56, measured). :func:`run_extractor` now reports it the way item 27 reports a crashed
+detector: ``NOT_EXAMINED``, never "no evidence found", with :attr:`ExtractorResult.crashed` naming
+the exception type, and the others still run. What is contained is ``Exception`` and nothing wider,
+and a :class:`~sightline.llm.errors.ModelHostError` is never contained: the run conditions above
+still end the run, on purpose. The report carries the type and the code location only; the
+message and the traceback go to the log, scrubbed here, because the message can quote course
+content (SPEC §11).
+
 **Nothing here retries.** A retry on a schema violation is a second chance for the same model on
 the same passage at the same temperature, which is a different answer to the same question — and
 choosing between two answers to the same question is the redundancy SPEC §01 rules out. Roadmap
@@ -25,13 +38,16 @@ item 11 runs three times *as a router* and reports the disagreement instead of r
 from __future__ import annotations
 
 import time
+import traceback
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from ..detect.base import ResultState, Tier
+from ..detect.runner import raised_at
 from ..llm.client import ChatResult, ModelCard, OllamaClient, Thinking
 from ..llm.errors import (
+    ModelHostError,
     ModelHostNotConfiguredError,
     ModelHostNotOllamaError,
     ModelHostOutOfMemoryError,
@@ -44,6 +60,7 @@ from ..llm.errors import (
 )
 from ..logging import get_logger
 from ..model import CourseDocument
+from ..redaction import scrub
 from ..rubric.routing import ExtractionRequest
 from .base import (
     BODY_KINDS,
@@ -116,6 +133,11 @@ class ExtractionReport:
     def latency_ms(self) -> float:
         return round(sum(result.latency_ms for result in self.results), 2)
 
+    @property
+    def crashed(self) -> tuple[ExtractorResult, ...]:
+        """The extractors that could not run because they raised. Never counted as examined."""
+        return tuple(result for result in self.results if result.crashed is not None)
+
     def by_extractor(self, extractor_id: str) -> ExtractorResult | None:
         for result in self.results:
             if result.extractor == extractor_id:
@@ -124,8 +146,13 @@ class ExtractionReport:
 
     def statement(self) -> str:
         ran = sum(1 for result in self.results if result.state is ResultState.EXAMINED)
-        parts = [
-            f"{ran} of {len(self.results)} extractor(s) examined the course",
+        parts = [f"{ran} of {len(self.results)} extractor(s) examined the course"]
+        # Named on its own and first: counted among the extractors that examined nothing, a broken
+        # extractor reads as a course that held nothing of the kinds it reads.
+        if self.crashed:
+            names = ", ".join(result.extractor for result in self.crashed)
+            parts.append(f"{len(self.crashed)} crashed and could not run ({names})")
+        parts += [
             f"{len(self.calls)} model call(s) on {self.model}",
             f"{len(self.evidence)} quote(s) verified",
         ]
@@ -187,6 +214,7 @@ async def run_extractors(
         "extraction_finished",
         model=card.name,
         extractors=len(report.results),
+        crashed=[result.extractor for result in report.crashed],
         calls=len(report.calls),
         verified=len(report.evidence),
         discarded=len(report.discarded),
@@ -208,7 +236,41 @@ async def run_extractor(
     require_usable: bool = True,
     ask: str | None = None,
 ) -> ExtractorResult:
-    """One extractor over one course. The loop the module docstring describes."""
+    """One extractor over one course, a crash in it reported rather than raised.
+
+    Every caller goes through here — the topic pass, a routed row, each run of the router — so
+    this is the one place a crash is contained. See the module docstring for what is not.
+    """
+    try:
+        return await _examine(
+            extractor,
+            document,
+            client,
+            card,
+            thinking=thinking,
+            budget=budget,
+            require_usable=require_usable,
+            ask=ask,
+        )
+    except ModelHostError:
+        # FATAL among them: a condition of the run, which ends it. Never a crash of one extractor.
+        raise
+    except Exception as exc:  # noqa: BLE001 - reported below as an extractor that could not run
+        return _crashed(extractor, card, exc)
+
+
+async def _examine(
+    extractor: Extractor,
+    document: CourseDocument,
+    client: OllamaClient,
+    card: ModelCard,
+    *,
+    thinking: Thinking,
+    budget: int,
+    require_usable: bool,
+    ask: str | None,
+) -> ExtractorResult:
+    """The loop the module docstring describes. It raises whatever it meets."""
     corpus = Corpus(document, extractor, budget=budget)
     evidence: list[Evidence] = []
     discarded: list[Discarded] = []
@@ -492,6 +554,37 @@ async def answer_requests(
 
 
 # ---------------------------------------------------------------------------------------------
+
+
+def _crashed(extractor: Extractor, card: ModelCard, exc: Exception) -> ExtractorResult:
+    """An extractor that raised, as a named non-result. The message stays in the log."""
+    kind = type(exc).__name__
+    where = raised_at(exc.__traceback__)
+    log.error(
+        "extractor_crashed",
+        extractor=extractor.id,
+        model=card.name,
+        error_type=kind,
+        raised_at=where,
+        error=scrub(str(exc)),
+        traceback=scrub("".join(traceback.format_exception(exc))),
+    )
+    return ExtractorResult(
+        extractor=extractor.id,
+        title=extractor.title,
+        tier=extractor.tier,
+        state=ResultState.NOT_EXAMINED,
+        examined=0,
+        passages=0,
+        answered=0,
+        crashed=kind,
+        not_examined_because=(
+            f"This extractor crashed: it raised {kind} at {where}. It reads "
+            f"{', '.join(extractor.collections)}. Nothing it would have located is in this "
+            "review, and no part of the review covers what it looks for. The exception's message "
+            "is in the run log and not here, because it can quote course content."
+        ),
+    )
 
 
 def _call_record(

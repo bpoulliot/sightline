@@ -250,6 +250,11 @@ def _limits(projection, report, gathered, voice, say):  # type: ignore[no-untype
         and row.tier in (Tier.A, Tier.B)
     ]
     not_gathered = [row for row in rows if row.needs_extraction and row.code not in gathered]
+    evidence_crashed = [
+        row
+        for row in rows
+        if row.code in gathered and gathered[row.code].result.crashed is not None
+    ]
     judgement = [row for row in rows if row.tier is Tier.C]
     out_of_scope = [row for row in rows if row.tier is Tier.D]
 
@@ -263,6 +268,7 @@ def _limits(projection, report, gathered, voice, say):  # type: ignore[no-untype
             names=voice.codes([result.detector for result in crashed]),
         )
     for shape, members in (
+        ("D.narrative_evidence_crashed", evidence_crashed),
         ("D.narrative_unread", unread),
         ("D.narrative_not_yet_implemented", pending),
         ("D.narrative_unbound", unbound),
