@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **55** (54 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **56** (54 and 55 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -70,6 +70,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 52 | Does a larger model on the existing model host settle the disagreement set? | 3 | **NEEDS MEASUREMENT** — on the pilot's corpus runs, as 12b; filed 2026-11-04 | — |
 | 53 | A docs-only PR runs a light CI lane; two roadmap items sharing a number fail CI | 0 | **READY** — `~/docker` I295 (operator, 2026-11-21) | **DONE** — PR #65 (the workflow, full lane), PR #66 (the docs-only proof). Required contexts unchanged; `secrets`, the number check and the Markdown-reading tests run in both lanes |
 | 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
+| 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
 
 ---
 
@@ -492,6 +493,36 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**55 · FILED 2026-11-27 by the operator's decision (interactive), from item 48's handoff
+(2026-11-05): the register lint walked local-mode pages only, so the person page's sentences were
+read by hand. DONE 2026-11-27 — PR #68. The register lint now reads item 48's sign-in-only
+surfaces.** `tests/test_register_lint_signin.py` renders them as the admin, Alice, Bob and Carol
+(the `signin` harness of `tests/test_per_user_bindings.py`, fake people only) and runs the same
+element-by-element pass as item 22's (`lint_register`, factored out of
+`test_the_register_lint_passes_over_every_new_page` without changing what that test asserts): the
+grading, aggregate and self-assessment rules and the percentage check, with the pack's own text and
+every person's display name masked as verbatim. The states: the person page for a person with an
+accepted acceptance and a reverted one in the history; for a person who only proposed (nothing
+accepted); for `local`; for a key that names nothing (404); for bindings made over an earlier build's
+rubric (the stale banner); and for a record that cannot be read (500); `/rubrics` and `/rubrics/{pack}`
+as the admin with `#people` populated (the people list, the `(everything accepted before sign-in)`
+hint, and the unreadable-record banner); both pages as Alice (the signed-in sentences) and as Bob
+while Alice is proposing. **13 pages, 347 elements read** (38, 19 and 27 on the three person pages);
+a floor of 15 on each person page and 300 overall. No page broke the register, so no template or bank
+wording changed. `rubric_person.html` and `_bindings.html` joined the template list of the confidence
+scan (`test_no_confidence_shaped_word_is_on_any_page_or_in_any_template`), and the same scan runs over
+the rendered pages. Proof it reads: two sentences the register forbids, planted into the rendered person
+page's HTML (as a paragraph and as a list item), each fail the pass; dropping the person page, or the
+admin's `#people` page, from the walked set fails with "not walked", and a page whose `<main>` is empty
+fails with "read nothing". Forcing the person page out of the set by hand failed five of the six new
+tests. **Other pages only sign-in mode renders that no lint test reads, recorded and not extended
+to:** `signin_refused.html` (item 51's 403 for someone in neither group); `settings.html`'s sign-in
+branches (item 44's reviewer section, "Your Canvas API token", the admin-only instance sections, item
+45's per-person token); `runs.html`'s sign-in sentences and the admin's "Started by" column (item 45);
+`run_missing.html` as a non-owner reaches it; and the New run screen's rubric picker and the proposal
+set page (`proposals.html`) in sign-in mode, whose wording is the local mode's but whose data is a
+person's own.
 
 **54 · FILED 2026-11-27 by the operator's decision (interactive), from a defect item 24's session
 noted and did not file (its handoff, 2026-10-29). DONE 2026-11-27 — PR #67. The near-boundary
