@@ -73,7 +73,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
 | 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
 | 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **NEEDS DECISION** — filed 2026-11-27 by item 56's session | — |
-| 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **IN PROGRESS** — PR pending |
+| 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s with `-n 4` (casper, this PR's run); counts identical |
 
 ---
 
@@ -498,7 +498,7 @@ default `/24` collides.
 ## Notes carried forward
 
 **58 · FILED 2026-11-27 by the operator's decision (interactive), sightline's half of `~/docker`
-I66. CI's plain pytest step runs with `pytest-xdist -n 4`.**
+I66. DONE 2026-11-27 — PR #70. CI's plain pytest step runs with `pytest-xdist -n 4`.**
 
 - **Step duration, from the Actions API (`/actions/runs/{id}/jobs`, the `pytest` step), last 3 green
   full-lane runs on `main`:** run 4495 (`98be99f`) **8m07s** on casper; run 4490 (`b045244`)
@@ -516,8 +516,18 @@ I66. CI's plain pytest step runs with `pytest-xdist -n 4`.**
 - **The job's CPUs.** The runners' configs: chromaserv's dind is `cpus: 6` with `capacity: 4` job
   slots, casper's `cpus: 5` with `capacity: 3`, so each can give a lone job at least 4 CPUs and
   gives less when its slots are full. The workflow's `pytest` step now prints `nproc` and
-  `/sys/fs/cgroup/cpu.max` before it runs; the reading is recorded below once the PR's run has it.
-  The number stays fixed at 4, never `auto` (I66's rule).
+  `/sys/fs/cgroup/cpu.max` before it runs. **Reading on casper (PR #70's run): `nproc=8`,
+  `cpu.max=max 100000`**: the job container sees the host's 8 threads and no cgroup quota of its
+  own, so the 5-CPU bound is the dind's, outside the job; `nproc` is not the budget. chromaserv's
+  reading is not yet taken (that run landed on casper); it is read off the first push run on `main`
+  after the merge. The number stays fixed at 4, never `auto` (I66's rule).
+- **After, on CI, the same suite (2332 passed, 4 skipped on both):** serial on chromaserv, `main`
+  push run 4498 (`f826164`, the base): the `pytest` step **4m53s**; `-n 4` on casper, this PR's run
+  4499 (`a0ff337`): **2m38s** (the pytest line says 156.60 s). The runners differ, and casper ran
+  8m07s serial on 4495, so the ratio is about 3.1x on casper (8m07s → 2m38s, though 4495 ran
+  fourteen fewer tests) and 1.9x across runners; a same-runner pair is not available from one PR.
+  The whole `test` job: 4m31s. The first push run on `main` after the merge is recorded in the
+  follow-up note below, if it has landed.
 - **The change.** `pytest-xdist>=3.6` in the `dev` extra; `uv.lock` gains `pytest-xdist 3.8.0` and
   `execnet 2.1.2` and nothing else (24 added lines; `uv lock` under uv 0.12.10 also dropped twelve
   unrelated `greenlet` wheel entries, which were put back by hand because the lock diff must touch
