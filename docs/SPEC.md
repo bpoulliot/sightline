@@ -1016,7 +1016,10 @@ that examined zero artifacts is an error, not a pass. Enforced in the framework 
 by a guard that is deliberately fired (item 21). Same class of bug as a test suite that collects
 nothing and exits green. A detector that *crashes* is reported the same way — by name, as a detector
 that could not run, never clean — and the rest of the review still runs; the exception's message
-goes to the log and not into the report, because it can quote course content (item 27).
+goes to the log and not into the report, because it can quote course content (item 27). An
+*extractor* that crashes, over the topic pass or a routed row, is reported the same way, never as
+"no evidence found", and the other extractors and rows still run; a model-host condition still ends
+the run (item 56).
 
 ### Quote fabrication
 
