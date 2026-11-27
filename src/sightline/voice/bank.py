@@ -143,6 +143,7 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "agreement_limit_pairings_differ": ("pairs",),
         "agreement_source": ("measured", "courses", "instrument", "instances"),
         "near_boundary_legend": ("between", "lowest", "at_lowest", "disagreements"),
+        "near_boundary_legend_level": ("between", "lowest", "at_lowest", "disagreements"),
         "near_boundary_fact": ("marker",),
         "report_title": ("course", "instrument"),
         "report_instrument": ("instrument", "version"),
