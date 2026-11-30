@@ -253,7 +253,9 @@ TOKENS = {
 }
 
 CC_NS = "http://www.imsglobal.org/xsd/imsccv1p1/imscp_v1p1"
-CANVAS_NS = "http://canvas.instructure.com/xsd/cccv1p0"
+#: A real export puts Canvas's own extension namespace here. The reader matches local names only,
+#: so the synthetic writer uses a neutral one and this repository names no Canvas host at all.
+CANVAS_NS = "urn:example:canvas-cc-extensions"
 TOPIC_NS = "http://www.imsglobal.org/xsd/imsccv1p1/imsdt_v1p1"
 
 
