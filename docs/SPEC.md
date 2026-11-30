@@ -1019,7 +1019,9 @@ that could not run, never clean — and the rest of the review still runs; the e
 goes to the log and not into the report, because it can quote course content (item 27). An
 *extractor* that crashes, over the topic pass or a routed row, is reported the same way, never as
 "no evidence found", and the other extractors and rows still run; a model-host condition still ends
-the run (item 56).
+the run (item 56). A stage crash that its own layer does not contain fails that one course, and the
+course's failure reason (the run page, the stored status, the `stage_failed` event) names the
+exception type and its code location; the message and traceback go to the log only (item 57).
 
 ### Quote fabrication
 
