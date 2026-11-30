@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **59** (54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **60** (59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -72,8 +72,9 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
 | 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
 | 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
-| 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **NEEDS DECISION** — filed 2026-11-27 by item 56's session | — |
+| 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **READY** — decided 2026-11-30 (operator): type and location, as item 27 | — |
 | 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s, 2m22s and 2m35s with `-n 4` (all casper: the PR's two runs and the first push run on `main`); counts identical |
+| 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | **NEEDS MEASUREMENT** — filed 2026-11-30 by the operator's decision | — |
 
 ---
 
@@ -497,6 +498,38 @@ default `/24` collides.
 
 ## Notes carried forward
 
+**59 · FILED 2026-11-30 by the operator's decision (interactive). NEEDS MEASUREMENT. Acquire a
+course from a Canvas export file alone, with no Canvas API.** Today a course reaches Sightline only
+through the API. `python -m sightline.acquire` takes a course id or URL, or `--bundle`, the
+normalized format `examples/` uses. A content export is read only as a supplement to the API
+(`acquire/archive.py`, ported from AccessLens). AccessLens already holds real course exports and
+scans them. Reading an export file directly would let both applications be tested on the same
+courses with no live Canvas and no token. It would also let a measurement session use those
+courses. It does **not** replace the pilot's corpus runs: 12b and 52 need the calibration courses
+and their human ratings.
+
+*The measurement.* Over a sample of real exports held outside the repository, measure what the
+export alone gives each part of the pipeline. Take each collection the normalizer builds (pages,
+modules and their order, assignments, discussions, quizzes, announcements, the syllabus, files,
+course settings, the front page) and each registered detector and extractor. For each, record
+whether the export carries what it reads, carries it in a different shape, or does not carry it.
+Do the same for the deep links the report needs: can a location be stated without the API's ids?
+The sample is the one AccessLens's item 205 drew; its location is in the queue entry, not here.
+Then compare: on a synthetic course that `examples/sample-course` can be exported as, run each
+detector and extractor with both inputs and compare the results. The harness goes in
+`measurements/59-export-only/`. Its self-test pins a synthetic export.
+
+*Outcomes.* (a) The export carries what the detectors and extractors need, give or take named
+gaps: a build item follows, `--export <file>`, with every gap shown in the examination states as
+`NOT_EXAMINED` and the reason, never as clean. (b) The gaps are too wide: record the numbers and
+close the item.
+
+*Constraints.* Nothing committed names a course, page, person, URL, the institution or its Canvas
+host: this repository is public. Only aggregate counts per collection and per detector leave the
+data directory. The exports are mounted read-only and never copied under `SIGHTLINE_DATA_DIR`'s
+committed paths or `examples/`. No live Canvas and no model host. Extractors run with the
+recorded-fixture transport only, or are reported by what they would read.
+
 **58 · FILED 2026-11-27 by the operator's decision (interactive), sightline's half of `~/docker`
 I66. DONE 2026-11-27 — PR #70. CI's plain pytest step runs with `pytest-xdist -n 4`.**
 
@@ -542,7 +575,7 @@ I66. DONE 2026-11-27 — PR #70. CI's plain pytest step runs with `pytest-xdist 
 Shares the cause: none — a per-repo CI speed choice; abtidy's half is its PR #144, van1sh and
 accesslens are I66's.
 
-**57 · FILED 2026-11-27 by item 56's session. NEEDS DECISION.** The batch loop's catch-all
+**57 · FILED 2026-11-27 by item 56's session. READY — decided 2026-11-30 (operator, interactive).** The batch loop's catch-all
 (`src/sightline/batch/runner.py`, the `except Exception` after `StageError` in the per-course stage
 loop) writes the exception's **message** into the course's failure reason: `f"The {stage} stage
 stopped with an unexpected {type}: {exc}"` goes to `set_course_status(..., error=...)`, the
@@ -556,6 +589,16 @@ and score crashes not contained in their own layer still reach it. The decision:
 page may show a crash's message (it helps whoever debugs it, and the store is local), or whether it
 follows item 27 and names the type and `raised_at` location, with the message left in the log.
 Shares the cause: none — sightline's own batch loop.
+
+*Decided 2026-11-30 (operator, interactive): follow item 27.* When a stage crashes in a way its own
+layer does not contain, the course's failure reason (`course.error`, the `stage_failed` event's
+`summary`, the run page) names the exception **type** and its `raised_at` code location. The message
+and traceback go to the log only, scrubbed at the call site. Build: change the batch loop's
+catch-all in `src/sightline/batch/runner.py`. Tests fail first on origin/main: a probe stage raising
+`ValueError` with a sentinel message leaves no trace of the sentinel in the store, the event or the
+rendered run page. They show the type and location there, and show the sentinel in the log, scrubbed.
+`StageError`'s own reasons, which are composed and not quoted, are unchanged. Stored runs from
+before still load and render.
 
 **56 · FILED 2026-11-27 by the operator's decision (interactive), from item 27's handoff
 (2026-09-28). DONE 2026-11-27 — PR #69. One extractor's crash no longer takes the whole
