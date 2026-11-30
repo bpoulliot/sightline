@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **60** (59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **61** (60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -74,7 +74,8 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
 | 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **READY** — decided 2026-11-30 (operator): type and location, as item 27 | **DONE** — PR #73. A probe crash in detect, project or score: the sentinel message in the reason and on the run page 3 of 3 → 0 of 3; type and `raised_at` location shown; message and traceback in the `stage_crashed` log, scrubbed |
 | 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s, 2m22s and 2m35s with `-n 4` (all casper: the PR's two runs and the first push run on `main`); counts identical |
-| 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | **NEEDS MEASUREMENT** — filed 2026-11-30 by the operator's decision | — |
+| 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #PRNUM. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
+| 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
 
 ---
 
@@ -498,7 +499,57 @@ default `/24` collides.
 
 ## Notes carried forward
 
-**59 · FILED 2026-11-30 by the operator's decision (interactive). NEEDS MEASUREMENT. Acquire a
+**60 · FILED 2026-11-30 by item 59's measurement. NEEDS DISCUSSION: one decision, below.
+`--export <file>`: acquire a course from a Canvas export file with no Canvas API.** Item 59
+measured what this needs (`measurements/59-export-only/`), and this item builds it. Add
+`python -m sightline.acquire --export <file>` and `python -m sightline.batch run --export <file>`
+beside `--bundle`. Each reads a Common Cartridge export (`.imscc` or `.zip`) that a person points
+at, with no token and no request to Canvas. Each produces the normalized document through the same
+`normalize()` the API path uses. Port the mapping in `cc_export.py`; do not import the harness.
+
+*What it must do, each part measured by 59:*
+1. **Payloads.** Map every field the normalizer reads as `cc_export.FIELD_MAP` says, including the
+   named mappings: module item class names to API types, tab constants to ids and labels, bodies
+   out of whole HTML documents, topic text unescaped, `conclude_at` to `end_at`, and the course id
+   from `context.xml`. CC identifiers stand where Canvas ids would.
+2. **Assignments as the API lists them.** Include the assignment that a graded quiz or graded topic
+   embeds (191 in the sample), with its description taken from the quiz or topic. Otherwise D09
+   reports them as activities without a description.
+3. **Link tokens.** Rewrite `$WIKI_REFERENCE$`, `$CANVAS_COURSE_REFERENCE$`,
+   `$CANVAS_OBJECT_REFERENCE$` and `$IMS-CC-FILEBASE$` to course-relative paths, and unquote file
+   paths. Tokens appear in 612, 210, 114 and 107 of 1,743 bodies in the sample.
+4. **Examination records.** Every record says `source: export` and names its carrier file. A
+   missing carrier is `empty`, because Canvas writes none for a course without that collection;
+   the detail says the reading assumes a whole-course export. **Outcomes are the exception.** An
+   export without `learning_outcomes.xml` records outcomes as `skipped`, with the reason that
+   such an export does not say whether the course defines outcomes. 0 of 24 carried the file, so
+   D11 is never clean on it.
+5. **Gaps are `NOT_EXAMINED`, never clean.** D05 needs posting or update dates and an export
+   carries neither. On export input its result is `NOT_EXAMINED`, with the reason. No other
+   detector or extractor reads a field the format lacks (59's table).
+6. **Deep links**, per the decision below. Whatever it is, the document never holds a path built
+   from a CC identifier. Any link that is not item-level is `link_exact=False`.
+7. **Bytes and data.** The archive is unpacked by `extract_archive` under `SIGHTLINE_DATA_DIR`,
+   and `ExportFileSource` reads it as item 26 does. The base URL is the configured
+   `CANVAS_BASE_URL`, as on the API path. `context.xml`'s `canvas_domain` is the institution's
+   host and is not read.
+8. **Tests are synthetic.** Write `examples/sample-course` as an export (59's `build_export`,
+   ported into the suite's fixtures). Through `--export`, every detector must equal `--bundle`
+   except D05 (`NOT_EXAMINED`) and the embedded-assignment differences 59 names. Extractor prompts
+   must be identical as a multiset. Every location is either item-level or `link_exact=False`.
+
+*The decision: item-level links (SPEC §08) for assignments, quizzes, topics, modules, module items
+and files.* An export names these only by `g` + MD5 of the Canvas global asset string.
+- **(i) Recover the Canvas id by searching that hash.** Measured: 4,348 of 4,362 identifiers
+  across 9 kinds, all below 10⁸, and 8 s for a search to 2 × 10⁷ with 16 workers. It relies on
+  Canvas's undocumented identifier scheme. A miss, or a future salt, falls back to (ii).
+- **(ii) Link to the collection's index page** (`/courses/{id}/assignments`, …) with
+  `link_exact=False`, as an export-only file already does. SPEC §08 would then have to admit
+  non-item links for export input.
+
+Until this is decided, the item stays out of the queue.
+
+**59 · FILED 2026-11-30 by the operator's decision (interactive). MEASURED 2026-11-30, DONE (PR #PRNUM). Acquire a
 course from a Canvas export file alone, with no Canvas API.** Today a course reaches Sightline only
 through the API. `python -m sightline.acquire` takes a course id or URL, or `--bundle`, the
 normalized format `examples/` uses. A content export is read only as a supplement to the API
@@ -529,6 +580,88 @@ host: this repository is public. Only aggregate counts per collection and per de
 data directory. The exports are mounted read-only and never copied under `SIGHTLINE_DATA_DIR`'s
 committed paths or `examples/`. No live Canvas and no model host. Extractors run with the
 recorded-fixture transport only, or are reported by what they would read.
+
+*Measured 2026-11-30 (PR #PRNUM): outcome (a).* The harness, its self-tests (each fails both ways
+and refuses to report otherwise), `results.json` and the generated `tables.md` are in
+`measurements/59-export-only/`; `README.md` there has the method and the limits. The sample: 24
+exports, 8.69 GiB uncompressed. Two of them are empty shells. The Canvas course id is in
+`context.xml` in 24 of 24.
+- **Collections:** 13 of 14 carried. Outcomes are in no export, and whether any of the 24 courses
+  defines outcomes is not determinable without the API.
+- **Fields the format lacks:** `updated_at` everywhere, `posted_at`, reply counts, tab
+  `visibility`, the course's `workflow_state` and `time_zone`, and `page_id`.
+- **Detectors:** 35 of 37 give the `--bundle` result exactly on the sample course read from its
+  own export. D05 loses posting dates and stops discarding an earlier offering's announcement.
+  D06's findings and counts match and only one label's wording differs. D11 reads outcomes.
+- **Extractors:** 10 of 10 send identical prompts.
+- **Deep links:** item-level from the export alone for the course, the syllabus and pages only.
+  Every other object is named by a hash of its Canvas id, which a search recovered for 4,348 of
+  4,362. The build is filed as **60**, NEEDS DISCUSSION on that one decision.
+
+Per collection, over the 24 (one row per collection the normalizer builds):
+
+| Collection | Present / empty / absent (of 24) | Items | Fields the format does not carry |
+|---|---|---|---|
+| announcements | 20 / 0 / 4 | 252 | `discussion_subentry_count`, `posted_at`, `updated_at` |
+| assignment_groups | 24 / 0 / 0 | 103 | — |
+| assignments | 22 / 0 / 2 | 642 | `updated_at` |
+| course | 24 / 0 / 0 | 24 | `time_zone`, `workflow_state` |
+| discussions | 13 / 0 / 11 | 86 | `discussion_subentry_count`, `posted_at`, `updated_at` |
+| files | 22 / 0 / 2 | 3,318 | `updated_at` |
+| front_page | 9 / 13 / 2 | 9 | — |
+| modules | 21 / 0 / 3 | 339 | — |
+| outcomes | 0 / 0 / 24 | 0 | — |
+| pages | 22 / 0 / 2 | 1,055 | `page_id`, `updated_at` |
+| quizzes | 14 / 0 / 10 | 127 | `updated_at` |
+| rubrics | 15 / 0 / 9 | 106 | — |
+| syllabus | 21 / 0 / 3 | 21 | — |
+| tabs | 24 / 0 / 0 | 829 | `visibility` |
+
+Per detector (reads from code; parity with link tokens rewritten):
+
+| Detector | Collections it reads | Export-only | Parity on the sample course |
+|---|---|---|---|
+| D01 | syllabus, pages | runs | identical |
+| D02 | syllabus, files | runs | identical |
+| D03 | modules | runs | identical |
+| D04 | pages, syllabus | runs | identical |
+| D05 | announcements | gap: `announcements.posted_at`, `announcements.updated_at` | differs (findings 1 → 1, subjects 1 → 2) |
+| D06 | tabs | runs | differs (findings 3 → 3, subjects 13 → 13) |
+| D07 | assignment_groups | runs | identical |
+| D08 | assignments, rubrics | runs | identical |
+| D09 | assignments, quizzes, discussions | runs | identical |
+| D10 | assignments, quizzes, discussions | runs | identical |
+| D11 | outcomes, modules | gap: `outcomes` | identical |
+| D12 | modules, assignments | runs | identical |
+| D13 | syllabus, pages | runs | identical |
+| D14 | syllabus, pages, announcements | runs | identical |
+| D15 | quizzes | runs | identical |
+| D16 | quizzes, assignments | runs | identical |
+| D17 | discussions | runs | identical |
+| D18 | pages, syllabus, announcements, discussions | runs | identical |
+| D19 | assignments, quizzes | runs | identical |
+| D20 | quizzes, discussions, pages, announcements | runs | identical |
+| D21 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D22 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D23 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D24 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D25 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D26 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D27 | embeds, files | runs | identical |
+| D28 | pages, assignments, quizzes, discussions, announcements, files | runs | identical |
+| D29 | pages, assignments, quizzes, discussions, announcements, files | runs | identical |
+| D30 | files | runs | identical |
+| D39 | embeds | runs | identical |
+| D40 | modules, pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D41 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D42 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D43 | pages, assignments, quizzes, discussions, announcements | runs | identical |
+| D44 | files | runs | identical |
+| D45 | modules, pages, assignments, quizzes, discussions, announcements | runs | identical |
+
+Extractors E01–E10 read bodies, titles and module paths of the kinds they declare; all run on
+export-only input, and all 10 send identical prompts on the sample course (multiset; the order
+differs because artifacts sort by id).
 
 **58 · FILED 2026-11-27 by the operator's decision (interactive), sightline's half of `~/docker`
 I66. DONE 2026-11-27 — PR #70. CI's plain pytest step runs with `pytest-xdist -n 4`.**

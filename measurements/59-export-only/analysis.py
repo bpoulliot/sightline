@@ -355,9 +355,7 @@ def detector_parity(left: model.CourseDocument, right: model.CourseDocument) -> 
                 },
                 only_bundle=sorted({key[0] for key in a_keys} - {key[0] for key in b_keys}),
                 only_export=sorted({key[0] for key in b_keys} - {key[0] for key in a_keys}),
-                finding_delta=[
-                    list(key) for key in sorted(set(a_keys) ^ set(b_keys))
-                ][:12],
+                finding_delta=[list(key) for key in sorted(set(a_keys) ^ set(b_keys))][:12],
             )
         report[detector] = entry
     return report
@@ -419,9 +417,7 @@ def self_test() -> list[str]:
         raise SelfTestFailed("the bundle compared with itself reported a difference")
     planted = dataclasses.replace(
         bundle,
-        assignments=tuple(
-            dataclasses.replace(item, due_at=None) for item in bundle.assignments
-        ),
+        assignments=tuple(dataclasses.replace(item, due_at=None) for item in bundle.assignments),
     )
     differs = detector_parity(bundle, planted)
     if differs["D10"]["same"]:
@@ -449,10 +445,7 @@ def verdict(reads: Mapping[str, list[str]], aggregate: Mapping[str, Any]) -> dic
     mapped: list[str] = []
     absent_collections: list[str] = []
     for collection, fields in reads.items():
-        if collection == "course":
-            key = "course"
-        else:
-            key = collection
+        key = collection
         state = aggregate["collections"].get(key)
         if state is not None and state["courses_present"] == 0 and state["courses_empty"] == 0:
             absent_collections.append(collection)
@@ -522,9 +515,7 @@ def main(argv: list[str] | None = None) -> int:
         }
     extractors = {}
     for identifier, cls in sorted(extractor_registry().items()):
-        reads = fields_read(
-            cls.collections, *code_reads(cls, extra=(Corpus.passages, prompt_for))
-        )
+        reads = fields_read(cls.collections, *code_reads(cls, extra=(Corpus.passages, prompt_for)))
         extractors[identifier] = {
             "tier": cls.tier.value,
             "collections": list(cls.collections),

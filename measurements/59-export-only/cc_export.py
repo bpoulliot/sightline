@@ -4,15 +4,16 @@
 private sample mounted read-only and no network, so nothing here may import ``sightline`` or a
 third-party package. The analysis half (``analysis.py``) imports this module next to ``sightline``.
 
-This is a measuring instrument, not the ``--export`` build. It reads a Common Cartridge archive the
-way Canvas writes one and turns it into the *API-shaped* payloads :func:`sightline.acquire.normalize`
-consumes, so that the normalizer, the detectors and the extractors can run on export-only input
-unchanged. Every field the normalizer reads is listed in :data:`FIELD_MAP` with where the export
-carries it, or that it does not. Nothing here writes anything except :func:`build_export`, which
-writes one synthetic archive where it is told to.
+This is a measuring instrument, not the ``--export`` build. It reads a Common Cartridge archive
+the way Canvas writes one and turns it into the *API-shaped* payloads that
+:func:`sightline.acquire.normalize` consumes, so that the normalizer, the detectors and the
+extractors can run on export-only input unchanged. Every field the normalizer reads is listed in
+:data:`FIELD_MAP` with where the export carries it, or that it does not. Nothing here writes
+anything except :func:`build_export`, which writes one synthetic archive where it is told to.
 
 Identity is the CC identifier (``g`` + 32 hex) wherever the API would hand over a Canvas id. The
-export never states a Canvas id for anything except the course itself (``context.xml``).
+export never states a Canvas id for anything except the course itself (``context.xml``); see
+``README.md`` for how far the identifier can be searched back to one.
 """
 
 from __future__ import annotations
@@ -380,9 +381,7 @@ class Archive:
             return None
 
 
-def read_export(
-    source: Path | zipfile.ZipFile, *, embedded_assignments: bool = True
-) -> ExportRead:
+def read_export(source: Path | zipfile.ZipFile, *, embedded_assignments: bool = True) -> ExportRead:
     """Read an export into the payloads :func:`sightline.acquire.normalize` takes.
 
     ``embedded_assignments`` adds the assignment a graded quiz or topic carries inside its own
@@ -495,9 +494,7 @@ def _resources(archive: Archive) -> dict[str, Resource]:
         if _local(element.tag) != "resource":
             continue
         identifier = element.get("identifier") or ""
-        files = tuple(
-            child.get("href") or "" for child in element if _local(child.tag) == "file"
-        )
+        files = tuple(child.get("href") or "" for child in element if _local(child.tag) == "file")
         found[identifier] = Resource(
             identifier=identifier,
             type=element.get("type") or "",
@@ -740,9 +737,7 @@ def _topics(archive: Archive) -> tuple[Collected, Collected, list[dict[str, Any]
             "message": _text(topic, "text"),
             "is_announcement": announcement,
             "assignment_id": attached.get("identifier") if attached is not None else None,
-            "assignment": (
-                {"due_at": _text(attached, "due_at")} if attached is not None else None
-            ),
+            "assignment": ({"due_at": _text(attached, "due_at")} if attached is not None else None),
             "delayed_post_at": _text(meta, "delayed_post_at"),
             "require_initial_post": _flag(_text(meta, "require_initial_post")),
             "discussion_type": _text(meta, "discussion_type"),
@@ -755,9 +750,7 @@ def _topics(archive: Archive) -> tuple[Collected, Collected, list[dict[str, Any]
     return discussions, announcements, embedded
 
 
-def _files(
-    archive: Archive, resources: Mapping[str, Resource]
-) -> tuple[Collected, dict[str, int]]:
+def _files(archive: Archive, resources: Mapping[str, Resource]) -> tuple[Collected, dict[str, int]]:
     documents = {
         name: info.file_size
         for name, info in sorted(archive.infos.items())
@@ -944,10 +937,11 @@ def _xml(tag: str, children: Mapping[str, Any], *, identifier: str | None = None
 
 def _document(title: str, body: str, meta: Mapping[str, str] | None = None) -> str:
     metas = "".join(
-        f'<meta name="{name}" content="{html.escape(value)}"/>' for name, value in (meta or {}).items()
+        f'<meta name="{name}" content="{html.escape(value)}"/>'
+        for name, value in (meta or {}).items()
     )
     return (
-        "<html>\n<head>\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n"
+        '<html>\n<head>\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\n'
         f"<title>{html.escape(title)}</title>\n{metas}\n</head>\n<body>\n{body}\n</body>\n</html>\n"
     )
 
@@ -1062,7 +1056,9 @@ def build_export(
         )
     syllabus = course_doc.get("syllabus")
     if syllabus and "syllabus" not in dropped:
-        members["course_settings/syllabus.html"] = _document("Syllabus", tokenize(body_of(syllabus)))
+        members["course_settings/syllabus.html"] = _document(
+            "Syllabus", tokenize(body_of(syllabus))
+        )
 
     # assignment groups and rubrics ------------------------------------------------------------
     if "assignment_groups" not in dropped:
@@ -1139,9 +1135,9 @@ def build_export(
             "assignment_group_identifierref": group_ids.get(
                 str(entry.get("assignment_group_id") or "")
             ),
-            "rubric_identifierref": rubric_ids.get(entry.get("rubric_title") or "")
-            if entry.get("has_rubric")
-            else None,
+            "rubric_identifierref": (
+                rubric_ids.get(entry.get("rubric_title") or "") if entry.get("has_rubric") else None
+            ),
             "workflow_state": "published" if entry.get("published", True) else "unpublished",
             "omit_from_final_grade": entry.get("omit_from_final_grade"),
         }
@@ -1286,9 +1282,9 @@ def build_export(
                         "item",
                         {
                             "content_type": ITEM_CONTENT_TYPES.get(item_type, item_type),
-                            "workflow_state": "active"
-                            if item.get("published", True)
-                            else "unpublished",
+                            "workflow_state": (
+                                "active" if item.get("published", True) else "unpublished"
+                            ),
                             "title": item.get("title"),
                             "identifierref": ref,
                             "url": item.get("external_url"),
@@ -1318,7 +1314,11 @@ def build_export(
                 f'<module identifier="{identifier}"><title>{html.escape(module["title"])}</title>'
                 f"<workflow_state>{'active' if module.get('published', True) else 'unpublished'}"
                 f"</workflow_state><position>{module.get('position') or 0}</position>"
-                + (f"<unlock_at>{module['unlock_at']}</unlock_at>" if module.get("unlock_at") else "")
+                + (
+                    f"<unlock_at>{module['unlock_at']}</unlock_at>"
+                    if module.get("unlock_at")
+                    else ""
+                )
                 + f"<prerequisites>{prerequisites}</prerequisites>"
                 + (
                     f"<completionRequirements>{''.join(requirements)}</completionRequirements>"

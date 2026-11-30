@@ -146,7 +146,9 @@ def search(
     bounds = [(low, min(low + chunk, limit)) for low in range(1, limit, chunk)]
     frozen = {kind: frozenset(values) for kind, values in targets.items()}
     found: dict[str, dict[str, int]] = {kind: {} for kind in targets}
-    with multiprocessing.Pool(workers, initializer=_init, initargs=(frozen, shard * SHARD_SPACE)) as pool:
+    with multiprocessing.Pool(
+        workers, initializer=_init, initargs=(frozen, shard * SHARD_SPACE)
+    ) as pool:
         for hits in pool.imap_unordered(_scan, bounds):
             for kind, identifier, local in hits:
                 found[kind][identifier] = local
@@ -156,7 +158,9 @@ def search(
 def self_test(workers: int) -> str:
     """Known ids come back exactly; random identifiers come back as nothing."""
     shard, known = 7, {"assignment": [12, 3456, 99_999], "content_tag": [5, 77_777]}
-    targets = {kind: {key(kind, shard * SHARD_SPACE + n) for n in ids} for kind, ids in known.items()}
+    targets = {
+        kind: {key(kind, shard * SHARD_SPACE + n) for n in ids} for kind, ids in known.items()
+    }
     decoys = {"g" + secrets.token_hex(16) for _ in range(50)}
     targets["assignment"] |= decoys
     found = search(targets, shard=shard, limit=100_000, workers=workers)
@@ -206,7 +210,9 @@ def main(argv: list[str] | None = None) -> int:
         total = len(targets[kind])
         recovered = len(found[kind])
         digits = max((len(str(n)) for n in found[kind].values()), default=0)
-        print(f"{kind:18s} identifiers {total:5d} recovered {recovered:5d} widest id {digits} digits")
+        print(
+            f"{kind:18s} identifiers {total:5d} recovered {recovered:5d} widest id {digits} digits"
+        )
     return 0
 
 
