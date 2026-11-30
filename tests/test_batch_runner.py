@@ -152,7 +152,8 @@ async def test_an_unexpected_exception_is_contained_like_any_other_failure(
     assert [outcome.ordinal for outcome in summary.reviewed] == [1]
     failure = summary.failed[0].error or ""
     assert "unexpected ValueError" in failure
-    assert "odd markup" in failure
+    # The type and where it was raised, never the message: it can quote course content (item 57).
+    assert "odd markup" not in failure
 
 
 async def test_a_stage_that_examined_nothing_fails_the_course(

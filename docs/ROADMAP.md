@@ -72,7 +72,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 54 | The near-boundary legend never says the lowest margin is wider when an override makes it equal or narrower | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #67. `near_boundary_legend` picks a second bank phrase (`near_boundary_legend_level`) unless `lowest > between_bands`; the default text is unchanged |
 | 55 | The register lint reads the pages only sign-in mode renders | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #68. 13 pages, 347 elements read; no page broke the register, so no wording changed (tests only) |
 | 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
-| 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **READY** — decided 2026-11-30 (operator): type and location, as item 27 | — |
+| 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **READY** — decided 2026-11-30 (operator): type and location, as item 27 | **DONE** — PR #73. A probe crash in detect, project or score: the sentinel message in the reason and on the run page 3 of 3 → 0 of 3; type and `raised_at` location shown; message and traceback in the `stage_crashed` log, scrubbed |
 | 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s, 2m22s and 2m35s with `-n 4` (all casper: the PR's two runs and the first push run on `main`); counts identical |
 | 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | **NEEDS MEASUREMENT** — filed 2026-11-30 by the operator's decision | — |
 
@@ -575,7 +575,7 @@ I66. DONE 2026-11-27 — PR #70. CI's plain pytest step runs with `pytest-xdist 
 Shares the cause: none — a per-repo CI speed choice; abtidy's half is its PR #144, van1sh and
 accesslens are I66's.
 
-**57 · FILED 2026-11-27 by item 56's session. READY — decided 2026-11-30 (operator, interactive).** The batch loop's catch-all
+**57 · FILED 2026-11-27 by item 56's session. READY — decided 2026-11-30 (operator, interactive). DONE 2026-11-30 — PR #73.** The batch loop's catch-all
 (`src/sightline/batch/runner.py`, the `except Exception` after `StageError` in the per-course stage
 loop) writes the exception's **message** into the course's failure reason: `f"The {stage} stage
 stopped with an unexpected {type}: {exc}"` goes to `set_course_status(..., error=...)`, the
@@ -599,6 +599,17 @@ catch-all in `src/sightline/batch/runner.py`. Tests fail first on origin/main: a
 rendered run page. They show the type and location there, and show the sentinel in the log, scrubbed.
 `StageError`'s own reasons, which are composed and not quoted, are unchanged. Stored runs from
 before still load and render.
+
+*Built 2026-11-30 (PR #73).* The catch-all now calls `BatchRunner._crashed`. The reason reads `The
+{stage} stage stopped with an unexpected {Type}, raised at {raised_at}.` and the remedy says that the
+message and traceback are in the run log. `stage_crashed` carries `error_type`, `raised_at`, and the
+scrubbed `error` and `traceback`. `tests/test_stage_crash.py` (8) and 3 run-page tests in
+`tests/test_run_screens.py`: the 6 probe tests fail on origin/main (the sentinel was on the page and in
+`course.error`) and turn red again under a mutant that puts `{exc}` back. The pins cover a
+`StageError` reason (byte-identical), `BatchAborted` from a model-host error (the batch is still
+interrupted, with no `stage_crashed`), Ctrl-C (it still propagates), and a reason an earlier build
+stored (it loads unchanged). The run page was screenshot-QA'd at 1400px and 390px (no overflow).
+SPEC §11 *Silent under-detection* names the rule.
 
 **56 · FILED 2026-11-27 by the operator's decision (interactive), from item 27's handoff
 (2026-09-28). DONE 2026-11-27 — PR #69. One extractor's crash no longer takes the whole

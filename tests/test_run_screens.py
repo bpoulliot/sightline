@@ -152,11 +152,21 @@ def text_of(html: str) -> str:
 # -- fixture pipelines ----------------------------------------------------------------------------
 
 
+CRASH_SENTINEL = "SENTINEL-57-course-text"
+
+
 class SavedReviewPipeline:
     """Five stages that each examine two things, and the committed sample review."""
 
-    def __init__(self, *, fail_at: Stage | None = None, gate: threading.Event | None = None):
+    def __init__(
+        self,
+        *,
+        fail_at: Stage | None = None,
+        crash_at: Stage | None = None,
+        gate: threading.Event | None = None,
+    ):
         self.fail_at = fail_at
+        self.crash_at = crash_at
         self.gate = gate
         self.review_payload = json.loads(SAMPLE_REVIEW.read_text(encoding="utf-8"))
 
@@ -164,6 +174,8 @@ class SavedReviewPipeline:
         if self.gate is not None and stage is Stage.ACQUIRE:
             while not self.gate.is_set():
                 await asyncio.sleep(0.01)
+        if stage is self.crash_at:
+            raise ValueError(f"probe: synthetic crash quoting course text {CRASH_SENTINEL}")
         if stage is self.fail_at:
             raise StageError(
                 stage,
@@ -489,6 +501,33 @@ def test_a_failed_stage_renders_its_remedy_and_the_course_has_no_review_link(
     assert "it failed before one was written" in words
     # The stage table says "Roll up effort", never the stored stage name.
     assert ">score<" not in course.lower()
+
+
+@pytest.mark.parametrize("stage", [Stage.DETECT, Stage.PROJECT, Stage.SCORE])
+def test_a_crashed_stage_shows_its_type_and_location_and_never_its_message(
+    client: TestClient, stage: Stage
+) -> None:
+    """Item 57: the run page names the exception type and where it was raised; the message,
+    which can quote course content, is in the run log only."""
+    configure_everything(client)
+    use_pipeline(client, SavedReviewPipeline(crash_at=stage))
+    run_id = run_id_of(start(client, COURSE, "4410"))
+    payload = wait_for(client, run_id)
+    assert payload["status"] == "failed"
+    failed = [row for row in payload["courses"][0]["stages"] if row["state"] == "failed"]
+    assert [row["stage"] for row in failed] == [stage.value]
+
+    page = client.get(f"/runs/{run_id}").text
+    assert CRASH_SENTINEL not in page
+    assert "probe: synthetic crash" not in page
+    assert CRASH_SENTINEL not in json.dumps(payload)
+    course = section(page, "course-1")
+    row = re.search(rf'<tr data-stage="{stage.value}" data-state="failed">(.*?)</tr>', course, re.S)
+    assert row
+    words = text_of(row.group(1))
+    assert "stopped with an unexpected ValueError, raised at" in words
+    assert re.search(r"tests/test_run_screens\.py:\d+ \(run\)", words), words
+    assert "are in the run log and not here" in words
 
 
 def test_partial_reads_as_completed_with_failures(client: TestClient) -> None:
