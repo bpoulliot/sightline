@@ -74,7 +74,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 56 | One extractor's crash no longer takes the whole extraction with it | 3 | **READY** — filed 2026-11-27 by the operator's decision | **DONE** — PR #69. Probe beside the 10 shipped extractors: 0 of 11 → 11 of 11; a crashing routed row: 0 of 3 → 3 of 3; the batch keeps the course and its 37 detector results |
 | 57 | A stage crash's exception message is stored as the course's failure reason | 3 | **READY** — decided 2026-11-30 (operator): type and location, as item 27 | **DONE** — PR #73. A probe crash in detect, project or score: the sentinel message in the reason and on the run page 3 of 3 → 0 of 3; type and `raised_at` location shown; message and traceback in the `stage_crashed` log, scrubbed |
 | 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s, 2m22s and 2m35s with `-n 4` (all casper: the PR's two runs and the first push run on `main`); counts identical |
-| 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #PRNUM. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
+| 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #74. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
 
 ---
@@ -549,7 +549,7 @@ and files.* An export names these only by `g` + MD5 of the Canvas global asset s
 
 Until this is decided, the item stays out of the queue.
 
-**59 · FILED 2026-11-30 by the operator's decision (interactive). MEASURED 2026-11-30, DONE (PR #PRNUM). Acquire a
+**59 · FILED 2026-11-30 by the operator's decision (interactive). MEASURED 2026-11-30, DONE (PR #74). Acquire a
 course from a Canvas export file alone, with no Canvas API.** Today a course reaches Sightline only
 through the API. `python -m sightline.acquire` takes a course id or URL, or `--bundle`, the
 normalized format `examples/` uses. A content export is read only as a supplement to the API
@@ -581,7 +581,7 @@ data directory. The exports are mounted read-only and never copied under `SIGHTL
 committed paths or `examples/`. No live Canvas and no model host. Extractors run with the
 recorded-fixture transport only, or are reported by what they would read.
 
-*Measured 2026-11-30 (PR #PRNUM): outcome (a).* The harness, its self-tests (each fails both ways
+*Measured 2026-11-30 (PR #74): outcome (a).* The harness, its self-tests (each fails both ways
 and refuses to report otherwise), `results.json` and the generated `tables.md` are in
 `measurements/59-export-only/`; `README.md` there has the method and the limits. The sample: 24
 exports, 8.69 GiB uncompressed. Two of them are empty shells. The Canvas course id is in
