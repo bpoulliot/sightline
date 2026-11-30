@@ -43,15 +43,18 @@ A completed run leaves a reviewable result per course under the data root and an
 from __future__ import annotations
 
 import json
+import traceback
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from typing import Any
 
 from ..config import DEFAULT_BATCH_CAP
+from ..detect.runner import raised_at
 from ..logging import get_logger
 from ..models import Run, RunCourse, RunStatus
 from ..paths import DataPaths
+from ..redaction import scrub
 from ..store import RunStore
 from .pipeline import CoursePipeline, CourseWork
 from .stages import ORDER, BatchAborted, NothingExamined, Stage, StageError, StageOutcome
@@ -390,24 +393,7 @@ class BatchRunner:
             except StageError as exc:
                 return self._failed(run, course, stages, stage, exc.summary, exc.remedy)
             except Exception as exc:  # a course's fault, whatever it is; the batch goes on
-                log.error(
-                    "stage_crashed",
-                    run_id=run.id,
-                    course_id=course.id,
-                    stage=stage.value,
-                    error_type=type(exc).__name__,
-                    error=str(exc),
-                )
-                return self._failed(
-                    run,
-                    course,
-                    stages,
-                    stage,
-                    f"The {stage.value} stage stopped with an unexpected "
-                    f"{type(exc).__name__}: {exc}",
-                    "This is a fault in Sightline rather than in the course. The run log carries "
-                    "the stage and the error type.",
-                )
+                return self._crashed(run, course, stages, stage, exc)
             stages.append(outcome)
             self.store.append_event(
                 run.id,
@@ -463,6 +449,45 @@ class BatchRunner:
             status=status,
             error=course.error,
             carried_over=True,
+        )
+
+    def _crashed(
+        self,
+        run: Run,
+        course: RunCourse,
+        stages: list[StageOutcome],
+        stage: Stage,
+        exc: Exception,
+    ) -> CourseOutcome:
+        """A stage that raised something its own layer did not contain (item 57).
+
+        The reason a reviewer reads names the exception's type and the code location it was
+        raised at, never its message: a message can quote course content, so it goes to the log
+        with the traceback, both scrubbed here at the call site. Item 27 set this rule for a
+        detector and item 56 for an extractor; :class:`StageError` reasons are composed, not
+        quoted, and take :meth:`_failed` directly.
+        """
+        kind = type(exc).__name__
+        where = raised_at(exc.__traceback__)
+        log.error(
+            "stage_crashed",
+            run_id=run.id,
+            course_id=course.id,
+            stage=stage.value,
+            error_type=kind,
+            raised_at=where,
+            error=scrub(str(exc)),
+            traceback=scrub("".join(traceback.format_exception(exc))),
+        )
+        return self._failed(
+            run,
+            course,
+            stages,
+            stage,
+            f"The {stage.value} stage stopped with an unexpected {kind}, raised at {where}.",
+            "This is a fault in Sightline rather than in the course. The exception's message "
+            "and traceback are in the run log and not here, because they can quote course "
+            "content.",
         )
 
     def _failed(
