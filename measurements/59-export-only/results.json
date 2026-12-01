@@ -1,0 +1,3312 @@
+{
+ "detectors": {
+  "D01": {
+   "collections": [
+    "syllabus",
+    "pages"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "pages.body",
+    "pages.title",
+    "pages.url",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "pages": [
+     "body",
+     "title",
+     "url"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "A"
+  },
+  "D02": {
+   "collections": [
+    "syllabus",
+    "files"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "files.filename",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "files": [
+     "bytes",
+     "filename"
+    ],
+    "syllabus": [
+     "syllabus_body"
+    ]
+   },
+   "tier": "A"
+  },
+  "D03": {
+   "collections": [
+    "modules"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "modules.items.id",
+    "modules.items.type",
+    "modules.name"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "modules": [
+     "items.id",
+     "items.title",
+     "items.type",
+     "name"
+    ]
+   },
+   "tier": "A"
+  },
+  "D04": {
+   "collections": [
+    "pages",
+    "syllabus"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "pages.body",
+    "pages.title",
+    "pages.url",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "pages": [
+     "body",
+     "title",
+     "url"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "A"
+  },
+  "D05": {
+   "collections": [
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [
+    "announcements.posted_at",
+    "announcements.updated_at"
+   ],
+   "mapped_fields": [
+    "announcements.message"
+   ],
+   "outcome": "runs, named gap",
+   "reads": {
+    "announcements": [
+     "message",
+     "posted_at",
+     "title",
+     "updated_at"
+    ],
+    "course": [
+     "start_at"
+    ]
+   },
+   "tier": "A"
+  },
+  "D06": {
+   "collections": [
+    "tabs"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "tabs.label",
+    "tabs.type"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "tabs": [
+     "hidden",
+     "label",
+     "type"
+    ]
+   },
+   "tier": "A"
+  },
+  "D07": {
+   "collections": [
+    "assignment_groups"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignment_groups.name"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignment_groups": [
+     "group_weight",
+     "name",
+     "position"
+    ]
+   },
+   "tier": "A"
+  },
+  "D08": {
+   "collections": [
+    "assignments",
+    "rubrics"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.name",
+    "assignments.rubric",
+    "assignments.rubric_settings.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "name",
+     "points_possible",
+     "rubric",
+     "rubric_settings.title"
+    ],
+    "rubrics": [
+     "points_possible",
+     "title"
+    ]
+   },
+   "tier": "A"
+  },
+  "D09": {
+   "collections": [
+    "assignments",
+    "quizzes",
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.submission_types",
+    "discussions.assignment_id",
+    "discussions.message"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "submission_types"
+    ],
+    "discussions": [
+     "assignment_id",
+     "message"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D10": {
+   "collections": [
+    "assignments",
+    "quizzes",
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "discussions.assignment_id"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "due_at",
+     "points_possible"
+    ],
+    "discussions": [
+     "assignment.due_at",
+     "assignment_id"
+    ],
+    "quizzes": [
+     "due_at",
+     "points_possible"
+    ]
+   },
+   "tier": "A"
+  },
+  "D11": {
+   "collections": [
+    "outcomes",
+    "modules"
+   ],
+   "collections_absent_in_sample": [
+    "outcomes"
+   ],
+   "gaps": [],
+   "mapped_fields": [
+    "modules.name",
+    "outcomes.outcome_group.title"
+   ],
+   "outcome": "runs, named gap",
+   "reads": {
+    "modules": [
+     "items.title",
+     "name"
+    ],
+    "outcomes": [
+     "outcome.description",
+     "outcome.title",
+     "outcome_group.title"
+    ]
+   },
+   "tier": "A"
+  },
+  "D12": {
+   "collections": [
+    "modules",
+    "assignments"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "assignments.submission_types",
+    "modules.items.external_url",
+    "modules.items.id",
+    "modules.items.type",
+    "modules.name"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name",
+     "submission_types"
+    ],
+    "modules": [
+     "items.external_url",
+     "items.id",
+     "items.title",
+     "items.type",
+     "name"
+    ]
+   },
+   "tier": "A"
+  },
+  "D13": {
+   "collections": [
+    "syllabus",
+    "pages"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "pages.body",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "pages": [
+     "body"
+    ],
+    "syllabus": [
+     "syllabus_body"
+    ]
+   },
+   "tier": "A"
+  },
+  "D14": {
+   "collections": [
+    "syllabus",
+    "pages",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "pages.body",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "syllabus": [
+     "syllabus_body"
+    ]
+   },
+   "tier": "A"
+  },
+  "D15": {
+   "collections": [
+    "quizzes"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [],
+   "outcome": "runs",
+   "reads": {
+    "quizzes": [
+     "description",
+     "time_limit",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "D16": {
+   "collections": [
+    "quizzes",
+    "assignments"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "points_possible"
+    ],
+    "quizzes": [
+     "points_possible",
+     "quiz_type"
+    ]
+   },
+   "tier": "A"
+  },
+  "D17": {
+   "collections": [
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "discussions.assignment_id",
+    "discussions.message"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "discussions": [
+     "assignment_id",
+     "message"
+    ]
+   },
+   "tier": "A"
+  },
+  "D18": {
+   "collections": [
+    "pages",
+    "syllabus",
+    "announcements",
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "D19": {
+   "collections": [
+    "assignments",
+    "quizzes"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name",
+     "points_possible"
+    ],
+    "quizzes": [
+     "description",
+     "points_possible",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "D20": {
+   "collections": [
+    "quizzes",
+    "discussions",
+    "pages",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "discussions.message",
+    "pages.body",
+    "pages.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "quiz_type",
+     "title"
+    ]
+   },
+   "tier": "A"
+  },
+  "D21": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D22": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D23": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D24": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D25": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D26": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "B"
+  },
+  "D27": {
+   "collections": [
+    "embeds",
+    "files"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "files.filename"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "embeds": [
+     "(derived from bodies)"
+    ],
+    "files": [
+     "filename"
+    ]
+   },
+   "tier": "A"
+  },
+  "D28": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements",
+    "files"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "files.filename",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "files": [
+     "bytes",
+     "filename"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D29": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements",
+    "files"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "files.display_name",
+    "files.filename",
+    "pages.body",
+    "pages.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "files": [
+     "display_name",
+     "filename"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "D30": {
+   "collections": [
+    "files"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "files.filename"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "files": [
+     "bytes",
+     "filename"
+    ]
+   },
+   "tier": "A"
+  },
+  "D39": {
+   "collections": [
+    "embeds"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [],
+   "outcome": "runs",
+   "reads": {
+    "embeds": [
+     "(derived from bodies)"
+    ]
+   },
+   "tier": "A"
+  },
+  "D40": {
+   "collections": [
+    "modules",
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "modules.items.id",
+    "modules.items.type",
+    "modules.name",
+    "pages.body",
+    "pages.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "modules": [
+     "items.id",
+     "items.indent",
+     "items.title",
+     "items.type",
+     "name"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ]
+   },
+   "tier": "A"
+  },
+  "D41": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D42": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D43": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "discussions.message",
+    "pages.body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message"
+    ],
+    "assignments": [
+     "description"
+    ],
+    "discussions": [
+     "message"
+    ],
+    "pages": [
+     "body"
+    ],
+    "quizzes": [
+     "description"
+    ]
+   },
+   "tier": "A"
+  },
+  "D44": {
+   "collections": [
+    "files"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "files.filename"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "files": [
+     "filename"
+    ]
+   },
+   "tier": "A"
+  },
+  "D45": {
+   "collections": [
+    "modules",
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "assignments.name",
+    "assignments.submission_types",
+    "discussions.message",
+    "modules.items.external_url",
+    "modules.items.id",
+    "modules.items.type",
+    "modules.name",
+    "pages.body",
+    "pages.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "assignments": [
+     "description",
+     "name",
+     "submission_types"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "modules": [
+     "items.external_url",
+     "items.id",
+     "items.title",
+     "items.type",
+     "name"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ]
+   },
+   "tier": "C"
+  }
+ },
+ "extractors": {
+  "E01": {
+   "collections": [
+    "syllabus",
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "E02": {
+   "collections": [
+    "syllabus",
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "E03": {
+   "collections": [
+    "syllabus",
+    "pages",
+    "announcements",
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "E04": {
+   "collections": [
+    "syllabus",
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions",
+    "announcements"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "announcements.message",
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "announcements": [
+     "message",
+     "title"
+    ],
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "E05": {
+   "collections": [
+    "assignments",
+    "quizzes",
+    "discussions",
+    "pages"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ]
+   },
+   "tier": "C"
+  },
+  "E06": {
+   "collections": [
+    "pages",
+    "assignments",
+    "quizzes",
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ]
+   },
+   "tier": "C"
+  },
+  "E07": {
+   "collections": [
+    "pages",
+    "syllabus",
+    "assignments"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "C"
+  },
+  "E08": {
+   "collections": [
+    "assignments",
+    "quizzes",
+    "discussions",
+    "pages",
+    "syllabus"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "E09": {
+   "collections": [
+    "syllabus",
+    "pages",
+    "assignments"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  },
+  "E10": {
+   "collections": [
+    "pages",
+    "syllabus",
+    "assignments",
+    "quizzes",
+    "discussions"
+   ],
+   "collections_absent_in_sample": [],
+   "gaps": [],
+   "mapped_fields": [
+    "assignments.description",
+    "assignments.name",
+    "discussions.message",
+    "pages.body",
+    "pages.title",
+    "syllabus.syllabus_body"
+   ],
+   "outcome": "runs",
+   "reads": {
+    "assignments": [
+     "description",
+     "name"
+    ],
+    "discussions": [
+     "message",
+     "title"
+    ],
+    "pages": [
+     "body",
+     "title"
+    ],
+    "quizzes": [
+     "description",
+     "title"
+    ],
+    "syllabus": [
+     "syllabus_body",
+     "title"
+    ]
+   },
+   "tier": "B"
+  }
+ },
+ "parity": {
+  "tokens_as_exported": {
+   "detectors": {
+    "D01": {
+     "same": true
+    },
+    "D02": {
+     "same": true
+    },
+    "D03": {
+     "same": true
+    },
+    "D04": {
+     "same": true
+    },
+    "D05": {
+     "bundle": {
+      "examined": 2,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 2,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 2,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "no_welcome_announcement",
+       "announcement",
+       "Reminder: quiz Friday",
+       ""
+      ],
+      [
+       "no_welcome_announcement",
+       "announcement",
+       "Spring 2024 syllabus posted",
+       ""
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D06": {
+     "bundle": {
+      "examined": 15,
+      "findings": 3,
+      "state": "examined",
+      "subjects": 13,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 15,
+      "findings": 3,
+      "state": "examined",
+      "subjects": 13,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 Attendance"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 Chat"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 attendance"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 chat"
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D07": {
+     "same": true
+    },
+    "D08": {
+     "same": true
+    },
+    "D09": {
+     "same": true
+    },
+    "D10": {
+     "same": true
+    },
+    "D11": {
+     "same": true
+    },
+    "D12": {
+     "same": true
+    },
+    "D13": {
+     "same": true
+    },
+    "D14": {
+     "same": true
+    },
+    "D15": {
+     "same": true
+    },
+    "D16": {
+     "same": true
+    },
+    "D17": {
+     "same": true
+    },
+    "D18": {
+     "same": true
+    },
+    "D19": {
+     "same": true
+    },
+    "D20": {
+     "same": true
+    },
+    "D21": {
+     "same": true
+    },
+    "D22": {
+     "same": true
+    },
+    "D23": {
+     "same": true
+    },
+    "D24": {
+     "same": true
+    },
+    "D25": {
+     "same": true
+    },
+    "D26": {
+     "same": true
+    },
+    "D27": {
+     "same": true
+    },
+    "D28": {
+     "same": true
+    },
+    "D29": {
+     "same": true
+    },
+    "D30": {
+     "same": true
+    },
+    "D39": {
+     "same": true
+    },
+    "D40": {
+     "same": true
+    },
+    "D41": {
+     "same": true
+    },
+    "D42": {
+     "same": true
+    },
+    "D43": {
+     "same": true
+    },
+    "D44": {
+     "same": true
+    },
+    "D45": {
+     "same": true
+    }
+   },
+   "extractors": {
+    "E01": {
+     "prompts_bundle": 15,
+     "prompts_export": 15,
+     "same": true,
+     "same_order": false
+    },
+    "E02": {
+     "prompts_bundle": 15,
+     "prompts_export": 15,
+     "same": true,
+     "same_order": false
+    },
+    "E03": {
+     "prompts_bundle": 12,
+     "prompts_export": 12,
+     "same": true,
+     "same_order": false
+    },
+    "E04": {
+     "prompts_bundle": 15,
+     "prompts_export": 15,
+     "same": true,
+     "same_order": false
+    },
+    "E05": {
+     "prompts_bundle": 12,
+     "prompts_export": 12,
+     "same": true,
+     "same_order": false
+    },
+    "E06": {
+     "prompts_bundle": 12,
+     "prompts_export": 12,
+     "same": true,
+     "same_order": false
+    },
+    "E07": {
+     "prompts_bundle": 10,
+     "prompts_export": 10,
+     "same": true,
+     "same_order": false
+    },
+    "E08": {
+     "prompts_bundle": 13,
+     "prompts_export": 13,
+     "same": true,
+     "same_order": false
+    },
+    "E09": {
+     "prompts_bundle": 10,
+     "prompts_export": 10,
+     "same": true,
+     "same_order": false
+    },
+    "E10": {
+     "prompts_bundle": 13,
+     "prompts_export": 13,
+     "same": true,
+     "same_order": false
+    }
+   }
+  },
+  "tokens_rewritten": {
+   "detectors": {
+    "D01": {
+     "same": true
+    },
+    "D02": {
+     "same": true
+    },
+    "D03": {
+     "same": true
+    },
+    "D04": {
+     "same": true
+    },
+    "D05": {
+     "bundle": {
+      "examined": 2,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 2,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 2,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "no_welcome_announcement",
+       "announcement",
+       "Reminder: quiz Friday",
+       ""
+      ],
+      [
+       "no_welcome_announcement",
+       "announcement",
+       "Spring 2024 syllabus posted",
+       ""
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D06": {
+     "bundle": {
+      "examined": 15,
+      "findings": 3,
+      "state": "examined",
+      "subjects": 13,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 15,
+      "findings": 3,
+      "state": "examined",
+      "subjects": 13,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 Attendance"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 Chat"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 attendance"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 chat"
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D07": {
+     "same": true
+    },
+    "D08": {
+     "same": true
+    },
+    "D09": {
+     "same": true
+    },
+    "D10": {
+     "same": true
+    },
+    "D11": {
+     "same": true
+    },
+    "D12": {
+     "same": true
+    },
+    "D13": {
+     "same": true
+    },
+    "D14": {
+     "same": true
+    },
+    "D15": {
+     "same": true
+    },
+    "D16": {
+     "same": true
+    },
+    "D17": {
+     "same": true
+    },
+    "D18": {
+     "same": true
+    },
+    "D19": {
+     "same": true
+    },
+    "D20": {
+     "same": true
+    },
+    "D21": {
+     "same": true
+    },
+    "D22": {
+     "same": true
+    },
+    "D23": {
+     "same": true
+    },
+    "D24": {
+     "same": true
+    },
+    "D25": {
+     "same": true
+    },
+    "D26": {
+     "same": true
+    },
+    "D27": {
+     "same": true
+    },
+    "D28": {
+     "same": true
+    },
+    "D29": {
+     "same": true
+    },
+    "D30": {
+     "same": true
+    },
+    "D39": {
+     "same": true
+    },
+    "D40": {
+     "same": true
+    },
+    "D41": {
+     "same": true
+    },
+    "D42": {
+     "same": true
+    },
+    "D43": {
+     "same": true
+    },
+    "D44": {
+     "same": true
+    },
+    "D45": {
+     "same": true
+    }
+   },
+   "extractors": {
+    "E01": {
+     "prompts_bundle": 15,
+     "prompts_export": 15,
+     "same": true,
+     "same_order": false
+    },
+    "E02": {
+     "prompts_bundle": 15,
+     "prompts_export": 15,
+     "same": true,
+     "same_order": false
+    },
+    "E03": {
+     "prompts_bundle": 12,
+     "prompts_export": 12,
+     "same": true,
+     "same_order": false
+    },
+    "E04": {
+     "prompts_bundle": 15,
+     "prompts_export": 15,
+     "same": true,
+     "same_order": false
+    },
+    "E05": {
+     "prompts_bundle": 12,
+     "prompts_export": 12,
+     "same": true,
+     "same_order": false
+    },
+    "E06": {
+     "prompts_bundle": 12,
+     "prompts_export": 12,
+     "same": true,
+     "same_order": false
+    },
+    "E07": {
+     "prompts_bundle": 10,
+     "prompts_export": 10,
+     "same": true,
+     "same_order": false
+    },
+    "E08": {
+     "prompts_bundle": 13,
+     "prompts_export": 13,
+     "same": true,
+     "same_order": false
+    },
+    "E09": {
+     "prompts_bundle": 10,
+     "prompts_export": 10,
+     "same": true,
+     "same_order": false
+    },
+    "E10": {
+     "prompts_bundle": 13,
+     "prompts_export": 13,
+     "same": true,
+     "same_order": false
+    }
+   }
+  },
+  "tokens_rewritten_with_embedded_assignments": {
+   "detectors": {
+    "D01": {
+     "same": true
+    },
+    "D02": {
+     "same": true
+    },
+    "D03": {
+     "same": true
+    },
+    "D04": {
+     "same": true
+    },
+    "D05": {
+     "bundle": {
+      "examined": 2,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 2,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 2,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "no_welcome_announcement",
+       "announcement",
+       "Reminder: quiz Friday",
+       ""
+      ],
+      [
+       "no_welcome_announcement",
+       "announcement",
+       "Spring 2024 syllabus posted",
+       ""
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D06": {
+     "bundle": {
+      "examined": 15,
+      "findings": 3,
+      "state": "examined",
+      "subjects": 13,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 15,
+      "findings": 3,
+      "state": "examined",
+      "subjects": 13,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 Attendance"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 Chat"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 attendance"
+      ],
+      [
+       "navigation_entry_not_evidenced",
+       "course",
+       "Introduction to Synthetic Studies",
+       "navigation \u2014 chat"
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D07": {
+     "same": true
+    },
+    "D08": {
+     "bundle": {
+      "examined": 5,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 5,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 7,
+      "findings": 2,
+      "state": "examined",
+      "subjects": 6,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "graded_assignment_without_a_rubric",
+       "assignment",
+       "Module 2 Quiz",
+       ""
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D09": {
+     "bundle": {
+      "examined": 6,
+      "findings": 2,
+      "state": "examined",
+      "subjects": 6,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 8,
+      "findings": 4,
+      "state": "examined",
+      "subjects": 8,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "activity_without_a_description",
+       "assignment",
+       "Module 2 Quiz",
+       ""
+      ],
+      [
+       "activity_without_a_description",
+       "assignment",
+       "Week 3 Debate",
+       ""
+      ]
+     ],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D10": {
+     "bundle": {
+      "examined": 6,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 5,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 8,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 6,
+      "undetermined": 0
+     },
+     "finding_delta": [],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D11": {
+     "same": true
+    },
+    "D12": {
+     "bundle": {
+      "examined": 20,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 22,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 0
+     },
+     "finding_delta": [],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D13": {
+     "same": true
+    },
+    "D14": {
+     "same": true
+    },
+    "D15": {
+     "same": true
+    },
+    "D16": {
+     "bundle": {
+      "examined": 4,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 4,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 6,
+      "findings": 0,
+      "state": "examined",
+      "subjects": 6,
+      "undetermined": 0
+     },
+     "finding_delta": [
+      [
+       "no_low_stakes_assessment_found",
+       "course",
+       "Introduction to Synthetic Studies",
+       ""
+      ]
+     ],
+     "only_bundle": [
+      "no_low_stakes_assessment_found"
+     ],
+     "only_export": [],
+     "same": false
+    },
+    "D17": {
+     "same": true
+    },
+    "D18": {
+     "same": true
+    },
+    "D19": {
+     "bundle": {
+      "examined": 4,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 4,
+      "undetermined": 0
+     },
+     "export": {
+      "examined": 6,
+      "findings": 1,
+      "state": "examined",
+      "subjects": 6,
+      "undetermined": 0
+     },
+     "finding_delta": [],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    },
+    "D20": {
+     "same": true
+    },
+    "D21": {
+     "same": true
+    },
+    "D22": {
+     "same": true
+    },
+    "D23": {
+     "same": true
+    },
+    "D24": {
+     "same": true
+    },
+    "D25": {
+     "same": true
+    },
+    "D26": {
+     "same": true
+    },
+    "D27": {
+     "same": true
+    },
+    "D28": {
+     "same": true
+    },
+    "D29": {
+     "same": true
+    },
+    "D30": {
+     "same": true
+    },
+    "D39": {
+     "same": true
+    },
+    "D40": {
+     "same": true
+    },
+    "D41": {
+     "same": true
+    },
+    "D42": {
+     "same": true
+    },
+    "D43": {
+     "same": true
+    },
+    "D44": {
+     "same": true
+    },
+    "D45": {
+     "bundle": {
+      "examined": 20,
+      "findings": 0,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 1
+     },
+     "export": {
+      "examined": 22,
+      "findings": 0,
+      "state": "examined",
+      "subjects": 1,
+      "undetermined": 1
+     },
+     "finding_delta": [],
+     "only_bundle": [],
+     "only_export": [],
+     "same": false
+    }
+   }
+  }
+ },
+ "sample": {
+  "collections": {
+   "announcements": {
+    "carrier": "<id>.xml topicMeta, type announcement",
+    "courses_absent": 4,
+    "courses_empty": 0,
+    "courses_present": 20,
+    "items": 252
+   },
+   "assignment_groups": {
+    "carrier": "course_settings/assignment_groups.xml",
+    "courses_absent": 0,
+    "courses_empty": 0,
+    "courses_present": 24,
+    "items": 103
+   },
+   "assignments": {
+    "carrier": "<id>/assignment_settings.xml (+ quiz and topic <assignment>)",
+    "courses_absent": 2,
+    "courses_empty": 0,
+    "courses_present": 22,
+    "items": 642
+   },
+   "course": {
+    "carrier": "course_settings/course_settings.xml + context.xml",
+    "courses_absent": 0,
+    "courses_empty": 0,
+    "courses_present": 24,
+    "items": 24
+   },
+   "discussions": {
+    "carrier": "<id>.xml topicMeta, type topic",
+    "courses_absent": 11,
+    "courses_empty": 0,
+    "courses_present": 13,
+    "items": 86
+   },
+   "files": {
+    "carrier": "web_resources/* (+ files_meta.xml)",
+    "courses_absent": 2,
+    "courses_empty": 0,
+    "courses_present": 22,
+    "items": 3318
+   },
+   "front_page": {
+    "carrier": "<meta name=front_page> on a wiki page",
+    "courses_absent": 2,
+    "courses_empty": 13,
+    "courses_present": 9,
+    "items": 9
+   },
+   "modules": {
+    "carrier": "course_settings/module_meta.xml",
+    "courses_absent": 3,
+    "courses_empty": 0,
+    "courses_present": 21,
+    "items": 339
+   },
+   "outcomes": {
+    "carrier": "course_settings/learning_outcomes.xml",
+    "courses_absent": 24,
+    "courses_empty": 0,
+    "courses_present": 0,
+    "items": 0
+   },
+   "pages": {
+    "carrier": "wiki_content/*.html",
+    "courses_absent": 2,
+    "courses_empty": 0,
+    "courses_present": 22,
+    "items": 1055
+   },
+   "quizzes": {
+    "carrier": "<id>/assessment_meta.xml",
+    "courses_absent": 10,
+    "courses_empty": 0,
+    "courses_present": 14,
+    "items": 127
+   },
+   "rubrics": {
+    "carrier": "course_settings/rubrics.xml",
+    "courses_absent": 9,
+    "courses_empty": 0,
+    "courses_present": 15,
+    "items": 106
+   },
+   "syllabus": {
+    "carrier": "course_settings/syllabus.html",
+    "courses_absent": 3,
+    "courses_empty": 0,
+    "courses_present": 21,
+    "items": 21
+   },
+   "tabs": {
+    "carrier": "course_settings.xml <tab_configuration>",
+    "courses_absent": 0,
+    "courses_empty": 0,
+    "courses_present": 24,
+    "items": 829
+   }
+  },
+  "courses": 24,
+  "courses_with_course_id": 24,
+  "extras": {
+   "bodies": {
+    "courses": 22,
+    "total": 1743
+   },
+   "bodies_with_course_link": {
+    "courses": 10,
+    "total": 21
+   },
+   "bodies_with_token:course": {
+    "courses": 15,
+    "total": 107
+   },
+   "bodies_with_token:file": {
+    "courses": 22,
+    "total": 612
+   },
+   "bodies_with_token:object": {
+    "courses": 15,
+    "total": 210
+   },
+   "bodies_with_token:wiki": {
+    "courses": 12,
+    "total": 114
+   },
+   "embedded_assignments": {
+    "courses": 17,
+    "total": 191
+   },
+   "lti_resource_links": {
+    "courses": 13,
+    "total": 253
+   },
+   "settings_file:assignment_groups.xml": {
+    "courses": 24,
+    "total": 24
+   },
+   "settings_file:context.xml": {
+    "courses": 24,
+    "total": 24
+   },
+   "settings_file:course_settings.xml": {
+    "courses": 24,
+    "total": 24
+   },
+   "settings_file:events.xml": {
+    "courses": 8,
+    "total": 8
+   },
+   "settings_file:files_meta.xml": {
+    "courses": 24,
+    "total": 24
+   },
+   "settings_file:grading_standards.xml": {
+    "courses": 5,
+    "total": 5
+   },
+   "settings_file:late_policy.xml": {
+    "courses": 24,
+    "total": 24
+   },
+   "settings_file:media_tracks.xml": {
+    "courses": 24,
+    "total": 24
+   },
+   "settings_file:module_meta.xml": {
+    "courses": 21,
+    "total": 21
+   },
+   "settings_file:rubrics.xml": {
+    "courses": 15,
+    "total": 15
+   }
+  },
+  "fields": {
+   "assignment_groups": {
+    "group_weight": {
+     "courses_with_value": 24,
+     "export_carrier": "assignment_groups.xml <group_weight>",
+     "items": 103,
+     "items_with_value": 103,
+     "relation": "direct"
+    },
+    "id": {
+     "courses_with_value": 24,
+     "export_carrier": "CC identifier, not a Canvas id",
+     "items": 103,
+     "items_with_value": 103,
+     "relation": "mapped"
+    },
+    "name": {
+     "courses_with_value": 24,
+     "export_carrier": "assignment_groups.xml <title>",
+     "items": 103,
+     "items_with_value": 103,
+     "relation": "mapped"
+    },
+    "position": {
+     "courses_with_value": 24,
+     "export_carrier": "assignment_groups.xml <position>",
+     "items": 103,
+     "items_with_value": 103,
+     "relation": "direct"
+    }
+   },
+   "assignments": {
+    "assignment_group_id": {
+     "courses_with_value": 22,
+     "export_carrier": "<assignment_group_identifierref>: CC identifier",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "mapped"
+    },
+    "description": {
+     "courses_with_value": 20,
+     "export_carrier": "the sibling <slug>.html document's <body>",
+     "items": 642,
+     "items_with_value": 302,
+     "relation": "mapped"
+    },
+    "due_at": {
+     "courses_with_value": 21,
+     "export_carrier": "<due_at>",
+     "items": 642,
+     "items_with_value": 494,
+     "relation": "direct"
+    },
+    "grading_type": {
+     "courses_with_value": 22,
+     "export_carrier": "<grading_type>",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "direct"
+    },
+    "id": {
+     "courses_with_value": 22,
+     "export_carrier": "<assignment identifier>: CC identifier",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "mapped"
+    },
+    "lock_at": {
+     "courses_with_value": 13,
+     "export_carrier": "<lock_at>",
+     "items": 642,
+     "items_with_value": 148,
+     "relation": "direct"
+    },
+    "name": {
+     "courses_with_value": 22,
+     "export_carrier": "assignment_settings.xml <title>",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "mapped"
+    },
+    "omit_from_final_grade": {
+     "courses_with_value": 22,
+     "export_carrier": "<omit_from_final_grade>",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "direct"
+    },
+    "points_possible": {
+     "courses_with_value": 22,
+     "export_carrier": "<points_possible>",
+     "items": 642,
+     "items_with_value": 636,
+     "relation": "direct"
+    },
+    "published": {
+     "courses_with_value": 22,
+     "export_carrier": "<workflow_state> published/unpublished",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "mapped"
+    },
+    "rubric": {
+     "courses_with_value": 13,
+     "export_carrier": "<rubric_identifierref> present",
+     "items": 642,
+     "items_with_value": 93,
+     "relation": "mapped"
+    },
+    "rubric_settings.title": {
+     "courses_with_value": 13,
+     "export_carrier": "rubrics.xml title via <rubric_identifierref>",
+     "items": 642,
+     "items_with_value": 75,
+     "relation": "mapped"
+    },
+    "submission_types": {
+     "courses_with_value": 22,
+     "export_carrier": "<submission_types>, comma-separated",
+     "items": 642,
+     "items_with_value": 642,
+     "relation": "mapped"
+    },
+    "unlock_at": {
+     "courses_with_value": 13,
+     "export_carrier": "<unlock_at>",
+     "items": 642,
+     "items_with_value": 140,
+     "relation": "direct"
+    },
+    "updated_at": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 642,
+     "items_with_value": 0,
+     "relation": "absent"
+    }
+   },
+   "course": {
+    "course_code": {
+     "courses_with_value": 24,
+     "export_carrier": "course_settings.xml <course_code>",
+     "items": 24,
+     "items_with_value": 24,
+     "relation": "direct"
+    },
+    "default_view": {
+     "courses_with_value": 24,
+     "export_carrier": "course_settings.xml <default_view>",
+     "items": 24,
+     "items_with_value": 24,
+     "relation": "direct"
+    },
+    "end_at": {
+     "courses_with_value": 6,
+     "export_carrier": "course_settings.xml <conclude_at>",
+     "items": 24,
+     "items_with_value": 6,
+     "relation": "mapped"
+    },
+    "id": {
+     "courses_with_value": 24,
+     "export_carrier": "course_settings/context.xml <course_id> (the Canvas course id)",
+     "items": 24,
+     "items_with_value": 24,
+     "relation": "direct"
+    },
+    "is_public": {
+     "courses_with_value": 24,
+     "export_carrier": "course_settings.xml <is_public>",
+     "items": 24,
+     "items_with_value": 24,
+     "relation": "direct"
+    },
+    "name": {
+     "courses_with_value": 24,
+     "export_carrier": "course_settings/course_settings.xml <title>",
+     "items": 24,
+     "items_with_value": 24,
+     "relation": "direct"
+    },
+    "start_at": {
+     "courses_with_value": 6,
+     "export_carrier": "course_settings.xml <start_at>",
+     "items": 24,
+     "items_with_value": 6,
+     "relation": "direct"
+    },
+    "time_zone": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 24,
+     "items_with_value": 0,
+     "relation": "absent"
+    },
+    "workflow_state": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 24,
+     "items_with_value": 0,
+     "relation": "absent"
+    }
+   },
+   "discussions": {
+    "assignment.due_at": {
+     "courses_with_value": 10,
+     "export_carrier": "topicMeta <assignment><due_at>",
+     "items": 338,
+     "items_with_value": 69,
+     "relation": "direct"
+    },
+    "assignment_id": {
+     "courses_with_value": 10,
+     "export_carrier": "topicMeta <assignment> present",
+     "items": 338,
+     "items_with_value": 70,
+     "relation": "mapped"
+    },
+    "delayed_post_at": {
+     "courses_with_value": 9,
+     "export_carrier": "topicMeta <delayed_post_at>",
+     "items": 338,
+     "items_with_value": 79,
+     "relation": "direct"
+    },
+    "discussion_subentry_count": {
+     "courses_with_value": 0,
+     "export_carrier": "replies are not exported",
+     "items": 338,
+     "items_with_value": 0,
+     "relation": "absent"
+    },
+    "discussion_type": {
+     "courses_with_value": 20,
+     "export_carrier": "topicMeta <discussion_type>",
+     "items": 338,
+     "items_with_value": 338,
+     "relation": "direct"
+    },
+    "id": {
+     "courses_with_value": 20,
+     "export_carrier": "topic resource identifier: CC identifier",
+     "items": 338,
+     "items_with_value": 338,
+     "relation": "mapped"
+    },
+    "is_announcement": {
+     "courses_with_value": 20,
+     "export_carrier": "topicMeta <type> announcement/topic",
+     "items": 338,
+     "items_with_value": 338,
+     "relation": "mapped"
+    },
+    "message": {
+     "courses_with_value": 20,
+     "export_carrier": "topic <text>, escaped HTML",
+     "items": 338,
+     "items_with_value": 335,
+     "relation": "mapped"
+    },
+    "posted_at": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 338,
+     "items_with_value": 0,
+     "relation": "absent"
+    },
+    "published": {
+     "courses_with_value": 20,
+     "export_carrier": "topicMeta <workflow_state>",
+     "items": 338,
+     "items_with_value": 338,
+     "relation": "mapped"
+    },
+    "require_initial_post": {
+     "courses_with_value": 7,
+     "export_carrier": "topicMeta <require_initial_post>",
+     "items": 338,
+     "items_with_value": 44,
+     "relation": "direct"
+    },
+    "title": {
+     "courses_with_value": 20,
+     "export_carrier": "topic <title>",
+     "items": 338,
+     "items_with_value": 338,
+     "relation": "direct"
+    },
+    "updated_at": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 338,
+     "items_with_value": 0,
+     "relation": "absent"
+    }
+   },
+   "files": {
+    "bytes": {
+     "courses_with_value": 22,
+     "export_carrier": "web_resources/ member",
+     "items": 3318,
+     "items_with_value": 3318,
+     "relation": "direct"
+    },
+    "content-type": {
+     "courses_with_value": 22,
+     "export_carrier": "guessed from the extension",
+     "items": 3318,
+     "items_with_value": 2497,
+     "relation": "mapped"
+    },
+    "display_name": {
+     "courses_with_value": 22,
+     "export_carrier": "files_meta.xml <display_name>, else the file name",
+     "items": 3318,
+     "items_with_value": 3318,
+     "relation": "mapped"
+    },
+    "filename": {
+     "courses_with_value": 22,
+     "export_carrier": "web_resources/ member name",
+     "items": 3318,
+     "items_with_value": 3318,
+     "relation": "mapped"
+    },
+    "folder_path": {
+     "courses_with_value": 22,
+     "export_carrier": "web_resources/ member directory",
+     "items": 3318,
+     "items_with_value": 2179,
+     "relation": "mapped"
+    },
+    "id": {
+     "courses_with_value": 22,
+     "export_carrier": "files_meta.xml <file identifier>: CC identifier",
+     "items": 3318,
+     "items_with_value": 3318,
+     "relation": "mapped"
+    },
+    "published": {
+     "courses_with_value": 22,
+     "export_carrier": "files_meta.xml <hidden>/<locked>",
+     "items": 3318,
+     "items_with_value": 3318,
+     "relation": "mapped"
+    },
+    "size": {
+     "courses_with_value": 22,
+     "export_carrier": "the zip member's size",
+     "items": 3318,
+     "items_with_value": 3318,
+     "relation": "mapped"
+    },
+    "updated_at": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 3318,
+     "items_with_value": 0,
+     "relation": "absent"
+    }
+   },
+   "modules": {
+    "id": {
+     "courses_with_value": 21,
+     "export_carrier": "module_meta.xml <module identifier>: CC identifier",
+     "items": 339,
+     "items_with_value": 339,
+     "relation": "mapped"
+    },
+    "items.completion_requirement": {
+     "courses_with_value": 2,
+     "export_carrier": "<completionRequirements> keyed by item",
+     "items": 1834,
+     "items_with_value": 2,
+     "relation": "mapped"
+    },
+    "items.content_id": {
+     "courses_with_value": 20,
+     "export_carrier": "<identifierref>: CC identifier of the target",
+     "items": 1834,
+     "items_with_value": 992,
+     "relation": "mapped"
+    },
+    "items.external_url": {
+     "courses_with_value": 15,
+     "export_carrier": "<item><url>",
+     "items": 1834,
+     "items_with_value": 233,
+     "relation": "mapped"
+    },
+    "items.id": {
+     "courses_with_value": 20,
+     "export_carrier": "<item identifier>: CC identifier",
+     "items": 1834,
+     "items_with_value": 1834,
+     "relation": "mapped"
+    },
+    "items.indent": {
+     "courses_with_value": 20,
+     "export_carrier": "<item><indent>",
+     "items": 1834,
+     "items_with_value": 1834,
+     "relation": "direct"
+    },
+    "items.page_url": {
+     "courses_with_value": 17,
+     "export_carrier": "<identifierref> -> manifest href wiki_content/<slug>.html",
+     "items": 1834,
+     "items_with_value": 546,
+     "relation": "mapped"
+    },
+    "items.position": {
+     "courses_with_value": 20,
+     "export_carrier": "<item><position>",
+     "items": 1834,
+     "items_with_value": 1834,
+     "relation": "direct"
+    },
+    "items.published": {
+     "courses_with_value": 20,
+     "export_carrier": "<item><workflow_state>",
+     "items": 1834,
+     "items_with_value": 1834,
+     "relation": "mapped"
+    },
+    "items.title": {
+     "courses_with_value": 20,
+     "export_carrier": "<item><title>",
+     "items": 1834,
+     "items_with_value": 1804,
+     "relation": "direct"
+    },
+    "items.type": {
+     "courses_with_value": 20,
+     "export_carrier": "<content_type>: Canvas class name (WikiPage, Attachment, ...)",
+     "items": 1834,
+     "items_with_value": 1834,
+     "relation": "mapped"
+    },
+    "name": {
+     "courses_with_value": 21,
+     "export_carrier": "module_meta.xml <title>",
+     "items": 339,
+     "items_with_value": 339,
+     "relation": "mapped"
+    },
+    "position": {
+     "courses_with_value": 21,
+     "export_carrier": "module_meta.xml <position>",
+     "items": 339,
+     "items_with_value": 339,
+     "relation": "direct"
+    },
+    "prerequisite_module_ids": {
+     "courses_with_value": 3,
+     "export_carrier": "<prerequisites>/<identifierref>: CC identifiers",
+     "items": 339,
+     "items_with_value": 16,
+     "relation": "mapped"
+    },
+    "published": {
+     "courses_with_value": 21,
+     "export_carrier": "module_meta.xml <workflow_state> active/unpublished",
+     "items": 339,
+     "items_with_value": 339,
+     "relation": "mapped"
+    },
+    "unlock_at": {
+     "courses_with_value": 1,
+     "export_carrier": "module_meta.xml <unlock_at>",
+     "items": 339,
+     "items_with_value": 16,
+     "relation": "direct"
+    }
+   },
+   "outcomes": {
+    "outcome.description": {
+     "courses_with_value": 0,
+     "export_carrier": "learning_outcomes.xml <description>",
+     "items": 0,
+     "items_with_value": 0,
+     "relation": "direct"
+    },
+    "outcome.display_name": {
+     "courses_with_value": 0,
+     "export_carrier": "learning_outcomes.xml <display_name>",
+     "items": 0,
+     "items_with_value": 0,
+     "relation": "direct"
+    },
+    "outcome.id": {
+     "courses_with_value": 0,
+     "export_carrier": "learning_outcomes.xml identifier: CC identifier",
+     "items": 0,
+     "items_with_value": 0,
+     "relation": "mapped"
+    },
+    "outcome.title": {
+     "courses_with_value": 0,
+     "export_carrier": "learning_outcomes.xml <title>",
+     "items": 0,
+     "items_with_value": 0,
+     "relation": "direct"
+    },
+    "outcome_group.title": {
+     "courses_with_value": 0,
+     "export_carrier": "the enclosing <learningOutcomeGroup><title>",
+     "items": 0,
+     "items_with_value": 0,
+     "relation": "mapped"
+    }
+   },
+   "pages": {
+    "body": {
+     "courses_with_value": 22,
+     "export_carrier": "the page document's <body>",
+     "items": 1055,
+     "items_with_value": 1016,
+     "relation": "mapped"
+    },
+    "front_page": {
+     "courses_with_value": 22,
+     "export_carrier": "<meta name=front_page>",
+     "items": 1055,
+     "items_with_value": 1055,
+     "relation": "mapped"
+    },
+    "page_id": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export (the normalizer prefers url)",
+     "items": 1055,
+     "items_with_value": 0,
+     "relation": "absent"
+    },
+    "published": {
+     "courses_with_value": 22,
+     "export_carrier": "<meta name=workflow_state> active/unpublished",
+     "items": 1055,
+     "items_with_value": 1055,
+     "relation": "mapped"
+    },
+    "title": {
+     "courses_with_value": 22,
+     "export_carrier": "the page document's <title>",
+     "items": 1055,
+     "items_with_value": 1055,
+     "relation": "mapped"
+    },
+    "updated_at": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 1055,
+     "items_with_value": 0,
+     "relation": "absent"
+    },
+    "url": {
+     "courses_with_value": 22,
+     "export_carrier": "wiki_content/<slug>.html file name",
+     "items": 1055,
+     "items_with_value": 1055,
+     "relation": "mapped"
+    }
+   },
+   "quizzes": {
+    "allowed_attempts": {
+     "courses_with_value": 14,
+     "export_carrier": "<allowed_attempts>",
+     "items": 127,
+     "items_with_value": 127,
+     "relation": "direct"
+    },
+    "description": {
+     "courses_with_value": 9,
+     "export_carrier": "assessment_meta.xml <description>",
+     "items": 127,
+     "items_with_value": 69,
+     "relation": "direct"
+    },
+    "due_at": {
+     "courses_with_value": 13,
+     "export_carrier": "<due_at>",
+     "items": 127,
+     "items_with_value": 92,
+     "relation": "direct"
+    },
+    "id": {
+     "courses_with_value": 14,
+     "export_carrier": "<quiz identifier>: CC identifier",
+     "items": 127,
+     "items_with_value": 127,
+     "relation": "mapped"
+    },
+    "points_possible": {
+     "courses_with_value": 14,
+     "export_carrier": "<points_possible>",
+     "items": 127,
+     "items_with_value": 123,
+     "relation": "direct"
+    },
+    "published": {
+     "courses_with_value": 14,
+     "export_carrier": "<workflow_state>",
+     "items": 127,
+     "items_with_value": 127,
+     "relation": "mapped"
+    },
+    "question_count": {
+     "courses_with_value": 14,
+     "export_carrier": "QTI <item> count (a bank draw is not expanded)",
+     "items": 127,
+     "items_with_value": 127,
+     "relation": "mapped"
+    },
+    "quiz_type": {
+     "courses_with_value": 14,
+     "export_carrier": "<quiz_type>",
+     "items": 127,
+     "items_with_value": 127,
+     "relation": "direct"
+    },
+    "time_limit": {
+     "courses_with_value": 7,
+     "export_carrier": "<time_limit>, written only when set",
+     "items": 127,
+     "items_with_value": 25,
+     "relation": "direct"
+    },
+    "title": {
+     "courses_with_value": 14,
+     "export_carrier": "assessment_meta.xml <title>",
+     "items": 127,
+     "items_with_value": 127,
+     "relation": "direct"
+    },
+    "updated_at": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 127,
+     "items_with_value": 0,
+     "relation": "absent"
+    }
+   },
+   "rubrics": {
+    "data": {
+     "courses_with_value": 15,
+     "export_carrier": "rubrics.xml <criteria>/<criterion> (counted)",
+     "items": 106,
+     "items_with_value": 106,
+     "relation": "mapped"
+    },
+    "free_form_criterion_comments": {
+     "courses_with_value": 15,
+     "export_carrier": "rubrics.xml <free_form_criterion_comments>",
+     "items": 106,
+     "items_with_value": 103,
+     "relation": "direct"
+    },
+    "id": {
+     "courses_with_value": 15,
+     "export_carrier": "CC identifier, not a Canvas id",
+     "items": 106,
+     "items_with_value": 106,
+     "relation": "mapped"
+    },
+    "points_possible": {
+     "courses_with_value": 15,
+     "export_carrier": "rubrics.xml <points_possible>",
+     "items": 106,
+     "items_with_value": 106,
+     "relation": "direct"
+    },
+    "title": {
+     "courses_with_value": 15,
+     "export_carrier": "rubrics.xml <title>",
+     "items": 106,
+     "items_with_value": 106,
+     "relation": "direct"
+    }
+   },
+   "syllabus": {
+    "syllabus_body": {
+     "courses_with_value": 21,
+     "export_carrier": "course_settings/syllabus.html, a whole HTML document: <body>",
+     "items": 21,
+     "items_with_value": 21,
+     "relation": "mapped"
+    }
+   },
+   "tabs": {
+    "hidden": {
+     "courses_with_value": 24,
+     "export_carrier": "<tab_configuration> 'hidden'",
+     "items": 829,
+     "items_with_value": 829,
+     "relation": "direct"
+    },
+    "id": {
+     "courses_with_value": 24,
+     "export_carrier": "course_settings.xml <tab_configuration> JSON: numeric Canvas tab constant",
+     "items": 829,
+     "items_with_value": 829,
+     "relation": "mapped"
+    },
+    "label": {
+     "courses_with_value": 24,
+     "export_carrier": "derived from the tab constant; no label for an external tool",
+     "items": 829,
+     "items_with_value": 339,
+     "relation": "mapped"
+    },
+    "position": {
+     "courses_with_value": 24,
+     "export_carrier": "the order of <tab_configuration>",
+     "items": 829,
+     "items_with_value": 829,
+     "relation": "mapped"
+    },
+    "type": {
+     "courses_with_value": 24,
+     "export_carrier": "'external' when the id is context_external_tool_*",
+     "items": 829,
+     "items_with_value": 829,
+     "relation": "mapped"
+    },
+    "visibility": {
+     "courses_with_value": 0,
+     "export_carrier": "not in the export",
+     "items": 829,
+     "items_with_value": 0,
+     "relation": "absent"
+    }
+   }
+  },
+  "members": 7166,
+  "module_item_types": {
+   "Assignment": 210,
+   "Discussion": 53,
+   "ExternalTool": 26,
+   "ExternalUrl": 207,
+   "File": 398,
+   "Page": 546,
+   "Quiz": 98,
+   "SubHeader": 296
+  },
+  "tabs_external": 484,
+  "tabs_without_label": 490,
+  "uncompressed_bytes": 9326600953
+ },
+ "self_test": {
+  "analysis": [
+   "reads: D10 reads assignments.due_at; D06 reads tabs.hidden and no due_at",
+   "parity: bundle vs itself identical; bundle vs no-due-dates differs on D10",
+   "prompts: identical for a document against itself; differ when pages blanked"
+  ],
+  "survey": [
+   "full synthetic export: 14 of 14 collections present",
+   "drop course: read absent, the rest present",
+   "drop syllabus: read absent, the rest present",
+   "drop front_page: read empty, the rest present",
+   "drop tabs: read absent, the rest present",
+   "drop modules: read absent, the rest present",
+   "drop pages: read absent, the rest present",
+   "drop assignments: read absent, the rest present",
+   "drop quizzes: read absent, the rest present",
+   "drop discussions: read absent, the rest present",
+   "drop announcements: read absent, the rest present",
+   "drop files: read absent, the rest present",
+   "drop assignment_groups: read absent, the rest present",
+   "drop rubrics: read absent, the rest present",
+   "drop outcomes: read absent, the rest present",
+   "empty archive: every collection not present",
+   "field coverage: absent field reads 0, carried field reads > 0"
+  ]
+ }
+}
