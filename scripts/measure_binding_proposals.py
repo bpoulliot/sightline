@@ -2,7 +2,7 @@
 
     .venv/bin/python scripts/measure_binding_proposals.py selftest
     .venv/bin/python scripts/measure_binding_proposals.py run \
-        --pack rubrics/packs/uccs-oscqr-rsi.yaml --model qwen3-coder:30b --out rsi.json
+        --pack rubrics/packs/uccs-oscqr-rsi.yaml --model qwen4:35b-a3b-q4_K_M --out rsi.json
     .venv/bin/python scripts/measure_binding_proposals.py compare rsi.json [oscqr.json ...]
 
 ``run`` takes a shipped pack, strips every binding (tiers, text and codes are kept), and runs

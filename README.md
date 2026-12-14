@@ -413,7 +413,7 @@ python -m sightline.rubric packs
 python -m sightline.rubric coverage --pack rubrics/packs/uccs-oscqr-3-1-3.yaml
 python -m sightline.rubric import --workbook "rubrics/source/UCCS OSCQR 3.1.3.xlsx" > pack.yaml
 python -m sightline.rubric tags
-python -m sightline.rubric propose --pack pack.yaml --model qwen3-coder:30b > proposals.yaml
+python -m sightline.rubric propose --pack pack.yaml --model qwen4:35b-a3b-q4_K_M > proposals.yaml
 python -m sightline.rubric accept --proposals proposals.yaml --pack pack.yaml --accept 3 > map.yaml
 ```
 
@@ -636,8 +636,8 @@ rendered.
 
 ```sh
 python -m sightline.extract --bundle examples/sample-course --dry-run
-python -m sightline.extract --bundle examples/sample-course --model gemma4:e4b
-python -m sightline.extract --bundle examples/sample-course --model gemma4:e4b --runs 3
+python -m sightline.extract --bundle examples/sample-course --model qwen4:35b-a3b-q4_K_M
+python -m sightline.extract --bundle examples/sample-course --model qwen4:35b-a3b-q4_K_M --runs 3
 ```
 
 `--dry-run` calls nothing and needs no model host. It prints the passages each extractor would send
@@ -760,7 +760,7 @@ Up to sixteen courses in one run, reviewed one after another against a single lo
 resumable, and **nothing is exported**.
 
 ```sh
-python -m sightline.batch run --bundle examples/sample-course --model gemma4:e4b
+python -m sightline.batch run --bundle examples/sample-course --model qwen4:35b-a3b-q4_K_M
 python -m sightline.batch run --course 4410 --course 4411 --pack uccs-oscqr-rsi
 python -m sightline.batch status                 # recent runs
 python -m sightline.batch status <run id>        # one run, per course and per stage
@@ -1273,7 +1273,7 @@ repository is a bug, and `tests/test_config.py` fails the build over one.
 | `SIGHTLINE_BATCH_CAP` | Courses per run. Default `16` (SPEC §09). Lower it if you want results sooner; raising it buys a longer wait rather than more throughput, because courses are reviewed one after another. |
 | `OLLAMA_BASE_URL` | Ollama endpoint. No default. Fallback for the endpoint on the Settings screen, which wins over it. |
 | `OLLAMA_CONCURRENCY` | Concurrent model calls. Default `1`, ceiling `8`. |
-| `OLLAMA_NUM_CTX` | Context window pinned on every model call. Default `8192`. Not a quality knob — see **The model layer**. |
+| `OLLAMA_NUM_CTX` | Context window pinned on every model call. Default `8192`. Not a quality knob — see **The model layer**. On a model host other clients share, set it to the window the host loads the model with (`32768` on the target host): a call with a different window unloads and reloads the model for every client. |
 | `SIGHTLINE_ESCALATION_BASE_URL` | Optional OpenAI-compatible endpoint. Sightline runs fully without it. |
 | `SIGHTLINE_ESCALATION_API_KEY` | Key for the above. |
 | `SIGHTLINE_TOKENS_CSS` | Override the location of `docs/tokens.css`. |

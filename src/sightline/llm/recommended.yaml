@@ -132,14 +132,18 @@ models:
       A larger multimodal option for hosts with memory to spare. Expected to report vision
       alongside tools, which is admitted, not excluded.
 
-  - name: qwen3:30b
+  - name: qwen4:35b-a3b-q4_K_M
     role: review
-    download_bytes: 18556698820
-    expected_capabilities: [completion, tools, thinking]
+    download_bytes: 36981025185
+    expected_capabilities: [completion, vision, tools, thinking]
     evidence: expected
     why: >-
-      The largest candidate on this list. A mixture-of-experts build, so it runs faster than its
-      download size suggests; it is still the one most likely to need the context window lowered.
+      The largest candidate on this list, and the one shared model on the target host since
+      2026-12-10. A mixture-of-experts build (about 3B active), so it runs faster than its download
+      suggests. It declares a 1,048,576-token window, so the pinned context matters most here: on a
+      host that shares it, set OLLAMA_NUM_CTX to the window the host loads it with (32768 on the
+      target host), or every call reloads it for every other client. Its size was read on
+      2026-12-14, not on the date above.
 
   - name: nomic-embed-text:latest
     role: embedding

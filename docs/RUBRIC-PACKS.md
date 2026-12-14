@@ -203,7 +203,7 @@ local model can **propose** tag bindings from the capability catalogue and each 
 and you decide. Once per rubric pack, never per course, and no course is involved.
 
 ```
-python -m sightline.rubric propose --pack my-rubric.yaml --model qwen3-coder:30b > proposals.yaml
+python -m sightline.rubric propose --pack my-rubric.yaml --model qwen4:35b-a3b-q4_K_M > proposals.yaml
 python -m sightline.rubric review --proposals proposals.yaml
 python -m sightline.rubric accept --proposals proposals.yaml --pack my-rubric.yaml --accept 3 \
     --accept 7 > my-rubric-map.yaml

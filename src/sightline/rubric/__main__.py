@@ -4,7 +4,8 @@
     python -m sightline.rubric coverage --pack rubrics/packs/uccs-oscqr-3-1-3.yaml
     python -m sightline.rubric import --workbook "rubrics/source/UCCS OSCQR 3.1.3.xlsx"
     python -m sightline.rubric tags
-    python -m sightline.rubric propose --pack my-pack.yaml --model qwen3-coder:30b > proposals.yaml
+    python -m sightline.rubric propose --pack my-pack.yaml \
+        --model qwen4:35b-a3b-q4_K_M > proposals.yaml
     python -m sightline.rubric review --proposals proposals.yaml
     python -m sightline.rubric accept --proposals proposals.yaml --pack my-pack.yaml --accept 3
 
@@ -124,7 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
         "propose", help="Ask a model for tag bindings. Prints a proposal file; accepts nothing."
     )
     ask.add_argument("--pack", type=Path, required=True, help="A rubric pack YAML file.")
-    ask.add_argument("--model", required=True, help="The model to ask, e.g. qwen3-coder:30b.")
+    ask.add_argument("--model", required=True, help="The model to ask, e.g. qwen4:35b-a3b-q4_K_M.")
     ask.add_argument(
         "--endpoint", help="Model host root. Defaults to OLLAMA_BASE_URL from the environment."
     )

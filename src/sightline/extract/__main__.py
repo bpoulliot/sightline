@@ -1,8 +1,9 @@
 """``python -m sightline.extract`` — run the extractors over a course, or show what they would send.
 
     python -m sightline.extract --bundle examples/sample-course --dry-run
-    python -m sightline.extract --bundle examples/sample-course --model gemma4:e4b
-    python -m sightline.extract --bundle examples/sample-course --model gemma4:e4b --runs 3
+    python -m sightline.extract --bundle examples/sample-course --model qwen4:35b-a3b-q4_K_M
+    python -m sightline.extract --bundle examples/sample-course \
+        --model qwen4:35b-a3b-q4_K_M --runs 3
 
 ``--dry-run`` needs no model host and makes no network call. It prints, per extractor, the passages
 that *would* be sent and the prompt for the first of them — which is the only way to read what a
@@ -73,7 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="ID",
         help="Run only this extractor. Repeatable.",
     )
-    parser.add_argument("--model", help="The model to run, e.g. gemma4:e4b.")
+    parser.add_argument("--model", help="The model to run, e.g. qwen4:35b-a3b-q4_K_M.")
     parser.add_argument(
         "--endpoint", help="Model host root. Defaults to OLLAMA_BASE_URL from the environment."
     )

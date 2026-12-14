@@ -248,7 +248,7 @@ def test_the_recommendations_render_without_calling_the_host(
 ) -> None:
     body = client.get("/settings").text
     assert "Recommended models" in body
-    assert "qwen3:30b" in body
+    assert "qwen4:35b-a3b-q4_K_M" in body
     assert "The model host has not been checked" in body
     assert host.calls == []
 
