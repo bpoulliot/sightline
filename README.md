@@ -778,7 +778,7 @@ credentials exist. `--course` takes course ids or Canvas URLs. The two cannot be
 | `acquire` | Canvas API and content export, normalized into the document model | artifacts normalized |
 | `detect` | Every deterministic detector. No model | artifacts opened |
 | `project` | Findings onto the chosen rubric's rows; routing decided | rows projected |
-| `extract` | The ten topic extractors, then every routed row | artifacts opened |
+| `extract` | Every routed row (the ten topic extractors run only from `python -m sightline.extract`; item 67) | artifacts opened |
 | `score` | Effort summed and banded, action plan ordered | rows rolled up |
 
 SPEC §04's table lists *extract* before *project*. The runner projects first, and that is a

@@ -40,11 +40,9 @@ from ..detect.runner import DetectionReport, run_detectors
 from ..detect.sources import FileSource, export_file_source
 from ..extract.base import Corpus
 from ..extract.runner import (
-    ExtractionReport,
     RowExtraction,
     RowExtractor,
     answer_requests,
-    run_extractors,
 )
 from ..llm.client import ModelCard, OllamaClient
 from ..llm.errors import ModelHostError, ModelHostNotConfiguredError
@@ -83,7 +81,6 @@ class CourseWork:
     detection: DetectionReport | None = None
     projection: Projection | None = None
     routing: RoutingManifest | None = None
-    topics: ExtractionReport | None = None
     rows: tuple[RowExtraction, ...] = ()
     rollup: Rollup | None = None
     outcomes: dict[Stage, StageOutcome] = field(default_factory=dict)
@@ -363,8 +360,12 @@ class ReviewPipeline:
         routing = _require(work.routing, Stage.EXTRACT, "nothing was routed")
         card = await self._model_card()
 
+        # Routed rows only (item 67). The ten topic extractors (E01-E10) used to run here first,
+        # over every passage, and their results were written to the review file and read by no
+        # screen and no export: the review and the report read ``extraction.rows`` alone. On the
+        # pilot's first course they were the first 148 calls and roughly an hour of a shared model
+        # host, for nothing a reviewer saw. They still run from ``python -m sightline.extract``.
         try:
-            topics = await run_extractors(document, self.client, card)
             rows = await answer_requests(routing.requests, document, self.client, card)
         except ModelHostError as exc:
             # Every remaining call would fail the same way, one timeout at a time. Item 10 made
@@ -375,44 +376,46 @@ class ReviewPipeline:
                 stage=Stage.EXTRACT,
             ) from exc
 
-        work.topics = topics
         work.rows = rows
-        examined = sum(result.examined for result in topics.results) + sum(
-            row.result.examined for row in rows
-        )
+        examined = sum(row.result.examined for row in rows)
         if examined == 0:
             raise NothingExamined(
                 Stage.EXTRACT,
-                detail=topics.statement(),
+                detail=f"{len(rows)} routed row(s) asked; none found an artifact to read.",
                 remedy=(
-                    "No extractor found an artifact of the kind it reads. The rows routed for "
+                    "No routed row found an artifact of the kinds it reads. The rows routed for "
                     "located evidence carry no quotes, and none of them may be read as satisfied."
                 ),
             )
-        quotes = len(topics.evidence) + sum(len(row.result.evidence) for row in rows)
-        discarded = len(topics.discarded) + sum(len(row.result.discarded) for row in rows)
-        failures = len(topics.failures) + sum(len(row.result.failures) for row in rows)
+        quotes = sum(len(row.result.evidence) for row in rows)
+        discarded = sum(len(row.result.discarded) for row in rows)
+        failures = sum(len(row.result.failures) for row in rows)
+        calls = sum(len(row.result.calls) for row in rows)
         # A routed row whose extraction crashed was asked and not answered. Named, never counted
         # among the rows answered, because its rubric row would otherwise read as one that found
         # nothing (item 56).
         crashed_rows = [row.criterion for row in rows if row.result.crashed is not None]
         answered = len(rows) - len(crashed_rows)
-        statement = f"{topics.statement()} {answered} routed row(s) answered"
+        statement = f"{calls} model call(s) on {card.name}; {answered} routed row(s) answered"
         if crashed_rows:
             statement += (
                 f"; {len(crashed_rows)} crashed and could not run ({', '.join(crashed_rows)})"
             )
+        if discarded:
+            statement += f"; {discarded} quote(s) discarded as unverifiable"
+        if failures:
+            statement += f"; {failures} passage(s) could not be read"
         return StageOutcome(
             stage=Stage.EXTRACT,
             examined=examined,
             statement=f"{statement}; {quotes} verified quote(s) in total.",
             detail={
-                "model": topics.model,
+                "model": card.name,
+                "calls": calls,
                 "quotes": quotes,
                 "discarded": discarded,
                 "failures": failures,
                 "rows_answered": answered,
-                "crashed": [result.extractor for result in topics.crashed],
                 "rows_crashed": crashed_rows,
             },
         )
@@ -500,7 +503,8 @@ class ReviewPipeline:
             "projection": projection.to_dict() if projection else None,
             "routing": work.routing.to_dict() if work.routing else None,
             "extraction": {
-                "topics": work.topics.to_dict() if work.topics else None,
+                # Kept, always None, so a review file keeps one shape across versions (item 67).
+                "topics": None,
                 "rows": [row.to_dict() for row in work.rows],
             },
             "rollup": work.rollup.to_dict() if work.rollup else None,
