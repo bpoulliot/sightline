@@ -76,7 +76,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s, 2m22s and 2m35s with `-n 4` (all casper: the PR's two runs and the first push run on `main`); counts identical |
 | 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #74. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
-| 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **IN PROGRESS** |
+| 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
 
 ---
 
@@ -500,7 +500,7 @@ default `/24` collides.
 
 ## Notes carried forward
 
-**61 · FILED 2026-12-14 by the operator's decision (interactive). READY. The shared model host's
+**61 · FILED 2026-12-14 by the operator's decision (interactive). READY, DONE (PR #75). The shared model host's
 model and context window.** The model host the pilot uses moved to one shared model,
 `qwen4:35b-a3b-q4_K_M`, on 2026-12-10 (`~/docker` I335) and deleted every other model but a few
 (I333; `llama3.1:8b`, `gemma4:e4b` and `gpt-oss:20b` are gone). Sightline names no default model —
