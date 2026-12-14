@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
@@ -37,6 +37,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from .llm.client import DEFAULT_CONTEXT_TOKENS
 from .paths import DataPaths
 from .redaction import register_header, register_secret
+
+if TYPE_CHECKING:  # imported for annotations only: both modules sit above this one
+    from .credentials import CanvasCredentials
+    from .preferences import ModelHostPreference, ReviewModelPreference
+
+#: How a status row says where its setting comes from (roadmap item 71). Presence and source only.
+FROM_ENVIRONMENT = "from the environment"
+SAVED_IN_SETTINGS = "saved in Settings"
+NOT_CONFIGURED = "not configured"
+CANNOT_BE_READ = "cannot be read"
+YOURS_SAVED = "yours: saved"
+YOURS_NOT_SAVED = "yours: not saved"
 
 #: How many courses one run may hold. SPEC §09 caps a batch at sixteen; typical batches are one or
 #: two courses and the largest expected is eight to fifteen. The number is not an arbitrary limit
@@ -351,52 +363,121 @@ class Settings(BaseSettings):
     def escalation_configured(self) -> bool:
         return bool(self.escalation_base_url and self.escalation_api_key)
 
-    def status_rows(self) -> list[dict[str, str]]:
+    def status_rows(
+        self,
+        *,
+        canvas: CanvasCredentials | None = None,
+        canvas_unreadable: bool = False,
+        model_host: ModelHostPreference | None = None,
+        review_model: ReviewModelPreference | None = None,
+    ) -> list[dict[str, object]]:
         """Configuration presence, for the status page.
 
-        Reports whether each setting is present and which environment variable supplies it. It
-        never reports a value: on a public-repo project the screenshot of a status page is as
+        Reports whether each setting is present, and where the value in force comes from: the
+        environment, the Settings screen, or (in sign-in mode) the reader's own token. It never
+        reports a value: on a public-repo project the screenshot of a status page is as
         publishable as the repository, so nothing here may carry a hostname or a token.
+
+        ``canvas`` is the credential the reader's own requests would use
+        (:meth:`sightline.credentials.CredentialStore.canvas_for`) and ``model_host`` /
+        ``review_model`` the preferences in force. Without them the rows read the environment
+        alone, which is all a caller with no run store can know. Roadmap item 71: with sign-in on
+        the Canvas setting lives in the store, and an environment-only table read *not
+        configured* while a run was reading Canvas.
         """
 
-        def state(present: bool) -> str:
-            return "configured" if present else "not configured"
+        def present(flag: bool) -> tuple[str, bool]:
+            return (FROM_ENVIRONMENT if flag else NOT_CONFIGURED), flag
 
-        return [
+        def sourced(source: str, *, configured: bool) -> tuple[str, bool]:
+            if not configured:
+                return NOT_CONFIGURED, False
+            if source == "stored":
+                return SAVED_IN_SETTINGS, True
+            if source == "environment":
+                return FROM_ENVIRONMENT, True
+            return NOT_CONFIGURED, False
+
+        if canvas_unreadable:
+            base_url_state = token_state = (CANNOT_BE_READ, False)
+        elif canvas is None:
+            base_url_state = present(bool(self.canvas_base_url))
+            token_state = present(self.canvas_api_token is not None)
+        else:
+            base_url_state = sourced(canvas.base_url_source.value, configured=bool(canvas.base_url))
+            if canvas.personal:
+                token_state = (YOURS_SAVED, True) if canvas.token else (YOURS_NOT_SAVED, False)
+            else:
+                token_state = sourced(canvas.token_source.value, configured=bool(canvas.token))
+
+        if model_host is None:
+            host_state = present(bool(self.ollama_base_url))
+        else:
+            host_state = sourced(model_host.source.value, configured=model_host.configured)
+
+        token_note = (
+            "Read access, plus permission to export course content when Sightline is asked to "
+            "build one."
+        )
+        if canvas is not None and canvas.personal:
+            token_note = (
+                "Each person's own, saved on the Settings screen; this row is yours. " + token_note
+            )
+        if canvas_unreadable:
+            token_note = (
+                "The stored credential cannot be decrypted with the current key; the Settings "
+                "screen says what to do. " + token_note
+            )
+
+        rows: list[dict[str, object]] = [
             {
                 "name": "Canvas base URL",
                 "env": "CANVAS_BASE_URL",
-                "state": state(bool(self.canvas_base_url)),
+                "state": base_url_state[0],
+                "ok": base_url_state[1],
                 "note": "Treated as a secret: it identifies the institution.",
             },
             {
                 "name": "Canvas API token",
                 "env": "CANVAS_API_TOKEN",
-                "state": state(self.canvas_api_token is not None),
-                "note": (
-                    "Read access, plus permission to export course content when Sightline is "
-                    "asked to build one."
-                ),
+                "state": token_state[0],
+                "ok": token_state[1],
+                "note": token_note,
             },
             {
                 "name": "Ollama endpoint",
                 "env": "OLLAMA_BASE_URL",
-                "state": state(bool(self.ollama_base_url)),
+                "state": host_state[0],
+                "ok": host_state[1],
                 "note": (
                     f"Concurrency {self.ollama_concurrency}, "
                     f"{self.ollama_context_tokens:,}-token context pinned on every call."
                 ),
             },
+        ]
+        if review_model is not None:
+            rows.append(
+                {
+                    "name": "Review model",
+                    "env": None,
+                    "state": SAVED_IN_SETTINGS if review_model.chosen else NOT_CONFIGURED,
+                    "ok": review_model.chosen,
+                    "note": "Chosen on the Settings screen from the models the host has installed.",
+                }
+            )
+        return rows + [
             {
                 "name": "Escalation endpoint",
                 "env": "SIGHTLINE_ESCALATION_BASE_URL",
-                "state": state(self.escalation_configured),
+                "state": FROM_ENVIRONMENT if self.escalation_configured else NOT_CONFIGURED,
+                "ok": self.escalation_configured,
                 "note": "Optional. Sightline runs fully without it.",
             },
             {
                 "name": "Sign-in",
                 "env": "SIGHTLINE_SIGNIN",
                 "state": "on" if self.signin else "off",
+                "ok": self.signin,
                 "note": (
                     "On: every request must come through the sign-in proxy, the signed-in "
                     "identity is the reviewer, each person sees their own runs and reads Canvas "
