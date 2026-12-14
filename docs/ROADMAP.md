@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **62** (61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **63** (62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -77,6 +77,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #74. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
 | 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
+| 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | — |
 
 ---
 
@@ -499,6 +500,28 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**62 · FILED 2026-12-14 by the operator (interactive). READY. A runner test that waits a fixed 50 ms
+fails under CI load.** `tests/test_runner.py::test_resume_all_works_through_what_a_restart_found_one_at_a_time`
+failed once on `main` (push run 5669, at `7bc2414`, PR #75's merge) and passed on the same tree in the PR's run
+(5668) and in every run since (5670, 5672). That run's suite took 6 min 14 s against a usual ~2.5 min: casper was
+loaded.
+
+*What happens.* The test resumes two runs, awaits the event the handler sets on its **first** call, then sleeps a
+fixed `0.05` s and calls `runner.shutdown()`, assuming both runs finished in that time. Under load the second had
+not: the captured log reads `resume_cancelled_on_shutdown` then `run_cancelled_on_shutdown` for the second run, and
+the assertion found it `INTERRUPTED`, not `SUCCEEDED`. Cancelling a run still in flight at shutdown is the runner's
+intended behaviour (the next test, `test_shutdown_stops_the_resume_before_it_reaches_the_next_run`, asserts it), so
+the defect is the test's timing assumption, not the runner.
+
+*The fix.* Wait for the condition, not a duration: have the handler signal when it has seen the second run (or wait,
+with a generous timeout that fails loudly, until both runs reach a terminal status), then shut down. Grep the suite
+for the same shape — an `asyncio.sleep` of a fixed small duration standing in for "the background work finished" —
+and fix any other instance in the same PR. *Proof:* the test passes under artificial load (e.g. the suite under
+`pytest -n` at several times the CPU count, or a deliberate delay injected in the handler before the second run
+completes) where the current version fails.
+
+*Not here:* any change to the runner itself.
 
 **61 · FILED 2026-12-14 by the operator's decision (interactive). READY, DONE (PR #75). The shared model host's
 model and context window.** The model host the pilot uses moved to one shared model,
