@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **63** (62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **67** (63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -78,6 +78,10 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
 | 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
 | 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | — |
+| 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | — |
+| 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | — |
+| 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
+| 66 | A computed signal for stated interaction and response-time expectations (RSI 14, ENIN 2 · ENIN 4) | 2 | **NEEDS DISCUSSION** — one decision, below (filed 2026-12-14, operator) | — |
 
 ---
 
@@ -500,6 +504,55 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**63–66 · FILED 2026-12-14 by the operator (interactive), from the pilot's first RSI run.** The run's findings
+step read: *1 bound to a capability no detector implements yet; 4 with no binding, gathering evidence instead. 12
+row(s) routed for located evidence (1 tier A, 9 tier B, 2 tier C); 6 row(s) not routed.* `python -m
+sightline.rubric coverage --pack rubrics/packs/uccs-oscqr-rsi.yaml`: 13 deterministic, 1 not yet implemented (RSI
+5), 4 evidence-only (RSI 2, 14, 15, 16). Every one of the 18 rows already produces something: the 6 not routed are
+Tier A rows a parser answers (RSI 6–11), and every routed row gets a `RowExtractor` pass that asks the criterion's
+own text. `TagIndex`: 37 detectors implement 36 of 46 capability tags; 10 tags have no detector.
+
+**63 · READY. D33, material-type variety per module.** SPEC §05 lists it (OREP 9, Tier A) and the vocabulary carries
+its tag, `material_type_variety` ("A module offers more than one kind of learning material"); nothing implements it.
+It is the only unimplemented tag the RSI pack binds, so RSI 5 (Tier A) falls back to located evidence today, and
+3.1.3's OREP 9 does the same.
+*What it does:* per module, the kinds of learning material it carries, each with its locations: course pages (text),
+files by kind (document, slides, spreadsheet, PDF), audio and video (uploaded media and recognised embeds), external
+links, and interactive items. A finding is a module whose items are all of one kind, located at the module. A course
+with no modules, or a module with no items, is *nothing examined* for that module, never a clean result (SPEC §11). It
+reads what the normalizer already carries; no new acquisition. A recognised-embed list is a heuristic: an
+unrecognised embed is counted as a link, and the detector says so rather than reporting "no video".
+*Also:* a `costs.yaml` entry (uncalibrated, as item 12a's table is, until 12b), the integrity guard (item 21), a
+synthetic-course fixture with a one-kind module and a mixed module, and the coverage statement for both packs moving
+by one row (RSI 13 → 14 deterministic; 3.1.3 by one). *Not here:* any threshold beyond "more than one kind", which
+is what the tag says.
+
+**64 · READY. E11, objectives stated within assessment information** (SPEC §05; 3.1.3 ASFE 1, Tier B). The topic
+extractor the reference pack names for ASFE 1, built as E01–E10 were (item 10): one artifact per call over
+assignment and quiz bodies, verified quotes only, an empty list a valid answer. *Scope, stated so it is not
+over-read:* an extractor names no criterion and reaches a row only through routing, so for the RSI pack, whose row 2
+is already answered by a `RowExtractor` pass over its own text, E11 adds a targeted topic pass rather than coverage.
+Measure what it adds on the synthetic sample course (verified quotes, discards, calls) against the row pass for the
+same row; that comparison is the item's evidence.
+
+**65 · READY. E12, varied engagement options and interaction modes** (SPEC §05; 3.1.3 ENIN 7 · ENIN 8, Tier C).
+Context for a reviewer's judgement: located passages describing the kinds of interaction an activity offers
+(self-reflection, one-on-one, small group, whole class) and the options a learner is given, with counts of their
+distribution. Tier C: no rating is proposed or pre-selected, whatever comes back. The same scope note as 64 applies:
+RSI 15 and 16 already get a row pass; measure what the topic pass adds over it on the sample course.
+
+**66 · NEEDS DISCUSSION. A computed signal for stated interaction and response-time expectations.** RSI 14 ("expectations
+for timely and regular interaction with the instructor are clearly stated") and 3.1.3's ENIN 2 and ENIN 4 bind no
+capability; E03 (built) and the row pass locate and quote the passages. *The decision:*
+- **(a)** add a vocabulary tag (e.g. `interaction_expectations`) and a Tier B detector that locates response-time
+  commitments by pattern ("within 24/48 hours", "office hours", a stated reply window), bound to RSI 14 and ENIN 2 ·
+  ENIN 4. A computed count and location beside the quotes. The constraint: a pattern miss is not "no expectation
+  stated" — the detector reports what it found and where, and an absence stays *not found by this pattern*, never a
+  conclusive claim (development rule); or
+- **(b)** leave the rows unbound: E03 and the row pass already quote what a pattern would find, and a second,
+  narrower route to the same passages adds a number without adding evidence.
+A vocabulary change reaches both shipped packs, which is why this is the operator's call.
 
 **62 · FILED 2026-12-14 by the operator (interactive). READY. A runner test that waits a fixed 50 ms
 fails under CI load.** `tests/test_runner.py::test_resume_all_works_through_what_a_restart_found_one_at_a_time`
