@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **71** (69–70 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **72** (69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -85,7 +85,8 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
 | 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
 | 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | — |
-| 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **NEEDS DISCUSSION** — one decision: a bar or counts only (filed 2026-12-14, operator); SPEC §09 and item 36 say run progress is counts, never a percentage or bar | — |
+| 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
+| 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | — |
 
 ---
 
@@ -509,6 +510,20 @@ default `/24` collides.
 
 ## Notes carried forward
 
+**71 · READY (filed 2026-12-14, operator, from the pilot). The home page's settings table reads the environment
+only.** On the pilot instance, sign-in on, the table showed *Canvas base URL* and *Canvas API token* as *not
+configured* while a run was reading Canvas: the operator had saved the Canvas setting on the Settings screen and the
+token as their own (item 45), so both live in the store (`app_secrets`), not in `CANVAS_BASE_URL` /
+`CANVAS_API_TOKEN`. `Config.status_rows()` reports environment presence only, and its column is headed *Environment
+variable*, so a correctly configured instance reads as unconfigured. The startup log's `canvas_configured: false`
+says the same thing and is accurate about the environment but read the same way. *Fix:* each row says where its
+setting comes from, in the precedence the app actually uses: *from the environment*, *saved in Settings*, *each
+person's own* (with, for the signed-in reader, whether theirs is saved), or *not configured*. The same for the
+model host and model when Settings holds them. Still presence only, never a value, a hostname or a token (the
+docstring's rule). The startup log line gains the store's answer beside the environment's, under names that say
+which is which. *Traps:* a non-admin reader may learn that the instance setting is saved, not whose token is; local
+mode has no per-person row; tests use fake values and `canvas.example.edu`. *Not here:* changing the precedence.
+
 **69 · READY (filed 2026-12-14, operator, from the pilot). Cancel a run that has started.** Item 46 built
 *Cancel this run* for a queued run only (`cancel_queued`; any other state answers 409), and the runner resumes an
 interrupted run at startup by design. So the pilot's first RSI run, about 9–10 hours a course on the shared model
@@ -528,8 +543,8 @@ so the status change is a compare-and-set as `cancel_queued` is; the `CancelledE
 means *interrupted* (shutdown) and must stay that, so a user cancel needs its own signal; no live Canvas or model
 host in tests. *Not here:* cancelling one course while keeping the rest of the run; pausing a run.
 
-**70 · NEEDS DISCUSSION (filed 2026-12-14, operator, from the pilot). Each course's current step and an estimated
-progress indicator.** During the pilot's first run the run page showed *In stage: Extract* for an hour with nothing
+**70 · READY (filed 2026-12-14, operator, from the pilot; decided the same day: option (b), text and a bar). Each
+course's current step and an estimated progress indicator.** During the pilot's first run the run page showed *In stage: Extract* for an hour with nothing
 else, and the only way to tell how far along it was or when it might finish was to read the container's logs. The
 operator asked for each course's current process and an estimated progress bar. *The conflict:* SPEC §09 says run
 progress is "per course and per stage, what each stage examined and its statement, never a percentage", item 36's
@@ -538,7 +553,12 @@ anything that reads as a score of the course; a bar on the run page is about the
 shape the rules name. *The decision:* (a) counts and an estimate, no bar — *Extract: row 4 of 12, passage 31 of 142;
 612 of about 1,704 model calls; at the median call time so far (19 s), about 5 h 40 min left*; or (b) the same plus a
 bar, with SPEC §09 and item 36 amended to allow a bar on run progress only, never on a review. Recommended: (a). It
-gives the same information as text, and a reviewer who reads a long bar will not mistake it for a grade.
+gives the same information as text, and a reviewer who reads a long bar will not mistake it for a grade. *Decided
+2026-12-14 (operator): (b), text and a bar.* The implementing PR amends SPEC §09 ("never a percentage"), item 36's
+trap and the `templates/run.html` comment to say: a bar is allowed on a running course's run progress, labelled an
+estimate and always beside the counts it is drawn from; never on a review, a report, the run list's finished runs
+or anything that describes the course. The bar has an accessible name and text equivalent (the counts), is not
+coloured by how far along it is, and is reviewed at desktop and 390 px.
 *Either way:* the extract stage records its progress in the store as it goes (row, passage, calls made, the running
 median call time), so the page and `GET /api/runs/{id}` can show it and a restart keeps it; the estimate is labelled
 an estimate, recalculated from this run's own calls and never from another run or another model; the other stages
