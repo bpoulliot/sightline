@@ -81,7 +81,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | — |
 | 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
-| 66 | A computed signal for stated interaction and response-time expectations (RSI 14, ENIN 2 · ENIN 4) | 2 | **NEEDS DISCUSSION** — one decision, below (filed 2026-12-14, operator) | — |
+| 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
 
 ---
 
@@ -542,17 +542,37 @@ Context for a reviewer's judgement: located passages describing the kinds of int
 distribution. Tier C: no rating is proposed or pre-selected, whatever comes back. The same scope note as 64 applies:
 RSI 15 and 16 already get a row pass; measure what the topic pass adds over it on the sample course.
 
-**66 · NEEDS DISCUSSION. A computed signal for stated interaction and response-time expectations.** RSI 14 ("expectations
-for timely and regular interaction with the instructor are clearly stated") and 3.1.3's ENIN 2 and ENIN 4 bind no
-capability; E03 (built) and the row pass locate and quote the passages. *The decision:*
-- **(a)** add a vocabulary tag (e.g. `interaction_expectations`) and a Tier B detector that locates response-time
-  commitments by pattern ("within 24/48 hours", "office hours", a stated reply window), bound to RSI 14 and ENIN 2 ·
-  ENIN 4. A computed count and location beside the quotes. The constraint: a pattern miss is not "no expectation
-  stated" — the detector reports what it found and where, and an absence stays *not found by this pattern*, never a
-  conclusive claim (development rule); or
-- **(b)** leave the rows unbound: E03 and the row pass already quote what a pattern would find, and a second,
-  narrower route to the same passages adds a number without adding evidence.
-A vocabulary change reaches both shipped packs, which is why this is the operator's call.
+**66 · NEEDS MEASUREMENT (decided 2026-12-14, operator). Row 14's criterion, decomposed into computed components.**
+RSI 14 ("expectations for timely and regular interaction with the instructor are clearly stated") and 3.1.3's ENIN 2
+and ENIN 4 are Tier B and bind no capability; E03 (built) and the row pass locate and quote the passages. The goal is
+to move the row toward Tier A as far as measurement supports, and no further.
+
+*Why not Tier A by fiat.* A Tier A row is rated from what a parser finds, and a missing finding is the defect: here,
+"no stated expectation". Any detector for this is a pattern heuristic, so its absence is *not found by this
+pattern*, never a conclusive claim (development rule), unless its recall is measured to make absence meaningful.
+
+*The decomposition* (SPEC §01: subjective criteria become near-objective extraction questions). "Clearly stated"
+splits into four components, each computed with its locations:
+1. a **feedback turnaround** for graded work ("graded within 7 days");
+2. a **reply window** for messages ("I respond to email within 48 hours");
+3. the **channels** for help named (office hours, email, a Q&A forum);
+4. **where** they are stated: orientation material (syllabus, start-here, the first module) or later.
+The likely shape is a vocabulary tag (e.g. `interaction_expectations`) and a Tier B detector reporting the four
+components found / not found by pattern, with locations, beside E03's quotes: **B with a computed checklist**.
+
+*The measurement, when it can run* — on the pilot's runs of courses with completed human reviews (the operator is
+supplying them; item 50's corpus). Ideally each reviewed course also records, per component, present yes/no and
+roughly where. Records and course data stay on the pilot host; only aggregates are committed.
+- **Recall:** on courses rated Sufficiently Present on row 14, the share of credited statements the patterns find.
+- **Agreement:** how the component pattern (all four present; how many in orientation material) lines up with the
+  human rating, against item 24's human-to-human baseline (72–91%).
+*Outcome, decided on the numbers:* (i) B with the checklist, the patterns as specified; or (ii) a proposal to make
+row 14 Tier A, with the rule and its measured agreement written into the pack's map; or (iii) not worth a detector,
+the row stays as it is. The harness and the aggregates are committed whichever it is.
+
+*The guard on method:* reviewed courses calibrate the detector against human judgement. They are never a template a
+course is scored against ("resembles a well-reviewed course"), which would be the ranking SPEC §11 and item 20's
+decision rule out. The same method applies to any other Tier B row proposed for promotion.
 
 **62 · FILED 2026-12-14 by the operator (interactive). READY. A runner test that waits a fixed 50 ms
 fails under CI load.** `tests/test_runner.py::test_resume_all_works_through_what_a_restart_found_one_at_a_time`
