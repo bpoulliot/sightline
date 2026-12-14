@@ -334,11 +334,14 @@ async def test_the_other_routed_rows_survive_one_that_crashes(
 # -- the pipeline stage, and the batch that writes the review ------------------------------------
 
 
-async def test_the_review_keeps_its_detector_results_when_an_extractor_crashes(
-    sample: Path,
-) -> None:
-    """On main before the fix the extract stage raised, so the batch failed the course and wrote
-    no review: the 37 detector results went with it."""
+async def test_the_batch_runs_no_topic_extractor(sample: Path) -> None:
+    """Item 67. The batch answers routed rows only: a registered topic extractor is never asked.
+
+    Before item 67 the extract stage ran every registered extractor over the course first and
+    wrote the results to a part of the review file no screen or export reads. The probe here
+    crashes if it is ever run; the batch must complete, record no topic results, and keep its
+    detector results and its row answers.
+    """
     from sightline.batch import BundleSource
 
     define_probe("accept")
@@ -353,11 +356,13 @@ async def test_the_review_keeps_its_detector_results_when_an_extractor_crashes(
         review = pipeline.review(state)
 
     extract_outcome = next(o for o in outcomes if o.stage is Stage.EXTRACT)
-    assert extract_outcome.detail["crashed"] == [PROBE]
-    assert "1 crashed and could not run (E99)" in extract_outcome.statement
+    assert PROBE not in extract_outcome.statement
+    assert "crashed" not in extract_outcome.detail
+    assert extract_outcome.detail["rows_answered"] == len(state.routing.requests)
+    assert extract_outcome.detail["calls"] > 0
     assert review["detection"]["results"]
-    topics = review["extraction"]["topics"]["results"]
-    assert [entry["extractor"] for entry in topics if entry.get("crashed")] == [PROBE]
+    assert review["extraction"]["topics"] is None
+    assert review["extraction"]["rows"]
 
 
 async def test_a_crashed_routed_row_is_named_in_the_stage_and_not_counted_answered(

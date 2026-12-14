@@ -1017,7 +1017,7 @@ by a guard that is deliberately fired (item 21). Same class of bug as a test sui
 nothing and exits green. A detector that *crashes* is reported the same way — by name, as a detector
 that could not run, never clean — and the rest of the review still runs; the exception's message
 goes to the log and not into the report, because it can quote course content (item 27). An
-*extractor* that crashes, over the topic pass or a routed row, is reported the same way, never as
+*extractor* that crashes, over the topic pass (`python -m sightline.extract`) or a routed row (the batch, which since item 67 runs routed rows only), is reported the same way, never as
 "no evidence found", and the other extractors and rows still run; a model-host condition still ends
 the run (item 56). A stage crash that its own layer does not contain fails that one course, and the
 course's failure reason (the run page, the stored status, the `stage_failed` event) names the

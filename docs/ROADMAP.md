@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **67** (63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **69** (67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -82,6 +82,8 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
+| 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
+| 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
 
 ---
 
@@ -504,6 +506,33 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**67 · FILED 2026-12-14 by the operator (interactive), from the pilot. READY, DONE (PR #79). The batch ran the ten
+topic extractors and nothing read their results.** The pilot's first course (RSI pack; 370 artifacts, about 142
+passages, 12 routed rows, `estimated_calls` 1704) spent its first 148 model calls, 59 minutes of the shared model
+host at ~24 s a call, entirely on `extract.E01` (142) and `extract.E02` (6): the topic pass, which
+`ReviewPipeline._extract` ran before the routed rows. Its results went to `extraction.topics` in the review file;
+`report/loader.py` reads `extraction.rows` alone, and no screen, export or other module reads `topics` (searched).
+Projected over the ten extractors, the topic pass was several hours a course of work no reviewer saw. *Fix:* the
+extract stage answers routed rows only. The stage statement now leads with the row pass's own call count and model;
+`detail` gains `calls` and loses `crashed` (topic extractors only); `extraction.topics` stays in the file, always
+`null`, so the file keeps one shape. The topic extractors are unchanged and still run from `python -m
+sightline.extract`. `test_the_batch_runs_no_topic_extractor` registers an extractor that crashes if run: the batch
+completes and records none. *Not here:* `estimated_calls` (it already counted rows only, so it now matches what
+runs); whether a topic extractor's findings should be shown on the review — a design question, unfiled.
+
+**68 · NEEDS MEASUREMENT (filed 2026-12-14, operator). Does thinking off on qwen4 keep the quotes and cut the time?**
+The extraction layer pins `think: true` wherever a model reports the capability, because on `gemma4:e4b` `think:
+false` moved the reasoning *into* `message.content` (SPEC §06, measured). On qwen4 the pilot's calls generated a
+median 760 tokens for a median 544-token prompt (mostly thinking), at a median 18 s and mean 24 s; SPEC §06 measured
+a call's time to track the tokens it generates. tycho's notes (`~/docker` `jetson/README.md`, rule 4) say qwen4
+honours `think: false` on `/api/chat`. Counter-evidence to respect: tycho's image classifier needed thinking on for
+accuracy (I325). *The measurement:* the synthetic sample course on `qwen4:35b-a3b-q4_K_M`, the routed rows of the
+RSI pack (and the 3.1.3 pack), thinking on vs off, two runs each: verified quotes per row, discards, schema
+failures, whether reasoning text appears in `content` (the gemma4 failure), completion tokens and seconds per call.
+Commit the harness and aggregates. *Outcome:* if off keeps the verified quotes within the on-vs-on run-to-run
+difference and shows no leak, a READY item to make the pin selectable per model (default unchanged until then); if
+not, record why and keep it on. Runs on tycho, so it waits for a quiet time on the shared host.
 
 **63–66 · FILED 2026-12-14 by the operator (interactive), from the pilot's first RSI run.** The run's findings
 step read: *1 bound to a capability no detector implements yet; 4 with no binding, gathering evidence instead. 12
