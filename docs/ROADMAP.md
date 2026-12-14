@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **61** (60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **62** (61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -76,6 +76,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 58 | CI's plain pytest step runs with `pytest-xdist -n 4` | 0 | **READY** — filed 2026-11-27 by the operator's decision (`~/docker` I66) | **DONE** — PR #70. The `pytest` step: 8m07s / 5m06s / 9m38s serial → 2m38s, 2m22s and 2m35s with `-n 4` (all casper: the PR's two runs and the first push run on `main`); counts identical |
 | 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #74. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
+| 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
 
 ---
 
@@ -498,6 +499,38 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**61 · FILED 2026-12-14 by the operator's decision (interactive). READY, DONE (PR #75). The shared model host's
+model and context window.** The model host the pilot uses moved to one shared model,
+`qwen4:35b-a3b-q4_K_M`, on 2026-12-10 (`~/docker` I335) and deleted every other model but a few
+(I333; `llama3.1:8b`, `gemma4:e4b` and `gpt-oss:20b` are gone). Sightline names no default model —
+each instance chooses one on Settings, and that stays — but its examples, its `--model` help text
+and its recommended list still named removed models, and nothing told an operator that the host's
+clients must match its context window.
+
+*What it does:*
+1. **Examples and help text** name `qwen4:35b-a3b-q4_K_M` (the batch, extract and rubric command
+   lines, README, RUBRIC-PACKS, the binding-proposals script). **Recorded measurements are not
+   rewritten:** a figure measured on `llama3.1:8b` stays a figure about `llama3.1:8b`.
+2. **`recommended.yaml`** replaces `qwen3:30b` with `qwen4:35b-a3b-q4_K_M` (the list is at the
+   twelve-entry ceiling, and qwen4 takes the same place: the large mixture-of-experts build). Its
+   size, 36 981 025 185 bytes, is the layer sum of its registry.ollama.ai manifest, read
+   2026-12-14; the target host's `api/tags` reports the same model at 36 981 025 364 (with the
+   config blob). `/api/show` on the target host (Ollama 0.40.21) reports `completion, vision,
+   tools, thinking` and a declared context of **1 048 576** tokens. The payload is not recorded as a
+   fixture, so its evidence stays `expected`.
+3. **The context window on a shared host.** The host's rule: a request whose `num_ctx` differs from
+   the loaded runner's unloads and reloads the model, which for the shared model evicts it for
+   every other client. Its runner is loaded at 32 768. Sightline pins `OLLAMA_NUM_CTX` (default
+   8192) on every call, so an instance on that host must set `OLLAMA_NUM_CTX=32768`. Documented in
+   `.env.example`, the README's variable table and `docs/PILOT.md`. The code default is unchanged:
+   Sightline is host-agnostic, and the pin's reason (an unpinned 1 048 576-token declaration) is
+   stronger for qwen4, not weaker. Sightline sends no `keep_alive`, which the host's rules also
+   require; that is unchanged.
+
+*Not here:* any measurement on qwen4 (12b and 52 run on the pilot's corpus runs, and are now
+qwen4 runs by default); a release (the operator cuts one after this merges, so the image the
+pilot deploys carries 56, 57 and this).
 
 **60 · FILED 2026-11-30 by item 59's measurement. NEEDS DISCUSSION: one decision, below.
 `--export <file>`: acquire a course from a Canvas export file with no Canvas API.** Item 59

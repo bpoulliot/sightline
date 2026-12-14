@@ -25,13 +25,19 @@ Authentik already exists, so start at its step 1, and point SWAG's site for the 
 at the outpost's loopback port (`127.0.0.1:9000` by default) as its step 7 says. The host's own
 compose file and SWAG configuration live in the host's repository, not this one.
 
-Two settings are new since SIGN-IN.md's first draft and both are required before the first sign-in:
+Three settings are new since SIGN-IN.md's first draft and all are required before the first run:
 
 - **Group access** (item 51): SIGN-IN.md steps 2 and 5 — the application bound to both groups in
   Authentik, and `SIGHTLINE_SIGNIN_USER_GROUP` and `SIGHTLINE_SIGNIN_ADMIN_GROUP` set to the same
   groups. Checked in [step 3.1](#31-access-by-group).
 - **The master key**, `SIGHTLINE_SECRET_KEY` ([section 2](#2-the-master-key-and-backups)). The app
   refuses to start without it.
+- **The model host's context window**, `OLLAMA_NUM_CTX` (item 61). Sightline pins it on every model
+  call, and its default is 8192. A model host that other clients share loads its model at one
+  window, and a call with a different one unloads and reloads the model for every client. Set it to
+  the host's window: `32768` for the shared `qwen4:35b-a3b-q4_K_M` on the target host. Then, in
+  [step 3.4](#34-check-the-model-host), choose that model under **Model for review work** from the
+  list rather than typing it.
 
 Then run SIGN-IN.md's [checks after it is up](SIGN-IN.md#checks-after-it-is-up) before anything
 below.

@@ -145,7 +145,7 @@ def test_rows_mark_what_the_host_actually_has(manifest) -> None:
     selection = select(ModelCard.from_show(name, payload) for name, payload in host.show.items())
     rows = {row["entry"].name: row for row in manifest.rows(selection)}
     assert rows["gemma4:e4b"]["installed"] is True
-    assert rows["qwen3:30b"]["installed"] is False
+    assert rows["qwen4:35b-a3b-q4_K_M"]["installed"] is False
     assert manifest.not_installed(selection)
     assert "gemma4:e4b" not in {entry.name for entry in manifest.not_installed(selection)}
 

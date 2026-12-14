@@ -1,6 +1,6 @@
 """``python -m sightline.batch`` — start a batch, resume one, read its progress, open a review.
 
-    python -m sightline.batch run --bundle examples/sample-course --model gemma4:e4b
+    python -m sightline.batch run --bundle examples/sample-course --model qwen4:35b-a3b-q4_K_M
     python -m sightline.batch run --course 12345 --course 12346 --pack uccs-oscqr-rsi
     python -m sightline.batch resume 7f3c…
     python -m sightline.batch status 7f3c…
@@ -89,7 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument(
         "--pack", default=DEFAULT_PACK, help=f"Rubric pack id (default {DEFAULT_PACK})."
     )
-    start.add_argument("--model", help="The model to run, e.g. gemma4:e4b.")
+    start.add_argument("--model", help="The model to run, e.g. qwen4:35b-a3b-q4_K_M.")
     start.add_argument("--endpoint", help="Model host root. Defaults to the stored preference.")
     start.add_argument("--note", help="A note recorded on the run.")
     start.add_argument(
@@ -103,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     resume = commands.add_parser("resume", help="Continue a run that was interrupted.")
     resume.add_argument("run_id")
-    resume.add_argument("--model", help="The model to run, e.g. gemma4:e4b.")
+    resume.add_argument("--model", help="The model to run, e.g. qwen4:35b-a3b-q4_K_M.")
     resume.add_argument("--endpoint", help="Model host root. Defaults to the stored preference.")
 
     status = commands.add_parser("status", help="Print a run's progress, or list recent runs.")
