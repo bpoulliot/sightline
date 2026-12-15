@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **73** (72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **77** (73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -88,6 +88,10 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
 | 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
+| 73 | Group a criterion's repeated passages, and print a few of them with counts | 1 | **READY** — decided 2026-12-15 (operator), from the pilot: one course's Engagement and Interaction section printed at 145 pages | — |
+| 74 | Do embeddings group paraphrased passages correctly, and how fast? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73; the outcome waits on the operator's marks | — |
+| 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
+| 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **NEEDS MEASUREMENT** — decided 2026-12-15 (operator); waits on 68 | — |
 
 ---
 
@@ -193,6 +197,8 @@ as built, so it gates on both), `99ze-` item 49's measurement. Each gates on its
 pilot's corpus runs. `99zb-` (item 48) ran DONE — PR #56. `99zc-` (item 51) ran DONE — PR #57.
 `99zd-` (item 50) ran DONE — PR #58. `99za-` (item 41) was held for a cancel no session can issue and merged 2026-11-09 — PR #55. `99ze-` (item 49's measurement) ran — PR #60: the job token is
 refused, so item 49 is NEEDS DECISION.
+
+**Wave 6 — composed and released 2026-12-15 (operator, interactive).** In order: `99zm-` item 62 (the bug first), `99zn-` item 73 (the unreadable report), `99zo-` item 69, `99zp-` item 70, `99zq-` item 63, `99zr-` item 64, `99zs-` item 65, `99zt-` item 68's measurement, `99zu-` item 74's measurement (gated on 73 DONE). Each gates on its own status row on `main`. 75 waits on the operator's labels and 76 on 68, so neither has a prompt yet. 66 still waits on the pilot's reviewed courses.
 
 ---
 
@@ -510,6 +516,108 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**73–76 · FILED 2026-12-15 by the operator (interactive), from the pilot's first course reports.** The PDF for
+one pilot course printed its Engagement and Interaction section (RSI 12–16, the RSI pack's only section in full)
+at **145 pages**, more than the course itself, and none of those rows carries a rating (Tier B rows proposed none
+on the evidence; RSI 15 and 16 are Tier C). Measured on the pilot host's two review files, read in place, counts
+only:
+
+| | Course 1 | Course 2 |
+|---|---|---|
+| Verified quotes over the 12 routed rows | 1,484 | 3,366 |
+| Words quoted | 34,664 | 76,399 |
+| RSI 12–16 quotes (the printed section) | 500 | 1,234 |
+| Largest single row (RSI 15) | 285 quotes, 5,783 words | 790 quotes, 16,542 words |
+| Distinct after case, punctuation and digits are ignored | 84% | 84% |
+
+So exact and near-exact repeats, such as RSI 12's *email me or Teams chat* line (12 copies in course 2), are
+**about 16% of the volume** (two thirds on one small row, RSI 14 in course 1). The rest is the row pass doing what it is asked to do: `RowExtractor` asks for *every
+passage bearing on the criterion*, every quote is verified verbatim, and a verified quote can still bear on the
+criterion only lightly. The report then prints every one of them (SPEC §08, *ACD and ENIN in full*).
+
+*Decided (operator, 2026-12-15):*
+- **Group, then filter.** First group with no model (73). Then group paraphrases with embeddings (74, the
+  operator's suggestion: embedding calls are quick). Then a model pass keeps the passages that answer the
+  criterion directly (75). Passages left out of the PDF are kept, never dropped, and the workbook and the review
+  screen still carry them.
+- **The PDF shape: a few quotes and the counts.** A count line, then up to about five distinct passages, each
+  with *appears in N places* and its links, then *N more passages are in the workbook and on the review screen*.
+- **A fast first pass, escalated on disagreement, not on confidence (76).** The operator asked for a thinking-off
+  review that forwards rows to a thinking-on review *by a confidence score*. SPEC §01 rules that out (small
+  models cluster at the top of any confidence scale offered them; *verbalized self-confidence fares worse*), and
+  so does the development rule. The operator chose the alternative: two thinking-off runs, and a row whose runs
+  disagree goes to the thinking-on pass. That is item 11's router (*a router, not a validator*), with the cheap
+  runs first. It waits on item 68.
+
+**73 · READY (decided 2026-12-15, operator). Group a criterion's repeated passages, and print a few of them
+with counts.** *What it does:*
+- **One grouping function** for the PDF, the workbook and the review screen, pure and deterministic. Two
+  verified quotes for one criterion are one *passage group* when their texts match after case-folding,
+  collapsing whitespace and punctuation, and replacing each run of digits with one placeholder. Nothing else
+  merges here: no containment, no paraphrase (that is 74). The group's shown text is the verbatim quote at its
+  first location in course order. Its places are every location of every member, de-duplicated. A group whose
+  members differ only in numbers says so (*the same wording, numbers aside*), so the shown text is never
+  passed off as verbatim at a place where it is not.
+- **Order within a criterion:** most places first, then the first place in course order. Equal inputs give
+  equal output.
+- **The PDF**, for a criterion in full: one count line (*N passages in M places across K Canvas items*,
+  counts only, never added across criteria), then at most `PDF_PASSAGE_GROUPS = 5` groups, each with its place
+  count and every link (compact, as the one-line criteria print them), then one line naming how many further
+  groups and passages are in the workbook and on the review screen. A criterion with five groups or fewer
+  prints them all and no pointer line. Tier A blocks and Tier C questions stay in their own blocks (SPEC §02).
+- **The workbook** carries every group: the Criteria sheet's evidence cell lists groups instead of repeats
+  (which also brings a long row back under `CELL_LIMIT` more often), and every location keeps its line on the
+  Action Plan sheet as today.
+- **The review screen** shows every group, each with its places listed under it. Reviewed at desktop and 390 px.
+- Every new word comes from the phrase bank and passes the register lint. The same review gives the same PDF
+  bytes. Stored review files load unchanged; grouping happens at render time, not in the stored file.
+- SPEC §08's *As built (item 14)* paragraph and *ACD and ENIN in full* are amended in the same PR to say what a
+  criterion in full now prints.
+*Evidence the PR carries:* a synthetic fixture with one sentence planted in 12 modules (numbers varying) and 30
+distinct quotes for one row prints 1 group with 12 places, 4 more groups and *26 more*; the sample course's PDF
+page count before and after; and quotes → groups for each row of the pilot's two review files, read in place
+(`docker exec`, read-only, counts only, nothing copied out). *Traps:* a quote's location may be the model's
+own unverified one (`model_stated_location_unverified`), which must stay marked as such in a group; two members
+at the same location are one place. *Not here:* paraphrase grouping (74), relevance (75), any change to
+what is extracted or stored.
+
+**74 · NEEDS MEASUREMENT (filed 2026-12-15, operator). Do embeddings group paraphrased passages correctly, and how
+fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
+contained in a longer one (*email me* inside *email me or use Teams chat*). The model host already carries two
+embedding models, `bge-m3:567m` and `nomic-embed-text`. *The measurement:* a harness under
+`measurements/74-embedding-groups/` that takes a review file, applies 73's grouping, embeds each group's text
+with each model, and clusters each criterion's groups at cosine-similarity cut-offs from 0.80 to 0.97. It
+reports, per model and cut-off: groups → clusters per row, the share merged, seconds per call and per course.
+Run it on the synthetic sample course and on the pilot's two review files, read in place, with aggregates
+committed. Write a hand-check sample of merged pairs at each cut-off to the ignored data directory, never
+committed, for the operator to mark *same passage / not the same*. *Outcome, on the operator's marks:* a READY
+build item naming the model and cut-off whose merges the operator accepts; or record why not and close.
+*Rules for any build:* a cluster shows one member verbatim and says *and N similar passages*, with every member
+still listed in the workbook and on the review screen. The similarity is a computed distance used only to
+group. It is never shown to a reviewer and never called a confidence.
+
+**75 · NEEDS MEASUREMENT (filed 2026-12-15, operator). A relevance pass: which passage groups answer the
+criterion directly?** After grouping, a model pass sees the criterion's text and one passage group, and answers
+whether a reviewer deciding that criterion would point at it, quoting the part that answers it. Groups it does
+not keep are left out of the PDF, labelled as located but not printed, and stay in the workbook and on the review
+screen. This is a per-passage yes or no, recorded and visible, not a score of anything. *Why measure first:* the
+costly error is a passage the reviewer needed that the pass leaves out of the PDF. *The measurement needs
+labels:* the harness draws a stratified sample of about 150 groups across the routed rows of the pilot's review
+files, and writes a labelling sheet to the ignored data directory. The operator marks each group *would point at
+it / would not*. Then the pass runs on the same sample (qwen4, thinking on), and the harness reports agreement
+and, separately, how many groups the operator would keep that the pass left out. *Outcome, on the numbers:* a
+READY build item with the miss rate the operator accepts, or close. Waits on 73 (the groups) and on the
+operator's labels. Not queued.
+
+**76 · NEEDS MEASUREMENT (decided 2026-12-15, operator; waits on 68). Two thinking-off runs, escalated to
+thinking on where they disagree.** The operator's *non-thinking review, then a thinking review*, with
+disagreement as the trigger instead of a confidence score (see 73–76 above). *The measurement,* after 68 reports
+that thinking off keeps the quotes with no reasoning leak: on the synthetic sample course's routed rows (RSI and
+3.1.3), two thinking-off runs compared with item 11's router comparison. Report the share of rows and passages
+that disagree and would escalate, the verified quotes of the off-off-then-on path against today's single
+thinking-on pass, and the total model time of each. *Outcome:* a READY build item if the escalated path keeps
+the quotes and saves time; otherwise record why and close. If 68 finds thinking off unusable, 76 closes with it.
 
 **72 · FILED 2026-12-15 by the operator (interactive), from the pilot. READY, DONE. A model call's limit counted
 time queued behind the shared host's other clients.** The pilot's 11-course RSI batch (resumed 2026-12-14 19:27 UTC)
