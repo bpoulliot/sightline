@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **77** (73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **79** (77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -88,10 +88,12 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
 | 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
-| 73 | Group a criterion's repeated passages, and print a few of them with counts | 1 | **READY** — decided 2026-12-15 (operator), from the pilot: one course's Engagement and Interaction section printed at 145 pages | — |
+| 73 | Group a criterion's repeated passages, and print a few of them with counts | 1 | **READY** — decided 2026-12-15 (operator), from the pilot: one course's Engagement and Interaction section printed at 145 pages | **DONE** — PR #85. One grouping function for the PDF, the workbook and the review screen; a criterion in full prints a count line, 5 groups and a pointer. The RSI pack prints no criterion in full, so the pilot's PDFs are unchanged (78) |
 | 74 | Do embeddings group paraphrased passages correctly, and how fast? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73; the outcome waits on the operator's marks | — |
 | 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
 | 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **NEEDS MEASUREMENT** — decided 2026-12-15 (operator); waits on 68 | — |
+| 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | — |
+| 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **NEEDS DECISION** — filed 2026-12-15 by item 73's session; which RSI sections, if any, print in full | — |
 
 ---
 
@@ -519,7 +521,8 @@ default `/24` collides.
 
 **73–76 · FILED 2026-12-15 by the operator (interactive), from the pilot's first course reports.** The PDF for
 one pilot course printed its Engagement and Interaction section (RSI 12–16, the RSI pack's only section in full)
-at **145 pages**, more than the course itself, and none of those rows carries a rating (Tier B rows proposed none
+at **145 pages** *(corrected by item 73's session: the code prints no RSI section in full, and no report had been
+exported on the pilot host; see 77 and 78)*, more than the course itself, and none of those rows carries a rating (Tier B rows proposed none
 on the evidence; RSI 15 and 16 are Tier C). Measured on the pilot host's two review files, read in place, counts
 only:
 
@@ -581,6 +584,75 @@ page count before and after; and quotes → groups for each row of the pilot's t
 own unverified one (`model_stated_location_unverified`), which must stay marked as such in a group; two members
 at the same location are one place. *Not here:* paraphrase grouping (74), relevance (75), any change to
 what is extracted or stored.
+*Built (PR #85), DONE.* `sightline.extract.groups.group_passages` is the one grouping function;
+`sightline.voice.render.render_passages` puts it in the bank's words for all three surfaces;
+`sightline.report.model.PDF_PASSAGE_GROUPS = 5`. Nine new bank entries (a count line, a group line,
+three *aside* fragments, the workbook's one-line form, the pointer line, four nouns), each linted at
+load. *One reading beyond the words above:* the entry names *numbers aside*; a group whose members
+differ in case, spacing or punctuation says so too (*capitals, spacing and punctuation aside*), by the
+entry's own reason that the shown text is never passed off as verbatim where it is not. A place is the
+verified location; `model_stated_location_unverified` is never read, and a search link stays marked.
+*Evidence.* The synthetic fixture (one sentence in 12 modules, numbers varying; 30 distinct quotes)
+prints *31 distinct passages in 42 places across 42 Canvas items*, the group of 12 places *(the same
+wording, numbers aside)*, 4 more groups and *26 further distinct passages, in 26 places*; five groups
+or fewer print no pointer line; a mutant that keeps one place per group, and one that merges on a
+12-character prefix, each turn the fixture's checks red; the workbook round-trips through CSV. The
+sample course's PDF went from **27 to 24 pages** (re-rendered from the committed `review.json` in the
+dev image, whose environment matches `render.json`). *The pilot's review files, read in place*
+(`docker exec sightline python -`, read-only, counts only; three files on the host, all RSI pack;
+files 2 and 3 are the entry's two, at 1,484 and 3,366 quotes):
+
+| Row | File 2 quotes → groups | File 3 quotes → groups |
+|---|---|---|
+| RSI 1 | 107 → 103 | 236 → 142 |
+| RSI 2 | 80 → 65 | 136 → 116 |
+| RSI 3 | 54 → 47 | 148 → 135 |
+| RSI 4 | 333 → 304 | 646 → 516 |
+| RSI 5 | 239 → 213 | 505 → 448 |
+| RSI 12 | 12 → 10 | 28 → 17 |
+| RSI 13 | 35 → 21 | 111 → 100 |
+| RSI 14 | 41 → 14 | 54 → 38 |
+| RSI 15 | 285 → 235 | 790 → 679 |
+| RSI 16 | 127 → 99 | 251 → 232 |
+| RSI 17 | 145 → 114 | 355 → 319 |
+| RSI 18 | 26 → 26 | 106 → 88 |
+| All | 1,484 → 1,251 | 3,366 → 2,830 |
+
+(File 1: 542 → 478.) **Printed in the PDF: none, before or after.** The RSI pack's section codes are
+`1`–`6` and `FULL_SECTIONS` is `("ACD", "ENIN")`, so every RSI criterion prints as one compact line with
+no quote (checked on the synthetic course through both packs: RSI in full `[]`, 3.1.3 `['ACD', 'ENIN']`).
+The 145-page document was not this build's PDF of an RSI review; where it came from could not be
+determined from the host, which holds no exported report (77). Filed: **77** (the export is refused)
+and **78** (which RSI sections print in full).
+
+**77 · READY (filed 2026-12-15 by item 73's session). A criterion whose quotes overflow the workbook's
+Evidence cell refuses the whole export, PDF included.** `build_workbook` refuses any cell over
+`CELL_LIMIT` (32,767 characters). The Criteria sheet's *Action plan* cell keeps whole lines and says how
+many further lines are on the Action Plan sheet (item 13); the *Evidence* cell has no such step, so a row
+whose quotes run past the limit raises `WorkbookError`. `export_course` builds the PDF and the workbook
+before writing either, so the review screen answers *Nothing was exported* and no file is written.
+*Evidence:* on origin/main, 200 synthetic quotes (44,290 characters) in one row raise *Criteria row 47
+column 10 holds 48520 characters; the limit is 32767*. On the pilot host the three RSI review files hold
+rows with up to 16,238 (file 1), 53,422 (file 2) and 99,040 (file 3) characters of quote text alone; after
+item 73's grouping the largest are 47,709 and 89,445, still over. The host holds no exported report.
+*Fix:* the Evidence cell keeps whole lines — its sentences, the passage count line, whole group lines —
+under `CELL_LIMIT` with a margin, as the Action plan cell does, then closes with one line from the bank
+naming how many further groups, in how many places, for that code are on the Action Plan sheet (one line
+per place). Nothing is cut mid-line and nothing is dropped. *Tests:* the overflow fixture builds, its
+Evidence cell is under the limit and names the rest, the Action Plan sheet carries every place, the CSV
+round trip holds; and `export_course` writes both files for that review. *Not here:* which sections
+print in full (78).
+
+**78 · NEEDS DECISION (filed 2026-12-15 by item 73's session). The RSI pack prints no criterion in full.**
+`FULL_SECTIONS = ("ACD", "ENIN")` names 3.1.3's section codes (decided 2026-09-08 for the reference
+instrument: accessibility and interaction). The RSI pack's sections are coded `1`–`6`, so its PDF prints
+every criterion as one compact line — counts and links, no quote — and item 73's PDF change cannot reach
+it. The 73–76 note assumed RSI 12–16 printed in full. *Decision needed:* should the RSI pack's
+*Accessible Course Design* (`4`) and *Engagement and Interaction* (`5`) sections print in full, as 3.1.3's
+do (for instance a per-pack list, or a `full` flag on the pack's sections, rather than a code constant);
+and, if the 145-page document was the review screen's category page printed, whether that screen should
+also fold a criterion's groups after the first few. *Measured:* item 73's table above (RSI 12–16 is
+section `5`).
 
 **74 · NEEDS MEASUREMENT (filed 2026-12-15, operator). Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -3631,6 +3703,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-15 — item 73 built (PR #85).** SPEC §08's *As built (item 14)* gains the item 73 amendment:
+a criterion in full prints its quotes as passage groups, five at most, with a count line and a pointer.
+The 73–76 note's "RSI 12–16, the RSI pack's only section in full" is corrected in place: the RSI pack
+prints no criterion in full (78). Items 77 and 78 filed. Item 73 is DONE.
 
 **2026-11-10 — `v0.1.0` published.** Tag run 3575 pushed `0.1.0`, `0.1` and `latest` with one
 digest and created the Gitea release with the job token. Item 49's entry records the digest.
