@@ -41,7 +41,7 @@ import time
 import traceback
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 from ..detect.base import ResultState, Tier
 from ..detect.runner import raised_at
@@ -94,6 +94,32 @@ FATAL = (
     ModelNotUsableError,
     ModelThinkingUnsupportedError,
 )
+
+
+class ExtractObserver(Protocol):
+    """Told where the routed-row pass is, as it goes (roadmap item 70). Never asked anything.
+
+    Indices are 1-based: row 4 of 12, passage 31 of 142. ``call_made`` is told every call that
+    reached the host and came back, answered or not, with the time it took. What an observer does
+    with it is its own business — the batch writes it to the run store for the run page — and
+    whatever it raises is logged and dropped: a progress line that could not be written is never a
+    reason for a row to read as crashed.
+    """
+
+    def row_started(self, index: int) -> None: ...
+
+    def passage_started(self, index: int) -> None: ...
+
+    def call_made(self, latency_ms: float) -> None: ...
+
+
+def _tell(observer: ExtractObserver | None, method: str, value: float) -> None:
+    if observer is None:
+        return
+    try:
+        getattr(observer, method)(value)
+    except Exception as exc:  # noqa: BLE001 - progress is advisory; see ExtractObserver
+        log.warning("progress_not_recorded", step=method, error_type=type(exc).__name__)
 
 
 def thinking_for(card: ModelCard) -> Thinking:
@@ -235,6 +261,7 @@ async def run_extractor(
     budget: int = WORD_BUDGET,
     require_usable: bool = True,
     ask: str | None = None,
+    observer: ExtractObserver | None = None,
 ) -> ExtractorResult:
     """One extractor over one course, a crash in it reported rather than raised.
 
@@ -251,6 +278,7 @@ async def run_extractor(
             budget=budget,
             require_usable=require_usable,
             ask=ask,
+            observer=observer,
         )
     except ModelHostError:
         # FATAL among them: a condition of the run, which ends it. Never a crash of one extractor.
@@ -269,6 +297,7 @@ async def _examine(
     budget: int,
     require_usable: bool,
     ask: str | None,
+    observer: ExtractObserver | None = None,
 ) -> ExtractorResult:
     """The loop the module docstring describes. It raises whatever it meets."""
     corpus = Corpus(document, extractor, budget=budget)
@@ -281,6 +310,7 @@ async def _examine(
 
     for passage in corpus.passages():
         sent += 1
+        _tell(observer, "passage_started", sent)
         started = time.perf_counter()
         try:
             completion = await client.chat(
@@ -295,6 +325,7 @@ async def _examine(
             raise
         except (ModelHostServerError, ModelResponseError) as exc:
             calls.append(_failed_call(extractor, passage, card, started, reason=exc.summary))
+            _tell(observer, "call_made", calls[-1].latency_ms)
             failures.append(
                 Failure(
                     extractor=extractor.id,
@@ -315,6 +346,7 @@ async def _examine(
             calls.append(
                 _call_record(extractor, passage, card, completion, latency_ms, error=str(violation))
             )
+            _tell(observer, "call_made", latency_ms)
             failures.append(
                 Failure(
                     extractor=extractor.id,
@@ -380,6 +412,7 @@ async def _examine(
                 discarded=len(returned) - accepted,
             )
         )
+        _tell(observer, "call_made", latency_ms)
 
     examined = corpus.examined
     if examined == 0:
@@ -510,6 +543,7 @@ async def answer_request(
     *,
     budget: int = WORD_BUDGET,
     require_usable: bool = True,
+    observer: ExtractObserver | None = None,
 ) -> RowExtraction:
     """Serve one row routed by :mod:`sightline.rubric.routing`.
 
@@ -529,6 +563,7 @@ async def answer_request(
         budget=budget,
         require_usable=require_usable,
         ask=extractor.ask,
+        observer=observer,
     )
     return RowExtraction(
         criterion=request.criterion,
@@ -544,13 +579,22 @@ async def answer_requests(
     document: CourseDocument,
     client: OllamaClient,
     model: ModelCard | str,
+    *,
+    observer: ExtractObserver | None = None,
     **kwargs: Any,
 ) -> tuple[RowExtraction, ...]:
-    """Every routed row, in the order the contract produced them."""
+    """Every routed row, in the order the contract produced them.
+
+    ``observer`` is told each row as it starts and each passage and call within it (item 70).
+    """
     card = model if isinstance(model, ModelCard) else await client.card(model)
-    return tuple(
-        [await answer_request(request, document, client, card, **kwargs) for request in requests]
-    )
+    answered: list[RowExtraction] = []
+    for index, request in enumerate(requests, start=1):
+        _tell(observer, "row_started", index)
+        answered.append(
+            await answer_request(request, document, client, card, observer=observer, **kwargs)
+        )
+    return tuple(answered)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -664,6 +708,7 @@ def _excerpt(text: str, limit: int = DISCARD_EXCERPT) -> str:
 
 __all__ = [
     "FATAL",
+    "ExtractObserver",
     "ExtractionReport",
     "RowExtraction",
     "RowExtractor",

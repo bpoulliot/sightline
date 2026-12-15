@@ -1,6 +1,6 @@
 """The batch runner: what a run does, in what order, and what it is not allowed to do.
 
-Roadmap item 17. Five modules and one rule each:
+Roadmap item 17. Six modules and one rule each:
 
 :mod:`sightline.batch.stages`
     The five unattended stages, and what counts as one failing.
@@ -10,6 +10,9 @@ Roadmap item 17. Five modules and one rule each:
     The loop: order, per-course isolation, resume, progress events, the summary.
 :mod:`sightline.batch.progress`
     Reading a run back out of the store, per course and per stage.
+:mod:`sightline.batch.steps`
+    Where a course is inside its stage, as counts, and an estimate from this run's own calls
+    (roadmap item 70).
 :mod:`sightline.batch.gate`
     Nothing is exported for a course until a person has opened its review.
 """

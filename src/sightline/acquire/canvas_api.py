@@ -21,7 +21,7 @@ and is skipped entirely when the signature says nothing has changed.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -205,26 +205,43 @@ class CourseReader:
 
     # -- phase two: bodies -------------------------------------------------------------------
 
-    async def read_page_bodies(self, course_id: str, slugs: Sequence[str]) -> CourseBodies:
+    async def read_page_bodies(
+        self,
+        course_id: str,
+        slugs: Sequence[str],
+        *,
+        on_read: Callable[[int, int], None] | None = None,
+    ) -> CourseBodies:
         """Fetch the body of each page. One request per page; Canvas has no bulk form.
 
         A page whose body cannot be read is left out of the mapping rather than recorded as an
         empty body: an empty body is a finding, and inventing one would be a fabricated fact.
+        ``on_read`` is told *pages asked, of pages to ask* before the first and after each one
+        (roadmap item 70: the run page's acquire step).
         """
         wanted = list(dict.fromkeys(slugs))[:MAX_PAGE_BODIES]
         truncated = len(dict.fromkeys(slugs)) > len(wanted)
         bodies: dict[str, str] = {}
         refused = 0
+        asked = 0
         semaphore = asyncio.Semaphore(PAGE_BODY_CONCURRENCY)
+        if on_read is not None:
+            on_read(0, len(wanted))
 
         async def one(slug: str) -> tuple[str, str | None]:
+            nonlocal asked
             async with semaphore:
                 try:
                     payload = await self._client.get_json(
                         f"{API_ROOT}/courses/{course_id}/pages/{slug}"
                     )
                 except CanvasError:
-                    return slug, None
+                    payload = None
+                asked += 1
+                if on_read is not None:
+                    on_read(asked, len(wanted))
+            if payload is None:
+                return slug, None
             body = payload.get("body") if isinstance(payload, dict) else None
             return slug, body if isinstance(body, str) else None
 

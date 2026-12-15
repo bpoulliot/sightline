@@ -4,7 +4,7 @@ Run state lives in SQLite so a restart resumes rather than loses (SPEC §04). Th
 and no worker: background work is an asyncio task in the same process, and this table set is the
 only thing that survives it.
 
-Six tables, deliberately flat:
+Seven tables, deliberately flat:
 
 ``runs``
     One row per batch a designer started.
@@ -23,6 +23,10 @@ Six tables, deliberately flat:
 ``rating_overrides``
     A reviewer's rating for a row, beside the machine proposal it replaced. Append-only, and the
     calibration data for the effort model (SPEC §09; roadmap items 12a, 16, 12b).
+``run_call_times``
+    How long each model call of a run took, and on which model (roadmap item 70). Append-only. The
+    run page's estimate of time left is the median of these, for the run and model in question
+    and no other.
 """
 
 from __future__ import annotations
@@ -189,6 +193,11 @@ class RunCourse(Base):
     #: rather than on the run because a report is per course, and a batch where one course has
     #: been reviewed must not let the other fifteen out. See :mod:`sightline.batch.gate`.
     review_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    #: The step the course is at inside its stage, as counts (roadmap item 70): the pages read and
+    #: the export checks of acquire, the row, passage and calls of extract. Written as the stage
+    #: goes, so a restart keeps where it got to; cleared when the course starts again. Its shape is
+    #: :mod:`sightline.batch.steps`'s.
+    progress: Mapped[dict | None] = mapped_column(JSON, default=None)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
@@ -209,6 +218,28 @@ class RunEvent(Base):
     stage: Mapped[str | None] = mapped_column(String(32), default=None)
     event: Mapped[str] = mapped_column(String(128))
     data: Mapped[dict | None] = mapped_column(JSON, default=None)
+
+
+class RunCallTime(Base):
+    """One model call a run made, and how long it took (roadmap item 70).
+
+    The run page's estimate of what is left is the median of these rows for **its own run and the
+    model the call went to** — never another run's, never another model's — so a run on a slower
+    model, or the run before this one, cannot move it. Kept per call rather than as a running
+    figure because a median cannot be updated from the last median, and because a restart has to
+    find the calls the earlier attempt made.
+    """
+
+    __tablename__ = "run_call_times"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[str | None] = mapped_column(
+        ForeignKey("run_courses.id", ondelete="CASCADE"), default=None
+    )
+    model: Mapped[str] = mapped_column(String(128))
+    latency_ms: Mapped[float] = mapped_column(Float)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class AppSecret(Base):

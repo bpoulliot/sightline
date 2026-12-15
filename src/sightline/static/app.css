@@ -679,6 +679,31 @@ a.button { display: inline-block; text-decoration: none; }
   margin: 0 0 1rem;
 }
 .run-statement { color: var(--ink-mid); max-width: var(--measure); }
+
+/* A running course's step (roadmap item 70). The bar is one colour at every length: it is drawn
+ * from a count of model calls, it says nothing about the course, and a colour that changed with
+ * its length would read as a judgement. */
+.run-step { margin: -.4rem 0 1rem; max-width: var(--measure); }
+.run-step p { margin: 0 0 .35rem; }
+.run-step-line { color: var(--ink); }
+.run-step-estimate { color: var(--ink-mid); }
+.run-step-bar { margin: .2rem 0 .5rem; }
+.run-step-bar label { display: block; font-size: .85rem; color: var(--ink-mid); margin-bottom: .2rem; }
+.run-step-bar progress {
+  display: block;
+  width: 100%;
+  height: .6rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--accent);
+  accent-color: var(--accent);
+}
+.run-step-bar progress::-webkit-progress-bar { background: var(--surface); border-radius: 3px; }
+.run-step-bar progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; }
+.run-step-bar progress::-moz-progress-bar { background: var(--accent); border-radius: 2px; }
 .run-head .pairs { margin-bottom: 1rem; }
 .run-head .review-nav a,
 .run-list a,

@@ -25,6 +25,7 @@ from .models import (
     Base,
     RatingOverride,
     Run,
+    RunCallTime,
     RunCourse,
     RunEvent,
     RunStatus,
@@ -49,7 +50,9 @@ log = get_logger("sightline.store")
 ADDED_COLUMNS: dict[str, dict[str, str]] = {
     # Roadmap item 17: the export gate. Null for every course a previous version recorded, which
     # is the correct reading — nobody opened their review.
-    "run_courses": {"review_opened_at": "DATETIME"},
+    # Roadmap item 70: the step a course is at inside its stage. Null on every course a previous
+    # version recorded, which the run page reads as "no step recorded" and shows nothing for.
+    "run_courses": {"review_opened_at": "DATETIME", "progress": "JSON"},
     # Roadmap item 43: the owner record. Null on every run a previous version recorded, which
     # recovery reads as "no owner" — the same orphaned run it always took over.
     "runs": {
@@ -300,6 +303,47 @@ class RunStore:
             if RunStatus(course.status) is RunStatus.CANCELLED:
                 return  # stopped where the cancel found it (item 69)
             course.stage = stage
+
+    def set_course_progress(self, course_id: str, progress: dict[str, Any] | None) -> None:
+        """Record the step a course is at inside its stage (roadmap item 70); ``None`` clears it.
+
+        No event: a step is written once per model call, and a run log with a line per call would
+        bury the lines a person reads it for. A cancelled course keeps the step it was stopped at,
+        as it keeps its stage.
+        """
+        with self.session() as session:
+            course = session.get(RunCourse, course_id)
+            if course is None:
+                raise KeyError(course_id)
+            if RunStatus(course.status) is RunStatus.CANCELLED:
+                return
+            course.progress = scrub_object(progress) if progress is not None else None
+
+    def record_call_time(
+        self, run_id: str, model: str, latency_ms: float, *, course_id: str | None = None
+    ) -> None:
+        """Append how long one of ``run_id``'s model calls on ``model`` took (roadmap item 70)."""
+        with self.session() as session:
+            session.add(
+                RunCallTime(
+                    run_id=run_id, course_id=course_id, model=model, latency_ms=float(latency_ms)
+                )
+            )
+
+    def call_times(self, run_id: str, model: str) -> list[float]:
+        """Every call time ``run_id`` recorded on ``model``, oldest first. Nobody else's.
+
+        The one read the run page's estimate is made from, and it takes both keys on purpose: a run
+        resumed on another model starts its estimate again rather than borrowing the first model's
+        pace, and no run's estimate reads another run's calls.
+        """
+        with self.session() as session:
+            statement = (
+                select(RunCallTime.latency_ms)
+                .where(RunCallTime.run_id == run_id, RunCallTime.model == model)
+                .order_by(RunCallTime.id.asc())
+            )
+            return [float(value) for value in session.scalars(statement)]
 
     def append_event(
         self,

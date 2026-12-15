@@ -1,9 +1,19 @@
 """The run-progress screens (roadmap item 36): the recent runs, and a page per run.
 
 A run page is :func:`sightline.batch.progress_of` rendered: per course and per stage, what each
-stage examined and the statement it made, never a percentage (SPEC §09). A count of courses
-reviewed is a count; a completion bar would be a guess about how long the stages still to come
-will take, and those vary by an order of magnitude with the model and the course.
+stage examined and the statement it made, never a percentage in the page's words (SPEC §09). A
+count of courses reviewed is a count. There is no bar over the run or a course as a whole: that
+would be a guess about how long the stages still to come will take, and those vary by an order of
+magnitude with the model and the course.
+
+**A running course says where it is inside its stage** (roadmap item 70), as counts
+(:mod:`sightline.batch.steps`): the pages read and the export checks of acquire, the row, passage
+and model calls of extract. In extract it adds an estimate of the time left, labelled one and made
+from this run's own calls on this model only, and one bar — the calls made of the calls expected,
+drawn from exactly the counts printed beside it, in one colour at every length. That bar is the
+only one Sightline draws (SPEC §09, as amended): it is about the work, and a review, a report and a
+finished run never carry one. An interrupted or cancelled course says where it stopped, with no
+estimate and no bar.
 
 **Failures are on the page with their remedies, never only in a log.** A failed stage shows its
 summary and what to change; a failure that belongs to the run rather than to a course — the batch
