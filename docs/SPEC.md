@@ -241,6 +241,12 @@ One run executes at a time. A run started in the app while another is active is 
 is ahead of it. The queue is the store's `queued` rows in creation order, so it survives a restart.
 Roadmap item 46.
 
+A run that has started can be cancelled by the process executing it, and a cancelled run is
+terminal: never resumed, by a restart or by `batch resume`. The cancel is written to the store
+first, as a compare-and-set against the run finishing on its own, and then the run's task is
+cancelled, which abandons the in-flight model call. Shutdown's cancellation still means
+*interrupted*. Roadmap item 69.
+
 **Backups are of Sightline's state, never of Canvas content** (roadmap item 50). The run store is
 copied through SQLite's online backup API, because it runs in WAL mode and a file copy of a live
 store is not a backup; beside it go `runs/`, `rubrics/`, `reports/` and `private/` under the data
@@ -808,6 +814,8 @@ Everything above describes the local single-user mode, which stays the default. 
   Item 45.
 - **A run started while another is active waits in a first-in-first-out queue**, showing its
   position, cancellable by its starter or an admin. Item 46.
+- **A run that has started is cancellable too**, by the same people, through a confirm step;
+  the courses it reviewed keep their reviews, and it is never resumed. Item 69.
 - **Sessions last 8 hours and end when the browser closes**, held by the proxy. Item 47; the
   reference deployment is `docker-compose.signin.yml` and `docs/SIGN-IN.md`.
 
@@ -934,7 +942,7 @@ executing (when the person may see it) and how many runs are ahead. A queued run
 list read *Queued, N ahead*; `GET /api/runs/{id}` carries `queue_ahead`, so the page's script
 reloads when the run moves up. *Cancel this run* (`POST /runs/{id}/cancel`) answers the starter or
 an admin (`viewer(request).can_see(run)`) and 404 to anybody else, as every other run route does;
-only a queued run can be cancelled (409 otherwise, saying which state it is in). The run records
+item 46 cancelled only a queued run, and item 69 (below) added a run that has started. The run records
 who cancelled it (`cancelled_by_subject`, `cancelled_by_name`, added columns; in local mode the
 Reviewer setting's name and no subject); its log says *Cancelled while queued* and not who. There
 is no priority, no reordering and no estimate of when a run starts. Three readings taken here:
@@ -945,6 +953,29 @@ is no priority, no reordering and no estimate of when a run starts. Three readin
   once in its own process; the app's queue then waits behind it.
 - **Proposing bindings is refused while runs are queued**, not only while one runs: a queued run
   starts as soon as the host is free, and a proposer started in that moment would hold it up.
+
+**As built (item 69).** *Cancel this run* also answers a `pending` or `running` run, for the same
+people and recorded on the same columns. The running run's page links to a confirm page,
+`GET /runs/{id}/cancel`, which says what stops and what is kept, in counts and a stage: the course in
+progress stops at its stage and gets no review, the courses not reached are not run, and the
+courses already reviewed keep their reviews and export controls. `POST /runs/{id}/cancel` cancels a
+started run only with the confirm page's `confirm=yes`; without it, it answers the confirm page. A
+queued run is still cancelled in one step. `RunStore.cancel_started` is the compare-and-set
+(`pending`/`running` → `cancelled`, under the owner record that was read); once it lands,
+`set_run_status` does not move the run and `set_course_status` does not move its courses, so a
+cancel and the run finishing on its own cannot both land — a run that finished first answers 409,
+saying how it ended. `BackgroundRunner.cancel_started` then cancels the run's task with its own
+signal (the run in `_cancelling`); the task ends quietly and the queue starts its next run. The
+course in progress is `cancelled` at the stage it reached. The log says *Cancelled while running,
+during the extract stage of course 2* and not who; the page says *Cancelled by X, while it was
+running*, naming the canceller as item 46 does. A restart does not resume a cancelled run, and
+`python -m sightline.batch resume` refuses one (exit 2, saying it was cancelled). A run another live
+process owns (item 43) is not cancellable from the app: its page names the process (pid and host)
+and offers no button, and a post answers 409 naming it. Two readings taken:
+- **An interrupted run is not cancellable.** The item names pending and running; an interrupted run
+  is not executing anything.
+- **A queued run keeps its one-step cancel.** The confirm step exists because a cancelled run cannot
+  be resumed, and a queued run has done nothing to lose.
 
 **As built (item 47).** `docker-compose.signin.yml` and `docs/SIGN-IN.md`. Two containers, not
 three: the operator's decision attaches the deployment to an Authentik that already exists, so the
