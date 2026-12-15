@@ -493,11 +493,12 @@ def test_the_local_user_cancels_a_queued_run_and_the_page_says_who(
     assert "Cancelled by Fake Reviewer, while it was queued" in page
     assert "Cancel this run" not in page
 
-    # Not queued any more, and the running run cannot be cancelled either.
+    # Not queued any more, so not cancelled twice; and the running run is not cancelled by a
+    # post without the confirm step (item 69), which answers the confirm page instead.
     again = client.post(f"/runs/{second}/cancel", follow_redirects=False)
-    assert again.status_code == 409 and "not queued" in text_of(again.text)
+    assert again.status_code == 409 and "it is cancelled" in text_of(again.text)
     running = client.post(f"/runs/{first}/cancel", follow_redirects=False)
-    assert running.status_code == 409
+    assert running.status_code == 200 and "cannot be resumed" in text_of(running.text)
     assert progress(client, first)["status"] == "running"
 
     gate.set()

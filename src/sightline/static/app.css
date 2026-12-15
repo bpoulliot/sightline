@@ -392,6 +392,9 @@ td.num { font-family: var(--f-mono); }
 /* A queued run's cancel (roadmap item 46): the button, and beside it what cancelling means. */
 .queue-cancel { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .7rem; }
 .queue-cancel .hint { margin: 0; }
+/* Cancelling a run that has started (roadmap item 69): what stops and what stays. */
+.cancel-plan { margin: .9rem 0; padding-left: 1.2rem; max-width: var(--measure); }
+.cancel-plan li + li { margin-top: .3rem; }
 
 /* ---- connection report -------------------------------------------------------------------- */
 

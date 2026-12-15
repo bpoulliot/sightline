@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{#- The confirm step for cancelling a run that has started (roadmap item 69). It says what stops
+    and what stays, in counts and a stage, because a cancelled run is never resumed. A run another
+    process is executing gets that process named instead of a button. -#}
+{% block title %}Sightline — cancel run {{ short_id }}{% endblock %}
+
+{% block content %}
+<section class="panel run-head" aria-labelledby="h-cancel">
+  <p class="review-nav"><a href="/runs/{{ run.id }}">Back to run {{ short_id }}</a></p>
+  <h1 id="h-cancel">Cancel run <code>{{ short_id }}</code>?</h1>
+
+  {% if elsewhere %}
+  <div class="banner banner-warn" role="alert">
+    <p class="banner-head">This run cannot be cancelled from here: {{ elsewhere }}.</p>
+    <p class="banner-remedy">{{ elsewhere_remedy }}</p>
+  </div>
+  {% else %}
+  <div class="banner banner-warn" role="status">
+    <p class="banner-head">A cancelled run cannot be resumed: not by a restart, and not by <code>python -m sightline.batch resume</code>.</p>
+    <p class="banner-remedy">To review the courses it does not finish, start a new run for them.</p>
+  </div>
+
+  <ul class="cancel-plan">
+    {%- if plan.course %}
+    <li>Course {{ plan.course }} stops now, during the stage <em>{{ plan.stage }}</em>, and gets no review. A model call in progress is abandoned.</li>
+    {%- else %}
+    <li>No course has begun yet, so none is stopped part-way.</li>
+    {%- endif %}
+    <li>{% if plan.not_reached %}{{ plan.not_reached }} course(s) not reached yet will not be run.{% else %}Every other course has already ended.{% endif %}</li>
+    <li>{% if plan.reviewed %}{{ plan.reviewed }} course(s) already reviewed keep their reviews, and can be opened and exported as before.{% else %}No course has been reviewed yet, so no review is affected.{% endif %}</li>
+    {%- if plan.failed %}
+    <li>{{ plan.failed }} course(s) that failed keep their failure and its reason.</li>
+    {%- endif %}
+  </ul>
+
+  <form method="post" action="/runs/{{ run.id }}/cancel" class="actions">
+    {{ csrf_field() }}
+    <input type="hidden" name="confirm" value="yes">
+    <button type="submit" class="button">Cancel this run</button>
+    <a class="button button-primary" href="/runs/{{ run.id }}">Keep it running</a>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

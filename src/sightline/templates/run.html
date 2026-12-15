@@ -23,7 +23,7 @@
     <div><dt>Started</dt><dd>{{ progress.started_at.strftime('%Y-%m-%d %H:%M:%S UTC') if progress.started_at else 'Not yet' }}</dd></div>
     <div><dt>Finished</dt><dd>{% if progress.finished_at %}{{ progress.finished_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}{% elif page.finished %}Not recorded{% else %}Not yet{% endif %}</dd></div>
     {%- if page.cancelled_by %}
-    <div><dt>Cancelled by</dt><dd>{{ page.cancelled_by }}, while it was queued</dd></div>
+    <div><dt>Cancelled by</dt><dd>{{ page.cancelled_by }}, {{ page.cancelled_when }}</dd></div>
     {%- endif %}
     {%- if page.note %}
     <div><dt>Note</dt><dd>{{ page.note }}</dd></div>
@@ -31,11 +31,33 @@
   </dl>
 
   {% if page.live %}
-  <p class="banner" role="status" data-run-poll="/api/runs/{{ progress.run_id }}" data-poll-ms="{{ poll_ms }}">
+  <div class="banner" role="status" data-run-poll="/api/runs/{{ progress.run_id }}" data-poll-ms="{{ poll_ms }}">
+    <p>
     This run is going. The page shows the run store as it was when it was loaded; reload it to
     see the latest<span class="poll-note" hidden>, or leave it open: it re-reads itself when
     something changes</span>.
-  </p>
+    </p>
+    {%- if page.cancellable %}
+    <p class="queue-cancel">
+      <a class="button" href="/runs/{{ progress.run_id }}/cancel">Cancel this run…</a>
+      <span class="hint">The next page says what stops and what is kept, and asks you to confirm. A cancelled run cannot be resumed.</span>
+    </p>
+    {%- elif page.elsewhere %}
+    <p class="banner-remedy run-elsewhere">
+      It cannot be cancelled from here: process {{ page.elsewhere.pid }} on host <code>{{ page.elsewhere.host }}</code> is executing it — a command-line run or a second copy of the app — and only that process can stop it.
+    </p>
+    {%- endif %}
+  </div>
+  {% endif %}
+
+  {% if page.cancelled_at %}
+  <div class="banner banner-warn" role="status">
+    <p class="banner-head">{{ page.cancelled_at }}</p>
+    <p class="banner-remedy">
+      A cancelled run is not resumed. The courses it reviewed keep their reviews and export
+      controls below; to review the others, start a new run for them.
+    </p>
+  </div>
   {% endif %}
 
   {% if page.queued %}
@@ -83,6 +105,8 @@
     <span class="state {{ state_class(course.status) }}">{{ course.status_label }}</span>
     {%- if course.status == 'running' and course.stage %}
     <span class="run-statement">In stage: {{ card.stage_title }}</span>
+    {%- elif course.status == 'cancelled' and course.stage %}
+    <span class="run-statement">Stopped in stage: {{ card.stage_title }}</span>
     {%- endif %}
   </p>
 

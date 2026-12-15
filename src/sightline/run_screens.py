@@ -26,8 +26,14 @@ them. This page never opens a review and never exports.
 **A queued run says how many runs are ahead of it** (roadmap item 46): *Queued, N ahead* on its
 page and in the list, a count and never an estimate of when it will start. Its page carries a
 *Cancel this run* button; the cancel answers only the starter or an admin — anybody else gets the
-404 every other route gives them — and records who cancelled it on the run, not in its log. Only
-a run still waiting can be cancelled; once it has started, it runs to its end.
+404 every other route gives them — and records who cancelled it on the run, not in its log.
+
+**A run that has started can be cancelled too** (roadmap item 69), by the same people, recorded the
+same way, through a confirm step, because a cancelled run is never resumed. The confirm page says
+what stops and what stays: the course in progress is stopped at the stage it reached, the courses
+not reached are not run, and the courses already reviewed keep their reviews and export controls.
+A run another live process is executing — a command-line run — is that process's to stop: its page
+names the process and offers no button that could not do anything.
 
 **A run is its starter's** (roadmap item 45). In sign-in mode the list holds only the runs the
 signed-in person started — every run, for an admin, with who started each — and a run page for
@@ -60,10 +66,11 @@ from .batch import (
 from .logging import get_logger
 from .models import STATUS_LABELS, TERMINAL_STATUSES, Run, RunEvent, RunStatus, as_utc
 from .new_run import is_queued, is_running, short_id
+from .ownership import RunOwner
 from .paths import DataPaths
 from .review.identity import current_reviewer
 from .review.screen import index_href
-from .runner import BackgroundRunner
+from .runner import BackgroundRunner, Cancel, owned_elsewhere
 from .store import RunStore
 
 log = get_logger("sightline.run_screens")
@@ -161,8 +168,27 @@ class RunPage:
     note: str | None
     #: Roadmap item 46: how many runs are ahead of a queued run; ``None`` for any other run.
     ahead: int | None = None
-    #: Who cancelled it while it was queued, as this reader is told; ``None`` otherwise.
+    #: Who cancelled it, as this reader is told; ``None`` for a run nobody cancelled.
     cancelled_by: str | None = None
+    #: When it was cancelled (items 46, 69): ``queued``, ``pending`` or ``running``.
+    cancelled_while: str | None = None
+    #: Where a run cancelled while it was running was stopped, as its log says it.
+    cancelled_at: str | None = None
+    #: The live process executing a pending or running run, when that process is not this one.
+    elsewhere: RunOwner | None = None
+
+    @property
+    def cancelled_when(self) -> str:
+        """The words after *Cancelled by X*: when, in the run's life, it was cancelled."""
+        return {
+            "running": "while it was running",
+            "pending": "before it started",
+        }.get(self.cancelled_while or "queued", "while it was queued")
+
+    @property
+    def cancellable(self) -> bool:
+        """A run that has started and that this process may stop (item 69)."""
+        return self.live and self.elsewhere is None
 
     @property
     def short_id(self) -> str:
@@ -260,53 +286,174 @@ def build_run_router(templates: Jinja2Templates) -> APIRouter:
             },
         )
 
+    @router.get("/runs/{run_id}/cancel", include_in_schema=False)
+    async def confirm_cancel(request: Request, run_id: str) -> Any:
+        """The confirm step for cancelling a run that has started (item 69)."""
+        store = _store(request)
+        run = visible_run(request, store, run_id)
+        if run is None:
+            return _missing(request, run_id)
+        if is_queued(run.status) or not is_running(run.status):
+            # Nothing to confirm: a queued run is cancelled from its page in one step, and a run
+            # that is over cannot be cancelled at all. Its page says which.
+            return RedirectResponse(f"/runs/{run_id}", status_code=303)
+        return _confirm_page(request, store, run)
+
     @router.post("/runs/{run_id}/cancel", include_in_schema=False)
     async def cancel_run(request: Request, run_id: str) -> Any:
-        """Cancel a queued run: its starter or an admin; anybody else is told it does not exist.
+        """Cancel a run: its starter or an admin; anybody else is told it does not exist.
 
-        Only a run still waiting. The cancel is a compare-and-set against the queue taking the
-        run, so a run whose turn came a moment earlier is started, not cancelled, and the page
-        says which.
+        A queued run is cancelled at once (item 46). A pending or running one (item 69) only with
+        the confirm step's ``confirm=yes``; without it, this answers the confirm page. Both are
+        compare-and-sets — against the queue taking the run, and against the run finishing on its
+        own — so a run that moved on a moment earlier is not cancelled, and the page says what it
+        is now.
         """
         store = _store(request)
         who = viewer(request)
         run = visible_run(request, store, run_id)
         if run is None:
-            return templates.TemplateResponse(
-                request=request,
-                name="run_missing.html",
-                context={"nav": "runs", "run_id": run_id, "signed_in": who.signed_in},
-                status_code=404,
-            )
+            return _missing(request, run_id)
         reviewer = current_reviewer(request)
-        cancelled = is_queued(run.status) and store.cancel_queued(
-            run_id,
-            subject=who.subject,
-            name=reviewer.name if reviewer is not None else who.name,
-        )
-        if not cancelled:
-            current = store.get_run(run_id)
-            label = current.status_label if current is not None else run.status_label
-            return templates.TemplateResponse(
-                request=request,
-                name="review_message.html",
-                context={
-                    "nav": "runs",
-                    "summary": (
-                        f"Run {short_id(run_id)} was not cancelled: it is {label.lower()}, not "
-                        "queued. Only a run still waiting in the queue can be cancelled."
-                    ),
-                    "remedy": "A run that has started goes on to its end. Its page shows how far "
-                    "it has got.",
-                    "back": f"Back to run {short_id(run_id)}",
-                    "back_href": f"/runs/{run_id}",
-                },
-                status_code=409,
+        name = reviewer.name if reviewer is not None else who.name
+        if is_queued(run.status):
+            if store.cancel_queued(run_id, subject=who.subject, name=name):
+                log.info("run_cancelled_from_screen", run_id=run_id, was="queued")
+                return RedirectResponse(f"/runs/{run_id}", status_code=303)
+            return _not_cancelled(request, store.get_run(run_id) or run)
+        if not is_running(run.status):
+            return _not_cancelled(request, run)
+        form = await request.form()
+        if form.get("confirm") != "yes":
+            return _confirm_page(request, store, run)
+        runner: BackgroundRunner | None = getattr(request.app.state, "runner", None)
+        if runner is None:  # pragma: no cover - only reachable without the app lifespan
+            raise RuntimeError("the background runner is not initialised")
+        result = runner.cancel_started(run_id, subject=who.subject, name=name)
+        if result.outcome is Cancel.CANCELLED:
+            log.info("run_cancelled_from_screen", run_id=run_id, was="started")
+            return RedirectResponse(f"/runs/{run_id}", status_code=303)
+        if result.outcome is Cancel.OWNED_ELSEWHERE and result.owner is not None:
+            return _message(
+                request,
+                run_id,
+                summary=(
+                    f"Run {short_id(run_id)} was not cancelled: {elsewhere_words(result.owner)}."
+                ),
+                remedy=ELSEWHERE_REMEDY,
             )
-        log.info("run_cancelled_from_screen", run_id=run_id)
-        return RedirectResponse(f"/runs/{run_id}", status_code=303)
+        return _not_cancelled(request, result.run, raced=True)
+
+    def _missing(request: Request, run_id: str) -> Any:
+        return templates.TemplateResponse(
+            request=request,
+            name="run_missing.html",
+            context={
+                "nav": "runs",
+                "run_id": run_id,
+                "signed_in": viewer(request).signed_in,
+            },
+            status_code=404,
+        )
+
+    def _message(request: Request, run_id: str, *, summary: str, remedy: str) -> Any:
+        return templates.TemplateResponse(
+            request=request,
+            name="review_message.html",
+            context={
+                "nav": "runs",
+                "summary": summary,
+                "remedy": remedy,
+                "back": f"Back to run {short_id(run_id)}",
+                "back_href": f"/runs/{run_id}",
+            },
+            status_code=409,
+        )
+
+    def _not_cancelled(request: Request, run: Run, *, raced: bool = False) -> Any:
+        """The answer for a run that is not queued, pending or running: it ended first."""
+        label = run.status_label.lower()
+        summary = f"Run {short_id(run.id)} was not cancelled: it is {label}."
+        if raced:
+            summary = (
+                f"Run {short_id(run.id)} was not cancelled: it ended on its own, {label}, before "
+                "the cancel reached it."
+            )
+        return _message(
+            request,
+            run.id,
+            summary=summary,
+            remedy=(
+                "Only a run that is queued, waiting to start or running can be cancelled. Its "
+                "page shows how it ended and what each course has."
+            ),
+        )
+
+    def _confirm_page(request: Request, store: RunStore, run: Run) -> Any:
+        elsewhere = owned_elsewhere(run)
+        return templates.TemplateResponse(
+            request=request,
+            name="run_cancel.html",
+            context={
+                "nav": "runs",
+                "run": run,
+                "short_id": short_id(run.id),
+                "plan": cancel_plan(run),
+                "elsewhere": elsewhere_words(elsewhere) if elsewhere is not None else None,
+                "elsewhere_remedy": ELSEWHERE_REMEDY,
+            },
+            status_code=200 if elsewhere is None else 409,
+        )
 
     return router
+
+
+# ---------------------------------------------------------------------------------------------
+# Cancelling a run that has started (roadmap item 69)
+# ---------------------------------------------------------------------------------------------
+
+#: What a person can do about a run another process is executing.
+ELSEWHERE_REMEDY = (
+    "It can be stopped only where it is running: stopping that process (Ctrl-C, for a "
+    "command-line run) leaves the run interrupted, and its courses reviewed so far keep their "
+    "reviews."
+)
+
+
+def elsewhere_words(owner: RunOwner) -> str:
+    """The process executing a run, named, for a page that cannot stop it."""
+    return (
+        f"another process is executing it — process {owner.pid} on host {owner.host}, a "
+        "command-line run or a second copy of the app — and only that process can stop it"
+    )
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class CancelPlan:
+    """What a cancel would stop and what it would keep, for the confirm step. Counts and a stage."""
+
+    #: The course in progress, numbered from one, and the stage it is in; ``None`` before any.
+    course: int | None
+    stage: str | None
+    reviewed: int
+    failed: int
+    not_reached: int
+
+
+def cancel_plan(run: Run) -> CancelPlan:
+    in_progress = next(
+        (course for course in run.courses if RunStatus(course.status) is RunStatus.RUNNING), None
+    )
+    statuses = [RunStatus(course.status) for course in run.courses]
+    return CancelPlan(
+        course=in_progress.ordinal + 1 if in_progress is not None else None,
+        stage=_stage_title(in_progress.stage) if in_progress is not None else None,
+        reviewed=statuses.count(RunStatus.SUCCEEDED),
+        failed=statuses.count(RunStatus.FAILED),
+        not_reached=sum(
+            1 for status in statuses if status in {RunStatus.PENDING, RunStatus.INTERRUPTED}
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -339,7 +486,7 @@ def _positions(request: Request, runs: list[Run]) -> dict[str, int]:
 
 
 def cancelled_by(run: Run, reader: Viewer) -> str:
-    """Who cancelled a queued run, as ``reader`` is told it.
+    """Who cancelled a run, as ``reader`` is told it.
 
     The record keeps the subject and name. The reader who did it reads *you*; an admin reads the
     name; a starter whose run an admin cancelled — nobody else may — reads *an admin*, as the
@@ -377,9 +524,15 @@ def build_page(
     events = store.list_events(progress.run_id, limit=LOG_LIMIT)
     ordinals = {course.course_id: course.ordinal for course in progress.courses}
     run = store.get_run(progress.run_id)
-    was_cancelled_queued = run is not None and any(
-        event.event == "run_cancelled" for event in store.events_in_order(progress.run_id)
+    cancel = next(
+        (
+            event
+            for event in reversed(store.events_in_order(progress.run_id))
+            if event.event == "run_cancelled"
+        ),
+        None,
     )
+    cancel_data: dict[str, Any] = (cancel.data or {}) if cancel is not None else {}
     return RunPage(
         progress=progress,
         courses=tuple(_card(gate, course) for course in progress.courses),
@@ -388,7 +541,17 @@ def build_page(
         note=run.note if run is not None else None,
         ahead=ahead if is_queued(progress.status) else None,
         cancelled_by=(
-            cancelled_by(run, reader or LOCAL) if run is not None and was_cancelled_queued else None
+            cancelled_by(run, reader or LOCAL) if run is not None and cancel is not None else None
+        ),
+        # An event written before item 69 carries no ``while``: those were all queued cancels.
+        cancelled_while=str(cancel_data.get("while", "queued")) if cancel is not None else None,
+        cancelled_at=(
+            str(cancel_data["reason"])
+            if cancel is not None and cancel_data.get("while") in {"running", "pending"}
+            else None
+        ),
+        elsewhere=(
+            owned_elsewhere(run) if run is not None and is_running(progress.status) else None
         ),
     )
 
@@ -427,6 +590,11 @@ def _no_result(course: CourseProgress) -> str:
         return (
             "This course has no review to open yet: the run stopped before it was finished. It "
             "starts again from its first stage when the run continues."
+        )
+    if status is RunStatus.CANCELLED:
+        return (
+            "This course has no review to open: the run was cancelled before it was reviewed. A "
+            "new run that includes it reviews it."
         )
     return "This course has no review to open yet: it has not been reviewed."
 
@@ -511,7 +679,9 @@ def _paths(request: Request) -> DataPaths:
 
 __all__ = [
     "EVENT_LABELS",
+    "cancel_plan",
     "cancelled_by",
+    "elsewhere_words",
     "payload_of",
     "queue_label",
     "queue_positions",

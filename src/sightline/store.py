@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -199,17 +200,34 @@ class RunStore:
         log.info("run_created", run_id=run_id, courses=len(course_refs), rubric_pack=rubric_pack)
         return run_id
 
-    def set_run_status(self, run_id: str, status: RunStatus) -> None:
+    def set_run_status(self, run_id: str, status: RunStatus) -> bool:
+        """Record ``run_id``'s new status. False, and nothing written, when it was cancelled.
+
+        A cancelled run stays cancelled (roadmap item 69): a person cancelling a running run and
+        the run finishing on its own race, and the cancel is a compare-and-set
+        (:meth:`cancel_started`). So the finishing write is one too — whichever lands first is
+        what the run says, and a cancel that landed is never overwritten by *succeeded*.
+        """
         with self.session() as session:
             run = session.get(Run, run_id)
             if run is None:
                 raise KeyError(run_id)
-            run.status = status
+            values: dict[str, Any] = {"status": status}
             if status is RunStatus.RUNNING and run.started_at is None:
-                run.started_at = utcnow()
+                values["started_at"] = utcnow()
             if status in TERMINAL_STATUSES:
-                run.finished_at = utcnow()
+                values["finished_at"] = utcnow()
+            result = session.execute(
+                update(Run)
+                .where(Run.id == run_id, Run.status != RunStatus.CANCELLED)
+                .values(**values)
+                .execution_options(synchronize_session=False)
+            )
+            if result.rowcount != 1:
+                log.info("run_status_kept", run_id=run_id, status="cancelled", not_to=status.value)
+                return False
             session.add(RunEvent(run_id=run_id, event="run_status", data={"status": status.value}))
+        return True
 
     def set_course_status(
         self,
@@ -223,6 +241,10 @@ class RunStore:
             course = session.get(RunCourse, course_id)
             if course is None:
                 raise KeyError(course_id)
+            if RunStatus(course.status) is RunStatus.CANCELLED:
+                # Cancelled with its run (items 46 and 69): nothing that was already under way
+                # when the cancel landed moves it on, so it keeps the stage it was stopped in.
+                return
             course.status = status
             if stage is not None:
                 course.stage = stage
@@ -275,6 +297,8 @@ class RunStore:
             course = session.get(RunCourse, course_id)
             if course is None:
                 raise KeyError(course_id)
+            if RunStatus(course.status) is RunStatus.CANCELLED:
+                return  # stopped where the cancel found it (item 69)
             course.stage = stage
 
     def append_event(
@@ -746,6 +770,98 @@ class RunStore:
         log.info("run_cancelled_while_queued", run_id=run_id)
         return True
 
+    # -- cancelling a run that has started (roadmap item 69) ---------------------------------
+    #
+    # The status change is a compare-and-set against the run finishing on its own: it lands only
+    # on a run still ``pending`` or ``running`` under the owner record that was read, and once it
+    # has landed :meth:`set_run_status` refuses to move the run on. Whichever write is first is
+    # what the run says. Stopping the task that executes it is the background runner's half.
+
+    def cancel_started(
+        self,
+        run_id: str,
+        *,
+        owner_host: str | None,
+        owner_pid: int | None,
+        subject: str | None = None,
+        name: str | None = None,
+    ) -> CancelledAt | None:
+        """Cancel ``run_id`` while it is pending or running, recording who did.
+
+        ``owner_host`` and ``owner_pid`` are the owner record the caller read and judged: the
+        cancel lands only if they are still the run's, so a run another process claimed in
+        between is not cancelled from under it. Returns where the run was stopped, or ``None``
+        when nothing was written — the run finished, failed, was interrupted, or changed hands
+        first.
+
+        The course in progress is marked cancelled at the stage it reached; the courses not yet
+        reached are cancelled with the run; a course already reviewed, or failed, keeps what it
+        has. The log says where, and not who: who is on the run, as :meth:`cancel_queued` does.
+        """
+        with self.session() as session:
+            run = session.get(Run, run_id)
+            if run is None:
+                raise KeyError(run_id)
+            started = (RunStatus.PENDING, RunStatus.RUNNING)
+            if RunStatus(run.status) not in started:
+                return None
+            was = RunStatus(run.status)
+            result = session.execute(
+                update(Run)
+                .where(
+                    Run.id == run_id,
+                    Run.status.in_(started),
+                    Run.owner_host.is_not_distinct_from(owner_host),
+                    Run.owner_pid.is_not_distinct_from(owner_pid),
+                )
+                .values(
+                    status=RunStatus.CANCELLED,
+                    finished_at=utcnow(),
+                    cancelled_by_subject=(subject or "").strip() or None,
+                    cancelled_by_name=(name or "").strip() or None,
+                )
+                .execution_options(synchronize_session=False)
+            )
+            if result.rowcount != 1:
+                return None
+            in_progress = next(
+                (course for course in run.courses if RunStatus(course.status) is RunStatus.RUNNING),
+                None,
+            )
+            where = CancelledAt(
+                was=was,
+                course_id=in_progress.id if in_progress is not None else None,
+                ordinal=in_progress.ordinal if in_progress is not None else None,
+                stage=in_progress.stage if in_progress is not None else None,
+            )
+            session.add(
+                RunEvent(
+                    run_id=run_id,
+                    course_id=where.course_id,
+                    stage=where.stage,
+                    event="run_cancelled",
+                    level="warning",
+                    data={
+                        "status": RunStatus.CANCELLED.value,
+                        "while": was.value,
+                        "reason": where.reason,
+                    },
+                )
+            )
+            session.execute(
+                update(RunCourse)
+                .where(
+                    RunCourse.run_id == run_id,
+                    RunCourse.status.in_(
+                        [RunStatus.PENDING, RunStatus.RUNNING, RunStatus.INTERRUPTED]
+                    ),
+                )
+                .values(status=RunStatus.CANCELLED)
+                .execution_options(synchronize_session=False)
+            )
+        log.info("run_cancelled_while_running", run_id=run_id, stage=where.stage)
+        return where
+
     def resumable_runs(self) -> list[Run]:
         with self.session() as session:
             statement = (
@@ -754,6 +870,30 @@ class RunStore:
                 .order_by(Run.created_at)
             )
             return list(session.scalars(statement))
+
+
+@dataclass(frozen=True, slots=True)
+class CancelledAt:
+    """Where a run that had started was when it was cancelled (roadmap item 69)."""
+
+    #: ``pending`` or ``running``: what the run was when the cancel landed.
+    was: RunStatus
+    #: The course in progress, by id and zero-based ordinal, and the stage it had reached; all
+    #: ``None`` when no course was in progress — the batch was still being assembled, or had not
+    #: begun.
+    course_id: str | None
+    ordinal: int | None
+    stage: str | None
+
+    @property
+    def reason(self) -> str:
+        """The run log's line: where it was stopped, never who stopped it."""
+        if self.ordinal is None:
+            if self.was is RunStatus.PENDING:
+                return "Cancelled before it started: no course had begun."
+            return "Cancelled while running, before its first course began."
+        stage = f"the {self.stage} stage" if self.stage else "its first stage"
+        return f"Cancelled while running, during {stage} of course {self.ordinal + 1}."
 
 
 def _same_owner(run: Run) -> tuple[ColumnElement[bool], ...]:
