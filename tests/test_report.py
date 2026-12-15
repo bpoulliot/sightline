@@ -35,6 +35,7 @@ from sightline.batch import (
 )
 from sightline.batch.pipeline import BundleSource, ReviewPipeline
 from sightline.detect import Tier
+from sightline.extract.groups import group_passages
 from sightline.paths import DataPaths
 from sightline.report import (
     REPORT_FILENAME,
@@ -47,7 +48,14 @@ from sightline.report import (
     to_pdf,
 )
 from sightline.report.__main__ import main as report_main
-from sightline.report.model import FULL_SECTIONS, LOCATED_ROLES, Block, anchor_for, blocks_of
+from sightline.report.model import (
+    FULL_SECTIONS,
+    LOCATED_ROLES,
+    PDF_PASSAGE_GROUPS,
+    Block,
+    anchor_for,
+    blocks_of,
+)
 from sightline.rubric import Coverage, Rating, shipped_packs
 from sightline.store import RunStore
 from sightline.voice import Voice, agreement, default_register, render_review
@@ -254,21 +262,41 @@ def test_accessibility_and_interaction_are_in_full_and_the_rest_compact(model, l
     rows = {row.code: row for row in loaded.projection.rows}
     assert full == {code for code, row in rows.items() if row.section in FULL_SECTIONS}
     assert compact == set(rows) - full
-    # In full means every sentence the voice layer gives the row.
+    # In full means every sentence the voice layer gives the row, its quotes as passage groups
+    # (item 73): every group counted, the first PDF_PASSAGE_GROUPS of them printed.
     rendered = {row.code: row for row in loaded.render().rows}
+    grouped = 0
     for section in model.full:
         for detail in section.details:
             printed = [s for block in detail.blocks for s in block.sentences]
             assert sorted(s.to_dict()["text"] for s in printed) == sorted(
-                s.text for s in rendered[detail.code].sentences
+                s.text for s in rendered[detail.code].sentences if s.role != "quote"
             )
+            passages = [b.passages for b in detail.blocks if b.passages is not None]
+            quotes = rendered[detail.code].by_role("quote")
+            if not quotes:
+                assert passages == []
+                continue
+            (only,) = passages
+            evidence = loaded.extractions[detail.code].result.evidence
+            assert only.total == len(group_passages(evidence))
+            assert len(only.groups) == min(only.total, PDF_PASSAGE_GROUPS)
+            assert (only.more is None) == (only.total <= PDF_PASSAGE_GROUPS)
+            grouped += 1
+    assert grouped, "no criterion in full located a quote, so the groups went unexercised"
 
 
 def test_no_block_holds_both_tier_a_and_tier_c_lines(model) -> None:
     blocks = [block for s in model.full for d in s.details for block in d.blocks]
     assert {block.register for block in blocks} >= {"A", "B", "C", "D"}
     for block in blocks:
-        assert {sentence.register for sentence in block.sentences} == {block.register}
+        registers = {sentence.register for sentence in block.sentences}
+        if block.passages is not None:
+            p = block.passages
+            registers |= {p.count.register, *(entry.text.register for entry in p.groups)}
+            if p.more is not None:
+                registers.add(p.more.register)
+        assert registers == {block.register}
 
 
 def test_the_printed_blocks_keep_the_registers_apart(pdf, model) -> None:

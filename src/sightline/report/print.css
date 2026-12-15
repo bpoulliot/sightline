@@ -276,6 +276,36 @@ td {
   color: var(--amber);
 }
 
+/* -- a criterion's quotes as passage groups (roadmap item 73) ------------------------------------ */
+
+.passage-count {
+  color: var(--ink-mid);
+  font-size: 8.5pt;
+}
+
+.passage-group {
+  margin: 0 0 4pt;
+  break-inside: avoid;
+}
+
+.passage-group .passage {
+  margin: 0;
+}
+
+.passage-group .where {
+  font-size: 8pt;
+  margin: 0 0 0 8pt;
+}
+
+.passage-group .where .sep {
+  margin-right: 8pt;
+}
+
+.passage-more {
+  color: var(--ink-mid);
+  font-size: 8.5pt;
+}
+
 /* -- one line per criterion --------------------------------------------------------------------- */
 
 .compact h3 {
