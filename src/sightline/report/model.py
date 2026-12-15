@@ -52,6 +52,18 @@ line. It is a distance in hours from a threshold — never a percentage, a star,
 about how sure anything is. :func:`sightline.voice.agreement.near_boundary_legend` explains it once,
 in the *what this document is* block, and only in a report that carries a marker.
 
+A CRITERION'S QUOTES ARE PRINTED AS PASSAGE GROUPS (roadmap item 73)
+--------------------------------------------------------------------
+Decided 2026-12-15 (operator), after one pilot course's Engagement and Interaction section printed
+at 145 pages. A criterion in full prints its verified quotes as passage groups
+(:func:`sightline.extract.groups.group_passages`, through
+:func:`sightline.voice.render.render_passages`): one count line, then at most
+:data:`PDF_PASSAGE_GROUPS` groups, each with how many places it is in and a link to every one, then
+one line naming how many further groups there are and that the workbook and the review screen list
+every one. A criterion with that many groups or fewer prints them all and no such line. The groups
+sit in the located-evidence block, so the A and C blocks are as they were. Nothing is dropped: the
+workbook and the review screen carry every group, and the Action Plan sheet every place.
+
 THE COVERAGE STATES STAY DISTINGUISHABLE IN ONE LINE
 ----------------------------------------------------
 A compact line carries the row's coverage in the bank's words and a *located* cell that says what
@@ -69,12 +81,22 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from ..detect.base import Tier
+from ..extract.runner import RowExtraction
 from ..rubric.effort import NearBoundary
 from ..rubric.project import RowResult
 from ..rubric.states import Coverage, Rating
 from ..voice import agreement
 from ..voice.lint import Register, Violation, default_register
-from ..voice.render import Piece, RenderedRow, Sentence, Voice, plain, verbatim
+from ..voice.render import (
+    PASSAGE_REGISTER,
+    Piece,
+    RenderedRow,
+    Sentence,
+    Voice,
+    plain,
+    render_passages,
+    verbatim,
+)
 from ..workbook import WORKBOOK_FILENAME
 from .loader import LoadedReview
 
@@ -95,6 +117,10 @@ _COVERAGE_LABEL = {
 }
 #: The roles that locate something in the course. Only these carry a Canvas link.
 LOCATED_ROLES = frozenset({"finding", "quote"})
+
+#: How many of a criterion's passage groups the PDF prints in full (roadmap item 73, decided
+#: 2026-12-15). The rest are counted in one line that says where every one of them is listed.
+PDF_PASSAGE_GROUPS = 5
 
 
 class ReportError(ValueError):
@@ -125,20 +151,59 @@ class Text:
 
 @dataclass(frozen=True, slots=True)
 class Link:
-    """A Canvas link, the words it is shown with, and whether it finds the item by id."""
+    """A Canvas link, the words it is shown with, and whether it finds the item by id.
 
-    url: str
+    ``url`` is ``None`` only on the review screen, for a review file that records no base URL; the
+    report refuses such a file before it builds a link.
+    """
+
+    url: str | None
     label: Text
     exact: bool = True
 
 
 @dataclass(frozen=True, slots=True)
+class PassageEntry:
+    """One passage group: its verbatim text and how many places it is in, then every place."""
+
+    text: Text
+    places: tuple[Link, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Passages:
+    """A criterion's verified quotes as passage groups (roadmap item 73), in the B block."""
+
+    #: How many distinct passages, in how many places, across how many Canvas items.
+    count: Text
+    groups: tuple[PassageEntry, ...]
+    #: Every group there is, printed or not.
+    total: int
+    #: The pointer to the groups not printed here; ``None`` when every group is printed.
+    more: Text | None = None
+
+    def texts(self) -> Iterator[tuple[str, Text]]:
+        yield "passages count", self.count
+        for index, entry in enumerate(self.groups, start=1):
+            yield f"passage group {index}", entry.text
+            for place in entry.places:
+                yield f"passage group {index} place", place.label
+        if self.more is not None:
+            yield "passages more", self.more
+
+
+@dataclass(frozen=True, slots=True)
 class Block:
-    """One visual channel inside a row: every sentence of one register, under its own heading."""
+    """One visual channel inside a row: every sentence of one register, under its own heading.
+
+    The located-evidence block carries the row's quotes as :class:`Passages` rather than as one
+    sentence per quote.
+    """
 
     register: str
     heading: Text
     sentences: tuple[Sentence, ...]
+    passages: Passages | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -284,6 +349,9 @@ class ReportModel:
                     yield f"{detail.code} field {field.name.text}", field.value
                 for block in detail.blocks:
                     yield f"{detail.code} block {block.register}", block.heading
+                    if block.passages is not None:
+                        for where, text in block.passages.texts():
+                            yield f"{detail.code} {where}", text
             for line in section.lines:
                 for name in ("criterion", "determinacy", "coverage", "reading", "located"):
                     yield f"{line.code} {name}", getattr(line, name)
@@ -326,6 +394,11 @@ class ReportModel:
                     for sentence in block.sentences:
                         if sentence.link:
                             yield detail.code, sentence.link
+                    if block.passages is not None:
+                        for entry in block.passages.groups:
+                            for place in entry.places:
+                                if place.url:
+                                    yield detail.code, place.url
         for section in self.compact:
             for line in section.lines:
                 for link in line.links:
@@ -600,7 +673,17 @@ class _Builder:
             tier=row.tier.value,
             criterion=Text("A", verbatim(row.text)),
             fields=tuple(fields),
-            blocks=blocks_of(rendered.sentences, self.voice),
+            blocks=blocks_of(
+                rendered.sentences,
+                self.voice,
+                passages_of(
+                    rendered,
+                    self.review.extractions.get(row.code),
+                    self.voice,
+                    base_url=self.review.base_url,
+                    shown=PDF_PASSAGE_GROUPS,
+                ),
+            ),
         )
 
     def compact(self, row: RowResult, rendered: RenderedRow) -> CompactLine:
@@ -700,20 +783,82 @@ def near_boundary_piece(voice: Voice, near: NearBoundary, words: Mapping[str, st
     )
 
 
-def blocks_of(sentences: Sequence[Sentence], voice: Voice) -> tuple[Block, ...]:
+def blocks_of(
+    sentences: Sequence[Sentence], voice: Voice, passages: Passages | None = None
+) -> tuple[Block, ...]:
     """A row's sentences split into one block per register, in :data:`REGISTER_ORDER`.
 
-    Chosen from ``Sentence.register`` alone. Reading order inside a block is the renderer's.
+    Chosen from ``Sentence.register`` alone. Reading order inside a block is the renderer's. With
+    ``passages`` (:func:`passages_of`), the row's quote sentences are left out and the passage
+    groups that stand for them close the located-evidence block instead.
     """
+    if passages is not None:
+        sentences = [sentence for sentence in sentences if sentence.role != "quote"]
     blocks = []
     for register in REGISTER_ORDER:
         members = tuple(sentence for sentence in sentences if sentence.register == register)
-        if members:
+        grouped = passages if register == PASSAGE_REGISTER else None
+        if members or grouped is not None:
             label_register, piece = voice.label(f"report_block_{register}")
             blocks.append(
-                Block(register=register, heading=Text(label_register, piece), sentences=members)
+                Block(
+                    register=register,
+                    heading=Text(label_register, piece),
+                    sentences=members,
+                    passages=grouped,
+                )
             )
     return tuple(blocks)
+
+
+def passages_of(
+    rendered: RenderedRow,
+    extraction: RowExtraction | None,
+    voice: Voice,
+    *,
+    base_url: str | None,
+    shown: int | None = None,
+) -> Passages | None:
+    """The row's quotes as passage groups, or ``None`` when the row renders no quote.
+
+    ``shown`` is how many groups to print, the rest counted in a pointer line (the PDF passes
+    :data:`PDF_PASSAGE_GROUPS`); ``None`` prints every group (the review screen). The groups are
+    made from the same evidence the renderer quoted, one quote sentence per verified quote, and a
+    row whose two disagree is refused rather than printed short.
+    """
+    quotes = rendered.by_role("quote")
+    if not quotes:
+        return None
+    evidence = extraction.result.evidence if extraction is not None else ()
+    if len(evidence) != len(quotes):
+        raise ReportError(
+            f"{rendered.code}: the renderer quoted {len(quotes)} passage(s) and the review file "
+            f"holds {len(evidence)} verified quote(s); the groups would not stand for the quotes"
+        )
+    grouped = render_passages(evidence, voice=voice, base_url=base_url)
+    assert grouped is not None  # evidence is not empty: it matches a non-empty run of quotes
+    printed = grouped.groups if shown is None else grouped.groups[:shown]
+    more = None if shown is None else grouped.more(voice, shown, workbook=WORKBOOK_FILENAME)
+    place_register, _ = voice.bank.fmt("place")
+    return Passages(
+        count=Text(PASSAGE_REGISTER, grouped.count),
+        groups=tuple(
+            PassageEntry(
+                text=Text(PASSAGE_REGISTER, entry.head),
+                places=tuple(
+                    Link(
+                        url=place.link,
+                        label=Text(place_register, place.piece),
+                        exact=place.link_exact,
+                    )
+                    for place in entry.places
+                ),
+            )
+            for entry in printed
+        ),
+        total=len(grouped.groups),
+        more=None if more is None else Text(PASSAGE_REGISTER, more),
+    )
 
 
 def _artifact_links(rendered: RenderedRow, voice: Voice) -> tuple[Link, ...]:
@@ -743,6 +888,11 @@ def _check(model: ReportModel, rules: Register) -> None:
         for detail in section.details:
             for block in detail.blocks:
                 registers = {sentence.register for sentence in block.sentences}
+                if block.passages is not None:
+                    registers |= {block.passages.count.register}
+                    registers |= {entry.text.register for entry in block.passages.groups}
+                    if block.passages.more is not None:
+                        registers.add(block.passages.more.register)
                 if registers != {block.register}:
                     problems.append(
                         f"{detail.code}: a block for register {block.register} holds "
@@ -753,6 +903,12 @@ def _check(model: ReportModel, rules: Register) -> None:
                     for sentence in block.sentences
                     if sentence.role in LOCATED_ROLES and not sentence.link
                 )
+                if block.passages is not None:
+                    problems.extend(
+                        f"{detail.code}: passage group {index} has a place with no Canvas link"
+                        for index, entry in enumerate(block.passages.groups, start=1)
+                        if not entry.places or any(not place.url for place in entry.places)
+                    )
     if problems:
         raise ReportError("the report breaks its contract:\n  " + "\n  ".join(problems))
 
@@ -766,6 +922,9 @@ __all__ = [
     "Field",
     "Link",
     "NarrativeSlot",
+    "PDF_PASSAGE_GROUPS",
+    "PassageEntry",
+    "Passages",
     "PlanEntry",
     "ReportError",
     "ReportModel",
@@ -778,4 +937,5 @@ __all__ = [
     "blocks_of",
     "build_report",
     "near_boundary_piece",
+    "passages_of",
 ]

@@ -565,6 +565,19 @@ td.num { font-family: var(--f-mono); }
 }
 .line a { color: var(--accent-ink); }
 .url-note { font-size: .8rem; color: var(--ink-soft); }
+/* A row's quotes as passage groups (roadmap item 73): each group, its places listed under it. */
+.passage-count { font-size: .85rem; color: var(--ink-mid); }
+.passage-group { margin: .5rem 0 0; }
+.passage-group .passage { margin-bottom: .1rem; }
+.places {
+  margin: 0 0 0 .2rem;
+  padding: 0 0 0 1rem;
+  max-width: var(--measure);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.places li { margin: .1rem 0; }
+.places a { color: var(--accent-ink); }
 
 .decision {
   margin: 1rem 0 0;

@@ -12,6 +12,24 @@
   {%- endif -%}
 </p>
 {%- endmacro -%}
+{#- A criterion's quotes as passage groups (roadmap item 73): the count line, the groups printed here
+    with every place each is in, linked as the one-line criteria are, then the pointer to the rest. -#}
+{%- macro passages(p) -%}
+<div class="passages">
+  <p class="line passage-count" data-register="{{ p.count.register }}">{{ p.count.text }}</p>
+  {%- for entry in p.groups %}
+  <div class="passage-group">
+    <p class="line passage" data-register="{{ entry.text.register }}" data-role="passage">{{ entry.text.text }}</p>
+    <p class="where">
+      {%- for link in entry.places %}<a href="{{ link.url }}">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ model.labels.link_search.text }}</span>{% endif %}{% if not loop.last %}<span class="sep"> </span>{% endif %}{% endfor -%}
+    </p>
+  </div>
+  {%- endfor %}
+  {%- if p.more %}
+  <p class="line passage-more" data-register="{{ p.more.register }}">{{ p.more.text }}</p>
+  {%- endif %}
+</div>
+{%- endmacro -%}
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -123,6 +141,9 @@
       {%- for s in block.sentences %}
       {{ sentence(s) }}
       {%- endfor %}
+      {%- if block.passages %}
+      {{ passages(block.passages) }}
+      {%- endif %}
     </section>
     {%- endfor %}
   </article>

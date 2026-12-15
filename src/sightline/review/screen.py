@@ -16,6 +16,10 @@ THE DECISIONS THIS IS BUILT TO (roadmap item 16; SPEC §02, §09)
 - **Tier is visible on every row**, as the ink-density chip from ``docs/tokens.css``. A row's
   sentences are set in one block per register (:func:`sightline.report.model.blocks_of`), so a Tier
   A count and a Tier C question never share a channel.
+- **Every passage group, each with its places listed under it** (roadmap item 73). A row's verified
+  quotes are grouped as the PDF and the workbook group them
+  (:func:`sightline.extract.groups.group_passages`); the screen prints every group, where the PDF
+  prints the first few, so it is one of the two places the PDF's pointer line names.
 - **A Tier C row opens with nothing selected**, its evidence shown, and stays *unresolved* until a
   rating is recorded for it. Tier A, B and D rows open with the proposal selected, so recording one
   unchanged — with a note, say — records a confirmation, which item 12a counts as calibration data.
@@ -46,7 +50,15 @@ from urllib.parse import quote, urlencode
 
 from ..detect.base import Tier
 from ..report.loader import LoadedReview
-from ..report.model import Block, Field, Text, anchor_for, blocks_of, near_boundary_piece
+from ..report.model import (
+    Block,
+    Field,
+    Text,
+    anchor_for,
+    blocks_of,
+    near_boundary_piece,
+    passages_of,
+)
 from ..rubric.project import RowResult
 from ..rubric.states import Coverage, Rating
 from ..voice import agreement
@@ -384,6 +396,9 @@ class ReviewCategory(_Page):
                 yield f"{row.code} field {item.name.text}", item.value
             for block in row.blocks:
                 yield f"{row.code} block {block.register}", block.heading
+                if block.passages is not None:
+                    for where, text in block.passages.texts():
+                        yield f"{row.code} {where}", text
             if row.recorded is not None:
                 yield f"{row.code} recorded", row.recorded.line
                 if row.recorded.note is not None:
@@ -673,7 +688,16 @@ class ReviewScreen:
             coverage=row.coverage.value,
             criterion=Text("A", verbatim(row.text)),
             fields=tuple(fields),
-            blocks=blocks_of(rendered.sentences, self.voice),
+            blocks=blocks_of(
+                rendered.sentences,
+                self.voice,
+                passages_of(
+                    rendered,
+                    self.review.extractions.get(row.code),
+                    self.voice,
+                    base_url=self.review.base_url,
+                ),
+            ),
             recorded=recorded,
             unresolved=self.label("review_unresolved") if self.unresolved(row) else None,
             choices=tuple(
@@ -740,6 +764,11 @@ def _check(page: _Page) -> None:
                 problems.append(f"{row.code}: a Tier C row ships a pre-selected rating")
             for block in row.blocks:
                 registers = {sentence.register for sentence in block.sentences}
+                if block.passages is not None:
+                    registers |= {block.passages.count.register}
+                    registers |= {entry.text.register for entry in block.passages.groups}
+                    if block.passages.more is not None:
+                        registers.add(block.passages.more.register)
                 if registers != {block.register}:
                     problems.append(
                         f"{row.code}: a block for register {block.register} holds "

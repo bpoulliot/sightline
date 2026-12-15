@@ -47,6 +47,15 @@ rating words, a URL — are verbatim spans. Every cell is linted by item 15's re
 byte is written, and a violation raises. The fix for a failing cell is the words in the bank, never
 an exemption here.
 
+A CRITERION'S QUOTES ARE LISTED AS PASSAGE GROUPS (roadmap item 73)
+-------------------------------------------------------------------
+The Criteria sheet's Evidence cell lists a row's verified quotes as passage groups, every one of
+them (:func:`sightline.extract.groups.group_passages`, through
+:func:`sightline.voice.render.render_passages`, the grouping the PDF and the review screen use): a
+count line, then one line per group with every place it is in. A sentence repeated in twelve modules
+is one line naming twelve places rather than twelve lines. The Action plan column and the Action
+Plan sheet are unchanged: one line per located item, each with its own Canvas link.
+
 WHY THE HUMAN AGREEMENT FIGURES ARE NOT HERE
 --------------------------------------------
 The PDF and the review screen state how often independent human reviewers choose the same rating
@@ -106,7 +115,17 @@ from .rubric.pack import RubricPack
 from .rubric.project import Projection, RowResult
 from .rubric.states import Coverage, Rating
 from .voice.lint import Register, Violation, default_register
-from .voice.render import Piece, RenderedRow, Sentence, Voice, plain, render_review, verbatim
+from .voice.render import (
+    PASSAGE_REGISTER,
+    Piece,
+    RenderedRow,
+    Sentence,
+    Voice,
+    plain,
+    render_passages,
+    render_review,
+    verbatim,
+)
 
 if TYPE_CHECKING:
     from .batch.gate import ExportGate
@@ -375,8 +394,21 @@ def build_workbook(
         )
     titles = {section.code: section.title for section in pack.sections}
     labels = _rating_labels(projection, pack)
+    by_code: Mapping[str, RowExtraction]
+    if extractions is None:
+        by_code = {}
+    elif isinstance(extractions, Mapping):
+        by_code = extractions
+    else:
+        by_code = {entry.criterion: entry for entry in extractions}
     ctx = _Builder(
-        voice=voice, titles=titles, labels=labels, projection=projection, overrides=reviewed
+        voice=voice,
+        titles=titles,
+        labels=labels,
+        projection=projection,
+        overrides=reviewed,
+        extractions=by_code,
+        base_url=base_url,
     )
     criteria_columns = _with_reviewer(_CRITERIA_COLUMNS, reviewed)
     action_columns = _with_reviewer(_ACTION_COLUMNS, reviewed)
@@ -427,6 +459,8 @@ class _Builder:
     labels: Mapping[str, str]
     projection: Projection
     overrides: Mapping[str, Rating]
+    extractions: Mapping[str, RowExtraction]
+    base_url: str
 
     def label(self, name: str) -> Cell:
         register, piece = self.voice.label(name)
@@ -485,7 +519,6 @@ class _Builder:
     # -- Criteria -----------------------------------------------------------------------------
 
     def criteria_row(self, row: RowResult, rendered: RenderedRow) -> tuple[Cell, ...]:
-        evidence = [s for s in rendered.sentences if s.role not in _NOT_EVIDENCE]
         return (
             self.category(row),
             _verbatim_cell(row.code),
@@ -496,8 +529,28 @@ class _Builder:
             *self.ratings(row),
             self.effort_cell(row),
             self.near(row),
-            _sentences_cell(evidence),
+            self.evidence_cell(row, rendered),
             self.action_cell(row, rendered),
+        )
+
+    def evidence_cell(self, row: RowResult, rendered: RenderedRow) -> Cell:
+        """What was examined and located; a row's quotes as passage groups, every one listed."""
+        evidence = [s for s in rendered.sentences if s.role not in _NOT_EVIDENCE]
+        quotes = [s for s in evidence if s.role == "quote"]
+        if not quotes:
+            return _sentences_cell(evidence)
+        extraction = self.extractions.get(row.code)
+        items = extraction.result.evidence if extraction is not None else ()
+        grouped = render_passages(items, voice=self.voice, base_url=self.base_url)
+        if grouped is None or grouped.quotes != len(quotes):
+            raise WorkbookError(
+                f"{row.code}: the renderer quoted {len(quotes)} passage(s) and the extraction "
+                f"holds {len(items)} verified quote(s); the groups would not stand for the quotes"
+            )
+        return _sentences_cell(
+            [s for s in evidence if s.role != "quote"],
+            (PASSAGE_REGISTER, grouped.count),
+            *((PASSAGE_REGISTER, entry.line(self.voice)) for entry in grouped.groups),
         )
 
     def effort_cell(self, row: RowResult) -> Cell:

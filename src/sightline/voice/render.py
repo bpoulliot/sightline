@@ -43,6 +43,7 @@ from typing import Any
 from ..detect.base import DetectorResult, Finding, Location, ResultState, Tier, registry
 from ..detect.runner import DetectionReport
 from ..extract.base import Evidence, ExtractorResult
+from ..extract.groups import PassageGroup, group_passages
 from ..extract.runner import RowExtraction
 from ..model import ArtifactKind
 from ..rubric.effort import EffortModel
@@ -689,6 +690,124 @@ def _distribution(voice: Voice, evidence: Sequence[Evidence]) -> Piece:
 
 
 # ---------------------------------------------------------------------------------------------
+# Passage groups (roadmap item 73)
+# ---------------------------------------------------------------------------------------------
+
+#: The register every piece of a criterion's passage groups is read in: located evidence.
+PASSAGE_REGISTER = "B"
+
+
+@dataclass(frozen=True, slots=True)
+class RenderedPlace:
+    """One place a passage group is in: its words, and its Canvas link."""
+
+    piece: Piece
+    link: str | None
+    #: False when the link finds the artifact by search rather than by id.
+    link_exact: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class RenderedGroup:
+    """One passage group in the bank's words: the verbatim text, how many places, and each place."""
+
+    group: PassageGroup
+    #: ``“…” appears in 12 places``, with how the members differ where they do.
+    head: Piece
+    places: tuple[RenderedPlace, ...]
+
+    def line(self, voice: Voice) -> Piece:
+        """The group and every place it is in, on one line: the workbook's form."""
+        return voice.fragment(
+            "passage_line", group=self.head, places=voice.listing([p.piece for p in self.places])
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class RenderedPassages:
+    """A criterion's verified quotes as passage groups, every one of them, in group order."""
+
+    #: ``31 distinct passages in 42 places across 14 Canvas items``: this criterion's, never summed.
+    count: Piece
+    groups: tuple[RenderedGroup, ...]
+    #: How many verified quotes were grouped; every one is a member of exactly one group.
+    quotes: int
+
+    def more(self, voice: Voice, shown: int, *, workbook: str) -> Piece | None:
+        """The line naming the groups after the first ``shown``, and where they are all listed.
+
+        ``None`` when every group is shown: a criterion with that many groups or fewer prints no
+        pointer line.
+        """
+        rest = self.groups[shown:]
+        if not rest:
+            return None
+        places = {place for entry in rest for place in entry.group.places}
+        return voice.fragment(
+            "passage_more",
+            passages=voice.count(len(rest), "further_passage"),
+            places=voice.count(len(places), "place"),
+            workbook=verbatim(workbook),
+        )
+
+
+_ASIDE = {
+    (True, False): "passage_aside_numbers",
+    (False, True): "passage_aside_form",
+    (True, True): "passage_aside_both",
+}
+
+
+def render_passages(
+    evidence: Sequence[Evidence], *, voice: Voice | None = None, base_url: str | None = None
+) -> RenderedPassages | None:
+    """One criterion's verified quotes, grouped by :func:`sightline.extract.groups.group_passages`
+    and put in the bank's words. ``None`` when there is no quote to group.
+
+    The one place a passage group becomes English, for the PDF, the workbook and the review screen
+    alike. Each group's text is the verbatim quote at its first place; each place keeps its own
+    Canvas link and says when that link finds its item by search.
+    """
+    if not evidence:
+        return None
+    voice = voice or Voice()
+    groups = group_passages(evidence)
+    rendered = []
+    for group in groups:
+        quote = verbatim(group.shown.quote)
+        places = voice.count(len(group.places), "place")
+        aside = _ASIDE.get((group.numbers_differ, group.form_differs))
+        if aside is None:
+            head = voice.fragment("passage_group", quote=quote, places=places)
+        else:
+            head = voice.fragment(
+                "passage_group_aside", quote=quote, places=places, aside=voice.fragment(aside)
+            )
+        rendered.append(
+            RenderedGroup(
+                group=group,
+                head=head,
+                places=tuple(
+                    RenderedPlace(
+                        piece=voice.place(location),
+                        link=location.deep_link(base_url) if base_url else None,
+                        link_exact=location.link_exact,
+                    )
+                    for location in group.places
+                ),
+            )
+        )
+    locations = {item.location for item in evidence}
+    count = voice.fragment(
+        "passage_count",
+        passages=voice.count(len(groups), "distinct_passage"),
+        places=voice.count(len(locations), "place"),
+        items=voice.count(len({place.artifact_id for place in locations}), "canvas_item"),
+    )
+    return RenderedPassages(count=count, groups=tuple(rendered), quotes=len(evidence))
+
+
+# ---------------------------------------------------------------------------------------------
 # A whole review
 # ---------------------------------------------------------------------------------------------
 
@@ -773,7 +892,11 @@ def render_review(
 
 
 __all__ = [
+    "PASSAGE_REGISTER",
     "Piece",
+    "RenderedGroup",
+    "RenderedPassages",
+    "RenderedPlace",
     "RenderedReview",
     "RenderedRow",
     "Sentence",
@@ -785,6 +908,7 @@ __all__ = [
     "finding_id",
     "placeholders",
     "plain",
+    "render_passages",
     "render_review",
     "render_row",
     "verbatim",

@@ -617,6 +617,19 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   entry below), ACD and ENIN in full, one line for every other criterion with a link to each Canvas
   item something was located in, and the closing narrative. Inside a criterion in full, sentences
   are set in one block per register, so a Tier A count and a Tier C question never share one.
+  *Amended by item 73 (decided 2026-12-15):* a criterion in full prints its verified quotes as
+  **passage groups**, not one sentence per quote. Two quotes are one group when they match after
+  case-folding, collapsing whitespace and punctuation, and replacing each run of digits with one
+  placeholder — never on containment or paraphrase. A group shows the verbatim quote at its first
+  place in course order, how many places it is in and a link to each, and says how its members
+  differ where they do (*the same wording, numbers aside*). The located-evidence block prints one
+  count line (distinct passages, places and Canvas items, for that criterion only), at most
+  `PDF_PASSAGE_GROUPS = 5` groups (most places first, then course order), then one line naming how
+  many further groups the workbook and the review screen list; five groups or fewer print without
+  it. The workbook's Evidence cell and the review screen list every group; the Action Plan sheet
+  keeps one line per place. Grouping is done at render time and nothing is added to the review
+  file. A pack whose section codes are neither `ACD` nor `ENIN` (the RSI pack's are `1`–`6`)
+  prints every criterion as one line, so this changes no RSI review's PDF.
   Every word is the voice layer's, and the suite reads the PDF back to prove the template adds
   none. HTML through WeasyPrint, US Letter, the light palette pinned, vendored fonts; the same
   review gives the same bytes, dated when the review was opened.

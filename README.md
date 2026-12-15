@@ -937,6 +937,11 @@ for everything else.
   uncalibrated placeholder cost table.
 - **Determinacy is a column, not a colour**, and so is coverage: the three coverage states read as
   three different cells and none is ever blank. The near-boundary marker has its own column.
+- **A criterion's quotes are listed as passage groups** (item 73). The Criteria sheet's Evidence
+  cell lists every group once — a count line (*31 distinct passages in 42 places across 14 Canvas
+  items*), then one line per group naming every place it is in — rather than one line per repeat.
+  The Action plan column and the Action Plan sheet still carry one line per located quote, each with
+  its own link. See *The PDF course report* for what makes two quotes one group.
 - **Every word is the voice layer's.** Sentences come from `render_review`; column headers, sheet
   names and categorical values are `labels` in the same phrase bank, linted when it loads; every
   cell is linted again before a byte is written.
@@ -970,10 +975,22 @@ the instructor; ratings in effort, not in how well anything is taught; judgement
 questions with no rating; no figure for the course as a whole — then counts of criteria by category
 and reading, with nothing added up; the action plan, criterion by criterion in the instrument's
 priority order and then by band, with a null priority last; the accessibility (ACD) and interaction
-(ENIN) categories **in full**, every sentence the voice layer gives them with quotes, counts,
-locations and Canvas links; every other criterion as **one line** — its reading, its coverage, what
-was located and where — with the statement that the workbook holds everything; and the closing
-narrative.
+(ENIN) categories **in full**, every sentence the voice layer gives them with counts, locations and
+Canvas links, and their quotes as passage groups (below); every other criterion as **one line** —
+its reading, its coverage, what was located and where — with the statement that the workbook holds
+everything; and the closing narrative. A pack whose section codes are neither `ACD` nor `ENIN` — the
+RSI pack's are `1` to `6` — prints every criterion as one line.
+
+- **A criterion's quotes print as passage groups, five at most** (item 73, decided 2026-12-15). Two
+  verified quotes for one criterion are one group when they match once case is folded, runs of
+  whitespace and punctuation are collapsed and every run of digits is set aside
+  (`sightline.extract.groups`); nothing merges on containment or paraphrase. A group shows the
+  verbatim quote at its first place in course order, says how many places it appears in and links
+  every one, and where its members differ it says how (*the same wording, numbers aside*). Groups
+  order by places, most first, then course order. A criterion in full prints one count line, the
+  first `PDF_PASSAGE_GROUPS` (5) groups, then one line naming how many further groups, in how many
+  places, the workbook and the review screen list. Nothing is dropped, and nothing is stored: the
+  grouping is made at render time from the review file as it was saved.
 
 - **Tier A counts and Tier C questions never share a visual channel** (SPEC §02). A criterion in
   full is split into one block per register — counted, located and quoted, a question for the
@@ -1079,6 +1096,8 @@ status RUN` prints — never a Canvas host or course id. It reads the course bac
 - **Tier is on every row**, as the ink-density chip, and the row's sentences sit in one block per
   register, so a Tier A count and a Tier C question never share a channel. The coverage state is in
   the bank's words: a row nothing examined never reads like a clean one.
+- **Every passage group, its places listed under it** (item 73). A row's quotes are grouped as the
+  PDF groups them; the screen lists every group, where the PDF prints the first five.
 - **A Tier C row opens with nothing selected**, its evidence shown, and is *unresolved* until a
   rating is recorded for it. Submitting it without a choice records nothing; No Response is a
   choice like the others. Tier A, B and D rows open with the proposal selected, so recording it

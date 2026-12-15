@@ -39,6 +39,12 @@ nouns:
   item_of_interest: [item of interest, items of interest]
   observation: [observation, observations]
   passage: [passage, passages]
+  # Passage groups (roadmap item 73): verified quotes that read the same once case, spacing,
+  # punctuation and numbers are set aside, counted as one distinct passage in every place it is.
+  distinct_passage: [distinct passage, distinct passages]
+  further_passage: [further distinct passage, further distinct passages]
+  place: [place, places]
+  canvas_item: [Canvas item, Canvas items]
   quote: [quote, quotes]
   row: [row, rows]
   unreadable: [item could not be read, items could not be read]
@@ -84,6 +90,23 @@ formats:
   effort_calibrated: {register: A, text: "{hours}, an estimate from the calibrated cost table"}
   near_boundary: {register: A, text: "{hours} is {distance} from the {below} / {above} threshold at {threshold} (margin {margin})"}
   action_plan_more: {register: A, text: "{lines} further lines for {code} are on the Action Plan sheet."}
+  # A criterion's located quotes, grouped (roadmap item 73, decided 2026-12-15). A group is quotes
+  # that read the same once case, spacing, punctuation and numbers are set aside; nothing merges on
+  # containment or paraphrase. {quote} is the verbatim text at the group's first place in course
+  # order. Where the members are not all the same string, the group says how they differ, so the
+  # shown text is never passed off as verbatim at a place where it is not. A count line is per
+  # criterion and is never added across criteria.
+  passage_count: {register: B, text: "{passages} in {places} across {items}"}
+  passage_group: {register: B, text: "“{quote}” appears in {places}"}
+  passage_group_aside: {register: B, text: "“{quote}” appears in {places} ({aside})"}
+  passage_aside_numbers: {register: B, text: "the same wording, numbers aside"}
+  passage_aside_form: {register: B, text: "the same wording, capitals, spacing and punctuation aside"}
+  passage_aside_both: {register: B, text: "the same wording, numbers, capitals, spacing and punctuation aside"}
+  # One group on one line, in the workbook's Evidence cell: the group, then every place it is in.
+  passage_line: {register: B, text: "{group}: {places}"}
+  # The PDF prints the first few groups of a criterion in full; this names how many more there are
+  # and where every one of them is listed. Nothing is dropped.
+  passage_more: {register: B, text: "The workbook {workbook} and the review screen also list {passages}, in {places}."}
   # How often independent human reviewers choose the same rating (roadmap item 24). Every figure
   # comes from `agreement.yaml` through `sightline.voice.agreement`; no number is typed here. These
   # are statements about PEOPLE AGREEING WITH EACH OTHER — the difficulty of the task — and never

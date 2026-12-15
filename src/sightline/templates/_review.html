@@ -11,6 +11,26 @@
 </p>
 {%- endmacro -%}
 
+{#- A row's quotes as passage groups (roadmap item 73): the count line, then every group with every
+    place it is in listed under it. The PDF prints the first few; this page prints them all. -#}
+{%- macro passages(p, page) -%}
+<div class="passages">
+  <p class="line passage-count" data-register="{{ p.count.register }}">{{ p.count.text }}</p>
+  {%- for entry in p.groups %}
+  <div class="passage-group">
+    <p class="line passage" data-register="{{ entry.text.register }}" data-role="passage">{{ entry.text.text }}</p>
+    <ul class="places">
+      {%- for place in entry.places %}
+      <li>{% if place.url %}<a href="{{ place.url }}" rel="noreferrer">{{ place.label.text }}</a>{% else %}{{ place.label.text }}{% endif %}
+        {%- if place.url and not place.exact %} <span class="url-note">{{ page.labels.link_search.text }}</span>{% endif -%}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endfor %}
+</div>
+{%- endmacro -%}
+
 {%- macro header(page, heading) -%}
 <section class="panel review-head" aria-labelledby="h-review">
   {%- if heading %}

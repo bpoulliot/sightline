@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_review.html" import say, sentence, header %}
+{% from "_review.html" import say, sentence, passages, header %}
 {#- One category of a course's review (roadmap item 16). Rows in the chosen view; each row carries
     its tier chip, its proposal and the evidence behind it in one block per register, the rating a
     reviewer recorded if any, and ONE form that records a rating for that row and no other. There
@@ -79,6 +79,9 @@
     {%- for s in block.sentences %}
     {{ sentence(s, page) }}
     {%- endfor %}
+    {%- if block.passages %}
+    {{ passages(block.passages, page) }}
+    {%- endif %}
   </section>
   {%- endfor %}
 
