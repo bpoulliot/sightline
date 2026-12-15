@@ -15,8 +15,9 @@
 <section class="panel" aria-labelledby="h-config">
   <h2 id="h-config">Configuration</h2>
   <p class="note">
-    Presence only. Values are never displayed: the Canvas base URL identifies the institution and
-    is treated as a secret alongside the token.
+    Presence only, and where each setting comes from. Values are never displayed: the Canvas base
+    URL identifies the institution and is treated as a secret alongside the token. A setting saved
+    on the <a href="/settings">Settings</a> screen wins over its environment variable.
   </p>
   <div class="scroll-x">
     <table>
@@ -28,9 +29,9 @@
         {% for row in settings_rows %}
         <tr>
           <th scope="row">{{ row.name }}</th>
-          <td data-label="Environment variable"><code>{{ row.env }}</code></td>
+          <td data-label="Environment variable">{% if row.env %}<code>{{ row.env }}</code>{% else %}<span class="muted">—</span>{% endif %}</td>
           <td data-label="State">
-            <span class="state {% if row.state in ('configured', 'on') %}state-on{% else %}state-off{% endif %}">{{ row.state }}</span>
+            <span class="state {% if row.ok %}state-on{% else %}state-off{% endif %}">{{ row.state }}</span>
           </td>
           <td data-label="Note" class="muted">{{ row.note }}</td>
         </tr>

@@ -641,7 +641,8 @@ td.num { font-family: var(--f-mono); }
 .picker .field-check .hint { display: block; margin-top: .15rem; }
 .lede a,
 .empty a,
-.hint a { color: var(--accent-ink); }
+.hint a,
+.note a { color: var(--accent-ink); }
 .reasons { margin: .4rem 0 0; padding-left: 1.1rem; }
 .reasons li { margin: 0 0 .45rem; }
 .reasons li:last-child { margin-bottom: 0; }

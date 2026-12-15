@@ -86,7 +86,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
 | 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | — |
 | 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
-| 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | — |
+| 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
 | 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
 
 ---
@@ -541,6 +541,14 @@ model host and model when Settings holds them. Still presence only, never a valu
 docstring's rule). The startup log line gains the store's answer beside the environment's, under names that say
 which is which. *Traps:* a non-admin reader may learn that the instance setting is saved, not whose token is; local
 mode has no per-person row; tests use fake values and `canvas.example.edu`. *Not here:* changing the precedence.
+*Done (PR #81).* `Settings.status_rows()` takes the credential the reader's own requests use
+(`CredentialStore.canvas_for`) and the model preferences in force; called without them (no run
+store) it reads the environment as before. States: *from the environment*, *saved in Settings*,
+*yours: saved* / *yours: not saved* (sign-in on; another person's token is never counted), *not
+configured*, and *cannot be read* when the stored credential does not decrypt with the current key
+(the page still renders). A *Review model* row says whether one is chosen, not which. The startup log's
+`canvas_configured` becomes `canvas_configured_in_environment` beside
+`canvas_base_url_saved_in_settings`. `tests/test_status_sources.py`.
 
 **69 · READY (filed 2026-12-14, operator, from the pilot). Cancel a run that has started.** Item 46 built
 *Cancel this run* for a queued run only (`cancel_queued`; any other state answers 409), and the runner resumes an

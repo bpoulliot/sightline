@@ -1298,7 +1298,10 @@ Both the Canvas base URL and the token are registered with `sightline.redaction`
 arrive, so they are scrubbed from log events, stored run events and error text — including
 tracebacks and the HTTP client's own request logging — without any call site having to remember
 they exist. The connection test renders the host on screen deliberately, because a test that cannot
-say which host answered is not a test; the persistent status page still reports presence only.
+say which host answered is not a test; the persistent status page still reports presence only,
+with where each setting comes from: the environment, the Settings screen, or (sign-in on) the
+reader's own token. It reads the same stores a run does, so a setting saved in the app never shows
+as not configured (roadmap item 71).
 
 ### Credentials at rest
 

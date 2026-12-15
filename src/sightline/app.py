@@ -34,7 +34,7 @@ from .access import viewer
 from .assets import TokensNotFoundError, resolve_tokens_css
 from .batch import BatchRunner, live_pipeline_factory
 from .config import Settings, get_settings
-from .credentials import CredentialStore
+from .credentials import CredentialError, CredentialStore
 from .csrf import REFUSED_REMEDY, REFUSED_SUMMARY, CsrfMiddleware, CsrfTokens, csrf_field
 from .llm import PullRegistry
 from .logging import configure_logging, get_logger
@@ -154,7 +154,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "startup",
             version=__version__,
             data_root=str(paths.root),
-            canvas_configured=resolved.canvas_configured,
+            # Roadmap item 71: the environment's answer and the store's, named apart. The store
+            # holds what Settings saved; with sign-in on, each person's token is theirs and is
+            # not counted here.
+            canvas_configured_in_environment=resolved.canvas_configured,
+            canvas_base_url_saved_in_settings=_saved_base_url(credentials),
             request_content_export=preferences.request_content_export().enabled,
             ollama_configured=preferences.model_host().configured,
             ollama_concurrency=resolved.ollama_concurrency,
@@ -291,7 +295,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             name="index.html",
             context={
                 "nav": "status",
-                "settings_rows": resolved.status_rows(),
+                "settings_rows": _status_rows(request, resolved, who.subject),
                 "tiers": TIERS,
                 "runs": runs,
                 "data_root": str(paths.root),
@@ -300,6 +304,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     return application
+
+
+def _status_rows(request: Request, settings: Settings, subject: str | None) -> list[dict[str, Any]]:
+    """The status table as the app resolves each setting, not as the environment alone does.
+
+    Roadmap item 71. The Canvas rows read the credential this reader's own requests would use
+    (:meth:`CredentialStore.canvas_for`): the instance base URL and, with sign-in on, the reader's
+    own token. The model rows read the preferences in force. Presence and source only.
+    """
+    credentials: CredentialStore | None = getattr(request.app.state, "credentials", None)
+    preferences: PreferenceStore | None = getattr(request.app.state, "preferences", None)
+    canvas = None
+    unreadable = False
+    if credentials is not None:
+        try:
+            canvas = credentials.canvas_for(subject)
+        except CredentialError:
+            unreadable = True
+    return settings.status_rows(
+        canvas=canvas,
+        canvas_unreadable=unreadable,
+        model_host=preferences.model_host() if preferences is not None else None,
+        review_model=preferences.review_model() if preferences is not None else None,
+    )
+
+
+def _saved_base_url(credentials: CredentialStore) -> bool | None:
+    """Whether Settings holds a Canvas base URL; ``None`` when the stored value cannot be read."""
+    try:
+        return credentials.canvas().base_url_source.value == "stored"
+    except CredentialError:
+        return None
 
 
 app = create_app()
