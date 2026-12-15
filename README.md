@@ -1274,6 +1274,7 @@ repository is a bug, and `tests/test_config.py` fails the build over one.
 | `OLLAMA_BASE_URL` | Ollama endpoint. No default. Fallback for the endpoint on the Settings screen, which wins over it. |
 | `OLLAMA_CONCURRENCY` | Concurrent model calls. Default `1`, ceiling `8`. |
 | `OLLAMA_NUM_CTX` | Context window pinned on every model call. Default `8192`. Not a quality knob — see **The model layer**. On a model host other clients share, set it to the window the host loads the model with (`32768` on the target host): a call with a different window unloads and reloads the model for every client. |
+| `OLLAMA_TIMEOUT` | Seconds one model call may take before the run treats the host as gone and stops. Default `900`, allowed `30`–`7200`. Time queued behind other clients of a shared host counts toward it; connecting has its own 15-second limit. |
 | `SIGHTLINE_ESCALATION_BASE_URL` | Optional OpenAI-compatible endpoint. Sightline runs fully without it. |
 | `SIGHTLINE_ESCALATION_API_KEY` | Key for the above. |
 | `SIGHTLINE_TOKENS_CSS` | Override the location of `docs/tokens.css`. |

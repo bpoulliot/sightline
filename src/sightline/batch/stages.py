@@ -34,7 +34,7 @@ names this one.
 
 :class:`BatchAborted` belongs to **the run**. An unreachable model host, a model that is not
 installed, a credential that is missing: every remaining course would fail the same way, one
-300-second timeout at a time. Item 10 made the same split inside the extraction loop for the same
+model-call timeout at a time. Item 10 made the same split inside the extraction loop for the same
 reason. Aborting is not per-course isolation failing — it is the batch's shared dependency failing,
 and the summary says which courses never ran because of it.
 """

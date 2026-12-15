@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **72** (69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **73** (72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -87,6 +87,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | — |
 | 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
+| 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
 
 ---
 
@@ -509,6 +510,23 @@ default `/24` collides.
   settled; a later move toward stock OSCQR 3.1 / 4.0 is a pack change, not a code change.
 
 ## Notes carried forward
+
+**72 · FILED 2026-12-15 by the operator (interactive), from the pilot. READY, DONE. A model call's limit counted
+time queued behind the shared host's other clients.** The pilot's 11-course RSI batch (resumed 2026-12-14 19:27 UTC)
+reviewed two courses (5 h 56 min and 4 h 21 min) and stopped in the third, `batch_aborted` at stage `extract` with
+`ModelHostUnreachableError` after one `/api/chat` call reached `DEFAULT_TIMEOUT`, 300 s. The host was not down. Its
+Ollama log for the minute: at 00:00:29 local another client on the same LAN host sent about 24
+`/v1/chat/completions` requests at once; the host serves one request at a time, so Sightline's call (sent 00:00:51)
+waited behind them and was closed by Sightline at 00:05:51 (`aborting completion request due to client closing the
+connection`, 500 after 4 m 50 s). The burst drained at 00:11:19; that client's own limit is about ten minutes. The
+container had no restart, no OOM kill; the host was up 39 days. The other client was not identified from this side.
+*Decided (operator):* 15 minutes, overridable per deployment. *Fix:* `DEFAULT_TIMEOUT` 900 s; `OLLAMA_TIMEOUT`
+(seconds, 30–7200) on `Settings`, passed to every `OllamaClient` the app and the command-line tools build; the
+status row names the limit. The long limit is the read, write and pool limit only: connecting keeps a 15 s ceiling
+(`CONNECT_TIMEOUT`), so a host that is really gone still fails in seconds. Discovery (15 s) and pull limits are
+unchanged. *Not here:* the abort's message, which says *"Nothing answered at that address… check that Ollama is
+running"* for a host that answered and was busy (unfiled); retrying a timed-out call before aborting the batch
+(unfiled); which client sent the burst (`~/docker`).
 
 **71 · READY (filed 2026-12-14, operator, from the pilot). The home page's settings table reads the environment
 only.** On the pilot instance, sign-in on, the table showed *Canvas base URL* and *Canvas API token* as *not

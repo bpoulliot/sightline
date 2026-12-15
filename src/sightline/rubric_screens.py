@@ -559,7 +559,10 @@ def build_rubric_router(templates: Jinja2Templates) -> APIRouter:
         def client() -> OllamaClient:
             # Item 09's client at concurrency 1: the proposer asks one row at a time.
             return OllamaClient(
-                endpoint, concurrency=1, context_tokens=settings.ollama_context_tokens
+                endpoint,
+                concurrency=1,
+                context_tokens=settings.ollama_context_tokens,
+                timeout=settings.ollama_timeout_seconds,
             )
 
         who = viewer(request)

@@ -371,6 +371,7 @@ async def _run(
         endpoint,
         concurrency=settings.ollama_concurrency,
         context_tokens=settings.ollama_context_tokens,
+        timeout=settings.ollama_timeout_seconds,
     ) as client:
         if runs > 1:
             return await route_extractors(

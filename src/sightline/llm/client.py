@@ -73,12 +73,19 @@ DEFAULT_CONTEXT_TOKENS = 8192
 
 #: Generation is measured in tens of seconds on this class of host, and a cold model load is
 #: measured in minutes. A timeout tuned for an API is a timeout that reports a working host as
-#: broken.
-DEFAULT_TIMEOUT = 300.0
+#: broken. It also covers time spent *queued*: a shared Ollama serves one request at a time, so
+#: another client's burst holds every Sightline call until it drains. Item 72 measured a burst of
+#: ~24 requests that held the host for about 11 minutes and aborted a batch at the old 300 s.
+#: Overridable per deployment with ``OLLAMA_TIMEOUT`` (:class:`sightline.config.Settings`).
+DEFAULT_TIMEOUT = 900.0
 
 #: Discovery and health are cheap. They get their own ceiling so an unreachable host fails the
-#: settings screen in seconds rather than in five minutes.
+#: settings screen in seconds rather than in fifteen minutes.
 DISCOVERY_TIMEOUT = 15.0
+
+#: Opening a connection is never queued behind another client, so it keeps a short ceiling
+#: whatever the call's own limit is.
+CONNECT_TIMEOUT = 15.0
 
 #: A pull moves gigabytes and has no useful upper bound; the read timeout is what matters, and a
 #: stalled connection still trips it.
@@ -319,7 +326,9 @@ class OllamaClient:
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
             transport=transport,
-            timeout=timeout,
+            # The long limit is for waiting on an answer, queue time included. Connecting is not
+            # queued, so a host that is really gone still fails in seconds (item 72).
+            timeout=httpx.Timeout(timeout, connect=min(timeout, CONNECT_TIMEOUT)),
             headers={"Accept": "application/json", "User-Agent": user_agent},
         )
 
@@ -814,6 +823,7 @@ def _ns_to_ms(value: Any) -> float | None:
 __all__ = [
     "DEFAULT_CONTEXT_TOKENS",
     "DEFAULT_TIMEOUT",
+    "CONNECT_TIMEOUT",
     "DISCOVERY_TIMEOUT",
     "ChatResult",
     "HostCheck",
