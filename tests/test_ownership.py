@@ -22,7 +22,7 @@ from run_owners import OTHER_HOST, STALE, dead_pid, live_process, owner_of, set_
 from sightline.app import create_app
 from sightline.batch.__main__ import main
 from sightline.config import Settings, reset_settings_cache
-from sightline.models import Run, RunStatus, utcnow
+from sightline.models import TERMINAL_STATUSES, Run, RunStatus, utcnow
 from sightline.ownership import (
     HEARTBEAT_INTERVAL,
     STALE_AFTER,
@@ -356,7 +356,11 @@ async def test_an_orphaned_run_is_recovered_and_resumed_exactly_once(
     runner = BackgroundRunner(store, handler)
     assert runner.recover() == [run_id]
     assert runner.resume_all() == [run_id]
-    await asyncio.sleep(0.1)
+    # Wait for the run to finish, not for a fixed time a loaded CI runner can outlast (item 62).
+    deadline = time.monotonic() + 30
+    while _status(store, run_id) not in TERMINAL_STATUSES:
+        assert time.monotonic() < deadline, f"run still {_status(store, run_id)} after 30 s"
+        await asyncio.sleep(0.01)
     # A second recovery in the same process finds nothing: the run is not taken over twice.
     assert runner.recover() == []
     assert runner.resume_all() == []

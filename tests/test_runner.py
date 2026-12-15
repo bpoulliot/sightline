@@ -6,10 +6,24 @@ import asyncio
 
 import pytest
 
-from sightline.models import RunStatus
+from sightline.models import TERMINAL_STATUSES, RunStatus
 from sightline.paths import DataPaths
 from sightline.runner import BackgroundRunner, RunnerNotConfiguredError
 from sightline.store import RunStore
+
+
+async def _until_terminal(store: RunStore, *run_ids: str, ceiling: float = 30.0) -> None:
+    """Poll until every run reaches a terminal status; fail loudly past a generous ceiling."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + ceiling
+    while True:
+        runs = [store.get_run(run_id) for run_id in run_ids]
+        if all(run is not None and RunStatus(run.status) in TERMINAL_STATUSES for run in runs):
+            return
+        if loop.time() > deadline:
+            states = {run_id: run and run.status for run_id, run in zip(run_ids, runs, strict=True)}
+            pytest.fail(f"runs did not finish within {ceiling} s: {states}")
+        await asyncio.sleep(0.01)
 
 
 @pytest.fixture
@@ -136,7 +150,10 @@ async def test_resume_all_works_through_what_a_restart_found_one_at_a_time(
     runner.recover()
     assert runner.resume_all() == [first, second]
     await running.wait()
-    await asyncio.sleep(0.05)
+    # Wait for what is asserted below -- both runs finished -- rather than for a fixed time,
+    # which a loaded CI runner can outlast (roadmap item 62). Shutting down earlier would cancel
+    # the second run, which is the next test's subject, not this one's.
+    await _until_terminal(store, first, second)
     await runner.shutdown()
 
     assert order == [first, second]
