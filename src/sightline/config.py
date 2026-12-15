@@ -34,7 +34,7 @@ from cryptography.fernet import Fernet
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from .llm.client import DEFAULT_CONTEXT_TOKENS
+from .llm.client import DEFAULT_CONTEXT_TOKENS, DEFAULT_TIMEOUT
 from .paths import DataPaths
 from .redaction import register_header, register_secret
 
@@ -128,6 +128,13 @@ class Settings(BaseSettings):
     #: target host refuses a 2 GB model for 52.2 GiB. See :mod:`sightline.llm.client`.
     ollama_context_tokens: int = Field(
         default=DEFAULT_CONTEXT_TOKENS, ge=512, le=1_048_576, validation_alias="OLLAMA_NUM_CTX"
+    )
+
+    #: Seconds one model call may take, queue time on a shared host included, before the run
+    #: treats the host as unreachable and stops (roadmap item 72). Bounded below so a typo cannot
+    #: make every call fail, and above so a host that really is gone still stops the batch.
+    ollama_timeout_seconds: float = Field(
+        default=DEFAULT_TIMEOUT, ge=30, le=7200, validation_alias="OLLAMA_TIMEOUT"
     )
 
     # -- Optional escalation (OpenAI-compatible) ---------------------------------------------
@@ -384,7 +391,8 @@ class Settings(BaseSettings):
                 "state": state(bool(self.ollama_base_url)),
                 "note": (
                     f"Concurrency {self.ollama_concurrency}, "
-                    f"{self.ollama_context_tokens:,}-token context pinned on every call."
+                    f"{self.ollama_context_tokens:,}-token context pinned on every call, "
+                    f"{self.ollama_timeout_seconds:,.0f}-second limit per call."
                 ),
             },
             {

@@ -6,8 +6,10 @@ import re
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from sightline.config import Settings, get_settings, reset_settings_cache
+from sightline.llm.client import DEFAULT_TIMEOUT
 
 #: A hardcoded institution domain or LAN address anywhere in the package is a bug (SPEC §04).
 FORBIDDEN_IN_SOURCE = (
@@ -102,3 +104,29 @@ def test_no_institution_or_host_is_compiled_into_the_package(repo_root: Path) ->
                     offenders.append(f"{source.relative_to(repo_root)}:{lineno}: {line.strip()}")
     assert scanned > 0, "the source scan examined zero files"
     assert not offenders, f"deployment-specific values are compiled in: {offenders}"
+
+
+def test_model_call_timeout_defaults_to_fifteen_minutes() -> None:
+    """Item 72: queue time on a shared host counts, and 300 s aborted a batch behind a burst."""
+    assert DEFAULT_TIMEOUT == 900.0
+    assert Settings(_env_file=None).ollama_timeout_seconds == 900.0
+
+
+def test_model_call_timeout_comes_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_TIMEOUT", "1800")
+    assert Settings(_env_file=None).ollama_timeout_seconds == 1800.0
+
+
+@pytest.mark.parametrize("value", ["0", "29", "7201", "fifteen"])
+def test_model_call_timeout_refuses_values_outside_its_bounds(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("OLLAMA_TIMEOUT", value)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_status_rows_name_the_model_call_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_TIMEOUT", "1200")
+    rows = {row["name"]: row for row in Settings(_env_file=None).status_rows()}
+    assert "1,200-second limit per call" in rows["Ollama endpoint"]["note"]

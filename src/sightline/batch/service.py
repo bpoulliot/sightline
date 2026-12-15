@@ -94,6 +94,7 @@ def live_pipeline_factory(
                     endpoint,
                     concurrency=settings.ollama_concurrency,
                     context_tokens=settings.ollama_context_tokens,
+                    timeout=settings.ollama_timeout_seconds,
                 )
                 if endpoint
                 else None
