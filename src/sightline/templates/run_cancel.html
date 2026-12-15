@@ -22,7 +22,7 @@
 
   <ul class="cancel-plan">
     {%- if plan.course %}
-    <li>Course {{ plan.course }} stops now, during the stage <em>{{ plan.stage }}</em>, and gets no review. A model call in progress is abandoned.</li>
+    <li>Course {{ plan.course }} stops now, during the stage <em>{{ plan.stage }}</em>, and gets no review. Any model call in progress is abandoned.</li>
     {%- else %}
     <li>No course has begun yet, so none is stopped part-way.</li>
     {%- endif %}
