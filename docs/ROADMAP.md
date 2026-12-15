@@ -84,7 +84,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
 | 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
-| 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #PRNUM. A pending or running run is cancelled through a confirm step (compare-and-set, its own signal; shutdown stays *interrupted*); the model call's connection is closed; reviewed courses keep their reviews; never resumed; a command-line run's page names its process |
+| 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #86. A pending or running run is cancelled through a confirm step (compare-and-set, its own signal; shutdown stays *interrupted*); the model call's connection is closed; reviewed courses keep their reviews; never resumed; a command-line run's page names its process |
 | 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
 | 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
@@ -730,7 +730,7 @@ configured*, and *cannot be read* when the stored credential does not decrypt wi
 `canvas_configured` becomes `canvas_configured_in_environment` beside
 `canvas_base_url_saved_in_settings`. `tests/test_status_sources.py`.
 
-**69 · READY (filed 2026-12-14, operator, from the pilot). DONE — PR #PRNUM. Cancel a run that has started.** Item 46 built
+**69 · READY (filed 2026-12-14, operator, from the pilot). DONE — PR #86. Cancel a run that has started.** Item 46 built
 *Cancel this run* for a queued run only (`cancel_queued`; any other state answers 409), and the runner resumes an
 interrupted run at startup by design. So the pilot's first RSI run, about 9–10 hours a course on the shared model
 host, could not be cancelled: the only way to stop it was to stop the container, and the run resumed when the
@@ -749,7 +749,7 @@ so the status change is a compare-and-set as `cancel_queued` is; the `CancelledE
 means *interrupted* (shutdown) and must stay that, so a user cancel needs its own signal; no live Canvas or model
 host in tests. *Not here:* cancelling one course while keeping the rest of the run; pausing a run.
 
-*As built (PR #PRNUM).* SPEC §09 *As built (item 69)* is the description. `RunStore.cancel_started` is the
+*As built (PR #86).* SPEC §09 *As built (item 69)* is the description. `RunStore.cancel_started` is the
 compare-and-set: `pending`/`running` → `cancelled`, only under the owner host and pid the caller read; the course in
 progress becomes `cancelled` keeping its stage, courses not reached become `cancelled`, reviewed and failed courses
 keep theirs. `set_run_status` no longer moves a cancelled run (and `set_course_status`/`set_course_stage` no longer
@@ -3736,7 +3736,7 @@ to this.**
 
 ## Corrections log
 
-**2026-12-15 — item 69 built (PR #PRNUM).** SPEC §04 *Runtime* and §09 gain a run that has started being
+**2026-12-15 — item 69 built (PR #86).** SPEC §04 *Runtime* and §09 gain a run that has started being
 cancellable; §09's *As built (item 46)* said only a queued run can be cancelled, and now says that is item 46's half
 and points at *As built (item 69)*. Item 69 is DONE.
 
