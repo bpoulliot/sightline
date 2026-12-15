@@ -56,6 +56,7 @@ from .runner import (
     BatchSummary,
     BatchTooLargeError,
     PipelineFactory,
+    RunCancelledError,
     create_batch_run,
 )
 from .service import live_pipeline_factory, resolved_pack
@@ -328,6 +329,9 @@ async def _execute_owned(
             file=sys.stderr,
         )
         return 2
+    except RunCancelledError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     print(describe(summary))
     return 0 if not (summary.failed or summary.aborted or summary.not_run) else 1
 
@@ -346,6 +350,16 @@ async def _resume(args: argparse.Namespace, settings: Settings) -> int:
                 f"Run {args.run_id} is queued in the app, behind the runs started before it, and "
                 "starts there when its turn comes. Its page in the app shows how many runs are "
                 "ahead, and cancels it.",
+                file=sys.stderr,
+            )
+            return 2
+        if RunStatus(run.status) is RunStatus.CANCELLED:
+            # Roadmap item 69: a cancel is final. Somebody stopped this run on purpose, and
+            # resuming it here would undo that without them knowing.
+            print(
+                f"Run {args.run_id} was cancelled, so it cannot be resumed. Start a new run for "
+                "the courses it did not finish; the courses it reviewed keep their reviews. "
+                f"`python -m sightline.batch status {args.run_id}` shows which those are.",
                 file=sys.stderr,
             )
             return 2

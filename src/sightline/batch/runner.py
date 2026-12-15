@@ -241,6 +241,17 @@ def pipeline_factory(pipeline: CoursePipeline) -> PipelineFactory:
     return lambda _run: fixed_pipeline(pipeline)
 
 
+class RunCancelledError(RuntimeError):
+    """The run was cancelled (roadmap items 46 and 69): it is over and is never executed again."""
+
+    def __init__(self, run_id: str) -> None:
+        self.run_id = run_id
+        super().__init__(
+            f"Run {run_id} was cancelled, so it cannot be resumed. Start a new run for the "
+            "courses it did not finish; the courses it reviewed keep their reviews."
+        )
+
+
 class BatchRunner:
     """Executes one run: every course in order, each isolated, all of it resumable."""
 
@@ -265,8 +276,12 @@ class BatchRunner:
         run = self.store.get_run(run_id)
         if run is None:
             raise KeyError(f"no run {run_id!r} in the run store")
-        if RunStatus(run.status) is not RunStatus.RUNNING:
-            self.store.set_run_status(run_id, RunStatus.RUNNING)
+        if RunStatus(run.status) is RunStatus.CANCELLED:
+            raise RunCancelledError(run_id)
+        if RunStatus(run.status) is not RunStatus.RUNNING and not self.store.set_run_status(
+            run_id, RunStatus.RUNNING
+        ):
+            raise RunCancelledError(run_id)
 
         courses = sorted(run.courses, key=lambda course: course.ordinal)
         resumed = [
@@ -585,6 +600,7 @@ __all__ = [
     "BatchTooLargeError",
     "CourseOutcome",
     "PipelineFactory",
+    "RunCancelledError",
     "create_batch_run",
     "fixed_pipeline",
     "pipeline_factory",

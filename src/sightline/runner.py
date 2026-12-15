@@ -27,6 +27,16 @@ command-line run in another process finishing.
 
 There is no priority and no reordering, and nothing here estimates when a queued run will start:
 the runs ahead of it take as long as their courses and the model host take.
+
+**A run that has started can be cancelled** (roadmap item 69), when this process is the one
+executing it or nobody is. :meth:`BackgroundRunner.cancel_started` writes the cancel to the store
+first, as a compare-and-set against the run finishing on its own, and only then cancels the
+task, so the in-flight model call is abandoned and its connection closed. A task cancelled that
+way is told apart from one cancelled by shutdown by :attr:`BackgroundRunner._cancelling`, not by
+the exception: both arrive as :class:`asyncio.CancelledError`, and the shutdown one still means
+*interrupted*, which a restart resumes. A cancelled run is terminal and is never resumed. A run
+another live process owns — a command-line run — is that process's to stop, and is refused here
+with its owner named.
 """
 
 from __future__ import annotations
@@ -34,12 +44,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from enum import Enum
 
 from .logging import get_logger
-from .models import RunStatus
-from .ownership import RunHold, RunOwnedElsewhereError, owner_is_live, this_process
-from .store import RunStore
+from .models import Run, RunStatus
+from .ownership import RunHold, RunOwnedElsewhereError, RunOwner, owner_is_live, this_process
+from .store import CancelledAt, RunStore
 
 log = get_logger("sightline.runner")
 
@@ -58,6 +69,36 @@ class _Turn(Enum):
     STARTED = "started"
     WAITING = "waiting"
     EMPTY = "empty"
+
+
+class Cancel(Enum):
+    """What an attempt to cancel a run that has started came to (roadmap item 69)."""
+
+    #: Recorded cancelled; its task, if this process had one, has been told to stop.
+    CANCELLED = "cancelled"
+    #: Not pending or running — it finished, failed or was interrupted first.
+    NOT_STARTED_OR_OVER = "not_active"
+    #: Another live process is executing it: a command-line run, or a second app.
+    OWNED_ELSEWHERE = "owned_elsewhere"
+
+
+@dataclass(frozen=True, slots=True)
+class CancelResult:
+    outcome: Cancel
+    #: The run as it was read after the attempt: what the page says it is now.
+    run: Run
+    #: Where it was stopped, for :attr:`Cancel.CANCELLED`.
+    at: CancelledAt | None = None
+    #: The process executing it, for :attr:`Cancel.OWNED_ELSEWHERE`.
+    owner: RunOwner | None = None
+
+
+def owned_elsewhere(run: Run) -> RunOwner | None:
+    """The live process executing ``run`` when that process is not this one; else ``None``."""
+    if run.owner_host is None or run.owner_pid is None or not owner_is_live(run):
+        return None
+    owner = RunOwner(host=run.owner_host, pid=run.owner_pid)
+    return None if owner == this_process() else owner
 
 
 class RunnerNotConfiguredError(RuntimeError):
@@ -92,6 +133,9 @@ class BackgroundRunner:
         #: The queue's task (roadmap item 46), and what wakes it.
         self._queue: asyncio.Task[None] | None = None
         self._wake = asyncio.Event()
+        #: Runs a person cancelled whose task has still to stop (roadmap item 69). The signal
+        #: that tells their :class:`asyncio.CancelledError` from shutdown's.
+        self._cancelling: set[str] = set()
 
     # -- lifecycle ---------------------------------------------------------------------------
 
@@ -190,6 +234,57 @@ class BackgroundRunner:
         self._tasks[run_id] = task
         return task
 
+    # -- cancelling a run that has started (roadmap item 69) ---------------------------------
+
+    def cancel_started(
+        self, run_id: str, *, subject: str | None = None, name: str | None = None
+    ) -> CancelResult:
+        """Cancel a ``pending`` or ``running`` run, recording who did.
+
+        Who may cancel it is :mod:`sightline.access`'s question, asked before this is called. The
+        store's compare-and-set comes first: if the run finished on its own a moment earlier,
+        nothing is written and nothing is stopped. Once the cancel has landed the task is
+        cancelled in the same step, with no await in between, so the batch cannot record anything
+        further for it.
+        """
+        run = self.store.get_run(run_id)
+        if run is None:
+            raise KeyError(run_id)
+        if RunStatus(run.status) not in (RunStatus.PENDING, RunStatus.RUNNING):
+            return CancelResult(Cancel.NOT_STARTED_OR_OVER, run)
+        elsewhere = owned_elsewhere(run)
+        if elsewhere is not None:
+            return CancelResult(Cancel.OWNED_ELSEWHERE, run, owner=elsewhere)
+        at = self.store.cancel_started(
+            run_id,
+            owner_host=run.owner_host,
+            owner_pid=run.owner_pid,
+            subject=subject,
+            name=name,
+        )
+        if at is None:
+            current = self.store.get_run(run_id) or run
+            moved = owned_elsewhere(current)
+            if moved is not None and RunStatus(current.status) in (
+                RunStatus.PENDING,
+                RunStatus.RUNNING,
+            ):
+                return CancelResult(Cancel.OWNED_ELSEWHERE, current, owner=moved)
+            return CancelResult(Cancel.NOT_STARTED_OR_OVER, current)
+        if run_id in self._resume_waiting:
+            self._resume_waiting.remove(run_id)
+        task = self._tasks.get(run_id)
+        if at.was is RunStatus.RUNNING and task is not None and not task.done():
+            # Only a task that has begun: it claims the run and marks it running in its first
+            # step, so a ``pending`` run's task has not taken one. Cancelled now, it would end
+            # before its body could catch anything, and take the resume loop awaiting it with it;
+            # left alone, it begins, finds the run cancelled, and ends having done nothing.
+            self._cancelling.add(run_id)
+            task.cancel()
+        log.info("run_cancelled_by_person", run_id=run_id, stage=at.stage)
+        self._wake.set()
+        return CancelResult(Cancel.CANCELLED, self.store.get_run(run_id) or run, at=at)
+
     # -- the queue (roadmap item 46) ---------------------------------------------------------
 
     def ahead_of_queue(self) -> list[str]:
@@ -276,13 +371,31 @@ class BackgroundRunner:
 
     async def _execute_held(self, run_id: str) -> None:
         assert self.handler is not None  # guarded by submit()
-        self.store.set_run_status(run_id, RunStatus.RUNNING)
+        if not self.store.set_run_status(run_id, RunStatus.RUNNING):
+            # Cancelled after it was submitted and before it began (item 69): nothing to do.
+            self._cancelling.discard(run_id)
+            log.info("run_not_started", run_id=run_id, reason="cancelled")
+            return
         try:
             await self.handler(run_id)
         except asyncio.CancelledError:
+            if run_id in self._cancelling:
+                # A person cancelled it (item 69). The store already says so, and the task ends
+                # here rather than propagating: what awaits it — the resume loop — goes on.
+                self._cancelling.discard(run_id)
+                task = asyncio.current_task()
+                if task is not None:
+                    task.uncancel()
+                log.info("run_task_stopped", run_id=run_id, reason="cancelled by a person")
+                return
+            # Shutdown: the run did not finish and is resumable.
             self.store.set_run_status(run_id, RunStatus.INTERRUPTED)
             raise
         except Exception as exc:
+            if run_id in self._cancelling:
+                # Whatever the stopped call raised on its way out is the cancel's, not a failure.
+                log.info("run_task_stopped", run_id=run_id, error_type=type(exc).__name__)
+                return
             self.store.append_event(
                 run_id, "run_failed", level="error", error_type=type(exc).__name__, error=str(exc)
             )
@@ -298,3 +411,5 @@ class BackgroundRunner:
             run = self.store.get_run(run_id)
             if run is None or RunStatus(run.status) is RunStatus.RUNNING:
                 self.store.set_run_status(run_id, RunStatus.SUCCEEDED)
+        finally:
+            self._cancelling.discard(run_id)
