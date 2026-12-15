@@ -288,6 +288,7 @@ def build_router(templates: Jinja2Templates) -> APIRouter:
                 endpoint,
                 concurrency=settings.ollama_concurrency,
                 context_tokens=settings.ollama_context_tokens,
+                timeout=settings.ollama_timeout_seconds,
             ),
         )
         return RedirectResponse("/settings?saved=installing#models", status_code=303)
@@ -571,6 +572,7 @@ async def _run_host_check(request: Request) -> tuple[HostReport | None, ModelHos
             endpoint,
             concurrency=settings.ollama_concurrency,
             context_tokens=settings.ollama_context_tokens,
+            timeout=settings.ollama_timeout_seconds,
         )
     except ModelHostError as exc:
         # A stored endpoint is normalized on the way in; the environment fallback is not, so a

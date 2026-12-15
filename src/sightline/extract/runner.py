@@ -14,7 +14,7 @@ where it does not. Both branches were measured; neither is a preference.
 belongs to one passage and the run continues past it, recorded. A host that cannot be reached, a
 model that is not installed, a model refused for memory or one that cannot take the thinking pin
 are conditions of the *run*: every remaining call would fail the same way, slowly, and the useful
-thing to do with 300-second timeouts is stop. Those propagate.
+thing to do with fifteen-minute timeouts is stop. Those propagate.
 
 **An extractor that crashes is contained here, at the level of one extractor over one course.**
 Anything else raised between the passage and the record — a ``ValueError`` out of an extractor's

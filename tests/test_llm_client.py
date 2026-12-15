@@ -28,7 +28,9 @@ import pytest
 
 import ollama_recordings as recordings
 from sightline.llm.client import (
+    CONNECT_TIMEOUT,
     DEFAULT_CONTEXT_TOKENS,
+    DEFAULT_TIMEOUT,
     OllamaClient,
     Thinking,
     host_of,
@@ -676,3 +678,23 @@ def test_an_error_renders_for_a_template_without_parsing_prose() -> None:
 def test_a_repr_carries_no_more_than_the_host() -> None:
     client = OllamaClient(ENDPOINT)
     assert repr(client) == f"<OllamaClient host='{recordings.EXAMPLE_HOST}' concurrency=1>"
+
+
+@pytest.mark.parametrize(
+    ("limit", "read", "connect"),
+    [
+        (DEFAULT_TIMEOUT, 900.0, CONNECT_TIMEOUT),
+        (1800.0, 1800.0, CONNECT_TIMEOUT),
+        (10.0, 10.0, 10.0),
+    ],
+)
+async def test_the_long_limit_is_for_answers_not_for_connecting(
+    limit: float, read: float, connect: float
+) -> None:
+    """Item 72: a call may wait out another client's burst, but a gone host still fails fast."""
+    async with OllamaClient(ENDPOINT, timeout=limit) as client:
+        timeout = client._client.timeout
+    assert timeout.read == read
+    assert timeout.write == read
+    assert timeout.pool == read
+    assert timeout.connect == connect
