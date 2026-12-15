@@ -77,7 +77,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 59 | Acquire a course from a Canvas export file alone, with no Canvas API | 3 | MEASURED | **DONE** — PR #74. Outcome (a): 13 of 14 collections carried (no outcomes); 35 of 37 detectors and 10 of 10 extractors match `--bundle` on the sample course read from its own export; build filed as 60 |
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
 | 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
-| 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | — |
+| 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #84. The test waits for both runs to reach a terminal status (30 s ceiling) instead of 50 ms; the same shape in `test_ownership.py` fixed too; under load 43/800 failures before, 0/800 after; runner unchanged |
 | 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | — |
 | 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
@@ -795,7 +795,7 @@ the row stays as it is. The harness and the aggregates are committed whichever i
 course is scored against ("resembles a well-reviewed course"), which would be the ranking SPEC §11 and item 20's
 decision rule out. The same method applies to any other Tier B row proposed for promotion.
 
-**62 · FILED 2026-12-14 by the operator (interactive). READY. A runner test that waits a fixed 50 ms
+**62 · FILED 2026-12-14 by the operator (interactive). READY, DONE (PR #84). A runner test that waits a fixed 50 ms
 fails under CI load.** `tests/test_runner.py::test_resume_all_works_through_what_a_restart_found_one_at_a_time`
 failed once on `main` (push run 5669, at `7bc2414`, PR #75's merge) and passed on the same tree in the PR's run
 (5668) and in every run since (5670, 5672). That run's suite took 6 min 14 s against a usual ~2.5 min: casper was
@@ -816,6 +816,35 @@ and fix any other instance in the same PR. *Proof:* the test passes under artifi
 completes) where the current version fails.
 
 *Not here:* any change to the runner itself.
+
+*Done (PR #84).* The test now polls the store until both runs are in `TERMINAL_STATUSES`, with a 30 s ceiling
+that fails loudly with each run's state, and then shuts down. The runner is unchanged, and
+`test_shutdown_stops_the_resume_before_it_reaches_the_next_run` is untouched: it still asserts that shutdown cancels
+a run in flight.
+
+*The same shape elsewhere.* In `tests/test_runner.py` the other sleeps are the handler bodies of tests that shut
+down mid-run on purpose (`sleep(30)` twice, `sleep(5)`) or a bare yield (`sleep(0)`). None of them assumes
+completion. Elsewhere in the suite, `tests/test_ownership.py::test_an_orphaned_run_is_recovered_and_resumed_exactly_once`
+had the same shape: `resume_all()`, a fixed `sleep(0.1)`, `shutdown()`, then an assert of `succeeded`. It now
+waits the same way. Other top-level fixed sleeps were read and left alone, because none of them waits for work
+to finish:
+- `test_ownership.py:438` gives two submitters time to contend, and the test passes either way.
+- `test_llm_pulls.py:141` sleeps before a shutdown that asserts cancellation.
+- `test_run_screens.py:354` and `:371` assert that a run is *still* queued.
+
+*Proof.* Each round ran the test 200 times as parametrized copies under `pytest -n 4`, alongside CPU-burning
+processes on a 24-core host. The harness and its outputs are in the lane's `runs/62-2026-12-15/`.
+
+| version | burners | failures / 200 |
+|---|---|---|
+| old (`origin/main` at 82897a4) | 48 | 2 |
+| old | 96 | 16, 12, 13 |
+| new | 48 | 0 |
+| new | 96 | 0, 0, 0 |
+
+Every old failure was this item's assertion: the second run was `INTERRUPTED`, not `SUCCEEDED`. The ownership test
+passed 210 of 210 runs (70 × 3 cases) under 96 burners on both versions, so its fix prevents a failure that was
+never observed.
 
 **61 · FILED 2026-12-14 by the operator's decision (interactive). READY, DONE (PR #75). The shared model host's
 model and context window.** The model host the pilot uses moved to one shared model,
