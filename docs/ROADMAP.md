@@ -936,7 +936,10 @@ choice 1. In the control they moved as planted (one-on-one 1, small group 1, a c
 in the control is the prompt's own document header, quoted back and refused. *What it shows:* E12 holds everything
 the interaction row finds plus the counts by mode, which no row pass computes, at 13 calls against 15 per row.
 *What it cannot show:* whether the word tables read real courses' interaction language (a breakout room, a
-think-pair-share, a peer review naming no partner); one synthetic course cannot. No pilot data used.
+think-pair-share, a peer review naming no partner); one synthetic course cannot. No pilot data used. *Also fixed
+here, because it turned this PR's CI red:* the detector integrity guard's D99 drill read the once-per-process ledger
+inside its registry snapshot, so on a `pytest -n 4` worker that reached the drill first the ledger was built with D99
+registered and four registry tests "raised while being observed"; the drill now reads the ledger before defining D99.
 
 **66 · NEEDS MEASUREMENT (decided 2026-12-14, operator). Row 14's criterion, decomposed into computed components.**
 RSI 14 ("expectations for timely and regular interaction with the instructor are clearly stated") and 3.1.3's ENIN 2
