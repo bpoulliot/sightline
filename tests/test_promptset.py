@@ -1,0 +1,569 @@
+"""Roadmap item 89: the frozen prompt test sets, their harness, and what may leave the data volume.
+
+The model here is a fake that answers each prompt from a plan the test writes, so every figure the
+report prints is known in advance and asserted exactly. No test reaches a model host or Canvas.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from collections.abc import Callable, Iterator, Mapping
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+import yaml
+
+from ollama_recordings import EXAMPLE_ENDPOINT, chat_response
+from sightline.acquire.bundle import load_bundle
+from sightline.config import reset_settings_cache
+from sightline.detect.runner import run_detectors
+from sightline.llm.client import OllamaClient
+from sightline.model import CourseDocument, CourseInfo
+from sightline.paths import DataPaths
+from sightline.promptset import __main__ as cli
+from sightline.promptset import pilot, synthetic
+from sightline.promptset.core import (
+    ANSWERS_FORMAT,
+    COUNTS_FORMAT,
+    ROW_FIGURES,
+    PromptSet,
+    PromptSetError,
+    Span,
+    ask_set,
+    assert_counts_only,
+    compare,
+    report,
+    routed_requests,
+    score_self_test,
+)
+from sightline.rubric.project import project
+from sightline.rubric.routing import manifest
+from sightline.rubric.shipped import shipped_pack
+from sightline.store import RunStore
+
+MODEL = "fake-model:1b"
+DIGEST = "0123456789ab"
+REPO = Path(__file__).resolve().parents[1]
+
+# ---------------------------------------------------------------------------------------------
+# A fake model host, answering from a plan
+
+
+#: ``(rows of the prompt's group, passage key, the quotes a perfect answer gives) -> reply``.
+#: A reply is a list of quote strings, or a raw string sent as ``content`` unparsed.
+Plan = Callable[[tuple[str, ...], str, list[str]], "list[str] | str"]
+
+
+class FakeModel:
+    """Reads the passage and the criterion out of each prompt and answers as the plan says."""
+
+    def __init__(self, prompt_set: PromptSet, plan: Plan) -> None:
+        self.plan = plan
+        self.prompt_set = prompt_set
+        self.by_text = {passage.text: key for key, passage in prompt_set.passages.items()}
+        requests = routed_requests()
+        self.by_criterion: dict[str, tuple[str, ...]] = {}
+        for group in prompt_set.groups:
+            self.by_criterion[requests[group.rows[0]].text] = group.rows
+        self.chats = 0
+
+    def perfect(self, rows: tuple[str, ...], key: str) -> list[str]:
+        expected = self.prompt_set.expected or {}
+        text = self.prompt_set.passages[key].text
+        return [text[s.start : s.end] for s in expected.get(rows[0], ()) if s.passage == key]
+
+    def transport(self) -> httpx.MockTransport:
+        return httpx.MockTransport(self._handle)
+
+    def _handle(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/api/show":
+            return httpx.Response(200, json={"capabilities": ["completion", "tools"]})
+        if path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": MODEL, "digest": DIGEST}]})
+        assert path == "/api/chat", path
+        self.chats += 1
+        user = json.loads(request.content)["messages"][1]["content"]
+        passage = user.split("---\n", 1)[1].split("\n---\n\n", 1)[0]
+        criterion = user.split("“", 1)[1].split("”", 1)[0]
+        rows = self.by_criterion[criterion]
+        key = self.by_text[passage]
+        reply = self.plan(rows, key, self.perfect(rows, key))
+        if isinstance(reply, str):
+            content = reply
+        else:
+            content = json.dumps({"findings": [{"quote": q, "location": "here"} for q in reply]})
+        return httpx.Response(200, json=chat_response(MODEL, content))
+
+
+def perfect(_rows: tuple[str, ...], _key: str, quotes: list[str]) -> list[str]:
+    return quotes
+
+
+def ask(prompt_set: PromptSet, plan: Plan, **kwargs: Any) -> Any:
+    fake = FakeModel(prompt_set, plan)
+
+    async def go() -> Any:
+        async with OllamaClient(EXAMPLE_ENDPOINT, transport=fake.transport()) as client:
+            card = await client.card(MODEL)
+            return await ask_set(prompt_set, client, card, model_digest=DIGEST, **kwargs)
+
+    import asyncio
+
+    return asyncio.run(go())
+
+
+# The planted candidate: one quote lost, one gained beside a kept pair, one gained on a passage
+# that must yield nothing, one fabrication (discarded, never gained), one unreadable answer.
+RSI3 = "uccs-oscqr-rsi:3"
+RSI4 = "uccs-oscqr-rsi:4"
+RSI12 = "uccs-oscqr-rsi:12"
+COAL4 = "uccs-oscqr-3-1-3:COAL 4"
+GSOV3 = "uccs-oscqr-3-1-3:GSOV 3"
+MOB9 = "uccs-oscqr-3-1-3:MOB 9"
+OREP2 = "uccs-oscqr-3-1-3:OREP 2"
+
+
+def candidate_plan(rows: tuple[str, ...], key: str, quotes: list[str]) -> list[str] | str:
+    if RSI3 in rows and key == "technology-requirements":
+        return quotes[:1]
+    if RSI4 in rows and key == "module-overview-tasks":
+        return [*quotes, "The cover image is a photograph of a sea star."]
+    if COAL4 in rows and key == "reading-kelp":
+        return [
+            "Sea otters eat urchins, and the return of otters to a coast is often followed by "
+            "the return of its kelp."
+        ]
+    if GSOV3 in rows and key == "start-here":
+        return [*quotes, "Buy the textbook from the publisher."]
+    if MOB9 in rows and key == "chunked":
+        return "not an answer"
+    return quotes
+
+
+def second_reference_plan(rows: tuple[str, ...], key: str, quotes: list[str]) -> list[str]:
+    if RSI12 in rows and key == "meet-instructor":
+        return quotes[:1]
+    if OREP2 in rows and key == "organization":
+        return [*quotes, "Your account in iNaturalist is separate from your campus account."]
+    return quotes
+
+
+# ---------------------------------------------------------------------------------------------
+# The synthetic set
+
+
+def test_synthetic_set_covers_every_routed_row_as_the_batch_routes_it() -> None:
+    found = synthetic.load()
+    requests = routed_requests()
+    assert list(found.rows) != [] and set(found.rows) == set(requests)
+    assert len(found.rows) == len(set(found.rows))
+    # The pack-level derivation is the batch's routing: the same rows and the same requests as
+    # the projection over a course hands the extract stage.
+    detected = run_detectors(load_bundle(REPO / "examples" / "sample-course"))
+    batch = {}
+    for pack_id in ("uccs-oscqr-rsi", "uccs-oscqr-3-1-3"):
+        for request in manifest(project(shipped_pack(pack_id), detected).rows).requests:
+            batch[f"{pack_id}:{request.criterion}"] = request
+    assert batch == requests
+    # Every row has a quote to find and a passage to find nothing in.
+    for group in found.groups:
+        document = found.documents[group.documents[0]]
+        keys = [item.id for item in document.bodies()]
+        for row in group.rows:
+            quoted = {span.passage for span in found.expected[row]}
+            assert quoted, row
+            assert set(keys) - quoted, row
+
+
+def test_a_quote_not_in_its_passage_is_refused(tmp_path: Path) -> None:
+    raw = yaml.safe_load(synthetic.SET_FILE.read_text(encoding="utf-8"))
+    raw["rows"]["uccs-oscqr-rsi:1"]["cases"][0]["quotes"] = ["A sentence the passage never had."]
+    path = tmp_path / "set.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(PromptSetError, match="not in passage"):
+        synthetic.load(path)
+
+
+def test_a_routed_row_missing_from_the_set_is_refused(tmp_path: Path) -> None:
+    raw = yaml.safe_load(synthetic.SET_FILE.read_text(encoding="utf-8"))
+    del raw["rows"]["uccs-oscqr-3-1-3:MOB 9"]
+    del raw["passages"][[p["id"] for p in raw["passages"]].index("chunked")]
+    path = tmp_path / "set.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(PromptSetError, match=r"Missing: \['uccs-oscqr-3-1-3:MOB 9'\]"):
+        synthetic.load(path)
+
+
+def test_the_scoring_self_test_passes_and_compares_both_ways() -> None:
+    assert score_self_test() == []
+    a, b = Span("p", 0, 10), Span("p", 20, 30)
+    assert compare([a, b], [b, Span("p", 40, 50)]) == {
+        "reference": 2,
+        "candidate": 2,
+        "kept": 1,
+        "lost": 1,
+        "gained": 1,
+    }
+
+
+def test_the_synthetic_runner_scores_a_planted_fake_model_exactly() -> None:
+    found = synthetic.load()
+    first = ask(found, perfect)
+    second = ask(found, second_reference_plan)
+    candidate = ask(found, candidate_plan)
+    counts = report(found, reference_runs=(first, second), candidate=candidate)
+
+    def row(reference: int, **changes: int) -> dict[str, int]:
+        base = dict.fromkeys(ROW_FIGURES, 0)
+        base.update(reference=reference, candidate=reference, kept=reference)
+        base.update(changes)
+        return base
+
+    planted = {
+        RSI3: row(2, candidate=1, kept=1, lost=1),
+        "uccs-oscqr-3-1-3:GSOV 1": row(2, candidate=1, kept=1, lost=1),
+        RSI4: row(2, candidate=3, gained=1),
+        "uccs-oscqr-3-1-3:GSOV 4": row(2, candidate=3, gained=1),
+        COAL4: row(1, candidate=2, gained=1),
+        GSOV3: row(3, discarded=1),
+        MOB9: row(1, candidate=0, kept=0, lost=1, failed=1),
+        RSI12: row(2, noise_lost=1),
+        "uccs-oscqr-3-1-3:ENIN 1": row(2, noise_lost=1),
+        OREP2: row(1, noise_gained=1),
+    }
+    expected = found.expected or {}
+    assert set(counts["rows"]) == set(found.rows)
+    for name, figures in counts["rows"].items():
+        assert figures == planted.get(name, row(len(expected[name]))), name
+    total = sum(len(spans) for spans in expected.values())
+    assert counts["totals"] == {
+        "reference": total,
+        "candidate": total,
+        "kept": total - 3,
+        "lost": 3,
+        "gained": 3,
+        "discarded": 1,
+        "failed": 1,
+        "noise_lost": 2,
+        "noise_gained": 1,
+    }
+    assert counts["reference"] == "expected quotes"
+    assert (counts["model"], counts["model_digest"]) == (MODEL, DIGEST)
+    # Rows with the same prompt are asked once: one call per passage of each distinct prompt.
+    assert sum(answer.calls for answer in first.rows.values()) > found.calls()
+    assert found.calls() == sum(
+        len(found.documents[group.documents[0]].pages)
+        + len(found.documents[group.documents[0]].assignments)
+        + len(found.documents[group.documents[0]].quizzes)
+        + len(found.documents[group.documents[0]].discussions)
+        + len(found.documents[group.documents[0]].announcements)
+        + (1 if found.documents[group.documents[0]].syllabus else 0)
+        for group in found.groups
+    )
+
+
+def test_a_reference_for_another_set_is_refused() -> None:
+    found = synthetic.load()
+    first = ask(found, perfect, rows=[RSI3])
+    first.set_digest = "0" * 64
+    with pytest.raises(PromptSetError, match="different synthetic set"):
+        report(found, reference_runs=(first, first), candidate=first)
+
+
+def test_only_the_asked_rows_are_answered() -> None:
+    found = synthetic.load()
+    answers = ask(found, perfect, rows=[RSI3])
+    assert set(answers.rows) == {RSI3}
+    with pytest.raises(PromptSetError, match="Not rows of the synthetic set"):
+        ask(found, perfect, rows=["uccs-oscqr-rsi:99"])
+
+
+# ---------------------------------------------------------------------------------------------
+# The command line
+
+
+@pytest.fixture
+def cli_root(monkeypatch: pytest.MonkeyPatch, data_root: Path) -> Iterator[Path]:
+    monkeypatch.setenv("SIGHTLINE_DATA_DIR", str(data_root))
+    reset_settings_cache()
+    yield data_root
+    reset_settings_cache()
+
+
+def fake_client(monkeypatch: pytest.MonkeyPatch, prompt_set: PromptSet, plans: list[Plan]) -> None:
+    """Each client the command opens answers by the next plan."""
+    queue = list(plans)
+
+    class Client(OllamaClient):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            plan = queue[0] if len(queue) == 1 else queue.pop(0)
+            super().__init__(*args, transport=FakeModel(prompt_set, plan).transport(), **kwargs)
+
+    monkeypatch.setattr(cli, "OllamaClient", Client)
+
+
+def test_the_command_records_a_reference_and_writes_counts_only(
+    cli_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    found = synthetic.load()
+    host = ["--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT]
+    rows = ["--rows", RSI3, MOB9]
+    fake_client(monkeypatch, found, [perfect])
+    assert cli.main(["reference", "--set", "synthetic", *host, *rows]) == 0
+    fake_client(monkeypatch, found, [candidate_plan])
+    out = tmp_path / "counts.json"
+    assert cli.main(["run", "--set", "synthetic", *host, *rows, "--counts", str(out)]) == 0
+    counts = json.loads(out.read_text(encoding="utf-8"))
+    assert counts["format"] == COUNTS_FORMAT
+    assert counts["rows"][RSI3]["lost"] == 1 and counts["rows"][MOB9]["failed"] == 1
+    assert set(counts["rows"]) == {RSI3, MOB9}
+    printed = capsys.readouterr().out
+    assert "calls a run at most" in printed and "uccs-oscqr-rsi:3" in printed
+    written = sorted(p.name for p in (cli_root / "runs" / "prompt-set" / "synthetic").iterdir())
+    assert written[0].startswith("candidate-") and written[1].startswith("counts-")
+    assert written[2] == "reference.json"
+
+
+def test_the_command_refuses_while_a_run_is_active(
+    cli_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    store = RunStore.open(DataPaths.from_setting(cli_root))
+    store.create_run(["101"], rubric_pack="uccs-oscqr-rsi")
+    store.engine.dispose()
+    found = synthetic.load()
+    fake = FakeModel(found, perfect)
+
+    class Client(OllamaClient):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, transport=fake.transport(), **kwargs)
+
+    monkeypatch.setattr(cli, "OllamaClient", Client)
+    argv = ["reference", "--set", "synthetic", "--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT]
+    assert cli.main(argv) == 2
+    assert "active or waiting" in capsys.readouterr().err
+    assert fake.chats == 0
+
+
+def test_a_run_without_a_reference_is_refused(
+    cli_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv = ["run", "--set", "synthetic", "--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT]
+    assert cli.main(argv) == 2
+    assert "No reference is recorded for the synthetic set" in capsys.readouterr().err
+
+
+def test_check_needs_no_host(cli_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["check"]) == 0
+    printed = capsys.readouterr().out
+    found = synthetic.load()
+    assert f"synthetic: {len(found.rows)} rows in {len(found.groups)} prompt groups" in printed
+    assert "pilot: no set recorded" in printed
+
+
+# ---------------------------------------------------------------------------------------------
+# The pilot set
+
+
+def test_a_missing_pilot_set_is_a_clear_error_not_an_empty_pass(
+    cli_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths = DataPaths.from_setting(cli_root).ensure()
+    with pytest.raises(PromptSetError, match="No pilot set at runs/prompt-set/pilot/set.json"):
+        pilot.load(paths)
+    argv = ["run", "--set", "pilot", "--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT]
+    assert cli.main(argv) == 2
+    err = capsys.readouterr().err
+    assert "No pilot set" in err and "python -m sightline.promptset select" in err
+    # A set file that holds nothing is refused the same way, never read as a set of no passages.
+    paths.save_text(
+        *pilot.SET_PARTS,
+        text=json.dumps(
+            {
+                "format": pilot.SET_FORMAT,
+                "rule": pilot.RULE,
+                "per_course": 2,
+                "courses": [{"file": "x.json", "artifacts": []}],
+            }
+        ),
+    )
+    with pytest.raises(PromptSetError, match="holds no passages"):
+        pilot.load(paths)
+
+
+#: Planted in every pilot passage; must appear in no file the harness writes.
+CANARY = "Zanzibar quokka eleven"
+
+
+def plant_course(paths: DataPaths, key: str, pages: int = 4) -> Path:
+    artifacts = [
+        synthetic.artifact(
+            f"page-{n}",
+            "page",
+            f"Week {n}",
+            f"{CANARY} course objective {n} is to observe tide pools.\n\nWeek {n} notes follow.",
+        )
+        for n in range(pages)
+    ]
+    document = CourseDocument(
+        base_url="https://canvas.example.edu",
+        course=CourseInfo(id=key, name="Planted"),
+        pages=tuple(artifacts),
+    )
+    return paths.save_text("cache", "courses", key, "sig.json", text=document.to_json())
+
+
+def pilot_plan(
+    rows: tuple[str, ...], key: str, _quotes: list[str], *, lose: bool = False
+) -> list[str]:
+    if "uccs-oscqr-rsi:1" in rows and not (lose and key.endswith("page-0#1")):
+        number = key.split("page-")[1].split("#")[0]
+        return [f"{CANARY} course objective {number} is to observe tide pools."]
+    return []
+
+
+def test_the_pilot_set_records_hashes_and_writes_no_text(
+    cli_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    paths = DataPaths.from_setting(cli_root).ensure()
+    plant_course(paths, "course-a")
+    plant_course(paths, "course-b")
+    assert cli.main(["select"]) == 0
+    assert "all: 4 passage(s)" in capsys.readouterr().out
+    assert cli.main(["select"]) == 2  # a recorded set is not replaced unasked
+    found = pilot.load(paths)
+    assert len(found.passages) == 4 and found.expected is None
+    assert {len(group.documents) for group in found.groups} == {2}
+
+    host = ["--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT, "--rows", "uccs-oscqr-rsi:1"]
+    fake_client(monkeypatch, found, [pilot_plan])
+    assert cli.main(["reference", "--set", "pilot", *host]) == 0
+    fake_client(monkeypatch, found, [lambda r, k, q: pilot_plan(r, k, q, lose=True)])
+    out = tmp_path / "counts.json"
+    assert cli.main(["run", "--set", "pilot", *host, "--counts", str(out)]) == 0
+    counts = json.loads(out.read_text(encoding="utf-8"))
+    figures = counts["rows"]["uccs-oscqr-rsi:1"]
+    selected = [k for k in found.passages if k.endswith("page-0#1")]
+    assert figures["reference"] == 4 and figures["lost"] == len(selected)
+    assert counts["reference"] == "reference run 1"
+
+    printed = capsys.readouterr()
+    assert CANARY not in printed.out + printed.err
+    assert CANARY not in out.read_text(encoding="utf-8")
+    written = list((cli_root / "runs" / "prompt-set").rglob("*"))
+    assert any(path.name == "set.json" for path in written)
+    for path in written:
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            assert CANARY not in text, path
+            assert "observe tide pools" not in text, path
+
+
+def test_a_changed_pilot_passage_is_refused(cli_root: Path) -> None:
+    paths = DataPaths.from_setting(cli_root).ensure()
+    course = plant_course(paths, "course-a", pages=1)
+    pilot.write(paths, pilot.select(paths))
+    pilot.load(paths)
+    course.write_text(course.read_text(encoding="utf-8").replace("Week 0 notes", "Week 0 note"))
+    with pytest.raises(PromptSetError, match="no longer matches the hash"):
+        pilot.load(paths)
+
+
+def test_the_sample_rule_is_a_hash_of_identifiers(cli_root: Path) -> None:
+    paths = DataPaths.from_setting(cli_root).ensure()
+    plant_course(paths, "course-a", pages=6)
+    payload = pilot.select(paths, per_course=2)
+    (course,) = payload["courses"]
+    ranked = sorted(
+        (f"page-{n}" for n in range(6)), key=lambda item: pilot.rank(course["file"], item)
+    )
+    assert [entry["id"] for entry in course["artifacts"]] == ranked[:2]
+    assert json.dumps(payload).count(CANARY) == 0
+
+
+# ---------------------------------------------------------------------------------------------
+# What may be committed
+
+
+def test_a_report_with_text_in_it_is_refused() -> None:
+    found = synthetic.load()
+    first = ask(found, perfect, rows=[RSI3])
+    payload = report(found, reference_runs=(first, first), candidate=first)
+    assert_counts_only(payload)
+    for change in (
+        {"quote": "You will need a computer with a webcam."},
+        {"model": "a sentence from a course page"},
+        {"rows": {RSI3: {**payload["rows"][RSI3], "kept": "1"}}},
+        {"rows": {"Read the iNaturalist privacy policy": payload["rows"][RSI3]}},
+    ):
+        with pytest.raises(PromptSetError, match="counts only"):
+            assert_counts_only({**payload, **change})
+
+
+SKIP_DIRS = {".git", ".venv", "venv", "data", "__pycache__", ".pytest_cache", ".ruff_cache"}
+
+
+def repository_files() -> Iterator[Path]:
+    for root, dirs, files in os.walk(REPO):
+        dirs[:] = [name for name in dirs if name not in SKIP_DIRS]
+        for name in files:
+            yield Path(root) / name
+
+
+def test_no_committed_file_holds_pilot_text() -> None:
+    """Every prompt-set file in the repository is a counts report, and passes the counts check.
+
+    A pilot set file, a reference or a candidate run (answers) is data-volume only. And when the
+    pilot host's data root is named (``SIGHTLINE_PROMPTSET_SCAN_DATA_DIR``), the pilot set's own
+    passages are read from it and no file in the repository may hold a sentence of one.
+    """
+    seen = 0
+    for path in repository_files():
+        if path.suffix != ".json":
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            continue
+        marker = payload.get("format") if isinstance(payload, Mapping) else None
+        if not isinstance(marker, str) or not marker.startswith("sightline-prompt-set/"):
+            continue
+        seen += 1
+        assert marker == COUNTS_FORMAT, f"{path.relative_to(REPO)} is a {marker} file"
+        assert_counts_only(payload)
+
+    root = os.environ.get("SIGHTLINE_PROMPTSET_SCAN_DATA_DIR")
+    if not root:
+        pytest.skip("no pilot data root named; the format scan above ran")
+    recorded = pilot.load(DataPaths.from_setting(root))
+    sentences = {
+        piece.strip()
+        for passage in recorded.passages.values()
+        for piece in passage.text.replace("\n", ". ").split(". ")
+        if len(piece.strip()) >= 40
+    }
+    for path in repository_files():
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        leaked = [sentence for sentence in sentences if sentence in text]
+        assert not leaked, f"{path.relative_to(REPO)} holds {len(leaked)} pilot sentence(s)"
+
+
+def test_answers_hold_spans_never_text() -> None:
+    found = synthetic.load()
+    answers = ask(found, perfect, rows=[RSI3]).to_dict()
+    assert answers["format"] == ANSWERS_FORMAT
+    dumped = json.dumps(answers)
+    assert "webcam" not in dumped and "privacy policy" not in dumped
+    assert answers["rows"][RSI3]["spans"][0][0] == "technology-requirements"
