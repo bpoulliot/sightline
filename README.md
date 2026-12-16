@@ -628,7 +628,7 @@ capacity that could not sustain it, and it died *silently*.
 
 ## The extraction layer
 
-Eleven model-backed extractors, `E01`–`E11` (SPEC §05). They locate and quote; they never rate, never
+Twelve model-backed extractors, `E01`–`E12` (SPEC §05). They locate and quote; they never rate, never
 summarise and never judge. Each returns one fixed JSON shape — a list of findings carrying a
 `quote` and a `location`, and nothing else — and **every quote is string-matched against the source
 document before it is accepted**. A quote that does not match is discarded and logged, never
@@ -751,7 +751,7 @@ distribution is arithmetic. The model extracted, a lookup table judged, a human 
 table does not carry is reported as *no table verb* and never guessed at — and a distribution is
 not a score: a course whose activities sit at *remember* is not a worse course.
 
-Tier C extractors (E05, E06, E07) assemble the same verified quotes plus the counts describing
+Tier C extractors (E05, E06, E07, E12) assemble the same verified quotes plus the counts describing
 them, and draft a **question** for the reviewer. They never pre-select an answer to it.
 
 ## Reviewing a batch of courses
@@ -1552,7 +1552,7 @@ src/sightline/   the application
   acquire/       acquisition and normalization: the API reader, the fetch/unzip layer, the cache
   detect/        the detector framework and the accessibility cluster D21-D30
   llm/           the Ollama client, the capability filter, and the curated model manifest
-  extract/       the ten model-backed extractors, the response schema, and quote verification
+  extract/       the model-backed extractors, the response schema, and quote verification
   rubric/        the pack format, its JSON Schema, the importer, the mapping file, the projection
   batch/         the batch runner: stages, resume, and the export gate
   voice/         the phrase bank, the register lint, the renderer and the closing narrative

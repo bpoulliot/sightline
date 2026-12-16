@@ -79,7 +79,14 @@ def test_every_registered_detector_is_covered_by_a_fixture_test() -> None:
 
 
 def test_the_coverage_guard_fires_on_a_detector_nobody_tests() -> None:
-    """Guard (a), fired. Defining a detector registers it; nothing registers a test for it."""
+    """Guard (a), fired. Defining a detector registers it; nothing registers a test for it.
+
+    The ledger is read *before* the drill detector exists. It is built once per process, so if this
+    test is the first to ask for it (under ``pytest -n``, a worker can reach this test before any
+    other guard), building it inside the snapshot would observe every registry test with D99
+    registered, and those tests would fail inside the instrument and not in the drill.
+    """
+    observed = ledger()
     with registry_snapshot():
 
         class Untested(Detector):
@@ -93,7 +100,7 @@ def test_the_coverage_guard_fires_on_a_detector_nobody_tests() -> None:
                 return ()
 
         assert "D99" in registry()
-        report = coverage(registry(), ledger())
+        report = coverage(registry(), observed)
 
     assert report.ok is False
     assert report.uncovered == ("D99",)

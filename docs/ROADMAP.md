@@ -80,7 +80,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #84. The test waits for both runs to reach a terminal status (30 s ceiling) instead of 50 ms; the same shape in `test_ownership.py` fixed too; under load 43/800 failures before, 0/800 after; runner unchanged |
 | 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #88. A module of one kind is a finding; an empty module or one mixed only by an unrecognised embed is undetermined, never clean; coverage RSI 13 → 14, 3.1.3 41 → 42 deterministic |
 | 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #89. Assignment and quiz bodies only; on the sample course E11 and the ASFE 1 / RSI 2 row passes quote the same (0 and 0; 2 and 2 with two planted), at 3 calls against 15 per row |
-| 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
+| 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #90. Tier C, counts by interaction mode from word tables; on the sample course it holds all of the ENIN 8 / RSI 16 row pass's quotes and overlaps ENIN 7 / RSI 15 (4 and 6 apart), at 13 calls against 15 per row |
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
 | 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
@@ -906,6 +906,40 @@ Context for a reviewer's judgement: located passages describing the kinds of int
 (self-reflection, one-on-one, small group, whole class) and the options a learner is given, with counts of their
 distribution. Tier C: no rating is proposed or pre-selected, whatever comes back. The same scope note as 64 applies:
 RSI 15 and 16 already get a row pass; measure what the topic pass adds over it on the sample course.
+
+*As built 2026-12-15 (PR #90), DONE.* `sightline.extract.extractors.E12EngagementModes`, Tier C, registered, run
+from `python -m sightline.extract --extractor E12`; the batch still runs no topic extractor (item 67). Kinds: pages,
+the syllabus, assignments, quizzes, discussions; not announcements. It asks for the sentence describing how learners
+take part in an activity (on their own, with one other person, in a small group, with the whole class) or a choice
+they are given. Each verified quote carries, by word table and never by the model, the modes it names, whether it
+names the instructor, peers, a choice; the summary counts quotes per mode (every mode at zero too, a quote naming none
+under "no mode named by the table", never guessed into one), and the drafted question proposes no rating.
+*The measurement* (`scripts/measure_topic_vs_row.py --item 65`, results and method in
+`measurements/65-e12-topic-vs-row/`): sample course, `qwen4:35b-a3b-q4_K_M` (digest `2590105c1e3f`), thinking on,
+one run of every subject, a positive control, and a second run of E12.
+
+| subject | calls | seconds | verified | discarded | with two planted sentences: verified (planted) |
+|---|---|---|---|---|---|
+| E12 | 13 | 828 (run 2: 815) | 17 (run 2: the same 17) | 0 | 18 (both) |
+| ENIN 7 row pass | 15 | 966 | 17 | 0 | 20 (both) |
+| ENIN 8 row pass | 15 | 931 | 6 | 0 | 8 (both) |
+| RSI 15 row pass | 15 | 1008 | 17 | 0 | 20 (both) |
+| RSI 16 row pass | 15 | 943 | 6 | 0 | 8 (both) |
+
+ENIN 7 and RSI 15 share their criterion text word for word, as do ENIN 8 and RSI 16, and each pair returned the same
+spans and completion tokens; with E12's two identical runs, the run-to-run floor on this host is zero. *Overlap:* the
+ENIN 8 / RSI 16 pass's 6 quotes are all in E12's 17. Against ENIN 7 / RSI 15, E12 has 4 the row lacks (three
+instructions and "You may consult the reading while you work") and the row has 6 E12 lacks (the Course Schedule's
+four activity names, an office-hours line, a reading instruction); none of those 10 names a mode or a choice. E12's
+counts on the course: self-reflection 2, one-on-one, small group and whole class 0, no mode named 15; peers 4, a
+choice 1. In the control they moved as planted (one-on-one 1, small group 1, a choice 2). Each row pass's one discard
+in the control is the prompt's own document header, quoted back and refused. *What it shows:* E12 holds everything
+the interaction row finds plus the counts by mode, which no row pass computes, at 13 calls against 15 per row.
+*What it cannot show:* whether the word tables read real courses' interaction language (a breakout room, a
+think-pair-share, a peer review naming no partner); one synthetic course cannot. No pilot data used. *Also fixed
+here, because it turned this PR's CI red:* the detector integrity guard's D99 drill read the once-per-process ledger
+inside its registry snapshot, so on a `pytest -n 4` worker that reached the drill first the ledger was built with D99
+registered and four registry tests "raised while being observed"; the drill now reads the ledger before defining D99.
 
 **66 · NEEDS MEASUREMENT (decided 2026-12-14, operator). Row 14's criterion, decomposed into computed components.**
 RSI 14 ("expectations for timely and regular interaction with the instructor are clearly stated") and 3.1.3's ENIN 2
