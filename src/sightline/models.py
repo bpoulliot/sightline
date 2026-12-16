@@ -332,3 +332,27 @@ class RatingOverride(Base):
     reviewer_subject: Mapped[str | None] = mapped_column(String(255), default=None)
     note: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ReviewMinutes(Base):
+    """The minutes a reviewer spent reviewing one course, as they recorded them (roadmap item 88).
+
+    The gold set's reviews are timed by the person doing them, so item 12b can fit effort against
+    what a review actually took. **Append-only, like** :class:`RatingOverride`: recording again is
+    a second record, and the latest (by id) is the figure; the earlier one stays, because a
+    corrected figure is itself information. A course nobody timed has no record, which reads as
+    *not recorded*, never as zero minutes.
+    """
+
+    __tablename__ = "review_minutes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[str] = mapped_column(
+        ForeignKey("run_courses.id", ondelete="CASCADE"), index=True
+    )
+    #: Whole minutes, all of the review's sessions together.
+    minutes: Mapped[int] = mapped_column(Integer)
+    reviewer: Mapped[str] = mapped_column(String(128))
+    reviewer_subject: Mapped[str | None] = mapped_column(String(255), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -24,6 +24,7 @@ from .models import (
     AppSetting,
     Base,
     RatingOverride,
+    ReviewMinutes,
     Run,
     RunCallTime,
     RunCourse,
@@ -76,6 +77,11 @@ ADDED_COLUMNS: dict[str, dict[str, str]] = {
     # their name and have no id.
     "rating_overrides": {"reviewer_subject": "VARCHAR(255)"},
 }
+
+
+#: The most minutes one course's review may record: a week of eight-hour days, well past any
+#: course, and short of a typing slip that adds digits (roadmap item 88).
+REVIEW_MINUTES_MAX = 2400
 
 
 def create_store_engine(url: str, *, echo: bool = False) -> Engine:
@@ -458,6 +464,57 @@ class RunStore:
             for record in records:
                 record.created_at = as_utc(record.created_at)  # type: ignore[assignment]
             return records
+
+    # -- review minutes (roadmap item 88) ------------------------------------------------------
+    #
+    # Append-only, as the overrides are: a write and a read, no update and no delete.
+
+    def record_review_minutes(
+        self,
+        course_id: str,
+        *,
+        minutes: int,
+        reviewer: str,
+        reviewer_subject: str | None = None,
+    ) -> int:
+        """Append the minutes a reviewer spent on one course's review. Returns the record's id.
+
+        ``minutes`` is a whole number from 1 to :data:`REVIEW_MINUTES_MAX`; anything else is
+        refused rather than stored, because a figure 12b fits against must be one a person meant.
+        """
+        if isinstance(minutes, bool) or not isinstance(minutes, int):
+            raise ValueError("minutes are a whole number")
+        if not 1 <= minutes <= REVIEW_MINUTES_MAX:
+            raise ValueError(f"minutes must be from 1 to {REVIEW_MINUTES_MAX}")
+        if not reviewer or not reviewer.strip():
+            raise ValueError("recorded minutes name who recorded them; reviewer is empty")
+        with self.session() as session:
+            course = session.get(RunCourse, course_id)
+            if course is None:
+                raise KeyError(course_id)
+            record = ReviewMinutes(
+                run_id=course.run_id,
+                course_id=course_id,
+                minutes=minutes,
+                reviewer=reviewer.strip(),
+                reviewer_subject=(reviewer_subject or "").strip() or None,
+            )
+            session.add(record)
+            session.flush()
+            return record.id
+
+    def latest_review_minutes(self, course_id: str) -> ReviewMinutes | None:
+        """The latest minutes record for one course (by id, never the clock), or ``None``."""
+        with self.session() as session:
+            record = session.scalars(
+                select(ReviewMinutes)
+                .where(ReviewMinutes.course_id == course_id)
+                .order_by(ReviewMinutes.id.desc())
+                .limit(1)
+            ).first()
+            if record is not None:
+                record.created_at = as_utc(record.created_at)  # type: ignore[assignment]
+            return record
 
     # -- reads -------------------------------------------------------------------------------
 

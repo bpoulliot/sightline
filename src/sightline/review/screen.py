@@ -66,7 +66,7 @@ from ..voice.lint import Register, Violation, default_register
 from ..voice.render import Piece, RenderedRow, Sentence, Voice, plain, verbatim
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from ..models import RatingOverride
+    from ..models import RatingOverride, ReviewMinutes
 
 #: The two sorts inside a category: the instrument's own order, and SPEC §07's action-plan order
 #: (priority crossed with band; a null priority sorts after every labelled one, never dropped).
@@ -101,6 +101,11 @@ _LABELS: tuple[str, ...] = (
     "review_export_button",
     "review_exported",
     "review_export_files",
+    "review_minutes_heading",
+    "review_minutes_intro",
+    "review_minutes_field",
+    "review_minutes_submit",
+    "review_minutes_none",
     "review_sort",
     "review_sort_instrument",
     "review_sort_severity",
@@ -336,6 +341,10 @@ class ReviewIndex(_Page):
     jump_href: str | None = None
     exported: bool = False
     files: tuple[ExportFile, ...] = ()
+    #: The latest minutes recorded for this review (roadmap item 88), or the words for none.
+    minutes: Text | None = None
+    #: The banner after recording minutes, or ``None``.
+    minutes_saved: Text | None = None
 
     def texts(self) -> Iterator[tuple[str, Text]]:
         yield from self._base_texts()
@@ -345,6 +354,10 @@ class ReviewIndex(_Page):
             yield f"category {line.code}", line.title
         if self.jump is not None:
             yield "jump", self.jump
+        if self.minutes is not None:
+            yield "minutes", self.minutes
+        if self.minutes_saved is not None:
+            yield "minutes saved", self.minutes_saved
 
 
 @dataclass(frozen=True, slots=True)
@@ -439,6 +452,8 @@ class ReviewScreen:
     records: Mapping[str, RatingOverride]
     reviewer: str | None
     voice: Voice = field(default_factory=Voice)
+    #: The latest minutes record for this course's review (roadmap item 88), or ``None``.
+    minutes: ReviewMinutes | None = None
 
     # -- the shared pieces ---------------------------------------------------------------------
 
@@ -510,7 +525,13 @@ class ReviewScreen:
 
     # -- the index -----------------------------------------------------------------------------
 
-    def index(self, *, exported: bool = False, files: Sequence[ExportFile] = ()) -> ReviewIndex:
+    def index(
+        self,
+        *,
+        exported: bool = False,
+        files: Sequence[ExportFile] = (),
+        minutes_saved: bool = False,
+    ) -> ReviewIndex:
         keys = [rating for rating, _ in self.rating_words()] + [QUESTION]
         columns = [Text("A", verbatim(word)) for _, word in self.rating_words()]
         columns.append(self.label("report_summary_question"))
@@ -549,9 +570,31 @@ class ReviewScreen:
             jump_href=jump_href,
             exported=exported,
             files=tuple(files),
+            minutes=self.minutes_line(),
+            minutes_saved=(
+                self.fragment("review_minutes_saved", minutes=self._minutes_words())
+                if minutes_saved and self.minutes is not None
+                else None
+            ),
         )
         _check(page)
         return page
+
+    def _minutes_words(self) -> Piece:
+        count = self.minutes.minutes if self.minutes is not None else 0
+        return plain(f"{count} minute{'' if count == 1 else 's'}")
+
+    def minutes_line(self) -> Text:
+        """The latest minutes recorded for this review, with who and when; or that none are."""
+        if self.minutes is None:
+            return self.label("review_minutes_none")
+        when = self.minutes.created_at.astimezone(UTC) if self.minutes.created_at else None
+        return self.fragment(
+            "review_minutes_recorded",
+            minutes=self._minutes_words(),
+            reviewer=verbatim(self.minutes.reviewer),
+            date=plain(f"{when:%Y-%m-%d %H:%M} UTC" if when else ""),
+        )
 
     def _first_unresolved(self) -> RowResult | None:
         """The first unresolved question, in the instrument's category order then row order."""

@@ -279,6 +279,7 @@ td.num { font-family: var(--f-mono); }
 .field input[type="url"],
 .field input[type="text"],
 .field input[type="password"],
+.field input[type="number"],
 .field textarea {
   width: 100%;
   font-family: var(--f-mono);
@@ -291,6 +292,7 @@ td.num { font-family: var(--f-mono); }
   padding: .5rem .6rem;
 }
 .field textarea { resize: vertical; min-height: 6rem; }
+.field-minutes input[type="number"] { max-width: 10rem; }
 
 /* A checkbox and the sentence that says what it does. The caption treatment above is a field
    NAME, which is right for a text input and wrong for a switch: a toggle labelled with a field

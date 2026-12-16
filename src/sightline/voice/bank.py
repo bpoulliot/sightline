@@ -177,6 +177,8 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "review_shown": ("rows",),
         "review_previous": ("title",),
         "review_next": ("title",),
+        "review_minutes_recorded": ("minutes", "reviewer", "date"),
+        "review_minutes_saved": ("minutes",),
     }.items()
 }
 
@@ -247,6 +249,11 @@ LABELS: frozenset[str] = frozenset(
         "review_export_button",
         "review_exported",
         "review_export_files",
+        "review_minutes_heading",
+        "review_minutes_intro",
+        "review_minutes_field",
+        "review_minutes_submit",
+        "review_minutes_none",
         "review_sort",
         "review_sort_instrument",
         "review_sort_severity",
