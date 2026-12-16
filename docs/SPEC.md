@@ -760,7 +760,7 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   (`sightline.report.loader`) and nothing is re-run. Addressed to the designer and forwardable
   unchanged: *what this document is*, counts by category and reading with nothing added up, the
   action plan (one entry per criterion with something located, in §07's order, linking to its
-  entry below), the sections the pack marks `full` in full (3.1.3's ACD and ENIN; amended by item
+  entry below; by Canvas item since item 90, below), the sections the pack marks `full` in full (3.1.3's ACD and ENIN; amended by item
   78, below), one line for every other criterion with a link to each Canvas
   item something was located in, and the closing narrative. Inside a criterion in full, sentences
   are set in one block per register, so a Tier A count and a Tier C question never share one.
@@ -788,7 +788,21 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   does not declare prints compactly. Grouping is at render time, so a stored RSI review exported
   again prints its sections 4 and 5 in full. (Before item 78, an RSI PDF printed no criterion in
   full: `FULL_SECTIONS = ("ACD", "ENIN")` named 3.1.3's codes and the RSI pack's are `1`–`6`.)
-  Every word is the voice layer's, and the suite reads the PDF back to prove the template adds
+  *Amended by item 90 (decided 2026-12-16):* the PDF's action plan lists **Canvas items**, not
+  criteria, so faculty fix a page at a time. Each item a check located an observation on is listed
+  with every observation located there — the criterion's code and priority, and the observation's
+  sentence, which names the place — a link to the item and, where Canvas has one, a link to its
+  edit screen (below). Observations located on the course as a whole form the first group. Items
+  follow by the highest priority of any observation on them, then course order; within an item,
+  observations follow the instrument's priority, then the criterion's proposed band (§07's
+  severity order), then course order. A *fix* is an observation a check located, the thing a band
+  is priced from: verified quotes are evidence and Tier C questions are the reviewer's, so neither
+  is in the plan — both stay under their criterion and in the workbook. *Course order* is what the
+  review file records of it, since it keeps no copy of the course: each check's observations and
+  each criterion's quotes in the order they were made, merged into one order (where two disagree,
+  the item met first in the file goes first). **The workbook does not change**: its Action Plan
+  sheet stays by criterion, in §07's order, because it keeps the rubric's shape and is the review of
+  record. Every word is the voice layer's, and the suite reads the PDF back to prove the template adds
   none. HTML through WeasyPrint, US Letter, the light palette pinned, vendored fonts; the same
   review gives the same bytes, dated when the review was opened.
 
@@ -796,6 +810,13 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
 
 Every finding links to the page or item in the Canvas UI, built from the configured base URL.
 Item-level, not the editor.
+
+*Amended by item 90 (decided 2026-12-16):* the PDF's action plan, which lists Canvas items for
+faculty to fix one at a time, also links each item's **edit screen** where Canvas has one of its
+own: a page, an assignment, a quiz, a discussion or announcement (`<item path>/edit`, built only by
+`sightline.model.edit_path`). The syllabus is edited in place, and files, modules, module items and
+outcomes have no edit screen, so those carry the item link alone; so does a file found by search.
+The item link stays beside the edit link, and every other link in every output stays item-level.
 
 ### The voice contract
 
