@@ -96,7 +96,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **READY** — decided 2026-12-16 (operator): a per-pack *full* flag on sections; RSI sets it on `4` and `5` | **DONE** — PR #96. A `full` flag on a pack's sections, boolean, default false, read by the report; 3.1.3 sets `ACD` and `ENIN` (sample PDF byte-identical), RSI `4` and `5`. The sample course's RSI PDF: 5 → 9 pages |
 | 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **CLOSED** 2026-12-16 — decided (operator): an RSI review uses the RSI wording; already as built | — The RSI map binds from RSI's own text (no crosswalk), and a row pass sends the row's own criterion text |
 | 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | **DONE** — PR #100. `sightline.llm.answers`: kept under `cache/answers/`, keyed on the request as sent plus the host's digest; kept only once parsed; a reused call says `reused` with no latency or tokens; the router bypasses it |
-| 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | — |
+| 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | **DONE** — PR #101. Per routed row, a passage whose text exactly matches one already answered is not sent; the answer is verified and located in each place; the record's `answer_from` names the first place; `B.quotes_shared` says *asked once*. Pilot: 869 of 8,976 calls a pass (79 of 816 passages) |
 | 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); after the pilot's RSI test run, not beside it | — |
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
@@ -758,6 +758,22 @@ item 80 alone saves none of them. *Decided:* reuse on identical text although th
 chose this over measuring header sensitivity first). The answer is asked under the first place's header in
 course order, then verified and located in every passage holding the text, so each place keeps its own verified
 locations; each reusing record names the place whose answer it used, and the row's statement counts it. After 80.
+*Done (PR #101).* `answer_request` passes `share_text=True` to the one extraction loop. Within a row, the first
+passage in course order that is *answered* for a text supplies the answer to every later passage whose `text` is
+the same string. The parsed answer is verified, located and annotated in that later passage, and its discards are
+recorded there too. If a first copy fails (host or schema), the next copy is asked itself. A reusing record
+carries `answer_from` (`AnswerFrom`: label and artifact id), `ok`, no latency and no tokens. A record that was
+asked serializes as before. `ExtractorResult.shared`/`shared_texts`; `made` excludes shared passages. The row's
+sentence is the bank's `B.quotes_shared` (register B, role `evidence`, Tier C rows too, as quotes are), and
+`register.yaml` requires *asked once* in every variant. The extract stage's statement and detail carry
+`shared`. The run page's step counts `shared` toward the work done, never as time (`call_shared` on the
+observer). The router calls `run_extractor` directly and never shares. SPEC §06 *The same text, asked once per
+routed row*. `tests/test_same_text_once.py` (10 tests, all of which fail on origin/main);
+`scripts/measure_same_text.py`. *Pilot, read in place* (`docker exec -i sightline`, image v0.1.4, whose
+passage code matches main; counts only, by ordinal): passages / repeats / calls saved at 11 routed rows are
+17/2/22, 281/49/539, 30/0/0, 67/12/132, 39/9/99, 153/0/0, 87/4/44 and 142/3/33. In all, 79 of 816 passages
+and **869 of 8,976 calls a pass**. The entry's *about 590 of 3,372* was at 12 routed rows. D33 (item 63)
+moved RSI 5 to Tier A, so it is 539 of 3,091 now.
 
 **82 · NEEDS MEASUREMENT (filed 2026-12-16, operator). Several short passages for one row in one call.** Model
 time is mostly generated tokens, and a short passage (pilot announcements and quizzes average roughly 100-150
@@ -4070,6 +4086,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 81 built (PR #101).** SPEC §06's *Kept answers* named identical text under different
+headers as not built. It now points to the new *The same text, asked once per routed row*, and *What a routed
+row costs* notes the exception. The entry's *about 590 of its 3,372 calls* assumed 12 routed rows. With RSI 5
+now Tier A (63), the figure is 539 of 3,091. Item 81 is DONE.
 
 **2026-12-16 — item 80 built (PR #100).** SPEC §04 *Runtime* says what makes a per-course resume cheap,
 §06 gains *Kept answers*, and §09's *As built (item 70)* says a reused answer is counted apart from calls
