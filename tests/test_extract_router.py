@@ -319,7 +319,7 @@ PAGE_TWO = f"<h2>Week 2</h2><p>{PAGE_SENTENCE}</p><p>{SECOND}</p>"
 
 
 async def test_a_tier_c_subject_still_drafts_its_question_under_the_router() -> None:
-    """For three of the ten extractors the drafted question *is* the deliverable (SPEC §02).
+    """For three of the extractors the drafted question *is* the deliverable (SPEC §02).
 
     A router that ran the extraction three times and then printed no question would be charging
     three times the calls for less output than one pass.

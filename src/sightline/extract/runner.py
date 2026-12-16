@@ -548,7 +548,7 @@ async def answer_request(
     """Serve one row routed by :mod:`sightline.rubric.routing`.
 
     **It costs one call per passage of the course, per row.** That is the honest price of a rubric
-    Sightline ships no mapping for, and it is why the ten topic extractors exist alongside this:
+    Sightline ships no mapping for, and it is why the topic extractors exist alongside this:
     they answer a course once, and this answers a row. Which rows are routed is the routing
     contract's decision and is not re-made here.
     """

@@ -628,7 +628,7 @@ capacity that could not sustain it, and it died *silently*.
 
 ## The extraction layer
 
-Ten model-backed extractors, `E01`–`E10` (SPEC §05). They locate and quote; they never rate, never
+Eleven model-backed extractors, `E01`–`E11` (SPEC §05). They locate and quote; they never rate, never
 summarise and never judge. Each returns one fixed JSON shape — a list of findings carrying a
 `quote` and a `location`, and nothing else — and **every quote is string-matched against the source
 document before it is accepted**. A quote that does not match is discarded and logged, never
@@ -778,7 +778,7 @@ credentials exist. `--course` takes course ids or Canvas URLs. The two cannot be
 | `acquire` | Canvas API and content export, normalized into the document model | artifacts normalized |
 | `detect` | Every deterministic detector. No model | artifacts opened |
 | `project` | Findings onto the chosen rubric's rows; routing decided | rows projected |
-| `extract` | Every routed row (the ten topic extractors run only from `python -m sightline.extract`; item 67) | artifacts opened |
+| `extract` | Every routed row (the topic extractors run only from `python -m sightline.extract`; item 67) | artifacts opened |
 | `score` | Effort summed and banded, action plan ordered | rows rolled up |
 
 SPEC §04's table lists *extract* before *project*. The runner projects first, and that is a
@@ -851,7 +851,8 @@ course, which is 43 artifacts and 15 passages:
 | `uccs-oscqr-rsi` | 18 | 12 | about 180 |
 | `uccs-oscqr-3-1-3` | 68 | 47 | about 705 |
 
-Plus the ten topic extractors, which answer the course once rather than once per row. Measured on
+The topic extractors add nothing here: since item 67 the batch runs none of them (they run from
+`python -m sightline.extract`, once per course rather than once per row). Measured on
 the target host with `qwen3-coder:30b` (item 33, 2026-09-28): the 180 calls took 202–220 s and
 the 705 took 685–720 s, about a second a call, with the printed estimate equal to the calls made
 every time. **Most of a call's time is the quotes it writes, not the call itself** — about 25 ms per

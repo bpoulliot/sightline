@@ -1,4 +1,4 @@
-"""The ten extractors of SPEC §05, E01–E10. Each one asks a single near-objective question.
+"""The extractors of SPEC §05 built so far, E01–E11. Each one asks a single near-objective question.
 
 **What makes these questions safe to ask a small local model.** None of them is the criterion.
 "Do activities develop higher-order thinking?" is a judgement with no attractor, and a model asked
@@ -297,6 +297,50 @@ class E10Scaffolding(Extractor):
     )
 
 
+class E11AssessmentObjectives(Extractor):
+    """Objectives named inside the information a learner gets about an assessment (item 64).
+
+    Narrower than E01 on purpose, in two ways. It reads assignment and quiz bodies only, because
+    the question is what an assessment's own information states, and a course page or the syllabus
+    saying the same thing somewhere else is not that. And it asks for the sentence naming an
+    objective, outcome or goal the assessment serves, not for any sentence stating what to produce:
+    "Submit a two-page memo" is E01's, and is not an objective stated with the assessment.
+    """
+
+    id = "E11"
+    title = "Sentences in an assignment or quiz naming the objective, outcome or goal it serves"
+    tier = Tier.B
+    kinds = (ArtifactKind.ASSIGNMENT, ArtifactKind.QUIZ)
+    ask = (
+        "This text is the information a learner is given about an assignment or a quiz. Find "
+        "every sentence in it that names a learning objective, outcome, goal or competency the "
+        "assignment or quiz serves, or lists what a learner will be able to do by completing it. "
+        "These are sentences like 'This assignment addresses course objective 3', 'Outcomes: "
+        "explain …', 'By completing this quiz you will be able to …'. Do not quote instructions "
+        "about what to submit or how, unless the same sentence names an objective."
+    )
+
+    def annotate(self, quote: str, passage: Passage) -> Mapping[str, Any]:
+        """The kind of assessment the quote came from, and the task verb. Both read off."""
+        match = bloom.classify(quote)
+        return {
+            "assessment_kind": passage.artifact.kind.value,
+            "task_verb": match.verb if match else None,
+            "bloom_level": match.level if match else None,
+        }
+
+    def summarise(self, evidence: Sequence[Evidence]) -> Mapping[str, Any]:
+        """How many statements, and on how many distinct assessments. Counts, never a share.
+
+        A share of assessments would need the denominator of assessments examined, which is the
+        result's own ``examined`` count; dividing here would turn two counts into a score.
+        """
+        return {
+            "statements": len(evidence),
+            "assessments": len({item.location.artifact_id for item in evidence}),
+        }
+
+
 #: Every extractor of SPEC §05, in id order. Imported for the side effect of registration; listed
 #: here as well so that a reader sees the inventory without walking the registry.
 INVENTORY: tuple[type[Extractor], ...] = (
@@ -310,6 +354,7 @@ INVENTORY: tuple[type[Extractor], ...] = (
     E08Criteria,
     E09Grading,
     E10Scaffolding,
+    E11AssessmentObjectives,
 )
 
 
@@ -326,4 +371,5 @@ __all__ = [
     "E08Criteria",
     "E09Grading",
     "E10Scaffolding",
+    "E11AssessmentObjectives",
 ]

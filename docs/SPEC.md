@@ -383,9 +383,20 @@ expected answer.**
 | E13 | Learner contribution of outside resources | ENIN 10 | C |
 | E14 | Multiple means of demonstrating achievement | ASFE 3 | C |
 
-**E01–E10 are built (item 10); E11–E14 are not.** The criteria column is documentation of the
-reference pack, not a property of an extractor: an extractor names no criterion and declares no
-capability tag, and reaches a row through the routing contract in `sightline.rubric.routing`.
+**E01–E10 are built (item 10) and E11 (item 64); E12–E14 are not.** The criteria column is
+documentation of the reference pack, not a property of an extractor: an extractor names no
+criterion and declares no capability tag, and reaches a row through the routing contract in `sightline.rubric.routing`.
+
+**E11 as built (item 64).** It reads assignment and quiz bodies only: the question is what an
+assessment's own information states, and a page or the syllabus saying the same thing elsewhere is
+not that. It asks for the sentence naming an objective, outcome, goal or competency the assessment
+serves, or listing what completing it lets a learner do, and not for instructions about what to
+submit (those are E01's). Each verified quote carries the assessment's kind and the task verb read
+off it by the Bloom table; the summary is two counts, statements and distinct assessments, never a
+share. Like every topic extractor it runs from `python -m sightline.extract` and not in the batch
+(item 67), so on a pack whose row already gets a row pass (ASFE 1, RSI 2) it adds a targeted pass,
+not coverage. What that pass adds over the row pass, measured on the sample course, is in item 64's
+roadmap entry.
 
 #### How extraction works, as built
 

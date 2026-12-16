@@ -1,0 +1,89 @@
+{
+ "model": "qwen4:35b-a3b-q4_K_M",
+ "digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+ "thinking_pinned": "on",
+ "started_utc": [
+  "2026-12-16T01:13:29Z",
+  "2026-12-16T01:16:53Z",
+  "2026-12-16T01:25:31Z",
+  "2026-12-16T01:33:46Z",
+  "2026-12-16T01:42:50Z",
+  "2026-12-16T01:46:15Z"
+ ],
+ "passages": [
+  "syllabus:4410#1",
+  "page:start-here#1",
+  "page:course-schedule#1",
+  "page:week-1-overview#1",
+  "page:week-2-materials#1",
+  "page:week-3-reading#1",
+  "page:overview#1",
+  "page:untitled-page#1",
+  "assignment:9001#1",
+  "assignment:9003#1",
+  "quiz:8001#1",
+  "discussion:7001#1",
+  "discussion:7002#1",
+  "announcement:6001#1",
+  "announcement:6002#1"
+ ],
+ "subjects": {
+  "E11": {
+   "evidence": [],
+   "discarded": [],
+   "failures": 0,
+   "examined": 3,
+   "calls": 3,
+   "failed_calls": 0,
+   "call_seconds": 163.8,
+   "completion_tokens": 204,
+   "wall_s": 163.8,
+   "kept": [
+    "announcements",
+    "assignments",
+    "discussions",
+    "pages",
+    "quizzes",
+    "syllabus"
+   ]
+  },
+  "ASFE 1": {
+   "evidence": [],
+   "discarded": [],
+   "failures": 0,
+   "examined": 15,
+   "calls": 15,
+   "failed_calls": 0,
+   "call_seconds": 1003.5,
+   "completion_tokens": 2209,
+   "wall_s": 1003.6,
+   "kept": [
+    "pages",
+    "syllabus",
+    "announcements",
+    "assignments",
+    "discussions",
+    "quizzes"
+   ]
+  },
+  "2": {
+   "evidence": [],
+   "discarded": [],
+   "failures": 0,
+   "examined": 15,
+   "calls": 15,
+   "failed_calls": 0,
+   "call_seconds": 1016.8,
+   "completion_tokens": 2645,
+   "wall_s": 1016.8,
+   "kept": [
+    "pages",
+    "syllabus",
+    "assignments",
+    "quizzes",
+    "announcements",
+    "discussions"
+   ]
+  }
+ }
+}

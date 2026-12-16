@@ -79,7 +79,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
 | 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #84. The test waits for both runs to reach a terminal status (30 s ceiling) instead of 50 ms; the same shape in `test_ownership.py` fixed too; under load 43/800 failures before, 0/800 after; runner unchanged |
 | 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #88. A module of one kind is a finding; an empty module or one mixed only by an unrecognised embed is undetermined, never clean; coverage RSI 13 → 14, 3.1.3 41 → 42 deterministic |
-| 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | — |
+| 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #89. Assignment and quiz bodies only; on the sample course E11 and the ASFE 1 / RSI 2 row passes quote the same (0 and 0; 2 and 2 with two planted), at 3 calls against 15 per row |
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
@@ -877,6 +877,29 @@ over-read:* an extractor names no criterion and reaches a row only through routi
 is already answered by a `RowExtractor` pass over its own text, E11 adds a targeted topic pass rather than coverage.
 Measure what it adds on the synthetic sample course (verified quotes, discards, calls) against the row pass for the
 same row; that comparison is the item's evidence.
+
+*As built 2026-12-15 (PR #89), DONE.* `sightline.extract.extractors.E11AssessmentObjectives`, registered, run
+from `python -m sightline.extract --extractor E11`; the batch still runs no topic extractor (item 67). Kinds:
+assignment and quiz. It asks for the sentence naming an objective, outcome, goal or competency the assessment
+serves, or what completing it lets a learner do, and not for submission instructions (E01's). Each quote carries the
+assessment's kind and its task verb (Bloom table); the summary is statements and distinct assessments, counts only.
+*The measurement* (`scripts/measure_topic_vs_row.py`, results and method in `measurements/64-e11-topic-vs-row/`):
+sample course, `qwen4:35b-a3b-q4_K_M` (digest `2590105c1e3f`), thinking on, two runs plus a positive control.
+
+| subject | calls | seconds (run 1 / run 2) | verified | discarded | with two planted sentences: verified |
+|---|---|---|---|---|---|
+| E11 | 3 | 164 / 187 | 0 / 0 | 0 / 0 | 2 (both) |
+| ASFE 1 row pass | 15 | 1004 / 1031 | 0 / 0 | 0 / 0 | 2 (both) |
+| RSI 2 row pass | 15 | 1017 / 1056 | 0 / 0 | 0 / 0 | 2 (both) |
+
+The null is the course's: no body in it names an objective (a search for "objective", "outcome", "able to": 0
+matches), so a control planted one objective sentence in the Lab Report and one "you will be able to" in the Module 2
+Quiz, in memory. All three subjects quoted both, exactly, and nothing else; E11's quotes and each row pass's overlap
+2 / 2 both ways. Completion tokens were identical across the two runs. *What it shows:* on this course E11 adds no
+quote over the row pass and misses none on its own ground, at about a sixth of the calls and seconds. *What it
+cannot show:* whether the narrower question finds statements the row pass passes over, or leaves out the row pass's
+off-target quotes, on real assessments that state objectives in varied ways; one synthetic course and two planted
+sentences cannot separate them. Per-call time here (55–70 s) includes queueing on the shared host. No pilot data used.
 
 **65 · READY. E12, varied engagement options and interaction modes** (SPEC §05; 3.1.3 ENIN 7 · ENIN 8, Tier C).
 Context for a reviewer's judgement: located passages describing the kinds of interaction an activity offers
