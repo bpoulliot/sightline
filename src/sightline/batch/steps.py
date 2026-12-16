@@ -7,7 +7,9 @@ enough to watch records its **step** in the run store as it goes, as counts:
 - **acquire**: page bodies read of pages to read, then — when Sightline asked Canvas for an export
   — each check while Canvas builds it, and how long it has waited;
 - **extract**: the routed row and the passage within it, the model calls made of the calls the
-  project stage expected, and the median time of the calls this run has made on this model.
+  project stage expected, and the median time of the calls this run has made on this model; and,
+  while a call the host dropped or answered with a 5xx is waiting to be sent again, which retry
+  of how many and how long the wait is (item 83).
 
 Detect, project and score run without yielding to anything, so no page request could be served
 while they are part-way through; they show as the stage running and then its statement, which is
@@ -34,6 +36,7 @@ from dataclasses import dataclass
 from statistics import median
 from typing import Any, Protocol
 
+from ..llm.client import RetryNotice
 from ..logging import get_logger
 from ..store import RunStore
 from .stages import Stage
@@ -107,17 +110,32 @@ class ExtractSteps:
         self._row = 0
         self._passage = 0
         self._calls = 0
+        self._retry: dict[str, Any] | None = None
 
     def row_started(self, index: int) -> None:
         self._row = index
         self._passage = 0
+        self._retry = None
         self._write()
 
     def passage_started(self, index: int) -> None:
         self._passage = index
+        self._retry = None
+        self._write()
+
+    def retry(self, notice: RetryNotice) -> None:
+        self._retry = {
+            "phase": notice.phase,
+            "attempt": notice.attempt,
+            "retries": notice.retries,
+            "wait_seconds": notice.wait_seconds,
+            "what": notice.what,
+            "error_type": notice.error_type,
+        }
         self._write()
 
     def call_made(self, latency_ms: float) -> None:
+        self._retry = None
         self._calls += 1
         self._times.append(float(latency_ms))
         self._recorder.call_made(self._model, latency_ms)
@@ -136,6 +154,7 @@ class ExtractSteps:
                 "calls_expected": self._rows * self._passages,
                 "median_call_ms": round(median(self._times), 1) if self._times else None,
                 "timed_calls": len(self._times),
+                "retry": self._retry,
             }
         )
 
@@ -212,11 +231,13 @@ class CourseStep:
         """The step as counts, in one line. Never a percentage."""
         if self.stage == Stage.EXTRACT.value:
             calls, expected = self._int("calls"), self._int("calls_expected")
-            return (
+            line = (
                 f"Row {self._int('row')} of {self._int('rows')}, passage "
                 f"{self._int('passage')} of {self._int('passages')}; {calls:,} of about "
                 f"{expected:,} model call(s) made."
             )
+            retry = self.retry_text()
+            return f"{line} {retry}" if retry else line
         if self.stage == Stage.ACQUIRE.value:
             if self.payload.get("step") == "export":
                 return (
@@ -226,6 +247,21 @@ class CourseStep:
             if self.payload.get("step") == "pages":
                 return f"Page bodies read from Canvas: {self._int('read')} of {self._int('of')}."
         return ""
+
+    def retry_text(self) -> str:
+        """A call waiting to be retried, or its retry in flight (item 83). Empty otherwise."""
+        retry = self.payload.get("retry")
+        if not isinstance(retry, Mapping):
+            return ""
+        attempt, retries = retry.get("attempt"), retry.get("retries")
+        what = str(retry.get("what") or "the model host did not answer")
+        if retry.get("phase") == "sent":
+            return f"Retry {attempt} of {retries} sent, after {what}."
+        wait = retry.get("wait_seconds")
+        wait_text = duration(wait) if isinstance(wait, int | float) else "a while"
+        return (
+            f"Waiting {wait_text} to retry a model call (retry {attempt} of {retries}): " f"{what}."
+        )
 
     def estimate(self) -> Estimate | None:
         """Only while the course is running in extract, and only from this run's own calls."""

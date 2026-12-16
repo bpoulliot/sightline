@@ -45,7 +45,13 @@ from ..extract.runner import (
     answer_requests,
 )
 from ..llm.client import ModelCard, OllamaClient
-from ..llm.errors import ModelHostError, ModelHostNotConfiguredError
+from ..llm.errors import (
+    ModelHostConnectionError,
+    ModelHostError,
+    ModelHostNotConfiguredError,
+    ModelHostTimeoutError,
+    ModelHostUnreachableError,
+)
 from ..logging import get_logger
 from ..model import CourseDocument
 from ..paths import DataPaths
@@ -58,6 +64,26 @@ from .stages import BatchAborted, NothingExamined, Stage, StageError, StageOutco
 from .steps import ExtractSteps, StepRecorder, acquire_step
 
 log = get_logger("sightline.batch")
+
+
+def abort_summary(exc: ModelHostError) -> str:
+    """What happened, in the words of what the host did (item 83).
+
+    The host refused or dropped the connection, answered with an error, or did not answer within
+    the limit. *Stopped answering* or *nothing answered* is never said of a host that answered.
+    """
+    if isinstance(exc, ModelHostConnectionError):
+        return (
+            "The model host refused or dropped the connection, so it may be restarting. "
+            f"{exc.summary}"
+        )
+    if isinstance(exc, ModelHostTimeoutError):
+        return f"The model host did not answer within the limit. {exc.summary}"
+    if isinstance(exc, ModelHostUnreachableError):
+        return f"The model host could not be reached. {exc.summary}"
+    if exc.status_code is not None:
+        return f"The model host answered with an error. {exc.summary}"
+    return exc.summary
 
 
 # ---------------------------------------------------------------------------------------------
@@ -393,9 +419,10 @@ class ReviewPipeline:
             )
         except ModelHostError as exc:
             # Every remaining call would fail the same way, one timeout at a time. Item 10 made
-            # this split inside one course; here it ends the batch and names what is left.
+            # this split inside one course; here it ends the batch and names what is left. A
+            # dropped connection or a 5xx reaches here only after the client's retries (item 83).
             raise BatchAborted(
-                f"The model host stopped answering. {exc.summary}",
+                abort_summary(exc),
                 remedy=getattr(exc, "remedy", None),
                 stage=Stage.EXTRACT,
             ) from exc

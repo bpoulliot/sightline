@@ -103,6 +103,22 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     reset_settings_cache()
 
 
+@pytest.fixture(autouse=True)
+def retry_waits(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """A model call's waits before a retry, recorded and never slept for (roadmap item 83).
+
+    Autouse because a test that meets a dropped connection or a 5xx without meaning to would
+    otherwise sleep 7 min 30 s. A test that asserts on the waits asks for this list.
+    """
+    waits: list[float] = []
+
+    async def wait(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr("sightline.llm.client._sleep", wait)
+    return waits
+
+
 @pytest.fixture
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[1]

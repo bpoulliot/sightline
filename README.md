@@ -685,9 +685,11 @@ rating.
 
 A schema violation is rejected rather than coerced. A response carrying a `rating` key is not a
 response with a key to drop — it is a model doing something other than what it was asked, and
-quietly deleting the key would hide that. Nothing is retried: a second sample at the same
+quietly deleting the key would hide that. No answer is retried: a second sample at the same
 temperature is a second answer to the same question, and choosing between them is the redundancy
-SPEC §01 rules out. The 3× router below reports the disagreement instead of resolving it.
+SPEC §01 rules out. (A call that brought no answer back — a connection the host refused or
+dropped, or a 5xx — is sent again up to three times, after 30 s, 2 min and 5 min, before the run
+stops; roadmap item 83.) The 3× router below reports the disagreement instead of resolving it.
 
 ### Three runs, and what a disagreement is allowed to mean
 
@@ -1294,7 +1296,7 @@ repository is a bug, and `tests/test_config.py` fails the build over one.
 | `OLLAMA_BASE_URL` | Ollama endpoint. No default. Fallback for the endpoint on the Settings screen, which wins over it. |
 | `OLLAMA_CONCURRENCY` | Concurrent model calls. Default `1`, ceiling `8`. |
 | `OLLAMA_NUM_CTX` | Context window pinned on every model call. Default `8192`. Not a quality knob — see **The model layer**. On a model host other clients share, set it to the window the host loads the model with (`32768` on the target host): a call with a different window unloads and reloads the model for every client. |
-| `OLLAMA_TIMEOUT` | Seconds one model call may take before the run treats the host as gone and stops. Default `900`, allowed `30`–`7200`. Time queued behind other clients of a shared host counts toward it; connecting has its own 15-second limit. |
+| `OLLAMA_TIMEOUT` | Seconds one model call may take before the run treats the host as gone and stops. Default `900`, allowed `30`–`7200`. Time queued behind other clients of a shared host counts toward it; connecting has its own 15-second limit. A call that reaches this limit is not retried; a dropped connection or a 5xx is, three times (roadmap item 83). |
 | `SIGHTLINE_ESCALATION_BASE_URL` | Optional OpenAI-compatible endpoint. Sightline runs fully without it. |
 | `SIGHTLINE_ESCALATION_API_KEY` | Key for the above. |
 | `SIGHTLINE_TOKENS_CSS` | Override the location of `docs/tokens.css`. |

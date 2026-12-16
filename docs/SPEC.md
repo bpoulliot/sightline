@@ -441,8 +441,13 @@ passes on the sample course is in item 65's roadmap entry.
   model's reasoning arrives inside `message.content` — which is what the extractor parses. The
   response schema also goes to the host in `format`, which constrains generation; the response is
   validated regardless, since a constraint the host promises is not a constraint this code checked.
-- **Nothing retries.** A second sample at the same temperature is a second answer to the same
-  question. Item 11 is a router over three runs, not a validator.
+- **Nothing retries an answer.** A second sample at the same temperature is a second answer to the
+  same question. Item 11 is a router over three runs, not a validator. A call that brought **no**
+  answer back is another matter (roadmap item 83): a connection the host refused or dropped, or a
+  5xx, is sent again up to three times, after 30 s, 2 min and 5 min, each retry logged and shown as
+  the course's step. A read timeout (item 72's limit) and a 4xx are not retried. Only after the last
+  retry does the batch stop, and it says which of the three happened: the host refused or dropped
+  the connection, answered with an error, or did not answer within the limit.
 
 ### Human-only, no detector
 
