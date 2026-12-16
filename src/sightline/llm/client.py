@@ -38,10 +38,11 @@ model, and ``tests/test_llm_client.py`` asserts the string does not appear in th
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import enum
 import json
 import re
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Any, Literal, Self
@@ -51,11 +52,13 @@ import httpx
 
 from ..logging import get_logger, model_call
 from .errors import (
+    ModelHostConnectionError,
     ModelHostError,
     ModelHostNotConfiguredError,
     ModelHostNotOllamaError,
     ModelHostOutOfMemoryError,
     ModelHostServerError,
+    ModelHostTimeoutError,
     ModelHostUnreachableError,
     ModelNotFoundError,
     ModelNotUsableError,
@@ -87,6 +90,28 @@ DISCOVERY_TIMEOUT = 15.0
 #: whatever the call's own limit is.
 CONNECT_TIMEOUT = 15.0
 
+#: How long a model call waits before each retry (roadmap item 83, decided 2026-12-16 by the
+#: operator): three retries, after 30 s, 2 min and 5 min. Only a dropped connection and a 5xx are
+#: retried (:func:`retryable`). A host whose Ollama restarts refuses or drops connections for
+#: seconds to a minute; 7 min 30 s of waiting outlasts that and still ends a run whose host is
+#: really gone in minutes rather than one course's worth of hours.
+RETRY_WAITS: tuple[float, ...] = (30.0, 120.0, 300.0)
+
+#: The transport failures that mean the host refused or dropped the connection rather than kept
+#: it and went quiet: refused, reset, closed mid-answer, or not accepted within
+#: :data:`CONNECT_TIMEOUT`. ``ConnectTimeout`` is a timeout to httpx, and is listed here because
+#: it is a connection that never opened, not an answer that never came.
+DROPPED = (
+    httpx.ConnectError,
+    httpx.ConnectTimeout,
+    httpx.ReadError,
+    httpx.WriteError,
+    httpx.RemoteProtocolError,
+)
+
+#: Patched by the tests, which never wait for real.
+_sleep = asyncio.sleep
+
 #: A pull moves gigabytes and has no useful upper bound; the read timeout is what matters, and a
 #: stalled connection still trips it.
 PULL_TIMEOUT = httpx.Timeout(60.0, connect=15.0, read=300.0)
@@ -108,6 +133,48 @@ class Thinking(enum.StrEnum):
 # ---------------------------------------------------------------------------------------------
 # Result types
 # ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class RetryNotice:
+    """A model call is waiting to be retried, or its retry has just been sent (item 83).
+
+    Told to the ``on_retry`` callback :meth:`OllamaClient.chat` takes, twice per retry: once
+    with ``phase="waiting"`` before the wait, once with ``phase="sent"`` as the retry goes out.
+    """
+
+    attempt: int
+    retries: int
+    wait_seconds: float
+    error_type: str
+    #: What the host did, in words: *refused or dropped the connection*, *answered HTTP 503*.
+    what: str
+    phase: Literal["waiting", "sent"]
+
+
+RetryCallback = Callable[[RetryNotice], None]
+
+
+def retryable(exc: ModelHostError) -> bool:
+    """A dropped connection or a 5xx. Never a read timeout (item 72) and never a 4xx."""
+    if isinstance(exc, ModelHostConnectionError):
+        return True
+    return exc.status_code is not None and exc.status_code >= 500
+
+
+def _what_happened(exc: ModelHostError) -> str:
+    if isinstance(exc, ModelHostConnectionError):
+        return "the model host refused or dropped the connection (it may be restarting)"
+    return f"the model host answered HTTP {exc.status_code}"
+
+
+def _span(seconds: float) -> str:
+    """``30 s``, ``2 min``, ``7 min 30 s``: a configured span, which is always whole seconds."""
+    whole = max(round(seconds), 0)
+    minutes, rest = divmod(whole, 60)
+    if not minutes:
+        return f"{rest} s"
+    return f"{minutes} min {rest} s" if rest else f"{minutes} min"
 
 
 @dataclass(frozen=True)
@@ -322,6 +389,7 @@ class OllamaClient:
         self.host = host_of(self.base_url)
         self.concurrency = max(1, concurrency)
         self.context_tokens = context_tokens
+        self.timeout = timeout
         self._gate = asyncio.Semaphore(self.concurrency)
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
@@ -369,10 +437,18 @@ class OllamaClient:
                     json=dict(payload) if payload is not None else None,
                     timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT,
                 )
+            except DROPPED as exc:
+                raise ModelHostConnectionError(
+                    f"{self.host} refused or dropped the connection without answering; it may "
+                    "be restarting.",
+                    detail=f"{endpoint}: {type(exc).__name__}.",
+                    endpoint=endpoint,
+                ) from exc
             except httpx.TimeoutException as exc:
-                raise ModelHostUnreachableError(
-                    f"{self.host} did not answer in time.",
-                    detail=f"{endpoint} timed out.",
+                limit = timeout if timeout is not None else self.timeout
+                raise ModelHostTimeoutError(
+                    f"{self.host} did not answer within the {_span(limit)} limit.",
+                    detail=f"{endpoint}: {type(exc).__name__}.",
                     endpoint=endpoint,
                 ) from exc
             except httpx.HTTPError as exc:
@@ -552,8 +628,15 @@ class OllamaClient:
         options: Mapping[str, Any] | None = None,
         response_format: Mapping[str, Any] | str | None = None,
         require_usable: bool = True,
+        on_retry: RetryCallback | None = None,
     ) -> ChatResult:
         """One non-streaming chat completion, logged with its latency and token counts.
+
+        A call the host refused or dropped, or answered with a 5xx, is sent again after each wait
+        in :data:`RETRY_WAITS` (item 83); each attempt logs its own ``model_call`` line and each
+        retry a ``model_call_retry`` line, and ``on_retry`` is told (:class:`RetryNotice`). The
+        failure after the last retry is raised with :attr:`ModelHostError.retries` set and the
+        retries named in its summary. A cancel interrupts a wait like any other await.
 
         ``thinking`` has no default. Item 10's extractors depend on output determinism and the
         pin changes it, so every call site states which way it wants it (SPEC §06) and a call site
@@ -596,6 +679,54 @@ class OllamaClient:
                 response_format if isinstance(response_format, str) else dict(response_format)
             )
 
+        attempt = 0
+        while True:
+            try:
+                return await self._chat_once(
+                    card, payload, operation=operation, thinking=thinking, think=think
+                )
+            except ModelHostError as exc:
+                if not retryable(exc):
+                    raise
+                if attempt >= len(RETRY_WAITS):
+                    raise _after_retries(exc, attempt) from exc
+                wait = RETRY_WAITS[attempt]
+                attempt += 1
+                notice = RetryNotice(
+                    attempt=attempt,
+                    retries=len(RETRY_WAITS),
+                    wait_seconds=wait,
+                    error_type=type(exc).__name__,
+                    what=_what_happened(exc),
+                    phase="waiting",
+                )
+                log.warning(
+                    "model_call_retry",
+                    operation=operation,
+                    model=card.name,
+                    endpoint_host=self.host,
+                    attempt=attempt,
+                    retries=notice.retries,
+                    wait_s=wait,
+                    error_type=notice.error_type,
+                    status_code=exc.status_code,
+                )
+                _notify(on_retry, notice)
+                await _sleep(wait)
+                _notify(on_retry, dataclasses.replace(notice, phase="sent"))
+
+    async def _chat_once(
+        self,
+        card: ModelCard,
+        payload: Mapping[str, Any],
+        *,
+        operation: str,
+        thinking: Thinking,
+        think: bool | None,
+    ) -> ChatResult:
+        """One attempt at a chat completion: one request, one ``model_call`` log line."""
+        window = payload["options"]["num_ctx"]
+        response_format = payload.get("format")
         with model_call(
             operation,
             model=card.name,
@@ -694,6 +825,31 @@ class OllamaClient:
 # ---------------------------------------------------------------------------------------------
 # Mapping failures
 # ---------------------------------------------------------------------------------------------
+
+
+def _notify(callback: RetryCallback | None, notice: RetryNotice) -> None:
+    """Tell the caller about a retry. Advisory: what the callback raises is logged and dropped."""
+    if callback is None:
+        return
+    try:
+        callback(notice)
+    except Exception as exc:  # noqa: BLE001 - a progress line is never a reason to fail a call
+        log.warning("retry_not_reported", phase=notice.phase, error_type=type(exc).__name__)
+
+
+def _after_retries(exc: ModelHostError, retries: int) -> ModelHostError:
+    """The last failure, its summary naming the retries that came before it."""
+    waited = _span(sum(RETRY_WAITS[:retries]))
+    again = type(exc)(
+        f"{exc.summary} The call was retried {retries} time(s) over {waited}, and the last retry "
+        "failed the same way.",
+        remedy=exc.remedy,
+        detail=exc.detail,
+        status_code=exc.status_code,
+        endpoint=exc.endpoint,
+    )
+    again.retries = retries
+    return again
 
 
 def _resolve_think(card: ModelCard, thinking: Thinking) -> bool | None:
@@ -825,6 +981,11 @@ __all__ = [
     "DEFAULT_TIMEOUT",
     "CONNECT_TIMEOUT",
     "DISCOVERY_TIMEOUT",
+    "DROPPED",
+    "RETRY_WAITS",
+    "RetryCallback",
+    "RetryNotice",
+    "retryable",
     "ChatResult",
     "HostCheck",
     "HostReport",

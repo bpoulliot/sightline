@@ -36,6 +36,10 @@ class ModelHostError(Exception):
     #: Overridden by subclasses that map to one obvious fix.
     default_remedy = "Check the model host endpoint on the Settings screen."
 
+    #: How many times the call was retried before this failure was raised (roadmap item 83).
+    #: Zero for a failure that is not retried, and for one raised on the first attempt.
+    retries: int = 0
+
     def __init__(
         self,
         summary: str,
@@ -78,13 +82,48 @@ class ModelHostNotConfiguredError(ModelHostError):
 
 
 class ModelHostUnreachableError(ModelHostError):
-    """Nothing answered: DNS, TCP, TLS or a timeout."""
+    """No answer came back: DNS, TCP, TLS or a timeout.
+
+    A model call raises one of the two subclasses below, which say which it was. The base remains
+    for the failures neither names (an unsupported URL scheme, a proxy error).
+    """
 
     default_remedy = (
         "Nothing answered at that address. Check the hostname and port for a typo, check that "
         "Ollama is running on that machine, and check that this machine can reach it — Ollama "
         "binds to 127.0.0.1 by default, so a host on the network needs OLLAMA_HOST=0.0.0.0 set "
         "on the server before anything else can connect."
+    )
+
+
+class ModelHostConnectionError(ModelHostUnreachableError):
+    """The host refused or dropped the connection: no answer came back (roadmap item 83).
+
+    Refused, reset, closed mid-answer (``RemoteProtocolError``) or not accepted within
+    :data:`~sightline.llm.client.CONNECT_TIMEOUT`. A host whose Ollama is restarting does exactly
+    this for a few seconds, so a model call that meets it is retried before it ends a batch.
+    """
+
+    default_remedy = (
+        "The host refused or dropped the connection without answering, which is what it does "
+        "while Ollama restarts. If it keeps happening, check that Ollama is running on that "
+        "machine and its log for a restart or a crash, then start the run again; it continues "
+        "from the course that stopped."
+    )
+
+
+class ModelHostTimeoutError(ModelHostUnreachableError):
+    """The host took the request and did not answer within the call's limit (item 72).
+
+    It is not retried: the host is up and busy, and asking again joins the back of the queue
+    that the first request was already waiting in.
+    """
+
+    default_remedy = (
+        "The host accepted the request and did not answer within the limit. A shared host serves "
+        "one request at a time, so another client's work counts against it. Check what else is "
+        "using the host, or raise OLLAMA_TIMEOUT, then start the run again; it continues from the "
+        "course that stopped."
     )
 
 
@@ -164,11 +203,13 @@ class ModelNotUsableError(ModelHostError):
 
 
 __all__ = [
+    "ModelHostConnectionError",
     "ModelHostError",
     "ModelHostNotConfiguredError",
     "ModelHostNotOllamaError",
     "ModelHostOutOfMemoryError",
     "ModelHostServerError",
+    "ModelHostTimeoutError",
     "ModelHostUnreachableError",
     "ModelNotFoundError",
     "ModelNotUsableError",

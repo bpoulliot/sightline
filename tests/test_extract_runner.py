@@ -32,7 +32,7 @@ from sightline.extract.runner import (
 )
 from sightline.extract.schema import RESPONSE_SCHEMA
 from sightline.llm.client import OllamaClient, Thinking
-from sightline.llm.errors import ModelHostUnreachableError
+from sightline.llm.errors import ModelHostServerError, ModelHostUnreachableError
 from sightline.logging import configure_logging
 from sightline.rubric.routing import ExtractionRequest
 from sightline.rubric.states import Coverage
@@ -170,15 +170,16 @@ async def test_a_schema_violation_is_a_failure_and_never_reads_as_no_evidence() 
     assert "could not be read" in result.statement()
 
 
-async def test_a_server_error_on_one_passage_is_recorded_and_the_run_goes_on() -> None:
+async def test_a_server_error_on_every_retry_stops_the_run(retry_waits: list[float]) -> None:
+    """Item 83: a 5xx is retried three times by the client; one that outlasts them is the host's
+    condition, not one passage's, and propagates like an unreachable host."""
     host = recordings.only([PLAIN_MODEL])
     host.failures["/api/chat"] = (500, {"error": "internal"})
-    result = (await run_one(host)).by_extractor("E09")
-    assert result is not None
-    assert result.failures[0].kind is FailureKind.HOST
-    assert result.answered == 0
-    assert result.complete is False
-    assert "no evidence found" not in result.statement()
+    with pytest.raises(ModelHostServerError) as raised:
+        await run_one(host)
+    assert raised.value.retries == 3
+    assert retry_waits == [30.0, 120.0, 300.0]
+    assert host.paths_called.count("/api/chat") == 4
 
 
 async def test_an_unreachable_host_stops_the_run_rather_than_failing_every_passage() -> None:

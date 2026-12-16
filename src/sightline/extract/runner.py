@@ -10,11 +10,13 @@ reasoning arrives inside ``message.content`` ahead of the answer. Since what thi
 ``content``, the pin goes **on** wherever the model reports the capability and is omitted entirely
 where it does not. Both branches were measured; neither is a preference.
 
-**Failures are per passage, except the ones that are not.** A schema violation or a server error
-belongs to one passage and the run continues past it, recorded. A host that cannot be reached, a
-model that is not installed, a model refused for memory or one that cannot take the thinking pin
-are conditions of the *run*: every remaining call would fail the same way, slowly, and the useful
-thing to do with fifteen-minute timeouts is stop. Those propagate.
+**Failures are per passage, except the ones that are not.** A schema violation or an answer of
+the wrong shape belongs to one passage and the run continues past it, recorded. A host that cannot
+be reached, a model that is not installed, a model refused for memory or one that cannot take the
+thinking pin are conditions of the *run*: every remaining call would fail the same way, slowly, and
+the useful thing to do with fifteen-minute timeouts is stop. Those propagate. So does a server
+error (5xx): the client has already retried it three times over 7 min 30 s (item 83), so one that
+reaches this loop is the host's condition, not the passage's.
 
 **An extractor that crashes is contained here, at the level of one extractor over one course.**
 Anything else raised between the passage and the record — a ``ValueError`` out of an extractor's
@@ -29,10 +31,12 @@ still end the run, on purpose. The report carries the type and the code location
 message and the traceback go to the log, scrubbed here, because the message can quote course
 content (SPEC §11).
 
-**Nothing here retries.** A retry on a schema violation is a second chance for the same model on
-the same passage at the same temperature, which is a different answer to the same question — and
-choosing between two answers to the same question is the redundancy SPEC §01 rules out. Roadmap
-item 11 runs three times *as a router* and reports the disagreement instead of resolving it.
+**Nothing here retries an answer.** The client retries a call the host dropped or answered with
+a 5xx (item 83), because no answer came back. A retry on a schema violation is a second chance for
+the same model on the same passage at the same temperature, which is a different answer to the
+same question — and choosing between two answers to the same question is the redundancy SPEC §01
+rules out. Roadmap item 11 runs three times *as a router* and reports the disagreement instead of
+resolving it.
 """
 
 from __future__ import annotations
@@ -45,13 +49,12 @@ from typing import Any, Protocol
 
 from ..detect.base import ResultState, Tier
 from ..detect.runner import raised_at
-from ..llm.client import ChatResult, ModelCard, OllamaClient, Thinking
+from ..llm.client import ChatResult, ModelCard, OllamaClient, RetryNotice, Thinking
 from ..llm.errors import (
     ModelHostError,
     ModelHostNotConfiguredError,
     ModelHostNotOllamaError,
     ModelHostOutOfMemoryError,
-    ModelHostServerError,
     ModelHostUnreachableError,
     ModelNotFoundError,
     ModelNotUsableError,
@@ -112,8 +115,11 @@ class ExtractObserver(Protocol):
 
     def call_made(self, latency_ms: float) -> None: ...
 
+    def retry(self, notice: RetryNotice) -> None:
+        """A call is waiting to be retried, or its retry was just sent (item 83)."""
 
-def _tell(observer: ExtractObserver | None, method: str, value: float) -> None:
+
+def _tell(observer: ExtractObserver | None, method: str, value: Any) -> None:
     if observer is None:
         return
     try:
@@ -312,6 +318,15 @@ async def _examine(
         sent += 1
         _tell(observer, "passage_started", sent)
         started = time.perf_counter()
+
+        def on_retry(notice: RetryNotice) -> None:
+            # A retried call's time is the retry's, not the failed attempts' and the waits'
+            # between them: the run's median call time is an estimate's basis (item 70).
+            nonlocal started
+            if notice.phase == "sent":
+                started = time.perf_counter()
+            _tell(observer, "retry", notice)
+
         try:
             completion = await client.chat(
                 card,
@@ -320,10 +335,13 @@ async def _examine(
                 operation=f"extract.{extractor.id}",
                 response_format=RESPONSE_SCHEMA,
                 require_usable=require_usable,
+                on_retry=on_retry,
             )
         except FATAL:
             raise
-        except (ModelHostServerError, ModelResponseError) as exc:
+        # A 5xx is not caught here: the client retried it (item 83), and one that outlasted every
+        # retry is a condition of the host, not of this passage, so it ends the run like FATAL.
+        except ModelResponseError as exc:
             calls.append(_failed_call(extractor, passage, card, started, reason=exc.summary))
             _tell(observer, "call_made", calls[-1].latency_ms)
             failures.append(
