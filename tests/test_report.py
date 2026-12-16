@@ -49,7 +49,6 @@ from sightline.report import (
 )
 from sightline.report.__main__ import main as report_main
 from sightline.report.model import (
-    FULL_SECTIONS,
     LOCATED_ROLES,
     PDF_PASSAGE_GROUPS,
     Block,
@@ -67,6 +66,10 @@ from voice_fixtures import sample_document, sample_projection, stand_in_extracti
 REFERENCE = "uccs-oscqr-3-1-3"
 OPENED = datetime(2026, 9, 1, 12, 30, tzinfo=UTC)
 REPO = Path(__file__).resolve().parents[1]
+#: The reference pack's sections in full, as its pack file says (roadmap item 78): ACD and ENIN.
+FULL_SECTIONS = tuple(
+    section.code for section in shipped_packs()[REFERENCE].sections if section.full
+)
 
 
 # -- fixtures -------------------------------------------------------------------------------------

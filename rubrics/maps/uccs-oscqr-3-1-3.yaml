@@ -97,6 +97,14 @@ sections:
     note: >-
       The mobile standards are an integrated set and apply to a course reviewed for mobile
       delivery. A review may switch this section off; its rows are then reported as omitted.
+  # The PDF prints these two sections in full: every sentence, a criterion's quotes as passage
+  # groups (roadmap items 14 and 73). Decided 2026-09-08 for this instrument — accessibility and
+  # interaction — and moved from a code constant into the pack by item 78 (2026-12-16), so the
+  # PDF does not move. Every other section prints one compact line per criterion.
+  ACD:
+    full: true
+  ENIN:
+    full: true
 
 criteria:
 

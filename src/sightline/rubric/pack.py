@@ -11,7 +11,7 @@ requires a pack to be an OSCQR derivative, to carry an OPEN SUNY number, or to b
 **Three things live in the pack, and one thing deliberately does not.**
 
 *In:* the rows with the instrument's own identifiers; the sections, each with an optional-render
-flag; and the effort **bands**, because ≤ ½ hour / ½–2 hours / 2 hours+ are printed on the
+flag and a flag for whether the PDF prints it in full; and the effort **bands**, because ≤ ½ hour / ½–2 hours / 2 hours+ are printed on the
 instrument itself (SPEC §07). *Out:* the per-defect costs that are summed into those bands. Those
 are one global effort model calibrated once (:mod:`sightline.rubric.effort`), because sixty-eight
 per-row cost tables will not converge against a handful of completed reviews.
@@ -146,12 +146,18 @@ class Section:
     does not apply to every course, say. ``enabled`` is whether *this* pack has it switched on, and
     the loader refuses ``enabled: false`` on a section that has not declared itself optional, so a
     mandatory block cannot be dropped by a typo in a YAML file.
+
+    ``full`` is whether the PDF prints this section's criteria **in full** — every sentence, a
+    criterion's quotes as passage groups — rather than one compact line each (roadmap item 78,
+    decided 2026-12-16). It defaults false, so a pack that sets it nowhere, an uploaded one or one
+    written before the key existed, prints every criterion as one line.
     """
 
     code: str
     title: str
     optional: bool = False
     enabled: bool = True
+    full: bool = False
     note: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -160,6 +166,8 @@ class Section:
             payload["optional"] = True
         if not self.enabled:
             payload["enabled"] = False
+        if self.full:
+            payload["full"] = True
         if self.note is not None:
             payload["note"] = self.note
         return payload
@@ -312,6 +320,7 @@ class RubricPack:
                 title=entry.title,
                 optional=entry.optional,
                 enabled=enabled if entry.code == code else entry.enabled,
+                full=entry.full,
                 note=entry.note,
             )
             for entry in self.sections
@@ -458,6 +467,7 @@ def _build(payload: Mapping[str, Any], *, origin: str) -> RubricPack:
             title=str(entry["title"]),
             optional=bool(entry.get("optional", False)),
             enabled=bool(entry.get("enabled", True)),
+            full=bool(entry.get("full", False)),
             note=_text_or_none(entry.get("note")),
         )
         for entry in payload["sections"]

@@ -145,6 +145,11 @@
             "type": "boolean",
             "default": true
           },
+          "full": {
+            "description": "Whether the PDF report prints this section's criteria in full: every sentence, with a criterion's quotes as passage groups (a count line, a few groups with their places, and a pointer to the workbook and the review screen). Defaults false: a section without it prints one compact line per criterion, and a pack that sets it nowhere prints every criterion as one line. Roadmap item 78.",
+            "type": "boolean",
+            "default": false
+          },
           "note": {
             "description": "Why the section is optional, or why it is switched off. Rendered beside the omission so a gap is stated rather than silent.",
             "type": "string"

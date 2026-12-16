@@ -920,6 +920,7 @@ def _apply_mapping(
                 title=override.title if override.title is not None else section.title,
                 optional=override.optional if override.optional is not None else section.optional,
                 enabled=override.enabled if override.enabled is not None else section.enabled,
+                full=override.full if override.full is not None else section.full,
                 note=override.note if override.note is not None else section.note,
             )
         )

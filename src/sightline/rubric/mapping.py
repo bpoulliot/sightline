@@ -15,7 +15,7 @@ everything an author knows *beyond the file* lives here:
 
 * which capability tags each row is about,
 * what determinacy tier each row is (SPEC §02), which the workbook cannot say either,
-* whether a section may be switched off,
+* whether a section may be switched off, and whether the PDF prints it in full,
 * the pack's identity, so regenerating it is one command with no arguments to remember.
 
 WHY IT IS NOT JUST HAND-EDITED INTO THE PACK. The workbooks get revised (SPEC §11). If the
@@ -71,7 +71,7 @@ TOP_LEVEL_KEYS = frozenset(
 )
 
 ROW_KEYS = frozenset({"tier", "bindings", "note"})
-SECTION_KEYS = frozenset({"title", "optional", "enabled", "note"})
+SECTION_KEYS = frozenset({"title", "optional", "enabled", "full", "note"})
 
 
 class _DuplicateKeyError(Exception):
@@ -132,11 +132,13 @@ class RowMapping:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class SectionMapping:
-    """An override for one section of the instrument. ``optional`` is item 08's render flag."""
+    """An override for one section of the instrument. ``optional`` is item 08's render flag;
+    ``full`` is item 78's: whether the PDF prints the section's criteria in full."""
 
     title: str | None = None
     optional: bool | None = None
     enabled: bool | None = None
+    full: bool | None = None
     note: str | None = None
 
 
@@ -260,7 +262,7 @@ def dumps(mapping: PackMapping) -> str:
 
 def _section_payload(section: SectionMapping) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for key in ("title", "optional", "enabled", "note"):
+    for key in ("title", "optional", "enabled", "full", "note"):
         value = getattr(section, key)
         if value is not None:
             out[key] = value
@@ -353,6 +355,7 @@ def _sections(value: Any, *, origin: str) -> Mapping[str, SectionMapping]:
             title=_text(entry.get("title"), f"{label}.title", origin=origin),
             optional=_flag(entry.get("optional"), f"{label}.optional", origin=origin),
             enabled=_flag(entry.get("enabled"), f"{label}.enabled", origin=origin),
+            full=_flag(entry.get("full"), f"{label}.full", origin=origin),
             note=_text(entry.get("note"), f"{label}.note", origin=origin),
         )
     return out
