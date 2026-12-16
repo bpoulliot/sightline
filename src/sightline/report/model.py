@@ -454,6 +454,9 @@ class ReportModel:
             yield f"howto {entry.detector} title", entry.title
             yield f"howto {entry.detector} id", Text("A", verbatim(entry.detector))
             yield f"howto {entry.detector}", entry.text
+            for url in entry.sources:
+                # A URL, printed as it is: verbatim, so a guide page's slug is not read as ours.
+                yield f"howto {entry.detector} source", Text("A", verbatim(url))
         for section in (*self.full, *self.compact):
             yield f"section {section.code} title", section.title
             for detail in section.details:

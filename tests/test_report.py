@@ -444,7 +444,6 @@ def test_the_pdf_prints_no_word_the_model_did_not_supply(model, pdf_text) -> Non
         [text.text for _, text in model.texts()]
         + [sentence.text for _, sentence in model.sentences()]
         + [link for _, link in model.links()]
-        + [url for _, url in model.sources()]
         + [line.code for s in model.compact for line in s.lines]
         + [d.code for s in model.full for d in s.details]
         + [str(n) for n in range(0, 200)]

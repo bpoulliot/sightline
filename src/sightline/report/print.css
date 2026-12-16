@@ -235,6 +235,11 @@ table.plan-table td:nth-child(2) {
 
 .howto-entry h4 {
   margin: 8pt 0 1pt;
+  font-family: var(--f-body);
+  font-size: 9pt;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
   break-after: avoid;
 }
 

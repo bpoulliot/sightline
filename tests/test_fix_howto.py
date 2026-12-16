@@ -145,7 +145,7 @@ def _workbook(review: LoadedReview, opened: datetime):
     )
 
 
-# -- the bank ---------------------------------------------------------------------------------------
+# -- the bank --------------------------------------------------------------------------------------
 
 
 def test_each_listed_check_has_an_entry_citing_its_source_by_url() -> None:
@@ -196,7 +196,7 @@ def test_the_register_lint_passes_on_every_entry_and_refuses_a_planted_one() -> 
         parse_bank(without)
 
 
-# -- the PDF ----------------------------------------------------------------------------------------
+# -- the PDF ---------------------------------------------------------------------------------------
 
 
 def test_the_pdf_shows_an_entry_once_per_check_however_many_fixes(sample, opened) -> None:
@@ -270,7 +270,7 @@ def test_the_review_as_committed_prints_each_planned_check_with_an_entry_once(
     assert model.violations() == []
 
 
-# -- the workbook -----------------------------------------------------------------------------------
+# -- the workbook ----------------------------------------------------------------------------------
 
 
 def test_the_workbook_carries_the_entry_beside_each_line_and_says_none_without_one(
