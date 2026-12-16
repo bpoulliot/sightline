@@ -91,14 +91,14 @@ RSI_TIERS = {Tier.A: 7, Tier.B: 9, Tier.C: 2}
 #: or reporting the middle one as though it were the third, is the silent under-detection SPEC §11
 #: names.
 REFERENCE_COVERAGE = {
-    "deterministic": 41,
-    "not_yet_implemented": 8,
+    "deterministic": 42,
+    "not_yet_implemented": 7,
     "evidence_only": 18,
     "not_determinable": 1,
 }
 RSI_COVERAGE = {
-    "deterministic": 13,
-    "not_yet_implemented": 1,
+    "deterministic": 14,
+    "not_yet_implemented": 0,
     "evidence_only": 4,
     "not_determinable": 0,
 }

@@ -320,6 +320,15 @@ with locations. Criteria are given by category code and within-category index.
 | D46 | Extraneous / prior-semester content present | OREP 1 | B |
 | D47 | Module naming and structural consistency | OREP 2 | A |
 
+**Of D31–D38 and D46–D47, D33 is built (item 63).** Per module, the kinds of learning material its
+items are: course page; document, slides, spreadsheet, PDF, audio and video files (by extension,
+then content type, then the item's title); audio, video, document and interactive embeds recognised
+by element or provider; external links; interactive items (assignments, quizzes, discussions,
+external tools, H5P); and any other file or item type, named by its extension or type. A module of
+one kind is a finding. An empty module is recorded as not examined, never clean; an embed no
+recognised player names counts as an external link, and a module that reads as mixed only because
+of such embeds is recorded as undetermined, saying so.
+
 ### Mobile (item 08)
 
 Section renders only when the rubric pack enables it. Of the nine, four carry real independent
