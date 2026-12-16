@@ -163,7 +163,7 @@ def describe_router(report: RouterReport, document: CourseDocument) -> str:
     *Print as a single run* is meant literally, and it is why the quote block below is
     :func:`_quotes` shared with :func:`describe` rather than a second copy of it. A subject whose
     runs agreed has to carry everything one pass would have shown — the counts, and a Tier C
-    extractor's drafted question, which for three of the ten extractors is the entire deliverable.
+    extractor's drafted question, which for three of the extractors is the entire deliverable.
     A router that quietly dropped it would be charging three times the calls for less output.
 
     Nothing is printed *beside* an agreeing subject — no marker, no adjective, no count of how many

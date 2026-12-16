@@ -285,7 +285,7 @@ class Attention:
 class Comparison:
     """What several runs of one extraction subject found, compared span by span.
 
-    The subject is one of the ten topic extractors or one routed rubric row. Exactly one of
+    The subject is one of the topic extractors or one routed rubric row. Exactly one of
     :attr:`extractor_id` and :attr:`request` is set, so that a flagged subject can always be
     re-run without guessing which kind of thing it was.
     """

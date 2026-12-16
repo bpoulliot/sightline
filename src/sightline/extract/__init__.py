@@ -1,6 +1,6 @@
 """The extraction layer: model-located, schema-bound, string-verified quotes.
 
-Ten extractors (SPEC §05, E01–E10), each asking one near-objective question of one document at a
+Eleven extractors (SPEC §05, E01–E11), each asking one near-objective question of one document at a
 time, returning a fixed JSON shape carrying quotes and nothing else, every quote checked against
 the source before it is accepted.
 

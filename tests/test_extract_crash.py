@@ -158,7 +158,8 @@ async def test_every_shipped_extractor_survives_one_that_crashes_beside_it(
     document = load_bundle(sample)
     alone = await extract(document, SAMPLE_QUOTE)
     shipped = len(alone.results)
-    assert shipped == len(INVENTORY) and alone.evidence, "the baseline must hold evidence to compare"
+    assert shipped == len(INVENTORY), "every shipped extractor runs"
+    assert alone.evidence, "the baseline must hold evidence to compare"
 
     define_probe(where)
     report = await extract(document, SAMPLE_QUOTE)
