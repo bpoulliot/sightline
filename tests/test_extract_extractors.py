@@ -1,4 +1,4 @@
-"""The ten extractors themselves: what they declare, and the register they are allowed to use.
+"""The extractors themselves: what they declare, and the register they are allowed to use.
 
 Two guards here are worth more than the rest. The first reads SPEC §05's own table out of
 ``docs/SPEC.md`` and checks the registered extractors against it, so the inventory and the spec
@@ -61,9 +61,10 @@ def offending(text: str, patterns: tuple[str, ...]) -> list[str]:
 # -- the inventory -------------------------------------------------------------------------------
 
 
-def test_the_ten_extractors_are_registered() -> None:
-    assert sorted(registry()) == [f"E{index:02d}" for index in range(1, 11)]
-    assert len(INVENTORY) == 10
+def test_the_built_extractors_are_registered() -> None:
+    """E01–E10 (item 10) and E11 (item 64). E12–E14 are in SPEC §05's table and not built."""
+    assert sorted(registry()) == [f"E{index:02d}" for index in range(1, 12)]
+    assert len(INVENTORY) == 11
 
 
 def test_the_registered_tiers_match_the_spec_table() -> None:
@@ -72,7 +73,7 @@ def test_the_registered_tiers_match_the_spec_table() -> None:
     block = spec.split("### Model-backed extraction")[1].split("### Human-only")[0]
     rows = [line.strip("|").split("|") for line in block.splitlines() if line.startswith("| E")]
     stated = {row[0].strip(): row[3].strip() for row in rows if len(row) >= 4}
-    assert {key: stated[key] for key in sorted(stated) if key <= "E10"}
+    assert {key: stated[key] for key in sorted(stated) if key <= "E11"}
     for extractor_id, cls in registry().items():
         assert stated[extractor_id] == cls.tier.value, extractor_id
 

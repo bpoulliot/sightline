@@ -30,6 +30,7 @@ from sightline.detect.base import ResultState, Tier
 from sightline.extract import base as xbase
 from sightline.extract.__main__ import main
 from sightline.extract.base import BODY_KINDS, Extractor, ExtractorResult, registry_snapshot
+from sightline.extract.extractors import INVENTORY
 from sightline.extract.runner import (
     RowExtraction,
     RowExtractor,
@@ -157,7 +158,7 @@ async def test_every_shipped_extractor_survives_one_that_crashes_beside_it(
     document = load_bundle(sample)
     alone = await extract(document, SAMPLE_QUOTE)
     shipped = len(alone.results)
-    assert shipped == 10 and alone.evidence, "the baseline must hold evidence to compare"
+    assert shipped == len(INVENTORY) and alone.evidence, "the baseline must hold evidence to compare"
 
     define_probe(where)
     report = await extract(document, SAMPLE_QUOTE)
