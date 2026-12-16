@@ -105,7 +105,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | — |
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
 | 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
-| 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | — |
+| 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | **DONE** — PR #104. The plan lists Canvas items, each with every observation on it and an edit link where Canvas has one; course-level first. Workbook byte-identical. Sample PDF 24 → 27 pages |
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | — |
 
@@ -881,6 +881,23 @@ host, and no pilot set has been chosen; both are the operator's to start on a qu
 The PDF's plan becomes per Canvas item, each with its fixes and an edit link, Essential first, then effort band,
 then course order; course-level fixes first. **The workbook keeps the rubric's shape**, which is the review of
 record (operator).
+*Built (PR #104), DONE.* `sightline.report.model`: `PlanItem` / `PlanFix` replace the per-criterion
+`PlanEntry`; `sightline.model.edit_path` is the one place an editor link is built (a page, an assignment, a quiz,
+a discussion or announcement: `<path>/edit`; none for the syllabus, files, modules, module items, outcomes or a
+search link). Two bank labels (*The course as a whole*, *Edit in Canvas*), the plan's intro and empty line
+reworded, all linted. SPEC §08 *As built (item 14)* and *Canvas links* amended. *Readings taken, each reversible:*
+a **fix is an observation a check located** (the thing the band is priced from): verified quotes and Tier C
+questions are not in the plan, and stay under their criterion and in the workbook, so a row at No Response with
+only quotes, or a Tier C row, no longer appears in the PDF's plan. *Course order* is what the review file records,
+since it keeps no copy of the course: each check's observations and each criterion's quotes, merged into one
+order (`course_order`; where two disagree, the item met first goes first). Within an item, *course order* is the
+observation's source line. Item 16's reviewer-rating column left the plan, which prints no reading for it to sit
+beside; a recorded rating is still in the rows in full, the compact lines and both workbook sheets.
+*Evidence.* `tests/test_report_plan_by_item.py` (9; 8 fail on origin/main, the workbook guard passes there by
+design): three criteria on two pages give two page groups in the decided order with their edit links; a
+course-level observation is the first group; the sample review's workbook is byte-identical to the committed one
+(sha256 `bb39996a…` on origin/main and on the branch); the sample PDF re-rendered in the dev image, **24 → 27
+pages** (24 Canvas-item groups, 80 observations). *Not here:* fix wording per detector (91).
 
 **91 · READY (decided 2026-12-16): drafted in a PR, the operator approves.** One to three plain sentences per
 fix-type detector on how to fix it in Canvas, citing the WCAG technique or Canvas guide it comes from, in the
@@ -4119,6 +4136,12 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 90 built (PR #104).** SPEC §08's *As built (item 14)* said the PDF's action plan lists one
+entry per criterion, and *Canvas links* said item-level, never the editor. Both are amended: the PDF's plan lists
+Canvas items, and offers each item's edit screen where Canvas has one; every other link stays item-level. The
+workbook is unchanged. README's line that a pack whose codes are not `ACD` or `ENIN` prints every criterion as one
+line predated item 78 and is corrected. Item 90 is DONE.
 
 **2026-12-16 — item 89 built (PR #102).** SPEC §06 gains *The frozen prompt test sets*, and `docs/DEVELOPMENT.md`
 gains *Judging a prompt, model or setting change*. Item 89 is DONE.

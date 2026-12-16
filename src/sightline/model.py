@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import enum
 import json
+import re
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -974,6 +975,24 @@ def file_path(course_id: str, file_id: str) -> str:
 def outcome_path(course_id: str, outcome_id: str) -> str:
     """The course outcomes screen, anchored at the outcome. Canvas has no per-outcome page."""
     return f"/courses/{course_id}/outcomes#outcome_{outcome_id}"
+
+
+#: The Canvas UI paths that have an edit screen of their own at ``<path>/edit``: a wiki page, an
+#: assignment, a quiz, and a discussion or announcement. The syllabus is edited in place, and files,
+#: modules, module items and outcomes have no edit screen of their own.
+_EDITABLE = re.compile(
+    r"^/courses/[^/?#]+/(?:pages/[^/?#]+|(?:assignments|quizzes|discussion_topics)/\d+)$"
+)
+
+
+def edit_path(canvas_path: str) -> str | None:
+    """The edit screen for an item-level path, or ``None`` where Canvas has none.
+
+    **The one place an editor link is built** (roadmap item 90, decided 2026-12-16): the PDF's
+    action plan lists Canvas items so faculty fix a page at a time, and offers each item's edit
+    screen beside its item link. Every other link stays item-level, for the reason above.
+    """
+    return f"{canvas_path}/edit" if _EDITABLE.match(canvas_path) else None
 
 
 def file_search_path(course_id: str, filename: str) -> str:

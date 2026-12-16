@@ -976,13 +976,23 @@ is refused with the reason rather than filled in.
 **In this order** (decided 2026-09-08): what this document is — a review pass, not an assessment of
 the instructor; ratings in effort, not in how well anything is taught; judgement criteria posed as
 questions with no rating; no figure for the course as a whole — then counts of criteria by category
-and reading, with nothing added up; the action plan, criterion by criterion in the instrument's
-priority order and then by band, with a null priority last; the accessibility (ACD) and interaction
-(ENIN) categories **in full**, every sentence the voice layer gives them with counts, locations and
-Canvas links, and their quotes as passage groups (below); every other criterion as **one line** —
-its reading, its coverage, what was located and where — with the statement that the workbook holds
-everything; and the closing narrative. A pack whose section codes are neither `ACD` nor `ENIN` — the
-RSI pack's are `1` to `6` — prints every criterion as one line.
+and reading, with nothing added up; the action plan, **by Canvas item** (below); the sections the
+pack marks `full` — 3.1.3's accessibility (ACD) and interaction (ENIN), the RSI pack's `4` and `5` —
+**in full**, every sentence the voice layer gives them with counts, locations and Canvas links, and
+their quotes as passage groups (below); every other criterion as **one line** — its reading, its
+coverage, what was located and where — with the statement that the workbook holds everything; and
+the closing narrative. A pack that marks no section `full` prints every criterion as one line.
+
+- **The action plan lists Canvas items, so faculty fix a page at a time** (item 90, decided
+  2026-12-16). Each item a check located something on is listed with every observation located
+  there — the criterion's code and priority, and the observation in the voice layer's words, which
+  names the place — a link to the item, and an *Edit in Canvas* link to its edit screen where Canvas
+  has one (a page, an assignment, a quiz, a discussion or announcement; not the syllabus, a file, a
+  module or an outcome). Observations about the course as a whole come first. Items follow by the
+  highest priority of what was located on them, then in course order; within an item, by priority,
+  then by the criterion's proposed band, then in course order. Quotes and questions are not fixes:
+  they stay under their criterion and in the workbook. **The workbook keeps the rubric's shape** —
+  its Action Plan sheet is by criterion, and it is the review of record.
 
 - **A criterion's quotes print as passage groups, five at most** (item 73, decided 2026-12-15). Two
   verified quotes for one criterion are one group when they match once case is folded, runs of
@@ -1025,8 +1035,8 @@ remediation wording (item 35) — the action plan names what was located.
 
 **A rating a reviewer recorded is printed as the reviewer's** (item 16, operator decision Q2): a
 *Reviewer's rating* field beside *Proposed rating* in a criterion in full, a labelled fact in a
-compact line, a column in the action plan, and a column after *Proposed rating* on both workbook
-sheets. The proposal, its band, its effort estimate and its place in the action plan are left as the
+compact line, and a column after *Proposed rating* on both workbook sheets (the PDF's action plan,
+a list of Canvas items since item 90, prints no reading for one to sit beside). The proposal, its band, its effort estimate and its place in the action plan are left as the
 run made them — never re-banded, never back-computed. Every one of those additions appears only when
 a rating was recorded, so the export of a course nobody overrode is unchanged, byte for byte, and
 the committed sample does not move. The reviewer's *name* is not printed: the record keeps it.

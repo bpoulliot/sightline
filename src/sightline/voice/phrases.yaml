@@ -210,8 +210,10 @@ labels:
   report_summary_intro: {register: A, text: "Each cell counts the criteria in one category that read one way. The counts are not added up across categories or readings."}
   report_summary_question: {register: C, text: "Posed as a question"}
   report_plan_heading: {register: A, text: "Action plan"}
-  report_plan_intro: {register: A, text: "Criteria with something located, in the instrument's priority order and then by proposed band; a criterion the instrument gives no priority flag comes after the rest. Each code leads to the criterion's entry below."}
-  report_plan_none: {register: A, text: "Nothing was located for any criterion, so there is no action plan to order."}
+  report_plan_intro: {register: A, text: "Each Canvas item a check located something on, with every observation located there, so one item can be worked through at a time. Observations about the course as a whole come first. Items follow by the instrument's priority of what was located on them, then in course order; within an item, by priority, then by the criterion's proposed band, then in course order. Each code leads to the criterion's entry below. Quotes and questions are listed under their criterion, and every located item is in the workbook."}
+  report_plan_none: {register: A, text: "No check located anything on a Canvas item, so there is no action plan to order. Quotes and questions are listed under their criterion below."}
+  report_plan_course: {register: A, text: "The course as a whole"}
+  report_plan_edit: {register: A, text: "Edit in Canvas"}
   report_col_located: {register: A, text: "Located"}
   report_col_where: {register: A, text: "In Canvas"}
   report_compact_heading: {register: A, text: "Every other criterion, one line each"}
