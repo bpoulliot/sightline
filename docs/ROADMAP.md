@@ -107,7 +107,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
 | 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | **DONE** — PR #104. The plan lists Canvas items, each with every observation on it and an edit link where Canvas has one; course-level first. Workbook byte-identical. Sample PDF 24 → 27 pages |
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
-| 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | — |
+| 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 
 ---
 
@@ -907,6 +907,17 @@ Action Plan column.
 **92 · READY (decided 2026-12-16).** After the PDF's summary, the criteria **the reviewer rated** Sufficiently
 Present, each with at most two verified quotes and links, in the bank's words; no model prose, no praise
 adjectives; no section when there are none; not on the review screen.
+*Built (PR #105), DONE.* `ReportModel.does` (`sightline.report.model.Does`), built from the reviewer's
+latest ratings only (`overrides`), in the pack's order; each entry's quotes are `passages_of(..., shown=
+DOES_PASSAGE_GROUPS)` with `DOES_PASSAGE_GROUPS = 2`, so they are item 73's first groups with every place
+linked; a row with no verified quote says so (`report_does_no_quote`). Three bank entries. *One reading beyond
+the words above:* "no praise adjectives" is enforced, not just observed — a `praise` list in `register.yaml`
+is read in exactly those three entries at bank load (scoped, because the narrative's *What is strong* heading is
+SPEC §08's); to scope it, the bank now names a fixed entry's shape `formats.<name>` / `labels.<name>` when it
+lints one. *Evidence:* `tests/test_report_already_does.py` — two reviewer-confirmed rows beside two machine-only
+proposals print two entries; three reviews with no recorded Sufficiently Present print no heading; quotes and
+links match item 73's groups and appear in the PDF; a planted praise word fails the bank load. The committed
+sample records no ratings, so its PDF is byte-identical (CI's image job).
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -4136,6 +4147,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 92 built (PR #105).** SPEC §08's *Two artifacts* gains the *what the course already does*
+section in the PDF's order and an *Amended by item 92* paragraph; README's report order likewise. Item 92 is
+DONE.
 
 **2026-12-16 — item 90 built (PR #104).** SPEC §08's *As built (item 14)* said the PDF's action plan lists one
 entry per criterion, and *Canvas links* said item-level, never the editor. Both are amended: the PDF's plan lists
