@@ -79,7 +79,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
 | 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #84. The test waits for both runs to reach a terminal status (30 s ceiling) instead of 50 ms; the same shape in `test_ownership.py` fixed too; under load 43/800 failures before, 0/800 after; runner unchanged |
 | 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #88. A module of one kind is a finding; an empty module or one mixed only by an unrecognised embed is undetermined, never clean; coverage RSI 13 → 14, 3.1.3 41 → 42 deterministic |
-| 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #PRNUM. Assignment and quiz bodies only; on the sample course E11 and the ASFE 1 / RSI 2 row passes quote the same (0 and 0; 2 and 2 with two planted), at 3 calls against 15 per row |
+| 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #89. Assignment and quiz bodies only; on the sample course E11 and the ASFE 1 / RSI 2 row passes quote the same (0 and 0; 2 and 2 with two planted), at 3 calls against 15 per row |
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
@@ -878,7 +878,7 @@ is already answered by a `RowExtractor` pass over its own text, E11 adds a targe
 Measure what it adds on the synthetic sample course (verified quotes, discards, calls) against the row pass for the
 same row; that comparison is the item's evidence.
 
-*As built 2026-12-15 (PR #PRNUM), DONE.* `sightline.extract.extractors.E11AssessmentObjectives`, registered, run
+*As built 2026-12-15 (PR #89), DONE.* `sightline.extract.extractors.E11AssessmentObjectives`, registered, run
 from `python -m sightline.extract --extractor E11`; the batch still runs no topic extractor (item 67). Kinds:
 assignment and quiz. It asks for the sentence naming an objective, outcome, goal or competency the assessment
 serves, or what completing it lets a learner do, and not for submission instructions (E01's). Each quote carries the
