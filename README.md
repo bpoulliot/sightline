@@ -976,13 +976,20 @@ is refused with the reason rather than filled in.
 **In this order** (decided 2026-09-08): what this document is — a review pass, not an assessment of
 the instructor; ratings in effort, not in how well anything is taught; judgement criteria posed as
 questions with no rating; no figure for the course as a whole — then counts of criteria by category
-and reading, with nothing added up; the action plan, **by Canvas item** (below); the sections the
+and reading, with nothing added up; *what the course already does*, only where the reviewer rated a
+criterion Sufficiently Present (below); the action plan, **by Canvas item** (below); the sections the
 pack marks `full` — 3.1.3's accessibility (ACD) and interaction (ENIN), the RSI pack's `4` and `5` —
 **in full**, every sentence the voice layer gives them with counts, locations and Canvas links, and
 their quotes as passage groups (below); every other criterion as **one line** — its reading, its
 coverage, what was located and where — with the statement that the workbook holds everything; and
 the closing narrative. A pack that marks no section `full` prints every criterion as one line.
 
+- **What the course already does** (item 92, decided 2026-12-16). After the summary, each
+  criterion **the reviewer rated** Sufficiently Present on the review screen, in the instrument's
+  order, with its code, its criterion text and at most two of its verified passage groups, every
+  place linked. A reading the review pass proposed and nobody rated is not listed, and a review with
+  no such rating prints no section. Every word is the phrase bank's, read against a praise list as
+  well as the register lint; nothing ranks or counts the entries. The review screen does not show it.
 - **The action plan lists Canvas items, so faculty fix a page at a time** (item 90, decided
   2026-12-16). Each item a check located something on is listed with every observation located
   there — the criterion's code and priority, and the observation in the voice layer's words, which

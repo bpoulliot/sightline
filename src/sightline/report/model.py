@@ -10,11 +10,12 @@ THE STRUCTURE (decided 2026-09-08, not to be re-opened here)
 ------------------------------------------------------------
 One document, addressed to the instructional designer and forwardable to the instructor unchanged,
 in this order: (a) *what this document is*; (b) counts by category and reading, with no aggregate
-of any shape; (b') *what the course already does* (roadmap item 92, below), only where a reviewer
-rated a criterion Sufficiently Present; (c) the action plan, by Canvas item (roadmap item 90, below);
-(d) the categories the pack marks ``full`` **in full** — every sentence the voice layer gives
-those rows, with quotes, counts, locations and links; (e) every other row as **one compact line**,
-with the statement that the workbook holds everything; (f) the closing narrative.
+of any shape; (b') *what the course already does* (roadmap item 92, below), only where a
+reviewer rated a criterion Sufficiently Present; (c) the action plan, by Canvas item (roadmap
+item 90, below); (d) the categories the pack marks ``full`` **in full** — every sentence the
+voice layer gives those rows, with quotes, counts, locations and links; (e) every other row as
+**one compact line**, with the statement that the workbook holds everything; (f) the closing
+narrative.
 
 WHICH CATEGORIES PRINT IN FULL IS THE PACK'S TO SAY (roadmap item 78)
 ---------------------------------------------------------------------

@@ -752,7 +752,7 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   coverage are columns, never colours. **The action-plan column carries the located items, not
   remediation steps:** no source for remediation wording exists, and §01 does not allow a machine
   to compose one. Decided 2026-10-29 (roadmap item 35): the reviewer writes the plan.
-- **PDF course report** — summary, prioritized action plan, accessibility and interaction sections
+- **PDF course report** — summary, what the course already does (item 92), prioritized action plan, accessibility and interaction sections
   in full (the sections the pack marks `full`; item 78), and the closing narrative.
 
   **As built (item 14).** `sightline.report`, exported by `python -m sightline.report export
@@ -805,6 +805,18 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   record. Every word is the voice layer's, and the suite reads the PDF back to prove the template adds
   none. HTML through WeasyPrint, US Letter, the light palette pinned, vendored fonts; the same
   review gives the same bytes, dated when the review was opened.
+  *Amended by item 92 (decided 2026-12-16):* after the summary, a *what the course already does*
+  section lists the criteria **the reviewer rated** Sufficiently Present — the latest rating the
+  reviewer recorded (Q2), never the proposal: a row the pass proposed Sufficiently Present and nobody
+  rated is not listed, and nor is one the reviewer rated otherwise. In the pack's order, each entry
+  carries the criterion's code (leading to its entry below), its text, and at most
+  `DOES_PASSAGE_GROUPS = 2` of its verified passage groups (item 73's, in item 73's order) with a
+  link to every place; a row with no verified quote says no passage was quoted. Every word is the
+  bank's (`report_does_*`) or the course's, quoted; the register lint reads it, and a `praise` list
+  in `register.yaml`, scoped to those entries, refuses a praise word at load. Nothing ranks the
+  entries or counts them. A review with no such rating prints no section and no heading, so a report
+  nobody rated — the committed sample among them — is unchanged. The section is the PDF's only: the
+  review screen and the workbook do not carry it.
 
 ### Canvas links
 

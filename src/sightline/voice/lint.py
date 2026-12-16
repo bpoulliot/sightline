@@ -32,11 +32,11 @@ The rules, per SPEC §08 and §11:
 ``required``
     Wording a shape must carry in every variant.
 ``praise``
-    The entries named in it carry no praise word. They are the words of the PDF's *what the course
-    already does* section (roadmap item 92), which lists what a reviewer rated and quotes the course;
-    Sightline adds no adjective of its own about what it lists. Scoped to entries rather than
-    registers, as ``clean_wording`` is, because the closing narrative's own heading is older and
-    SPEC §08 names it.
+    The entries named in it carry no praise word. They are the words of the PDF's *what the
+    course already does* section (roadmap item 92), which lists what a reviewer rated and quotes
+    the course; Sightline adds no adjective of its own about what it lists. Scoped to entries
+    rather than registers, as ``clean_wording`` is, because the closing narrative's own heading
+    is older and SPEC §08 names it.
 
 **What is read, and what is not.** Only the words Sightline wrote. Course text quoted verbatim, an
 artifact's title, a value a detector measured and the instrument's own labels are *spans* the
