@@ -167,6 +167,7 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "report_running": ("course", "instrument"),
         "report_proposed_reading": ("label",),
         "report_reviewer_reading": ("label",),
+        "report_does_intro": ("label", "workbook"),
         "review_unresolved_count": ("questions",),
         "review_jump": ("code", "title"),
         "review_recorded": ("rating", "reviewer", "date"),
@@ -241,6 +242,8 @@ LABELS: frozenset[str] = frozenset(
         "col_reviewer_rating",
         "reviewer_none",
         "report_reviewer_intro",
+        "report_does_heading",
+        "report_does_no_quote",
         "review_lede",
         "review_index_heading",
         "review_index_intro",
@@ -473,7 +476,7 @@ def parse_bank(
         problems.extend(
             violation.line()
             for violation in rules.lint_template(
-                template, entry["register"], where=where, shape=None, sentence=False
+                template, entry["register"], where=where, shape=f"formats.{name}", sentence=False
             )
         )
         fixed[name] = (entry["register"], template)
@@ -533,7 +536,11 @@ def parse_bank(
         problems.extend(
             violation.line()
             for violation in rules.lint(
-                entry["text"], entry["register"], where=where, sentence=False
+                entry["text"],
+                entry["register"],
+                where=where,
+                shape=f"labels.{name}",
+                sentence=False,
             )
         )
         named[name] = (entry["register"], entry["text"])

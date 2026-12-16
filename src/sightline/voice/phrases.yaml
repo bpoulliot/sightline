@@ -149,6 +149,11 @@ formats:
   # proposal is then labelled as proposed in the same place, so neither can be read as the other.
   report_proposed_reading: {register: A, text: "Proposed: {label}"}
   report_reviewer_reading: {register: A, text: "Reviewer's rating: {label}"}
+  # The PDF's *what the course already does* section (roadmap item 92, decided 2026-12-16): the
+  # criteria the reviewer rated at the instrument's no-revision reading, each with at most two of its
+  # verified passage groups. Listed from the reviewer's record only; a proposal nobody confirmed is
+  # not. No praise word (register.yaml `praise`), no count that ranks.
+  report_does_intro: {register: A, text: "Each criterion the reviewer rated {label} in Sightline, in the instrument's order, with up to two passages located in the course and quoted, and a link to each place a passage is in. A reading the review pass proposed and no reviewer recorded is not listed here. The workbook {workbook} lists every quoted passage."}
   # The review screen (roadmap item 16). Every word on it is a bank entry, linted like the reports:
   # the screen is where a designer reads the review, so it is held to the same register.
   review_unresolved_count: {register: A, text: "{questions} with no rating recorded"}
@@ -231,6 +236,9 @@ labels:
   reviewer_none: {register: A, text: "No rating recorded by the reviewer"}
   # The heading the review screen shows the short agreement statement under (roadmap item 24).
   agreement_heading: {register: A, text: "How often two human reviewers choose the same rating"}
+  # The PDF's *what the course already does* section (roadmap item 92).
+  report_does_heading: {register: A, text: "What the course already does"}
+  report_does_no_quote: {register: A, text: "No passage was quoted for this criterion in this review pass."}
   report_reviewer_intro: {register: A, text: "Where the reviewer recorded a rating in Sightline, it is printed as the reviewer's rating beside the proposed rating. The proposed rating and its effort estimate are left exactly as the review pass made them."}
   # The review screen (roadmap item 16).
   review_lede: {register: A, text: "Each criterion with what the review pass located, its proposed rating, and a place to record yours. Nothing is run again here: the page reads the review file the run saved."}
