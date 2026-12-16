@@ -266,6 +266,7 @@ class RecordingClient(OllamaClient):
                 {
                     "wall_s": round(time.perf_counter() - started, 2),
                     "total_s": _seconds(body.get("total_duration")),
+                    "load_s": _seconds(body.get("load_duration")),
                     "prompt_eval_s": _seconds(body.get("prompt_eval_duration")),
                     "eval_s": _seconds(body.get("eval_duration")),
                     "prompt_tokens": body.get("prompt_eval_count"),
@@ -282,6 +283,7 @@ class RecordingClient(OllamaClient):
 
 _EMPTY: dict[str, Any] = {
     "total_s": None,
+    "load_s": None,
     "prompt_eval_s": None,
     "eval_s": None,
     "prompt_tokens": None,
