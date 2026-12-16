@@ -10,7 +10,7 @@ THE STRUCTURE (decided 2026-09-08, not to be re-opened here)
 ------------------------------------------------------------
 One document, addressed to the instructional designer and forwardable to the instructor unchanged,
 in this order: (a) *what this document is*; (b) counts by category and reading, with no aggregate
-of any shape; (c) the action plan in :meth:`~sightline.rubric.project.Projection.action_plan_order`;
+of any shape; (c) the action plan, by Canvas item (roadmap item 90, below);
 (d) the categories the pack marks ``full`` **in full** — every sentence the voice layer gives
 those rows, with quotes, counts, locations and links; (e) every other row as **one compact line**,
 with the statement that the workbook holds everything; (f) the closing narrative.
@@ -23,12 +23,23 @@ default. The reference instrument sets it on accessibility (ACD) and interaction
 that sets it nowhere — an uploaded one, or one written before the key — prints every criterion as
 one compact line, and the report says the workbook holds everything.
 
-The action plan lists *criteria*, one entry each, with what was located for them and a link to the
-entry below where those items are. It does not repeat the items themselves: section (d) carries
-them for the categories in full, and the workbook carries them for every criterion (item 13's Action
-Plan sheet is the one-line-per-item form). What an entry holds is the located items, never a
-remediation step — nothing supplies remediation wording, and SPEC §01 forbids composing it (roadmap
-item 35).
+THE ACTION PLAN LISTS CANVAS ITEMS (roadmap item 90, decided 2026-12-16)
+------------------------------------------------------------------------
+Faculty fix a page at a time, so the PDF's plan is by Canvas item: each item something was located
+on, with every observation located there (its criterion's code and priority, and the voice layer's
+sentence, which names the place), a link to the item and, where Canvas has one, a link to its edit
+screen (:func:`sightline.model.edit_path`). Observations about the course as a whole form the first
+group. Within an item: the pack's priority order, then the criterion's proposed band, then course
+order. Items follow by the highest priority of any observation on them, then course order.
+A *fix* is an observation a check located — the thing the band is priced from. Quotes are
+evidence, not fixes, and questions are the reviewer's: both stay under their criterion below and in
+the workbook. **The workbook keeps the rubric's shape** (item 13's Action Plan sheet, by criterion),
+which is the review of record. Nothing here is a remediation step — nothing supplies remediation
+wording, and SPEC §01 forbids composing it (roadmap item 35).
+
+*Course order* is what the review file records of it, since it keeps no copy of the course: every
+check's observations and every criterion's quotes, each in the order they were made, which is the
+course document's own. :func:`course_order` merges those sequences into one.
 
 TIER A AND TIER C NEVER SHARE A VISUAL CHANNEL (SPEC §02)
 ---------------------------------------------------------
@@ -40,8 +51,9 @@ THE REVIEWER'S RATING SITS BESIDE THE PROPOSAL, NEVER IN ITS PLACE
 ------------------------------------------------------------------
 Operator decision Q2 (2026-10-29, roadmap item 16). Where a reviewer recorded a rating, the report
 carries their latest one, labelled as the reviewer's: a field after *Proposed rating* in a row in
-full, a fact in a compact line, a column in the action plan. In those places the proposal is
-labelled as proposed, and it keeps its band, its effort estimate and its place in the action plan;
+full, a fact in a compact line. (The action plan carried a column too until item 90 made it a list
+of Canvas items, which prints no reading to sit beside.) In those places the proposal is labelled
+as proposed, and it keeps its band, its effort estimate and its place in the action plan;
 nothing is re-banded or back-computed from the human rating. A report for a course nobody
 overrode is the report item 14 printed, byte for byte: every addition is conditional on a rating
 having been recorded.
@@ -84,14 +96,15 @@ row left at No Response and a Tier C row, each read differently.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from ..detect.base import Tier
+from ..detect.base import Location, Tier
+from ..model import ArtifactKind, edit_path
 from ..extract.runner import RowExtraction
 from ..rubric.effort import NearBoundary
-from ..rubric.project import RowResult
+from ..rubric.project import RowResult, severity_rank
 from ..rubric.states import Coverage, Rating
 from ..voice import agreement
 from ..voice.lint import Register, Violation, default_register
@@ -263,17 +276,30 @@ class Section:
 
 
 @dataclass(frozen=True, slots=True)
-class PlanEntry:
+class PlanFix:
+    """One observation located on a Canvas item, as the action plan lists it."""
+
     code: str
     #: The anchor of the criterion's entry below — in full or compact.
     target: str
     tier: str
     priority: Text
-    criterion: Text
-    reading: Text
-    located: Text
-    #: The reviewer's rating, or "none recorded"; ``None`` when nobody recorded any rating.
-    reviewer: Text | None = None
+    #: The voice layer's sentence for the observation: what was located, and where.
+    sentence: Sentence
+
+
+@dataclass(frozen=True, slots=True)
+class PlanItem:
+    """One Canvas item and every observation located on it; first, those on the whole course."""
+
+    title: Text
+    #: The item in Canvas, item-level (SPEC §08); for the course-level group, the course.
+    link: Link
+    #: The item's edit screen, where Canvas has one and the link finds the item by id.
+    edit: Link | None
+    fixes: tuple[PlanFix, ...]
+    #: True for the group of observations located on no single item.
+    course: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -309,7 +335,7 @@ class ReportModel:
     labels: Mapping[str, Text]
     about: Text
     summary: Summary
-    plan: tuple[PlanEntry, ...]
+    plan: tuple[PlanItem, ...]
     full: tuple[Section, ...]
     compact: tuple[Section, ...]
     compact_intro: Text
@@ -338,11 +364,12 @@ class ReportModel:
             yield f"summary column {index + 1}", column
         for row in self.summary.rows:
             yield f"summary row {row.category.text}", row.category
-        for entry in self.plan:
-            for name in ("priority", "criterion", "reading", "located"):
-                yield f"plan {entry.code} {name}", getattr(entry, name)
-            if entry.reviewer is not None:
-                yield f"plan {entry.code} reviewer", entry.reviewer
+        for item in self.plan:
+            yield f"plan item {item.title.text}", item.title
+            if item.edit is not None:
+                yield f"plan item {item.title.text} edit", item.edit.label
+            for fix in item.fixes:
+                yield f"plan {fix.code} priority", fix.priority
         for section in (*self.full, *self.compact):
             yield f"section {section.code} title", section.title
             for detail in section.details:
@@ -372,6 +399,9 @@ class ReportModel:
             yield f"about {sentence.shape}", sentence
         if self.legend is not None:
             yield f"about {self.legend.shape}", self.legend
+        for item in self.plan:
+            for fix in item.fixes:
+                yield f"plan {fix.code} {fix.sentence.shape}", fix.sentence
         for section in self.full:
             for detail in section.details:
                 for block in detail.blocks:
@@ -391,6 +421,11 @@ class ReportModel:
     def links(self) -> Iterator[tuple[str, str]]:
         """Every Canvas link the report carries, with where it is."""
         yield "course", self.course_link
+        for item in self.plan:
+            if item.link.url:
+                yield "plan", item.link.url
+            if item.edit is not None and item.edit.url:
+                yield "plan edit", item.edit.url
         for section in self.full:
             for detail in section.details:
                 for block in detail.blocks:
@@ -493,11 +528,7 @@ def build_report(
                 )
             )
 
-    plan = tuple(
-        ctx.plan_entry(row, by_code[row.code])
-        for row in projection.action_plan_order()
-        if _located(by_code[row.code])
-    )
+    plan = ctx.plan(by_code)
 
     marked = any(row.near_boundary is not None for row in projection.rows)
     course_name = review.course_name or review.course_id or ""
@@ -546,6 +577,8 @@ _LABELS: tuple[str, ...] = (
     "report_plan_heading",
     "report_plan_intro",
     "report_plan_none",
+    "report_plan_course",
+    "report_plan_edit",
     "report_compact_heading",
     "report_narrative_heading",
     "report_col_located",
@@ -561,10 +594,6 @@ _LABELS: tuple[str, ...] = (
     "reviewer_none",
     "report_reviewer_intro",
 )
-
-
-def _located(rendered: RenderedRow) -> bool:
-    return any(s.role in LOCATED_ROLES or s.role == "question" for s in rendered.sentences)
 
 
 @dataclass(frozen=True, slots=True)
@@ -610,12 +639,6 @@ class _Builder:
         return self.fragment(
             "report_reviewer_reading", label=verbatim(_rating_word(self.review, human))
         )
-
-    def reviewer_cell(self, row: RowResult) -> Text | None:
-        """The action plan's reviewer column: their rating, "none recorded", or no column at all."""
-        if not self.overrides:
-            return None
-        return self.human_label(row) or self.label("reviewer_none")
 
     def near(self, near: NearBoundary) -> Text:
         """Item 12a's persisted marker, as the run recorded it: hours, a distance, a threshold."""
@@ -712,17 +735,71 @@ class _Builder:
             ),
         )
 
-    def plan_entry(self, row: RowResult, rendered: RenderedRow) -> PlanEntry:
-        return PlanEntry(
-            code=row.code,
-            target=anchor_for(row.code),
-            tier=row.tier.value,
-            priority=self.priority(row),
-            criterion=Text("A", verbatim(row.text)),
-            reading=self.reading(row),
-            located=self.located(row, rendered),
-            reviewer=self.reviewer_cell(row),
-        )
+    # -- the action plan, by Canvas item (roadmap item 90) ---------------------------------------
+
+    def plan(self, by_code: Mapping[str, RenderedRow]) -> tuple[PlanItem, ...]:
+        """Every observation, grouped by the Canvas item it is located on, in the decided order."""
+        projection = self.review.projection
+        position = {row.code: index for index, row in enumerate(projection.rows)}
+        groups: dict[str, list[tuple[tuple[int, ...], PlanFix, Location, Sentence]]] = {}
+        for row in projection.rows:
+            sentences = by_code[row.code].by_role("finding")
+            if len(sentences) != len(row.findings):
+                raise ReportError(
+                    f"{row.code}: the renderer gave {len(sentences)} observation line(s) for "
+                    f"{len(row.findings)} observation(s); the plan would not stand for them"
+                )
+            for index, (finding, sentence) in enumerate(zip(row.findings, sentences, strict=True)):
+                location = finding.location
+                key = (
+                    projection.priority_rank(row.priority),
+                    severity_rank(row.rating),
+                    location.line is None,
+                    location.line or 0,
+                    position[row.code],
+                    index,
+                )
+                fix = PlanFix(
+                    code=row.code,
+                    target=anchor_for(row.code),
+                    tier=row.tier.value,
+                    priority=self.priority(row),
+                    sentence=sentence,
+                )
+                groups.setdefault(location.artifact_id, []).append(
+                    (key, fix, location, sentence)
+                )
+
+        order = course_order(_course_sequences(self.review))
+        items: list[tuple[tuple[int, int, int, str], PlanItem]] = []
+        for artifact_id, members in groups.items():
+            members.sort(key=lambda member: member[0])
+            _, _, location, sentence = members[0]
+            course = location.artifact_kind is ArtifactKind.COURSE
+            rank = (
+                0 if course else 1,
+                members[0][0][0],
+                order.get(artifact_id, len(order)),
+                artifact_id,
+            )
+            fixes = tuple(fix for _, fix, _, _ in members)
+            items.append((rank, self.plan_item(location, sentence, fixes, course=course)))
+        items.sort(key=lambda item: item[0])
+        return tuple(item for _, item in items)
+
+    def plan_item(
+        self, location: Location, sentence: Sentence, fixes: tuple[PlanFix, ...], *, course: bool
+    ) -> PlanItem:
+        title = self.label("report_plan_course") if course else Text("A", verbatim(location.title))
+        link = Link(url=sentence.link, label=title, exact=sentence.link_exact)
+        edit = None
+        path = edit_path(location.canvas_path) if location.link_exact and not course else None
+        if path is not None and self.review.base_url:
+            edit = Link(
+                url=f"{self.review.base_url.rstrip('/')}{path}",
+                label=self.label("report_plan_edit"),
+            )
+        return PlanItem(title=title, link=link, edit=edit, fixes=fixes, course=course)
 
     # -- the summary ----------------------------------------------------------------------------
 
@@ -754,6 +831,50 @@ class _Builder:
                 for section, counts in seen.items()
             ),
         )
+
+
+def course_order(sequences: Iterable[Sequence[str]]) -> dict[str, int]:
+    """One order for every id the sequences name, keeping each sequence's own order where it can.
+
+    Each sequence is a run of artifact ids in the order something walked the course. An id is
+    placed once everything that came before it in any sequence is placed; where nothing constrains
+    the choice, or two sequences disagree (a cycle), the id first seen in the input goes first.
+    Deterministic: equal input, equal output.
+    """
+    first: dict[str, int] = {}
+    after: dict[str, set[str]] = {}
+    for sequence in sequences:
+        previous: str | None = None
+        for node in sequence:
+            first.setdefault(node, len(first))
+            after.setdefault(node, set())
+            if previous is not None and previous != node:
+                after[previous].add(node)
+            previous = node
+    waiting = dict.fromkeys(first, 0)
+    for successors in after.values():
+        for node in successors:
+            waiting[node] += 1
+    placed: dict[str, int] = {}
+    remaining = sorted(first, key=first.__getitem__)
+    while remaining:
+        node = next((n for n in remaining if waiting[n] == 0), remaining[0])
+        placed[node] = len(placed)
+        remaining.remove(node)
+        for successor in after[node]:
+            waiting[successor] -= 1
+    return placed
+
+
+def _course_sequences(review: LoadedReview) -> Iterator[tuple[str, ...]]:
+    """What the review file records of course order: each check's observations, then each
+    criterion's verified quotes, each in the order they were made."""
+    for result in review.report.results:
+        yield tuple(finding.location.artifact_id for finding in result.findings)
+    for row in review.projection.rows:
+        extraction = review.extractions.get(row.code)
+        if extraction is not None:
+            yield tuple(evidence.location.artifact_id for evidence in extraction.result.evidence)
 
 
 def _rating_words(review: LoadedReview) -> dict[str, str]:
@@ -890,6 +1011,18 @@ def _check(model: ReportModel, rules: Register) -> None:
     for where, text in model.texts():
         if not text.text.strip():
             problems.append(f"{where} is empty")
+    for item in model.plan:
+        if not item.link.url:
+            problems.append(f"plan item {item.title.text} has no Canvas link")
+        if not item.fixes:
+            problems.append(f"plan item {item.title.text} lists nothing")
+        problems.extend(
+            f"plan {fix.code}: {fix.sentence.shape} is not an observation in register A"
+            for fix in item.fixes
+            if fix.sentence.role != "finding" or fix.sentence.register != "A"
+        )
+    if any(item.course for item in model.plan[1:]):
+        problems.append("the course-level observations are not one group at the top of the plan")
     for section in model.full:
         for detail in section.details:
             for block in detail.blocks:
@@ -930,7 +1063,8 @@ __all__ = [
     "PDF_PASSAGE_GROUPS",
     "PassageEntry",
     "Passages",
-    "PlanEntry",
+    "PlanFix",
+    "PlanItem",
     "ReportError",
     "ReportModel",
     "RowDetail",
@@ -941,6 +1075,7 @@ __all__ = [
     "anchor_for",
     "blocks_of",
     "build_report",
+    "course_order",
     "near_boundary_piece",
     "passages_of",
 ]

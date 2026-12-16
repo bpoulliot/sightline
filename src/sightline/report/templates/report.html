@@ -91,34 +91,36 @@
   <h2>{{ model.labels.report_plan_heading.text }}</h2>
   {%- if model.plan %}
   <p class="intro">{{ model.labels.report_plan_intro.text }}</p>
-  <table class="plan-table">
-    <thead>
-      <tr>
-        <th scope="col">{{ model.labels.col_priority.text }}</th>
-        <th scope="col">{{ model.labels.col_code.text }}</th>
-        <th scope="col">{{ model.labels.col_criterion.text }}</th>
-        <th scope="col">{{ model.labels.col_rating.text }}</th>
-        {%- if model.reviewed %}
-        <th scope="col">{{ model.labels.col_reviewer_rating.text }}</th>
-        {%- endif %}
-        <th scope="col">{{ model.labels.report_col_located.text }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {%- for entry in model.plan %}
-      <tr class="tier-row-{{ entry.tier | lower }}">
-        <td>{{ say(entry.priority) }}</td>
-        <td class="code"><a href="#{{ entry.target }}">{{ entry.code }}</a></td>
-        <td>{{ entry.criterion.text }}</td>
-        <td>{{ say(entry.reading) }}</td>
-        {%- if model.reviewed %}
-        <td>{{ say(entry.reviewer) }}</td>
-        {%- endif %}
-        <td>{{ say(entry.located) }}</td>
-      </tr>
-      {%- endfor %}
-    </tbody>
-  </table>
+  {#- One block per Canvas item (roadmap item 90): its name linked to the item, its edit screen where
+      Canvas has one, then every observation located on it. Each line is a Tier A sentence. #}
+  {%- for item in model.plan %}
+  <article class="plan-item{{ ' plan-course' if item.course else '' }}">
+    <h3><a href="{{ item.link.url }}">{{ item.title.text }}</a>
+      {%- if item.edit %} <a class="edit" href="{{ item.edit.url }}">{{ item.edit.label.text }}</a>{% endif -%}
+    </h3>
+    <p class="where"><span class="url">{{ item.link.url }}</span>
+      {%- if not item.link.exact %}<span class="url-note" data-register="{{ model.labels.link_search.register }}">{{ model.labels.link_search.text }}</span>{% endif -%}
+    </p>
+    <table class="plan-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ model.labels.col_code.text }}</th>
+          <th scope="col">{{ model.labels.col_priority.text }}</th>
+          <th scope="col">{{ model.labels.report_col_located.text }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for fix in item.fixes %}
+        <tr class="tier-row-{{ fix.tier | lower }}">
+          <td class="code"><a href="#{{ fix.target }}">{{ fix.code }}</a></td>
+          <td>{{ say(fix.priority) }}</td>
+          <td class="line line-{{ fix.sentence.role }}" data-register="{{ fix.sentence.register }}" data-role="{{ fix.sentence.role }}">{{ fix.sentence.text }}</td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </article>
+  {%- endfor %}
   {%- else %}
   <p class="intro">{{ model.labels.report_plan_none.text }}</p>
   {%- endif %}

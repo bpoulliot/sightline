@@ -405,13 +405,17 @@ def test_the_three_coverage_states_read_differently_in_a_compact_line(model, loa
 
 
 def test_mobile_rows_carry_no_priority_and_sort_last(model, loaded) -> None:
-    plan = [entry.code for entry in model.plan]
-    mobile = [code for code in plan if code.startswith("MOB")]
-    assert mobile and plan[-len(mobile) :] == mobile
+    """Within every Canvas item of the plan (item 90), a row with no priority flag comes last."""
     no_flag = Voice().fragment("no_priority").text
-    assert all(e.priority.text == no_flag for e in model.plan if e.code.startswith("MOB"))
-    order = [row.code for row in loaded.projection.action_plan_order()]
-    assert plan == [code for code in order if code in plan]
+    rank = {row.code: loaded.projection.priority_rank(row.priority) for row in loaded.projection.rows}
+    mobile = [fix for item in model.plan for fix in item.fixes if fix.code.startswith("MOB")]
+    assert mobile and all(fix.priority.text == no_flag for fix in mobile)
+    for item in model.plan:
+        ranks = [rank[fix.code] for fix in item.fixes]
+        assert ranks == sorted(ranks), item.title.text
+        codes = [fix.code for fix in item.fixes]
+        mob = [code for code in codes if code.startswith("MOB")]
+        assert codes[len(codes) - len(mob) :] == mob, item.title.text
 
 
 def test_codes_are_the_instruments_own_and_never_renumbered(model, loaded) -> None:

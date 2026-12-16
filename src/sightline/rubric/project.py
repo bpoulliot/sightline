@@ -344,6 +344,11 @@ _SEVERITY: Mapping[Rating, int] = {
 }
 
 
+def severity_rank(rating: Rating) -> int:
+    """Where a reading sorts in the action plan: the largest band first (SPEC §07)."""
+    return _SEVERITY[rating]
+
+
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Projection:
     """Every rendered row of one pack against one detection report."""
@@ -824,5 +829,6 @@ __all__ = [
     "RowResult",
     "TagIndex",
     "project",
+    "severity_rank",
     "tag_descriptions",
 ]

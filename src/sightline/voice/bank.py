@@ -224,6 +224,8 @@ LABELS: frozenset[str] = frozenset(
         "report_plan_heading",
         "report_plan_intro",
         "report_plan_none",
+        "report_plan_course",
+        "report_plan_edit",
         "report_col_located",
         "report_col_where",
         "report_compact_heading",

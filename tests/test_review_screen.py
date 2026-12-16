@@ -1049,16 +1049,9 @@ def test_the_pdf_carries_a_recorded_rating_as_the_reviewers_beside_the_unchanged
     assert build_report(loaded, created=OPENED, overrides={}) == plain
     model = build_report(loaded, created=OPENED, overrides=OVERRIDES)
     assert model.reviewed and model.violations() == []
-    # The action plan keeps the machine's order and readings; the reviewer's column sits beside it.
-    assert [e.code for e in model.plan] == [e.code for e in plain.plan]
-    assert [e.reading for e in model.plan] == [e.reading for e in plain.plan]
-    by_code = {e.code: e for e in model.plan}
-    assert by_code["ACD 1"].reviewer.text == "Major Revision"
-    assert all(
-        e.reviewer.text == "No rating recorded by the reviewer"
-        for e in model.plan
-        if e.code not in OVERRIDES
-    )
+    # The action plan lists Canvas items and the observations on them (item 90): it prints no
+    # reading, so a reviewer's rating leaves its groups and their order exactly as they were.
+    assert model.plan == plain.plan
     # A row in full: a Reviewer's rating field after the proposal's, which is unchanged.
     details = {d.code: d for s in model.full for d in s.details}
     plain_details = {d.code: d for s in plain.full for d in s.details}

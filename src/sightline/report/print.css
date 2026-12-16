@@ -168,8 +168,36 @@ table.counts td.zero {
   color: var(--ink-soft);
 }
 
-table.plan-table td:nth-child(3) {
-  width: 44%;
+/* -- the action plan, one block per Canvas item (roadmap item 90) -------------------------------- */
+
+.plan-item {
+  margin: 0 0 10pt;
+}
+
+.plan-item h3 {
+  margin: 10pt 0 1pt;
+  break-after: avoid;
+}
+
+.plan-item h3 a.edit {
+  margin-left: 6pt;
+  font-family: var(--f-body);
+  font-size: 8pt;
+  font-weight: 400;
+}
+
+.plan-item .where {
+  margin: 0 0 3pt;
+  font-size: 7.5pt;
+  break-after: avoid;
+}
+
+table.plan-table td:nth-child(1) {
+  width: 12%;
+}
+
+table.plan-table td:nth-child(2) {
+  width: 14%;
 }
 
 /* -- a criterion in full ------------------------------------------------------------------------ */
