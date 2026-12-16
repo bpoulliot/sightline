@@ -103,7 +103,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | — |
 | 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | — |
-| 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | — |
+| 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
 | 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
 | 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | — |
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
@@ -838,6 +838,20 @@ courses by hand. The operator reviews three of the seven reviewed RSI pilot cour
 the review screen, rating every row, noting misses, and recording minutes per course. The build is the
 checklist (`docs/GOLD-SET.md`) and a counts-only comparison of machine proposals against those ratings, run in
 place. It unblocks 12b, 52, 66, 75 and 86's next step.
+*Done (PR #103): the instrument; the reviews themselves are the remaining step, and the operator's.*
+`docs/GOLD-SET.md` is the checklist (which courses; rate every row, a confirmation included; a note
+tagged `Missed:` or `Over-reached:`; the minutes). The review index records **minutes per course**
+(`POST /review/<id>/minutes`, 1 to `REVIEW_MINUTES_MAX` = 2400, append-only `review_minutes`, the
+latest by id counts; refused before opening and without a reviewer). `python -m sightline.goldset
+COURSE_ID ... [--json]` reads the run store and the review files in place and writes nothing: per
+course rows, reviewed, unrated, agree and minutes; per row, per tier and in total one outcome per
+reviewed row (agree, one band, more than one band, No Response rated, reviewer No Response, Not
+Applicable differs) and the evidence against the notes. Courses are `course N` in the order given;
+a course with no recorded rating is refused; `assert_counts_only` gates every report. Two calls the
+entry left open, made here and open to the operator: notes are counted by their leading tag only
+(nothing else in a note is read), and the agreement scale is the band scale, with No Response and
+Not Applicable differences counted as outcomes of their own. The pilot host needs a release with
+this before the reviews start (none made here). `tests/test_goldset.py` (31 tests).
 
 **89 · READY (decided 2026-12-16: both).** A synthetic set in the repository (CI proves the harness with a fake
 model) and a pilot set kept only in the data volume (identifiers and hashes recorded, never text), with a command
