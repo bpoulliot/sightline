@@ -32,6 +32,11 @@ reader, and the expensive stage — extract — is the one a kill lands in most 
 nothing complete to resume from anyway. A finished course is never redone and is never silently
 skipped either: it is reported as carried over from the earlier attempt.
 
+What a restart does not lose is the model's answers. Each complete, parsed answer is kept under the
+data root as it comes back (roadmap item 80, :mod:`sightline.llm.answers`), so a course started
+again asks the host only for the calls its first attempt never finished; the rest are answered from
+the store and run through the parse and the quote check as fresh answers do.
+
 NOTHING HERE EXPORTS
 --------------------
 There is no call into :mod:`sightline.batch.gate` in this module and there is not supposed to be.

@@ -613,6 +613,10 @@ async def route_extractor(
     The runs are sequential because concurrency is 1 by design (SPEC §06), and they are identical:
     same model, same prompt, same pin. A difference between two of them is therefore a difference
     the host produced, never a difference between two questions.
+
+    **No run reads item 80's answer store**, and none takes one: a run answered from a kept answer
+    (another run's, or an earlier pass's) would be the same answer counted twice, and the
+    comparison would report an agreement nobody measured. Every run asks the host.
     """
     _check_runs(runs)
     results: list[ExtractorResult] = []
@@ -626,6 +630,7 @@ async def route_extractor(
             budget=budget,
             require_usable=require_usable,
             ask=ask,
+            answers=None,  # never: see the docstring
         )
         log.info(
             "router_run_finished",

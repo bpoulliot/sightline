@@ -256,6 +256,12 @@ first, as a compare-and-set against the run finishing on its own, and then the r
 cancelled, which abandons the in-flight model call. Shutdown's cancellation still means
 *interrupted*. Roadmap item 69.
 
+A resume is per course: a course a restart cut short starts again at its first stage. **What makes
+that cheap is the answer store** (roadmap item 80): each model call's complete, parsed answer is
+kept under the data root (`cache/answers/`), keyed on everything that decides it, so the course's
+second attempt asks the host only for the calls the first never finished, and a re-run of an
+unchanged course on an unchanged model asks nothing. §06 *Kept answers* has the rule.
+
 **Backups are of Sightline's state, never of Canvas content** (roadmap item 50). The run store is
 copied through SQLite's online backup API, because it runs in WAL mode and a file copy of a live
 store is not a backup; beside it go `runs/`, `rubrics/`, `reports/` and `private/` under the data
@@ -581,6 +587,35 @@ of the course it read ("5 of 15 passages examined"), because a row that looked a
 course and reports nothing is not the same artifact as one that read all of it. Asking about the
 same passage twice and picking an answer is ruled out by §01. The numbers, and the instrument that
 reproduces them, are in `docs/ROADMAP.md` under item 33.
+
+### Kept answers, built 2026-12-16 (item 80)
+
+**Each model call's answer is kept, and an identical request is answered from it rather than
+asked again.** The key is a SHA-256 over the request exactly as it is sent (model name, the full
+messages, `think`, `format`, `stream` and every option, `temperature` and `num_ctx` among them),
+**the model's digest as the host reports it in `/api/tags`**, and a store version. A re-pulled
+model under the same name has a new digest and misses; a host that reports no digest bypasses the
+store, and every call is asked as before. The digest is read at the start of each course's extract
+stage. The answers live under the data root (`cache/answers/<2 hex>/<key>.json`, written
+atomically) and never in the repository, and `cache/` is left out of backups (§04).
+
+- **Only a complete, parsed, successful answer is kept.** The extraction loop keeps an answer once
+  the schema parse has accepted it. A host error, a timeout, a 5xx after item 83's retries, an
+  unparseable reply and a reply the host says stopped for any reason but `stop` are never kept, so
+  each is asked again next time.
+- **A kept answer is the answer this exact request got.** It is not a second opinion, and nothing
+  picks between two (§01): one key holds one answer, the first complete one. A hit hands back the
+  raw answer, and everything after the model runs on it as on a fresh one: the parse, the quote
+  check against *this* passage, and location. Reused evidence is byte for byte the fresh evidence.
+- **A reused call costs nothing and says so.** Its call record carries `reused: true` and no
+  latency or tokens. The extract stage's statement and detail count calls made apart from answers
+  reused, the run page's step does the same, and item 70's median call time is made of calls the
+  host answered only.
+- **The 3× router never reads the store.** Its runs exist to ask the same question three times and
+  report the difference; a run answered from a kept answer would report agreement nobody measured.
+  The topic extractors' command-line pass does not use it either.
+- **Not here:** identical passage text under different headers (item 81). Its prompt differs, so
+  its key differs.
 
 ### Escalation
 
@@ -1053,7 +1088,10 @@ was interrupted or cancelled — and nothing for a finished course, whose stage 
 a step recorded by an earlier stage is not shown as where the course is. A running extract step adds
 *Estimate: at the median call time so far (19 s, over the 612 call(s) this run has made on
 qwen4:…), about 5 h 40 min left in this stage*, or says there is no estimate until this run's first
-call on this model comes back; a run resumed on another model starts its estimate again. **The one
+call on this model comes back; a run resumed on another model starts its estimate again. A call
+answered from the answer store (item 80) is counted apart: never among the calls made, never in the
+median, but among the work done, so the line reads *1,000 of about 1,704 model call(s) answered:
+388 made, 612 reused from identical earlier calls* and the estimate and the bar count both. **The one
 bar** is a `<progress>` of calls made over calls expected, drawn only for a running course in
 extract on a live run: its label (*Estimated progress of this stage, in model calls*) is its
 accessible name, its `aria-valuetext` and fallback content are the counts, it is described by the

@@ -36,6 +36,7 @@ from ..canvas.client import CanvasClient
 from ..config import Settings
 from ..credentials import CredentialError, CredentialStore
 from ..detect.links import HttpLinkResolver
+from ..llm.answers import AnswerStore
 from ..llm.client import OllamaClient
 from ..logging import get_logger
 from ..models import Run
@@ -116,6 +117,8 @@ def live_pipeline_factory(
                     data_paths=paths,
                     links=links,
                     effort=load_effort_model(settings.effort_costs),
+                    # Each model call's answer, kept under the data root (item 80).
+                    answers=AnswerStore(paths),
                 )
             finally:
                 if model_client is not None:

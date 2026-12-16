@@ -31,6 +31,7 @@ from typing import Any
 
 from ..config import Settings, get_settings
 from ..credentials import CredentialStore
+from ..llm.answers import AnswerStore
 from ..llm.client import OllamaClient
 from ..logging import configure_logging
 from ..models import RunStatus
@@ -187,6 +188,8 @@ def _bundle_factory(
                     client=client,
                     model=model,
                     effort=load_effort_model(settings.effort_costs),
+                    # Each model call's answer, kept under the data root (item 80).
+                    answers=AnswerStore(paths),
                 )
             )
         finally:

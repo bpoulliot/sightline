@@ -9,7 +9,8 @@ enough to watch records its **step** in the run store as it goes, as counts:
 - **extract**: the routed row and the passage within it, the model calls made of the calls the
   project stage expected, and the median time of the calls this run has made on this model; and,
   while a call the host dropped or answered with a 5xx is waiting to be sent again, which retry
-  of how many and how long the wait is (item 83).
+  of how many and how long the wait is (item 83); and the calls answered from item 80's answer
+  store, counted apart from the calls made.
 
 Detect, project and score run without yielding to anything, so no page request could be served
 while they are part-way through; they show as the stage running and then its statement, which is
@@ -20,6 +21,11 @@ the calls *this run* made *on this model* (:meth:`sightline.store.RunStore.call_
 keys): never another run's pace, never another model's, so the run before a slow one, or the same
 run resumed on another model, cannot move it. It is labelled an estimate wherever it is shown, and
 it is shown only while the course is running. It describes the work, never the course.
+
+**A reused answer is counted apart (item 80).** A call answered from the answer store took no host
+time, so it never enters the median, and it is never counted among the calls *made*: the step
+records it as ``reused``. It is work done all the same, so it counts toward the calls the estimate
+says are left and toward the bar, and the text names both counts.
 
 The bar the run page draws is the same two counts the text states — calls made, of calls expected
 — and it is drawn only beside them, only for a running course in the extract stage (SPEC §09, as
@@ -110,6 +116,7 @@ class ExtractSteps:
         self._row = 0
         self._passage = 0
         self._calls = 0
+        self._reused = 0
         self._retry: dict[str, Any] | None = None
 
     def row_started(self, index: int) -> None:
@@ -141,6 +148,12 @@ class ExtractSteps:
         self._recorder.call_made(self._model, latency_ms)
         self._write()
 
+    def call_reused(self) -> None:
+        """An answer from the store (item 80): progress, but no time and not a call made."""
+        self._retry = None
+        self._reused += 1
+        self._write()
+
     def _write(self) -> None:
         self._recorder.step(
             {
@@ -151,6 +164,7 @@ class ExtractSteps:
                 "passage": self._passage,
                 "passages": self._passages,
                 "calls": self._calls,
+                "reused": self._reused,
                 "calls_expected": self._rows * self._passages,
                 "median_call_ms": round(median(self._times), 1) if self._times else None,
                 "timed_calls": len(self._times),
@@ -231,11 +245,18 @@ class CourseStep:
         """The step as counts, in one line. Never a percentage."""
         if self.stage == Stage.EXTRACT.value:
             calls, expected = self._int("calls"), self._int("calls_expected")
-            line = (
+            reused = self._int("reused")
+            where = (
                 f"Row {self._int('row')} of {self._int('rows')}, passage "
-                f"{self._int('passage')} of {self._int('passages')}; {calls:,} of about "
-                f"{expected:,} model call(s) made."
+                f"{self._int('passage')} of {self._int('passages')}; "
             )
+            if reused:
+                line = (
+                    f"{where}{calls + reused:,} of about {expected:,} model call(s) answered: "
+                    f"{calls:,} made, {reused:,} reused from identical earlier calls."
+                )
+            else:
+                line = f"{where}{calls:,} of about {expected:,} model call(s) made."
             retry = self.retry_text()
             return f"{line} {retry}" if retry else line
         if self.stage == Stage.ACQUIRE.value:
@@ -271,7 +292,7 @@ class CourseStep:
         if not isinstance(median_ms, int | float) or median_ms <= 0:
             return None
         return Estimate(
-            calls_left=max(self._int("calls_expected") - self._int("calls"), 0),
+            calls_left=max(self._int("calls_expected") - self._done(), 0),
             median_ms=float(median_ms),
             timed_calls=self._int("timed_calls"),
             model=str(self.payload.get("model") or "the run's model"),
@@ -290,12 +311,17 @@ class CourseStep:
         expected = self._int("calls_expected")
         if expected <= 0:
             return None
-        calls = self._int("calls")
+        done = self._done()
+        verb = "answered" if self._int("reused") else "made"
         return Bar(
-            value=calls,
-            max=max(expected, calls),
-            label=f"{calls:,} of about {expected:,} model call(s) made (an estimate)",
+            value=done,
+            max=max(expected, done),
+            label=f"{done:,} of about {expected:,} model call(s) {verb} (an estimate)",
         )
+
+    def _done(self) -> int:
+        """Calls made plus answers reused (item 80): the work the stage has behind it."""
+        return self._int("calls") + self._int("reused")
 
     def to_dict(self) -> dict[str, Any]:
         estimate = self.estimate()

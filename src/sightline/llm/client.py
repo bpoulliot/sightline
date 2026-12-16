@@ -45,7 +45,7 @@ import re
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Any, Literal, Self
+from typing import TYPE_CHECKING, Any, Literal, Self
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
@@ -66,6 +66,9 @@ from .errors import (
     ModelThinkingUnsupportedError,
 )
 from .selection import ModelCard, Selection, select
+
+if TYPE_CHECKING:
+    from .answers import ModelAnswers
 
 log = get_logger("sightline.llm")
 
@@ -199,6 +202,12 @@ class ChatResult:
     #: model has no ``thinking`` capability, so the field was omitted rather than sent as false.
     thinking_pinned: bool | None = None
     context_tokens: int = DEFAULT_CONTEXT_TOKENS
+    #: Answered from :mod:`sightline.llm.answers` rather than by the host (item 80). A reused
+    #: answer carries no latency and no token counts: the host did no work for it.
+    reused: bool = False
+    #: The key this request was looked up under, when an answer store was consulted. ``None`` when
+    #: none was, which is also what tells a caller there is nothing to keep it under.
+    request_key: str | None = None
 
     @property
     def total_tokens(self) -> int | None:
@@ -492,6 +501,26 @@ class OllamaClient:
             )
         return ModelCard.from_show(name, body, size_bytes=size_bytes)
 
+    async def digest(self, name: str) -> str | None:
+        """The digest ``/api/tags`` reports for ``name``, or ``None`` when it lists none.
+
+        Read live, for item 80's answer key: a re-pull under the same name is different weights,
+        and the digest is what tells them apart. ``/api/show`` does not report it. A name without
+        a tag matches the host's ``:latest``, as the host itself resolves it.
+        """
+        body = await self._request("GET", "/api/tags", timeout=DISCOVERY_TIMEOUT)
+        entries = body.get("models") if isinstance(body, Mapping) else None
+        if not isinstance(entries, Sequence):
+            return None
+        wanted = {name, name if ":" in name else f"{name}:latest"}
+        for entry in entries:
+            if not isinstance(entry, Mapping):
+                continue
+            if entry.get("name") in wanted or entry.get("model") in wanted:
+                digest = entry.get("digest")
+                return digest.strip() if isinstance(digest, str) and digest.strip() else None
+        return None
+
     async def installed(self) -> Selection:
         """Every installed model, split by the capability rule.
 
@@ -634,6 +663,7 @@ class OllamaClient:
         response_format: Mapping[str, Any] | str | None = None,
         require_usable: bool = True,
         on_retry: RetryCallback | None = None,
+        answers: ModelAnswers | None = None,
     ) -> ChatResult:
         """One non-streaming chat completion, logged with its latency and token counts.
 
@@ -658,6 +688,12 @@ class OllamaClient:
         the extraction schema of :mod:`sightline.extract.schema`. **It does not remove the need to
         validate the response**: a constraint the host promises to apply is not a constraint this
         client has checked.
+
+        ``answers`` is item 80's store, bound to this model and its digest. The request is looked
+        up under the key :mod:`sightline.llm.answers` makes of it; a hit is returned with
+        ``reused`` set and no request is made, and a miss is sent as usual and returned with the
+        key in ``request_key``. Nothing is kept here: the caller keeps an answer once it has
+        parsed it (:meth:`~sightline.llm.answers.ModelAnswers.keep`).
         """
         card = model if isinstance(model, ModelCard) else await self.card(model)
         if require_usable and not card.usable:
@@ -684,6 +720,34 @@ class OllamaClient:
                 response_format if isinstance(response_format, str) else dict(response_format)
             )
 
+        key = answers.key(payload) if answers is not None else None
+        if answers is not None and key is not None:
+            stored = answers.get(key, thinking_pinned=think, context_tokens=window)
+            if stored is not None:
+                log.info(
+                    "model_call_reused",
+                    operation=operation,
+                    model=card.name,
+                    endpoint_host=self.host,
+                    thinking=thinking.value,
+                )
+                return stored
+        result = await self._chat_with_retries(
+            card, payload, operation=operation, thinking=thinking, think=think, on_retry=on_retry
+        )
+        return dataclasses.replace(result, request_key=key) if key is not None else result
+
+    async def _chat_with_retries(
+        self,
+        card: ModelCard,
+        payload: Mapping[str, Any],
+        *,
+        operation: str,
+        thinking: Thinking,
+        think: bool | None,
+        on_retry: RetryCallback | None,
+    ) -> ChatResult:
+        """Item 83's retries around :meth:`_chat_once`. See :meth:`chat`."""
         attempt = 0
         while True:
             try:
