@@ -857,7 +857,9 @@ through `answer_request` (thinking pin by capability, no kept answers, item 81's
 are spans, never text; kept, lost and gained use item 33's overlap rule, against the expected quotes (synthetic) or
 reference run 1 (pilot), beside run 2 against run 1; a scoring self-test and `assert_counts_only` gate every report.
 `reference` and `run` refuse while a run is pending, queued or running with a live owner. `tests/test_promptset.py`
-(18 tests; the module does not exist on origin/main). *Not done here:* neither set has been run against the model
+(18 tests) and `tests/test_promptset_routing.py` (1; apart, because it runs every detector and item 21's ledger
+reads a fixture-free one as a registry sweep); the module does not exist on origin/main. `run --json` prints the
+counts for a later item to commit. *Not done here:* neither set has been run against the model
 host, and no pilot set has been chosen; both are the operator's to start on a quiet host (`select`, then
 `reference --set pilot`). Item 87 is the first to use it.
 

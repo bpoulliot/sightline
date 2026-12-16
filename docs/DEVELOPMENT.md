@@ -82,7 +82,7 @@ active or waiting, and print the call count before they make any calls.
 python -m sightline.promptset check
 python -m sightline.promptset select                       # pilot only, once
 python -m sightline.promptset reference --set pilot --model <model>
-python -m sightline.promptset run --set pilot --model <model> --counts <file>.json
+python -m sightline.promptset run --set pilot --model <model> --json > <file>.json
 ```
 
 Run the pilot set where the pilot courses are, inside the app container
@@ -91,9 +91,10 @@ not in that image. Build its branch (`docker build --target dev -t sightline:can
 run that image with the app's data volume mounted at `/data`, `SIGHTLINE_DATA_DIR=/data` and
 `OLLAMA_BASE_URL` set. Answers keep spans and never quote text. `run` prints, per row, the
 quotes kept, gained and lost against the reference, with the reference runs' own disagreement
-beside them, plus the candidate's discards and unreadable passages. `--counts` writes the same
-figures as JSON for the item to commit under `measurements/<item>-<slug>/`. That file is checked
-for counts only before it is written. Running either set against the host is the operator's
+beside them, plus the candidate's discards and unreadable passages. `--json` prints the same
+figures as JSON (logs and progress go to stderr) for the item to commit under
+`measurements/<item>-<slug>/`. The same file is kept under `runs/prompt-set/<set>/`, and it is
+checked for counts only before it is printed or kept. Running either set against the host is the operator's
 call, made when the shared host is quiet; a build session does not do it unasked.
 
 ## How the queue runs

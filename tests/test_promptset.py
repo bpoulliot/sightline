@@ -17,9 +17,7 @@ import pytest
 import yaml
 
 from ollama_recordings import EXAMPLE_ENDPOINT, chat_response
-from sightline.acquire.bundle import load_bundle
 from sightline.config import reset_settings_cache
-from sightline.detect.runner import run_detectors
 from sightline.llm.client import OllamaClient
 from sightline.model import CourseDocument, CourseInfo
 from sightline.paths import DataPaths
@@ -39,9 +37,6 @@ from sightline.promptset.core import (
     routed_requests,
     score_self_test,
 )
-from sightline.rubric.project import project
-from sightline.rubric.routing import manifest
-from sightline.rubric.shipped import shipped_pack
 from sightline.store import RunStore
 
 MODEL = "fake-model:1b"
@@ -156,19 +151,13 @@ def second_reference_plan(rows: tuple[str, ...], key: str, quotes: list[str]) ->
 # The synthetic set
 
 
-def test_synthetic_set_covers_every_routed_row_as_the_batch_routes_it() -> None:
+def test_synthetic_set_covers_every_routed_row() -> None:
+    """Every row the packs route, and no other. ``test_promptset_routing.py`` checks that this
+    pack-level routing is the routing the batch hands the extract stage."""
     found = synthetic.load()
     requests = routed_requests()
     assert list(found.rows) != [] and set(found.rows) == set(requests)
     assert len(found.rows) == len(set(found.rows))
-    # The pack-level derivation is the batch's routing: the same rows and the same requests as
-    # the projection over a course hands the extract stage.
-    detected = run_detectors(load_bundle(REPO / "examples" / "sample-course"))
-    batch = {}
-    for pack_id in ("uccs-oscqr-rsi", "uccs-oscqr-3-1-3"):
-        for request in manifest(project(shipped_pack(pack_id), detected).rows).requests:
-            batch[f"{pack_id}:{request.criterion}"] = request
-    assert batch == requests
     # Every row has a quote to find and a passage to find nothing in.
     for group in found.groups:
         document = found.documents[group.documents[0]]
@@ -310,7 +299,6 @@ def test_the_command_records_a_reference_and_writes_counts_only(
     cli_root: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
 ) -> None:
     found = synthetic.load()
     host = ["--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT]
@@ -318,17 +306,18 @@ def test_the_command_records_a_reference_and_writes_counts_only(
     fake_client(monkeypatch, found, [perfect])
     assert cli.main(["reference", "--set", "synthetic", *host, *rows]) == 0
     fake_client(monkeypatch, found, [candidate_plan])
-    out = tmp_path / "counts.json"
-    assert cli.main(["run", "--set", "synthetic", *host, *rows, "--counts", str(out)]) == 0
-    counts = json.loads(out.read_text(encoding="utf-8"))
+    capsys.readouterr()
+    assert cli.main(["run", "--set", "synthetic", *host, *rows]) == 0
+    printed = capsys.readouterr()
+    assert "uccs-oscqr-rsi:3" in printed.out and "calls a run at most" in printed.err
+    assert cli.main(["run", "--set", "synthetic", *host, *rows, "--json"]) == 0
+    counts = json.loads(capsys.readouterr().out)
     assert counts["format"] == COUNTS_FORMAT
     assert counts["rows"][RSI3]["lost"] == 1 and counts["rows"][MOB9]["failed"] == 1
     assert set(counts["rows"]) == {RSI3, MOB9}
-    printed = capsys.readouterr().out
-    assert "calls a run at most" in printed and "uccs-oscqr-rsi:3" in printed
     written = sorted(p.name for p in (cli_root / "runs" / "prompt-set" / "synthetic").iterdir())
-    assert written[0].startswith("candidate-") and written[1].startswith("counts-")
-    assert written[2] == "reference.json"
+    assert written[0].startswith("candidate-") and written[-1] == "reference.json"
+    assert any(name.startswith("counts-") for name in written)
 
 
 def test_the_command_refuses_while_a_run_is_active(
@@ -432,7 +421,6 @@ def test_the_pilot_set_records_hashes_and_writes_no_text(
     cli_root: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
 ) -> None:
     paths = DataPaths.from_setting(cli_root).ensure()
     plant_course(paths, "course-a")
@@ -448,17 +436,16 @@ def test_the_pilot_set_records_hashes_and_writes_no_text(
     fake_client(monkeypatch, found, [pilot_plan])
     assert cli.main(["reference", "--set", "pilot", *host]) == 0
     fake_client(monkeypatch, found, [lambda r, k, q: pilot_plan(r, k, q, lose=True)])
-    out = tmp_path / "counts.json"
-    assert cli.main(["run", "--set", "pilot", *host, "--counts", str(out)]) == 0
-    counts = json.loads(out.read_text(encoding="utf-8"))
+    capsys.readouterr()
+    assert cli.main(["run", "--set", "pilot", *host, "--json"]) == 0
+    printed = capsys.readouterr()
+    counts = json.loads(printed.out)
     figures = counts["rows"]["uccs-oscqr-rsi:1"]
     selected = [k for k in found.passages if k.endswith("page-0#1")]
     assert figures["reference"] == 4 and figures["lost"] == len(selected)
     assert counts["reference"] == "reference run 1"
 
-    printed = capsys.readouterr()
     assert CANARY not in printed.out + printed.err
-    assert CANARY not in out.read_text(encoding="utf-8")
     written = list((cli_root / "runs" / "prompt-set").rglob("*"))
     assert any(path.name == "set.json" for path in written)
     for path in written:

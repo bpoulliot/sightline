@@ -4,7 +4,7 @@
     python -m sightline.promptset select [--per-course N] [--replace]
     python -m sightline.promptset reference --set {synthetic,pilot} --model M [--rows R ...]
     python -m sightline.promptset run --set {synthetic,pilot} --model M [--rows R ...] \
-        [--counts PATH]
+        [--json]
 
 ``check`` needs no model host: it loads the synthetic set (every check in
 :mod:`sightline.promptset.synthetic`), runs the scoring self-test, and, when a pilot set is
@@ -19,8 +19,8 @@ once with whatever the code, ``--model`` and ``--num-ctx`` now are, and prints p
 kept, gained and lost against the reference (the synthetic set's expected quotes, or the pilot
 set's reference run 1), beside the two reference runs' disagreement. Both refuse while a Sightline
 run is active, since the set would share the model host with it, and both print how many calls
-they will make before making any. ``--counts PATH`` writes the report as JSON for a later item to
-commit; it holds counts only and is checked so before it is written.
+they will make before making any. ``--json`` prints the report as JSON for a later item to commit
+(the same file is kept under the data root); it holds counts only and is checked so first.
 
 The model host is ``OLLAMA_BASE_URL`` (or ``--endpoint``). The data root is ``SIGHTLINE_DATA_DIR``;
 answers are written under ``runs/prompt-set/<set>/`` and never hold a quote's text.
@@ -34,13 +34,13 @@ import json
 import sys
 import time
 from collections.abc import Sequence
-from pathlib import Path
 
 from sqlalchemy import select as sql_select
 
 from ..config import get_settings
 from ..llm.client import OllamaClient
 from ..llm.errors import ModelHostError
+from ..logging import configure_logging
 from ..models import Run, RunStatus
 from ..ownership import owner_is_live
 from ..paths import DataPathError, DataPaths
@@ -85,12 +85,17 @@ def build_parser() -> argparse.ArgumentParser:
                 "--replace", action="store_true", help="Replace a reference made otherwise."
             )
         else:
-            command.add_argument("--counts", type=Path, help="Also write the counts here (JSON).")
+            command.add_argument(
+                "--json", action="store_true", help="Print the counts as JSON, not as a table."
+            )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    settings = get_settings()
+    # Logs to stderr, as the extract command's do: stdout is the report, and ``--json`` is a file.
+    configure_logging(level=settings.log_level, fmt=settings.log_format, stream=sys.stderr)
     try:
         if args.command == "check":
             return _check()
@@ -190,6 +195,7 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
     runs = 2 if args.command == "reference" else 1
     print(
         f"{prompt_set.name} set: {prompt_set.calls(rows)} calls a run at most, {runs} run(s).",
+        file=sys.stderr,
         flush=True,
     )
     async with OllamaClient(
@@ -232,10 +238,7 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
         text=json.dumps(candidate.to_dict(), indent=2) + "\n",
     )
     paths.save_text(*_answers_parts(prompt_set.name, f"counts-{stamp}.json"), text=text)
-    if args.counts is not None:
-        args.counts.parent.mkdir(parents=True, exist_ok=True)
-        args.counts.write_text(text, encoding="utf-8")
-    print(render(payload))
+    print(text if args.json else render(payload), end="" if args.json else "\n")
     return 0
 
 
