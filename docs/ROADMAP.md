@@ -95,7 +95,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | **DONE** — PR #93. The Evidence cell keeps whole lines under `CELL_LIMIT`, then names the further groups and places on the Action Plan sheet; a cell under the limit is unchanged |
 | 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **READY** — decided 2026-12-16 (operator): a per-pack *full* flag on sections; RSI sets it on `4` and `5` | **DONE** — PR #96. A `full` flag on a pack's sections, boolean, default false, read by the report; 3.1.3 sets `ACD` and `ENIN` (sample PDF byte-identical), RSI `4` and `5`. The sample course's RSI PDF: 5 → 9 pages |
 | 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **CLOSED** 2026-12-16 — decided (operator): an RSI review uses the RSI wording; already as built | — The RSI map binds from RSI's own text (no crosswalk), and a row pass sends the row's own criterion text |
-| 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | — |
+| 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | **DONE** — PR #100. `sightline.llm.answers`: kept under `cache/answers/`, keyed on the request as sent plus the host's digest; kept only once parsed; a reused call says `reused` with no latency or tokens; the router bypasses it |
 | 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | — |
 | 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); after the pilot's RSI test run, not beside it | — |
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
@@ -737,6 +737,18 @@ fresh answer does, and its call record says *reused*, with no latency or tokens 
 and any cost measure (12b) count reused calls apart. The 3x router's runs (item 11) never answer each other. A
 reused answer is the answer this exact request got; it is not a second opinion and nothing picks between two
 (SPEC §01). *Not here:* identical text under different headers (81).
+*Done (PR #100).* `sightline.llm.answers` (`AnswerStore`, `ModelAnswers`, `answer_key`); SPEC §06 *Kept
+answers*. The key is a SHA-256 over the request exactly as `OllamaClient.chat` sends it (model, messages,
+`think`, `format`, `stream`, every option), the digest `/api/tags` reports (`OllamaClient.digest`, read at the
+start of each course's extract stage), and `STORE_VERSION`. A host that reports no digest bypasses the store.
+`chat(answers=)` looks up and, on a miss, hands back the key; the extraction loop keeps the answer only after
+`parse_response` accepts it, and never one the host says stopped for anything but `stop`. The router passes no
+store (*either way* in the entry: bypass, the simpler). The extract stage's statement, its `detail.reused`, the
+run step's `reused` and its text count reused answers apart from calls made; neither the median nor the call
+times include them. Two readings taken: the store sits in the client's `chat` and the loop rather than as a
+wrapper, so the key is made from the payload actually sent and cannot drift from it; and a digest read that
+fails bypasses the store for that course rather than ending it, since the calls themselves meet item 83's
+retries. `tests/test_answer_store.py`.
 
 **81 · READY (decided 2026-12-16, operator). Ask a routed row about identical passage text once.** Measured on
 the pilot's 8 cached courses (read in place, counts only): **79 of 816 passages (9.7 %) repeat another
@@ -4058,6 +4070,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 80 built (PR #100).** SPEC §04 *Runtime* says what makes a per-course resume cheap,
+§06 gains *Kept answers*, and §09's *As built (item 70)* says a reused answer is counted apart from calls
+made. Item 80 is DONE.
 
 **2026-12-16 — `v0.1.5` released (PR #97, item 78); deploy held until the pilot's RSI test run finishes. 79 closed; 80, 81 and 82 filed (operator, interactive).** 79: an RSI review uses the RSI
 wording, which is already as built; SPEC §03's correction no longer points at an open question. 80 and 81
