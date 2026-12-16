@@ -132,7 +132,7 @@ python -m sightline.rubric import --workbook "my-rubric.xlsx" --map my-rubric-ma
 | `pack`, `name`, `version`, `description`, `source_title`, `sheet` | The pack's identity, so regeneration takes no arguments. A command-line flag still wins over any of them. |
 | `imported_at` | Fixed, not read off the clock. This is what makes regeneration byte-identical. |
 | `join_key_column` | The spreadsheet column that identifies a row across sheets and across a re-import. Checked on import: a column that repeats or is blank on any row is refused. |
-| `sections[CODE]` | `title`, `optional`, `enabled`, `note`. |
+| `sections[CODE]` | `title`, `optional`, `enabled`, `full`, `note`. `optional`, `enabled` and `full` must be `true` or `false`. |
 | `criteria[CODE]` | `tier`, `bindings`, `note`. A row named with no body keeps its imported defaults. |
 
 **A mapping naming a row the import did not produce is fatal.** That is the point of keeping the
@@ -359,12 +359,22 @@ hard-fail the tool.
 | `title` | yes | |
 | `optional` | no | Whether this section **may** be switched off. Default `false`. |
 | `enabled` | no | Whether this pack switches it on. Default `true`. Requires `optional: true` to be `false`. |
+| `full` | no | Whether the PDF prints this section's criteria **in full**. Default `false`. A boolean; anything else is refused at load. |
 | `note` | no | Why it is optional, or why it is off. Shown beside the omission. |
 
 `optional` is the optional-render flag. A block that applies only to some courses — a
 mobile-standards section, say — declares itself optional, and only then may `enabled: false` drop
 its rows. A mandatory block cannot be switched off by a typo, and rows dropped this way are
 *reported* as omitted rather than vanishing.
+
+`full` decides how the PDF report prints a section (roadmap item 78). A criterion in a section
+marked `full: true` prints every sentence the voice layer gives it, its verified quotes as passage
+groups: one count line, at most five groups with their places and links, and a line saying how many
+more the workbook and the review screen list. Every other criterion prints as one compact line.
+The workbook and the review screen carry everything either way. The 3.1.3 pack marks `ACD` and
+`ENIN`; the RSI pack marks `4` and `5`, the same two subjects. A pack that marks nothing — an
+uploaded one, or one written before the key existed — loads unchanged and prints every criterion
+as one line. Set it in the mapping file (`sections[CODE].full`) so a regenerated pack keeps it.
 
 ### `criteria[]`
 

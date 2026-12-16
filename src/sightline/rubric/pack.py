@@ -11,10 +11,11 @@ requires a pack to be an OSCQR derivative, to carry an OPEN SUNY number, or to b
 **Three things live in the pack, and one thing deliberately does not.**
 
 *In:* the rows with the instrument's own identifiers; the sections, each with an optional-render
-flag and a flag for whether the PDF prints it in full; and the effort **bands**, because ≤ ½ hour / ½–2 hours / 2 hours+ are printed on the
-instrument itself (SPEC §07). *Out:* the per-defect costs that are summed into those bands. Those
-are one global effort model calibrated once (:mod:`sightline.rubric.effort`), because sixty-eight
-per-row cost tables will not converge against a handful of completed reviews.
+flag and a flag for whether the PDF prints it in full; and the effort **bands**, because ≤ ½ hour
+/ ½–2 hours / 2 hours+ are printed on the instrument itself (SPEC §07). *Out:* the per-defect
+costs that are summed into those bands. Those are one global effort model calibrated once
+(:mod:`sightline.rubric.effort`), because sixty-eight per-row cost tables will not converge against
+a handful of completed reviews.
 
 **Bindings bind to capability TAGS, not detector ids**, and zero of them is normal. A pack is
 therefore an artifact about course-quality concepts, readable by a non-programmer, portable across
