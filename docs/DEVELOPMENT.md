@@ -57,6 +57,46 @@ Sightline publishes a release only from an operator-pushed tag ([Releasing](RELE
 Use synthetic test data; do not contact live Canvas or expose institution identifiers,
 course exports or credentials. Changes to other projects' processes are out of scope.
 
+## Judging a prompt, model or setting change
+
+A change to the row pass's prompt, the model or a host setting is judged on the frozen prompt
+test sets (roadmap item 89, `python -m sightline.promptset`), never on whichever course is to
+hand. The host is not deterministic at temperature 0, so a difference is read beside the two
+reference runs' disagreement, and a difference no larger than that is not evidence.
+
+- **The synthetic set** is committed at `src/sightline/promptset/synthetic.yaml`: invented
+  passages for every row the shipped packs route, the quotes each must yield, and readings every
+  row must yield nothing on. Its reference is those quotes. CI runs it with a fake model. A pack
+  change that routes a new row fails the suite until the set covers that row. Editing the set
+  changes its digest, and the reference recorded for the old set is then refused.
+- **The pilot set** lives only in the data volume (`runs/prompt-set/pilot/`). It is a fixed
+  sample of the cached pilot courses' passages, chosen by the committed rule in
+  `sightline.promptset.pilot` and recorded by identifier and hash, never text. Its reference is
+  the current prompt's answers, recorded twice. Never copy anything from
+  `runs/prompt-set/` into the repository except a counts file.
+
+The commands. `check` needs no model host. `reference` and `run` refuse while a Sightline run is
+active or waiting, and print the call count before they make any calls.
+
+```sh
+python -m sightline.promptset check
+python -m sightline.promptset select                       # pilot only, once
+python -m sightline.promptset reference --set pilot --model <model>
+python -m sightline.promptset run --set pilot --model <model> --json > <file>.json
+```
+
+Run the pilot set where the pilot courses are, inside the app container
+(`docker exec sightline python -m sightline.promptset ...`). A candidate that changes code is
+not in that image. Build its branch (`docker build --target dev -t sightline:candidate .`), then
+run that image with the app's data volume mounted at `/data`, `SIGHTLINE_DATA_DIR=/data` and
+`OLLAMA_BASE_URL` set. Answers keep spans and never quote text. `run` prints, per row, the
+quotes kept, gained and lost against the reference, with the reference runs' own disagreement
+beside them, plus the candidate's discards and unreadable passages. `--json` prints the same
+figures as JSON (logs and progress go to stderr) for the item to commit under
+`measurements/<item>-<slug>/`. The same file is kept under `runs/prompt-set/<set>/`, and it is
+checked for counts only before it is printed or kept. Running either set against the host is the operator's
+call, made when the shared host is quiet; a build session does not do it unasked.
+
 ## How the queue runs
 
 Queued items run under the Claude runner, one fresh session per item. Sightline's queue is

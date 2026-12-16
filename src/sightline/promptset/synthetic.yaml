@@ -1,0 +1,703 @@
+# The synthetic prompt test set (roadmap item 89). Committed, and wholly invented: the course
+# ("ENVS 1010, Introduction to Coastal Ecology"), its instructor, every address and number. Nothing
+# here is or was a real course's text; the pilot set, which is, never leaves the data volume.
+#
+# Each routed row of both shipped packs is here. A row reads its own `cases` and every passage in
+# `every_row_reads`. A case with `quotes` must yield those quotes (each must appear in the passage
+# exactly, and the harness checks it does); a passage with no quotes must yield nothing. So
+# `every_row_reads` is the set of passages that bear on no row: course readings about the subject,
+# with no course logistics in them. A row whose criterion text is another row's word for word
+# (3.1.3 repeats several RSI rows) says `same_as`, and is asked once with it.
+#
+# Passages: `kind` is one of page, syllabus, assignment, quiz, discussion, announcement. `text` is
+# paragraphs separated by blank lines; a line starting "# " is a heading. One passage is one call,
+# so a passage must stay well under the 900-word budget.
+#
+# Changing this file changes the set's digest, and a reference recorded for the old set is refused
+# until it is recorded again (`python -m sightline.promptset reference --set synthetic`).
+
+version: 1
+
+every_row_reads: [reading-intertidal, reading-tides, reading-kelp]
+
+passages:
+  # -- read by every row; every row must yield nothing on them -------------------------------
+  - id: reading-intertidal
+    kind: page
+    title: "Reading: Life Between the Tides"
+    text: |
+      # The intertidal zone
+
+      The intertidal zone is the strip of shore that lies between the highest and the lowest tides. Twice a day it is covered by the sea and twice a day it is exposed to the air.
+
+      Organisms living here must survive pounding waves, drying wind and sudden changes in temperature. Barnacles close their plates at low tide to hold in seawater, and mussels clamp their shells shut.
+
+      Higher on the shore, periwinkles graze on thin films of algae. Lower down, sea anemones and ochre sea stars wait for the water to return.
+  - id: reading-tides
+    kind: page
+    title: "Reading: Why the Tides Rise and Fall"
+    text: |
+      Tides are caused mainly by the pull of the Moon on the oceans. The Sun's pull adds to the Moon's when the two line up, which produces the larger spring tides.
+
+      When the Sun and the Moon pull at right angles, the tidal range is smaller. These are called neap tides, and they occur about a week after each spring tide.
+
+      The shape of a coastline changes how high the water rises. A narrow bay can funnel the incoming tide until it stands several metres above the open sea.
+  - id: reading-kelp
+    kind: page
+    title: "Reading: The Kelp Forest Canopy"
+    text: |
+      Giant kelp is a brown alga that anchors to rock with a holdfast and grows toward the light. Gas-filled bladders keep its blades near the surface.
+
+      Beneath the canopy, rockfish shelter among the stipes and turban snails climb the fronds. Sea urchins graze the holdfasts, and where urchins are left unchecked a forest can become a barren.
+
+      Sea otters eat urchins, and the return of otters to a coast is often followed by the return of its kelp.
+
+  # -- one passage per distinct routed prompt --------------------------------------------------
+  - id: course-objectives
+    kind: page
+    title: "Course Objectives"
+    text: |
+      By the end of this course, you will be able to classify the major intertidal habitats of the Pacific coast and measure species density using a quadrat survey.
+
+      Questions about this page can be posted in the Q&A forum.
+  - id: assessment-progress
+    kind: assignment
+    title: "Midterm Project"
+    text: |
+      This project assesses your progress toward course objectives 1 and 3: classifying intertidal habitats and explaining zonation.
+
+      Projects submitted after the due date are accepted for one week.
+  - id: technology-requirements
+    kind: page
+    title: "Technology Requirements"
+    text: |
+      You will need a computer with a webcam, a current version of Chrome or Firefox, and a free iNaturalist account.
+
+      Read the iNaturalist privacy policy before you create your account.
+
+      Field trips run rain or shine.
+  - id: module-overview-tasks
+    kind: page
+    title: "Module 2 Overview"
+    text: |
+      This week you will learn to identify the five zones of the rocky shore.
+
+      Due this week: the Zonation Quiz on Wednesday and your discussion reply on Sunday.
+
+      The cover image is a photograph of a sea star.
+  - id: meet-instructor
+    kind: page
+    title: "Meet Your Instructor"
+    text: |
+      I grew up on the Oregon coast and spent ten summers counting sea stars before I ever taught a class.
+
+      Watch my two-minute welcome video to hear why I love tide pools.
+
+      The course syllabus is in the Syllabus link.
+  - id: introductions
+    kind: discussion
+    title: "Introductions"
+    text: |
+      Introduce yourself to the class: tell us your name, your major, and your favourite place by the water.
+
+      Reply to at least two classmates to welcome them.
+
+      Tide tables for the first field trip are posted in Module 1.
+  - id: contacting-instructor
+    kind: page
+    title: "Contacting Your Instructor"
+    text: |
+      I answer email within 24 hours on weekdays.
+
+      Expect feedback on field journals within one week of the due date.
+
+      Tide tables for the field trips are posted in Module 1.
+  - id: varied-activities
+    kind: page
+    title: "Module 4 Activities"
+    text: |
+      This week you can choose to record a short video tour of a local shoreline or to write a field journal entry.
+
+      You will also meet in small groups on Zoom to compare observations.
+
+      Module 4 runs from Monday to Sunday.
+  - id: varied-interactions
+    kind: assignment
+    title: "Field Journal 3"
+    text: |
+      Begin with a private reflection on what surprised you at the shore.
+
+      Then share one observation with your field partner and discuss it together.
+
+      Use the template in the Files area.
+  - id: evaluation-criteria
+    kind: assignment
+    title: "Field Journal 1"
+    text: |
+      Your journal will be graded with the Field Journal rubric, which awards up to 10 points each for observation, accuracy, and reflection.
+
+      An exemplar journal from a past student is linked below.
+
+      Bring a pencil; pens smudge when wet.
+  - id: formative-feedback
+    kind: quiz
+    title: "Practice Quiz: Intertidal Species"
+    text: |
+      This practice quiz is ungraded and can be taken as many times as you like; after each attempt you will see which species you identified correctly.
+
+      Photographs in this quiz are from the course field trips.
+  - id: module-objectives
+    kind: page
+    title: "Module 3 Overview"
+    text: |
+      Module 3 objectives: after completing this module, you will be able to calculate a tidal range from a published tide table.
+
+      The photographs in this module were taken on the first field trip.
+  - id: objectives-level
+    kind: page
+    title: "About the Course Objectives"
+    text: |
+      These objectives assume no prior college science, and they prepare you for ENVS 2020, the second course in the coastal ecology series.
+
+      Office hours are listed on the Contact page.
+  - id: materials-support
+    kind: page
+    title: "Module 3 Materials"
+    text: |
+      The tide table reading and the practice worksheet in this module prepare you for the module objective of calculating a tidal range.
+
+      Submit your worksheet as a single PDF file.
+  - id: relationship-stated
+    kind: page
+    title: "How This Course Fits Together"
+    text: |
+      Each reading prepares you for the weekly quiz, and each quiz checks one module objective, which in turn supports a course objective listed on the syllabus.
+
+      Readings are available in the Files area.
+  - id: tools-support
+    kind: page
+    title: "Tools We Use"
+    text: |
+      We use iNaturalist to log field observations because it lets you practise species identification, which is course objective 1, and see what classmates have found.
+
+      Your account name does not need to be your real name.
+  - id: start-here
+    kind: page
+    title: "Start Here"
+    text: |
+      Use the Modules link on the left to move through the course one week at a time.
+
+      The textbook, Pacific Shores, can be bought at the campus bookstore or rented online.
+
+      Before Friday, complete these next steps: read the syllabus, post your introduction, and take the syllabus quiz.
+
+      The course banner shows a tide pool at low tide.
+  - id: course-schedule
+    kind: page
+    title: "Course Schedule"
+    text: |
+      Week 4: Kelp forests. Field Journal 2 is due Sunday, February 9.
+
+      Spring Break runs March 16 to 20, and no work is due that week.
+
+      Field trip carpools are organized in the Discussions area.
+  - id: welcome-announcement
+    kind: announcement
+    title: "Welcome to ENVS 1010!"
+    text: |
+      Welcome to ENVS 1010, Introduction to Coastal Ecology!
+
+      Start with the Getting Started module, which opens today.
+
+      You can reach me at rvale@example.edu.
+
+      The weather at the coast has been lovely this week.
+  - id: syllabus-structure
+    kind: syllabus
+    title: "Syllabus"
+    text: |
+      This is a fully online, asynchronous course that runs for fifteen weeks.
+
+      Its purpose is to introduce the ecology of coastal ecosystems to students in any major.
+
+      The course image shows a kelp forest.
+  - id: syllabus-contact
+    kind: syllabus
+    title: "Syllabus"
+    text: |
+      Email is the best way to reach me: rvale@example.edu.
+
+      The Department of Environmental Science office can be reached at 555-0142.
+
+      Field guides are optional.
+  - id: syllabus-objectives
+    kind: syllabus
+    title: "Syllabus"
+    text: |
+      Course objectives: you will be able to (1) identify twenty common intertidal species, (2) measure species density with a quadrat, and (3) explain vertical zonation.
+
+      Bring sunscreen on field days.
+  - id: syllabus-grading
+    kind: syllabus
+    title: "Syllabus"
+    text: |
+      Quizzes are 30% of your grade, field journals 40%, and the final project 30%.
+
+      Late work loses ten percent per day and is not accepted after five days.
+
+      Bring sunscreen on field days.
+  - id: student-resources
+    kind: page
+    title: "Student Resources"
+    text: |
+      The Writing Center offers free online tutoring for any assignment.
+
+      Disability Services can arrange accommodations; contact them early in the term.
+
+      Photographs on this page are by the instructor.
+  - id: extraneous-information
+    kind: page
+    title: "Course Announcements Archive"
+    text: |
+      Reminder from Fall 2019: the October field trip to Moss Landing is cancelled.
+
+      Sea otters were first protected along this coast in 1911.
+  - id: organization
+    kind: page
+    title: "How the Course Is Organized"
+    text: |
+      The course is divided into twelve weekly modules, each covering one coastal habitat.
+
+      Your account in iNaturalist is separate from your campus account.
+  - id: module-overview-lists
+    kind: page
+    title: "Module 5 Overview: Estuaries"
+    text: |
+      Module objectives: describe how salinity changes across an estuary.
+
+      Materials: Chapter 6 of Pacific Shores and the video Where Rivers Meet the Sea.
+
+      Assessments: the Estuary Quiz and Field Journal 5.
+
+      Questions about this module go in the Q&A forum.
+  - id: iconography
+    kind: page
+    title: "Module 6 Readings"
+    text: |
+      Every reading in this course is marked with the same blue book icon, and every video with a red play icon.
+
+      Sea stars can regrow a lost arm over several months.
+  - id: licensing
+    kind: page
+    title: "Reading: Kelp Forest Food Webs"
+    text: |
+      This reading is adapted from Coastal Ecology Open Text by M. Ortiz, licensed under CC BY 4.0.
+
+      Kelp can grow up to half a metre in a single day.
+  - id: html-delivery
+    kind: page
+    title: "Lecture Notes"
+    text: |
+      All weekly lecture notes are on Canvas pages rather than in downloadable Word files.
+
+      Sea stars can regrow a lost arm over several months.
+  - id: open-resources
+    kind: page
+    title: "Course Materials"
+    text: |
+      All required readings are free open educational resources, so there is no textbook to buy.
+
+      Readings are listed by week.
+  - id: diverse-voices
+    kind: page
+    title: "Readings: Voices from the Coast"
+    text: |
+      This week's readings include an essay by a Chumash elder on traditional shellfish harvesting and a report by Chilean marine scientists.
+
+      Each reading takes about twenty minutes.
+  - id: timed-exam
+    kind: quiz
+    title: "Midterm Exam"
+    text: |
+      This exam is timed: you will have 60 minutes once you begin.
+
+      If you need extended time as an accommodation, contact Disability Services at least one week before the exam opens.
+
+      The exam covers Modules 1 to 6.
+  - id: discussion-guidelines
+    kind: page
+    title: "Discussion Guidelines"
+    text: |
+      Be respectful: critique ideas, not people, and avoid writing in all capitals.
+
+      Post your initial response by Wednesday and reply to two classmates by Sunday.
+
+      Sea stars can regrow a lost arm over several months.
+  - id: higher-order
+    kind: assignment
+    title: "Case Study: Sea Star Wasting"
+    text: |
+      Analyze the three competing explanations for the decline and argue which one the evidence best supports.
+
+      Your answer should be about 800 words.
+  - id: real-world
+    kind: assignment
+    title: "Local Shoreline Report"
+    text: |
+      Write the report as if you were advising your city council on whether to open a new beach access path.
+
+      Include at least two photographs.
+  - id: scaffolded
+    kind: page
+    title: "How the Assignments Build"
+    text: |
+      Early field journals ask you to describe what you see, later ones ask you to measure it, and the final project asks you to design your own survey.
+
+      All assignments are submitted in Canvas.
+  - id: outside-resources
+    kind: discussion
+    title: "Coastal News"
+    text: |
+      Share a news story, a podcast, or a personal experience about a coastline you know, and explain how it connects to this week's topic.
+
+      The discussion closes on Sunday at midnight.
+  - id: course-feedback
+    kind: quiz
+    title: "Mid-Semester Course Survey"
+    text: |
+      Tell me what is working in this course, what is not, and whether any of the online tools have been hard to use.
+
+      Sea stars can regrow a lost arm over several months.
+  - id: technical-practice
+    kind: page
+    title: "Practice: Using iNaturalist"
+    text: |
+      Follow this step-by-step tutorial to upload your first observation to iNaturalist.
+
+      Then upload a practice observation of any plant in your neighbourhood; it is not graded.
+
+      Kelp can grow up to half a metre in a single day.
+  - id: assessment-objective
+    kind: assignment
+    title: "Zonation Diagram"
+    text: |
+      This assignment addresses course objective 3: explain vertical zonation on a rocky shore.
+
+      Draw your diagram by hand or digitally.
+  - id: multiple-options
+    kind: page
+    title: "How You Will Show Your Learning"
+    text: |
+      You will show what you have learned through weekly quizzes, five field journals, discussions, and a final project, so no single exam decides your grade.
+
+      Details for each appear in the modules.
+  - id: drafts-feedback
+    kind: assignment
+    title: "Final Project: Proposal and Draft"
+    text: |
+      Submit a one-page proposal in Week 6 and a full draft in Week 10, and I will return comments on both before the final version is due.
+
+      In Week 11 you will review two classmates' drafts using the peer review checklist.
+
+      Choose a habitat that interests you.
+  - id: gradebook
+    kind: page
+    title: "Grades"
+    text: |
+      Grades are posted in the Canvas Grades area within one week of each due date, organized by the same categories as the syllabus.
+
+      Sea stars can regrow a lost arm over several months.
+  - id: mobile-apps
+    kind: page
+    title: "Apps for This Course"
+    text: |
+      The iNaturalist app is free on both Android and iOS.
+
+      Kelp can grow up to half a metre in a single day.
+  - id: chunked
+    kind: page
+    title: "Module 7 Lesson"
+    text: |
+      This lesson is split into four short sections of about five minutes of reading each.
+
+      The topic is rocky shore predators.
+
+rows:
+  # -- the RSI pack ----------------------------------------------------------------------------
+  "uccs-oscqr-rsi:1":
+    cases:
+      - passage: course-objectives
+        quotes:
+          - "By the end of this course, you will be able to classify the major intertidal habitats of the Pacific coast and measure species density using a quadrat survey."
+  "uccs-oscqr-rsi:2":
+    cases:
+      - passage: assessment-progress
+        quotes:
+          - "This project assesses your progress toward course objectives 1 and 3: classifying intertidal habitats and explaining zonation."
+  "uccs-oscqr-rsi:3":
+    cases:
+      - passage: technology-requirements
+        quotes:
+          - "You will need a computer with a webcam, a current version of Chrome or Firefox, and a free iNaturalist account."
+          - "Read the iNaturalist privacy policy before you create your account."
+  "uccs-oscqr-rsi:4":
+    cases:
+      - passage: module-overview-tasks
+        quotes:
+          - "This week you will learn to identify the five zones of the rocky shore."
+          - "Due this week: the Zonation Quiz on Wednesday and your discussion reply on Sunday."
+  "uccs-oscqr-rsi:12":
+    cases:
+      - passage: meet-instructor
+        quotes:
+          - "I grew up on the Oregon coast and spent ten summers counting sea stars before I ever taught a class."
+          - "Watch my two-minute welcome video to hear why I love tide pools."
+  "uccs-oscqr-rsi:13":
+    cases:
+      - passage: introductions
+        quotes:
+          - "Introduce yourself to the class: tell us your name, your major, and your favourite place by the water."
+          - "Reply to at least two classmates to welcome them."
+  "uccs-oscqr-rsi:14":
+    cases:
+      - passage: contacting-instructor
+        quotes:
+          - "I answer email within 24 hours on weekdays."
+          - "Expect feedback on field journals within one week of the due date."
+  "uccs-oscqr-rsi:15":
+    cases:
+      - passage: varied-activities
+        quotes:
+          - "This week you can choose to record a short video tour of a local shoreline or to write a field journal entry."
+          - "You will also meet in small groups on Zoom to compare observations."
+  "uccs-oscqr-rsi:16":
+    cases:
+      - passage: varied-interactions
+        quotes:
+          - "Begin with a private reflection on what surprised you at the shore."
+          - "Then share one observation with your field partner and discuss it together."
+  "uccs-oscqr-rsi:17":
+    cases:
+      - passage: evaluation-criteria
+        quotes:
+          - "Your journal will be graded with the Field Journal rubric, which awards up to 10 points each for observation, accuracy, and reflection."
+          - "An exemplar journal from a past student is linked below."
+  "uccs-oscqr-rsi:18":
+    cases:
+      - passage: formative-feedback
+        quotes:
+          - "This practice quiz is ungraded and can be taken as many times as you like; after each attempt you will see which species you identified correctly."
+
+  # -- the 3.1.3 pack --------------------------------------------------------------------------
+  "uccs-oscqr-3-1-3:COAL 1":
+    same_as: "uccs-oscqr-rsi:1"
+  "uccs-oscqr-3-1-3:COAL 2":
+    cases:
+      - passage: module-objectives
+        quotes:
+          - "Module 3 objectives: after completing this module, you will be able to calculate a tidal range from a published tide table."
+  "uccs-oscqr-3-1-3:COAL 3":
+    cases:
+      - passage: objectives-level
+        quotes:
+          - "These objectives assume no prior college science, and they prepare you for ENVS 2020, the second course in the coastal ecology series."
+  "uccs-oscqr-3-1-3:COAL 4":
+    cases:
+      - passage: materials-support
+        quotes:
+          - "The tide table reading and the practice worksheet in this module prepare you for the module objective of calculating a tidal range."
+  "uccs-oscqr-3-1-3:COAL 5":
+    same_as: "uccs-oscqr-rsi:2"
+  "uccs-oscqr-3-1-3:COAL 6":
+    cases:
+      - passage: relationship-stated
+        quotes:
+          - "Each reading prepares you for the weekly quiz, and each quiz checks one module objective, which in turn supports a course objective listed on the syllabus."
+  "uccs-oscqr-3-1-3:COAL 7":
+    cases:
+      - passage: tools-support
+        quotes:
+          - "We use iNaturalist to log field observations because it lets you practise species identification, which is course objective 1, and see what classmates have found."
+  "uccs-oscqr-3-1-3:GSOV 1":
+    same_as: "uccs-oscqr-rsi:3"
+  "uccs-oscqr-3-1-3:GSOV 3":
+    cases:
+      - passage: start-here
+        quotes:
+          - "Use the Modules link on the left to move through the course one week at a time."
+          - "The textbook, Pacific Shores, can be bought at the campus bookstore or rented online."
+          - "Before Friday, complete these next steps: read the syllabus, post your introduction, and take the syllabus quiz."
+  "uccs-oscqr-3-1-3:GSOV 4":
+    same_as: "uccs-oscqr-rsi:4"
+  "uccs-oscqr-3-1-3:GSOV 5":
+    cases:
+      - passage: course-schedule
+        quotes:
+          - "Week 4: Kelp forests. Field Journal 2 is due Sunday, February 9."
+          - "Spring Break runs March 16 to 20, and no work is due that week."
+  "uccs-oscqr-3-1-3:GSOV 6":
+    cases:
+      - passage: welcome-announcement
+        quotes:
+          - "Welcome to ENVS 1010, Introduction to Coastal Ecology!"
+          - "Start with the Getting Started module, which opens today."
+          - "You can reach me at rvale@example.edu."
+  "uccs-oscqr-3-1-3:GSOV 7":
+    cases:
+      - passage: syllabus-structure
+        quotes:
+          - "This is a fully online, asynchronous course that runs for fifteen weeks."
+          - "Its purpose is to introduce the ecology of coastal ecosystems to students in any major."
+  "uccs-oscqr-3-1-3:GSOV 8":
+    cases:
+      - passage: syllabus-contact
+        quotes:
+          - "Email is the best way to reach me: rvale@example.edu."
+          - "The Department of Environmental Science office can be reached at 555-0142."
+  "uccs-oscqr-3-1-3:GSOV 9":
+    cases:
+      - passage: syllabus-objectives
+        quotes:
+          - "Course objectives: you will be able to (1) identify twenty common intertidal species, (2) measure species density with a quadrat, and (3) explain vertical zonation."
+  "uccs-oscqr-3-1-3:GSOV 10":
+    cases:
+      - passage: syllabus-grading
+        quotes:
+          - "Quizzes are 30% of your grade, field journals 40%, and the final project 30%."
+          - "Late work loses ten percent per day and is not accepted after five days."
+  "uccs-oscqr-3-1-3:GSOV 11":
+    cases:
+      - passage: student-resources
+        quotes:
+          - "The Writing Center offers free online tutoring for any assignment."
+          - "Disability Services can arrange accommodations; contact them early in the term."
+  "uccs-oscqr-3-1-3:OREP 1":
+    cases:
+      - passage: extraneous-information
+        quotes:
+          - "Reminder from Fall 2019: the October field trip to Moss Landing is cancelled."
+  "uccs-oscqr-3-1-3:OREP 2":
+    cases:
+      - passage: organization
+        quotes:
+          - "The course is divided into twelve weekly modules, each covering one coastal habitat."
+  "uccs-oscqr-3-1-3:OREP 3":
+    cases:
+      - passage: module-overview-lists
+        quotes:
+          - "Module objectives: describe how salinity changes across an estuary."
+          - "Materials: Chapter 6 of Pacific Shores and the video Where Rivers Meet the Sea."
+          - "Assessments: the Estuary Quiz and Field Journal 5."
+  "uccs-oscqr-3-1-3:OREP 4":
+    cases:
+      - passage: iconography
+        quotes:
+          - "Every reading in this course is marked with the same blue book icon, and every video with a red play icon."
+  "uccs-oscqr-3-1-3:OREP 6":
+    cases:
+      - passage: licensing
+        quotes:
+          - "This reading is adapted from Coastal Ecology Open Text by M. Ortiz, licensed under CC BY 4.0."
+  "uccs-oscqr-3-1-3:OREP 7":
+    cases:
+      - passage: html-delivery
+        quotes:
+          - "All weekly lecture notes are on Canvas pages rather than in downloadable Word files."
+  "uccs-oscqr-3-1-3:OREP 8":
+    cases:
+      - passage: open-resources
+        quotes:
+          - "All required readings are free open educational resources, so there is no textbook to buy."
+  "uccs-oscqr-3-1-3:OREP 10":
+    cases:
+      - passage: diverse-voices
+        quotes:
+          - "This week's readings include an essay by a Chumash elder on traditional shellfish harvesting and a report by Chilean marine scientists."
+  "uccs-oscqr-3-1-3:ACD 10":
+    cases:
+      - passage: timed-exam
+        quotes:
+          - "This exam is timed: you will have 60 minutes once you begin."
+          - "If you need extended time as an accommodation, contact Disability Services at least one week before the exam opens."
+  "uccs-oscqr-3-1-3:ENIN 1":
+    same_as: "uccs-oscqr-rsi:12"
+  "uccs-oscqr-3-1-3:ENIN 2":
+    cases:
+      - passage: discussion-guidelines
+        quotes:
+          - "Be respectful: critique ideas, not people, and avoid writing in all capitals."
+          - "Post your initial response by Wednesday and reply to two classmates by Sunday."
+  "uccs-oscqr-3-1-3:ENIN 3":
+    same_as: "uccs-oscqr-rsi:13"
+  "uccs-oscqr-3-1-3:ENIN 4":
+    same_as: "uccs-oscqr-rsi:14"
+  "uccs-oscqr-3-1-3:ENIN 5":
+    cases:
+      - passage: higher-order
+        quotes:
+          - "Analyze the three competing explanations for the decline and argue which one the evidence best supports."
+  "uccs-oscqr-3-1-3:ENIN 6":
+    cases:
+      - passage: real-world
+        quotes:
+          - "Write the report as if you were advising your city council on whether to open a new beach access path."
+  "uccs-oscqr-3-1-3:ENIN 7":
+    same_as: "uccs-oscqr-rsi:15"
+  "uccs-oscqr-3-1-3:ENIN 8":
+    same_as: "uccs-oscqr-rsi:16"
+  "uccs-oscqr-3-1-3:ENIN 9":
+    cases:
+      - passage: scaffolded
+        quotes:
+          - "Early field journals ask you to describe what you see, later ones ask you to measure it, and the final project asks you to design your own survey."
+  "uccs-oscqr-3-1-3:ENIN 10":
+    cases:
+      - passage: outside-resources
+        quotes:
+          - "Share a news story, a podcast, or a personal experience about a coastline you know, and explain how it connects to this week's topic."
+  "uccs-oscqr-3-1-3:ENIN 11":
+    cases:
+      - passage: course-feedback
+        quotes:
+          - "Tell me what is working in this course, what is not, and whether any of the online tools have been hard to use."
+  "uccs-oscqr-3-1-3:ENIN 12":
+    cases:
+      - passage: technical-practice
+        quotes:
+          - "Follow this step-by-step tutorial to upload your first observation to iNaturalist."
+          - "Then upload a practice observation of any plant in your neighbourhood; it is not graded."
+  "uccs-oscqr-3-1-3:ASFE 1":
+    cases:
+      - passage: assessment-objective
+        quotes:
+          - "This assignment addresses course objective 3: explain vertical zonation on a rocky shore."
+  "uccs-oscqr-3-1-3:ASFE 2":
+    same_as: "uccs-oscqr-rsi:17"
+  "uccs-oscqr-3-1-3:ASFE 3":
+    cases:
+      - passage: multiple-options
+        quotes:
+          - "You will show what you have learned through weekly quizzes, five field journals, discussions, and a final project, so no single exam decides your grade."
+  "uccs-oscqr-3-1-3:ASFE 4":
+    same_as: "uccs-oscqr-rsi:18"
+  "uccs-oscqr-3-1-3:ASFE 5":
+    cases:
+      - passage: drafts-feedback
+        quotes:
+          - "Submit a one-page proposal in Week 6 and a full draft in Week 10, and I will return comments on both before the final version is due."
+          - "In Week 11 you will review two classmates' drafts using the peer review checklist."
+  "uccs-oscqr-3-1-3:ASFE 7":
+    cases:
+      - passage: gradebook
+        quotes:
+          - "Grades are posted in the Canvas Grades area within one week of each due date, organized by the same categories as the syllabus."
+  "uccs-oscqr-3-1-3:MOB 6":
+    cases:
+      - passage: mobile-apps
+        quotes:
+          - "The iNaturalist app is free on both Android and iOS."
+  "uccs-oscqr-3-1-3:MOB 9":
+    cases:
+      - passage: chunked
+        quotes:
+          - "This lesson is split into four short sections of about five minutes of reading each."
