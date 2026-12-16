@@ -586,6 +586,81 @@ def print_markdown(p: Mapping[str, Any]) -> None:
         )
 
 
+async def command_probe(args: argparse.Namespace) -> None:
+    """Thinking off with no ``format`` constraint, on passages where thinking on found quotes.
+
+    A diagnostic, not a subject: it separates "thinking off abstains" from "thinking off under the
+    JSON grammar abstains". It calls :meth:`OllamaClient.chat` directly, because the shipped loop
+    always sends the schema; the reply then goes through the shipped parser and the shipped quote
+    check, and its content through :func:`leak_in`.
+    """
+    require_self_test()
+    from sightline.extract.schema import SchemaViolation, parse_response
+
+    endpoint = args.endpoint or os.environ.get("OLLAMA_BASE_URL")
+    num_ctx = args.num_ctx or int(os.environ.get("OLLAMA_NUM_CTX") or 0)
+    if not endpoint or not num_ctx:
+        raise SystemExit("Name --endpoint and --num-ctx (or OLLAMA_BASE_URL and OLLAMA_NUM_CTX).")
+    found: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for line in Path(args.subjects).read_text().splitlines():
+        record = json.loads(line) if line.strip() else None
+        if record and record["pin"] == "on" and record["run"] == 1:
+            for quote in record["evidence"]:
+                found.setdefault((record["row"], quote["passage"]), []).append(quote)
+    targets = list(found)[: args.limit]
+    document = load_bundle(BUNDLE)
+    rows = {row.key: row for row in plan(document)[0]}
+    out = Path(args.out)
+    async with RecordingClient(endpoint, context_tokens=num_ctx) as client:
+        card = await client.card(args.model)
+        for row_key, key in targets:
+            extractor = RowExtractor(rows[row_key].request)
+            every = list(Corpus(document, extractor).passages())
+            passage = next(p for p in every if passage_key(p) == key)
+            client.records.clear()
+            completion = await client.chat(
+                card,
+                prompt_for(extractor, passage, ask=extractor.ask),
+                thinking=Thinking.OFF,
+                operation="measure68.probe",
+                response_format=None,
+            )
+            raw = client.records[-1]
+            content = raw.pop("_content")
+            try:
+                returned = parse_response(completion.content)
+                error = None
+            except SchemaViolation as violation:
+                returned, error = (), violation.reason
+            verified = []
+            for finding in returned:
+                match = extractor.accept(finding, passage)
+                if match is not None:
+                    verified.append({"passage": key, "start": match.start, "end": match.end})
+            record = {
+                "row": row_key,
+                "passage": key,
+                "format": None,
+                "thinking": "off",
+                **raw,
+                "schema_error": error,
+                "returned": len(returned),
+                "verified": len(verified),
+                "on1_quotes": len(found[(row_key, key)]),
+                "on1_quotes_recalled": recalled(found[(row_key, key)], verified),
+                "content": content[:4000],
+            }
+            with out.open("a") as handle:
+                handle.write(json.dumps(record) + "\n")
+            print(
+                f"{row_key} {key}: leak={raw['leak']} schema_error={error} "
+                f"verified={len(verified)} recalled {record['on1_quotes_recalled']}/"
+                f"{record['on1_quotes']} tokens={raw['completion_tokens']}",
+                file=sys.stderr,
+                flush=True,
+            )
+
+
 def command_plan(_args: argparse.Namespace) -> None:
     rows, same = plan(load_bundle(BUNDLE))
     for row in rows:
@@ -610,6 +685,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         type=lambda value: time.mktime(time.strptime(value, "%Y-%m-%dT%H:%M")),
         help="Local YYYY-MM-DDTHH:MM. A row already started is finished; no new one starts after.",
     )
+    probe = commands.add_parser("probe")
+    probe.add_argument("subjects")
+    probe.add_argument("--model", required=True)
+    probe.add_argument("--endpoint")
+    probe.add_argument("--num-ctx", type=int)
+    probe.add_argument("--limit", type=int, default=12)
+    probe.add_argument("--out", required=True)
     aggregate = commands.add_parser("aggregate")
     aggregate.add_argument("subjects")
     aggregate.add_argument("--json")
@@ -623,6 +705,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         command_plan(args)
     elif args.command == "run":
         asyncio.run(command_run(args))
+    elif args.command == "probe":
+        asyncio.run(command_probe(args))
     else:
         command_aggregate(args)
 
