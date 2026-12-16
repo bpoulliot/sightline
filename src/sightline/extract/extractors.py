@@ -1,4 +1,4 @@
-"""The extractors of SPEC §05 built so far, E01–E11. Each one asks a single near-objective question.
+"""The extractors of SPEC §05 built so far, E01–E12. Each one asks a single near-objective question.
 
 **What makes these questions safe to ask a small local model.** None of them is the criterion.
 "Do activities develop higher-order thinking?" is a judgement with no attractor, and a model asked
@@ -53,6 +53,56 @@ _LATE_WORDS = ("late", "overdue", "past due", "extension", "resubmit", "make-up"
 #: only: `%` is not a word character, so a trailing `\b` after it never matches and "loses 10% per
 #: day" — the commonest way a late penalty is ever written — reported no figure at all.
 _PENALTY = re.compile(r"\b\d{1,3}\s*(?:%|per\s?cent\b|percent\b|points?\b|pts?\b)", re.I)
+
+#: The four interaction modes E12 counts, each with the words that name it in a quote. A word table,
+#: not a reading: a quote is counted under a mode only when it carries one of these words, and one
+#: naming none is counted as such rather than guessed into one.
+INTERACTION_MODES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "self-reflection",
+        re.compile(r"\b(?:self[- ]?reflect\w*|reflect\w*|journal\w*|self[- ]?assess\w*)", re.I),
+    ),
+    (
+        "one-on-one",
+        re.compile(
+            r"\b(?:one[- ]on[- ]one|one[- ]to[- ]one|1[- :]on[- :]1|partners?|in pairs|paired|"
+            r"individual (?:meeting|conference|appointment)s?)\b",
+            re.I,
+        ),
+    ),
+    (
+        "small group",
+        re.compile(r"\b(?:small[- ]groups?|groups?|teams?|teammates?|breakout)\b", re.I),
+    ),
+    (
+        "whole class",
+        re.compile(
+            r"\b(?:whole[- ]class|entire class|the (?:whole|full) class|class[- ]wide|"
+            r"all (?:of )?(?:your |the )?classmates|everyone in the (?:class|course))\b",
+            re.I,
+        ),
+    ),
+)
+
+#: The key a quote naming none of :data:`INTERACTION_MODES` is counted under.
+NO_MODE = "no mode named by the table"
+
+#: Who a quote names a learner taking part with, besides the material itself.
+_WITH_INSTRUCTOR = re.compile(
+    r"\b(?:(?i:instructors?|professors?|teachers?|teaching assistants?|office hours)|TAs?)\b"
+)
+_WITH_PEERS = re.compile(
+    r"\b(?:classmates?|peers?|each other|one another|fellow (?:students|learners)|partners?|"
+    r"groups?|teams?|teammates?)\b",
+    re.I,
+)
+
+#: A choice offered to a learner: "choose", "one of the following", "either … or", "optional".
+_CHOICE = re.compile(
+    r"\b(?:choose|chooses|choosing|choice|choices|options?|optional|alternatively|"
+    r"one of the following|select (?:one|two|three|any|from)|either\b.+?\bor)\b",
+    re.I,
+)
 
 
 class E01Objectives(Extractor):
@@ -341,6 +391,81 @@ class E11AssessmentObjectives(Extractor):
         }
 
 
+class E12EngagementModes(Extractor):
+    """How learners take part in activities, and the choices they are given (item 65). Tier C.
+
+    The model locates and quotes; the counts are computed from the verified quotes by word tables
+    (:data:`INTERACTION_MODES`, and the instructor, peer and choice patterns above), never asked of
+    the model. A quote naming no mode by the table is counted under :data:`NO_MODE` rather than
+    placed in one. "Varied" is the reviewer's to answer: the question drafted below asks it and
+    proposes nothing.
+
+    It reads course pages, the syllabus and the activity kinds (assignments, quizzes, discussions),
+    which is where an activity and its options are described. Announcements are left out: they are
+    messages about the course, and an activity they mention is described in one of those bodies.
+    """
+
+    id = "E12"
+    title = "Sentences describing how learners take part in an activity, or a choice they are given"
+    tier = Tier.C
+    kinds = (ArtifactKind.PAGE, ArtifactKind.SYLLABUS, *ACTIVITY_KINDS)
+    ask = (
+        "Find every sentence describing how learners take part in an activity — on their own "
+        "(a reflection, a journal, a self-check), with one other person (a partner, a one-on-one "
+        "meeting with the instructor), in a small group, or with the whole class — or describing "
+        "a choice a learner is given about what to do or how to do it. These are sentences like "
+        "'Write a reflection in your journal', 'Meet with your partner', 'Your group will "
+        "present to the class', 'Choose one of the three prompts'. Quote the sentence describing "
+        "the activity or the choice."
+    )
+
+    def annotate(self, quote: str, passage: Passage) -> Mapping[str, Any]:
+        """The modes, the people and any choice the quote names, by word table. Read off."""
+        return {
+            "artifact_kind": passage.artifact.kind.value,
+            "modes": [mode for mode, pattern in INTERACTION_MODES if pattern.search(quote)],
+            "names_the_instructor": _WITH_INSTRUCTOR.search(quote) is not None,
+            "names_peers": _WITH_PEERS.search(quote) is not None,
+            "names_a_choice": _CHOICE.search(quote) is not None,
+        }
+
+    def summarise(self, evidence: Sequence[Evidence]) -> Mapping[str, Any]:
+        """Counts of quotes, never shares. A quote naming two modes is counted under both.
+
+        So ``by_mode`` can add up to more than ``statements``; :data:`NO_MODE` counts the quotes
+        naming none. Every mode is present at zero, because "0 small group" is the observation.
+        """
+        by_mode = dict.fromkeys((mode for mode, _pattern in INTERACTION_MODES), 0)
+        by_mode[NO_MODE] = 0
+        for item in evidence:
+            modes = item.context.get("modes") or []
+            for mode in modes:
+                by_mode[mode] += 1
+            if not modes:
+                by_mode[NO_MODE] += 1
+        return {
+            "statements": len(evidence),
+            "artifacts": len({item.location.artifact_id for item in evidence}),
+            "by_mode": by_mode,
+            "naming_the_instructor": sum(
+                1 for item in evidence if item.context.get("names_the_instructor")
+            ),
+            "naming_peers": sum(1 for item in evidence if item.context.get("names_peers")),
+            "naming_a_choice": sum(1 for item in evidence if item.context.get("names_a_choice")),
+        }
+
+    def question_for(self, evidence: Sequence[Evidence], summary: Mapping[str, Any]) -> str:
+        modes = ", ".join(f"{mode} {count}" for mode, count in summary["by_mode"].items())
+        return (
+            f"{summary['statements']} passage(s) across {summary['artifacts']} artifact(s) "
+            "describe how learners take part in an activity or a choice they are given, quoted "
+            f"above with their locations. A word table counts the modes they name ({modes}); "
+            f"{summary['naming_a_choice']} name a choice. Nothing here reads them. Against the "
+            "criterion in front of you, do this course's activities offer the variety of "
+            "interaction and options it asks for?"
+        )
+
+
 #: Every extractor of SPEC §05, in id order. Imported for the side effect of registration; listed
 #: here as well so that a reader sees the inventory without walking the registry.
 INVENTORY: tuple[type[Extractor], ...] = (
@@ -355,6 +480,7 @@ INVENTORY: tuple[type[Extractor], ...] = (
     E09Grading,
     E10Scaffolding,
     E11AssessmentObjectives,
+    E12EngagementModes,
 )
 
 
@@ -372,4 +498,7 @@ __all__ = [
     "E09Grading",
     "E10Scaffolding",
     "E11AssessmentObjectives",
+    "E12EngagementModes",
+    "INTERACTION_MODES",
+    "NO_MODE",
 ]

@@ -383,7 +383,7 @@ expected answer.**
 | E13 | Learner contribution of outside resources | ENIN 10 | C |
 | E14 | Multiple means of demonstrating achievement | ASFE 3 | C |
 
-**E01–E10 are built (item 10) and E11 (item 64); E12–E14 are not.** The criteria column is
+**E01–E10 are built (item 10), E11 (item 64) and E12 (item 65); E13–E14 are not.** The criteria column is
 documentation of the reference pack, not a property of an extractor: an extractor names no
 criterion and declares no capability tag, and reaches a row through the routing contract in `sightline.rubric.routing`.
 
@@ -397,6 +397,17 @@ share. Like every topic extractor it runs from `python -m sightline.extract` and
 (item 67), so on a pack whose row already gets a row pass (ASFE 1, RSI 2) it adds a targeted pass,
 not coverage. What that pass adds over the row pass, measured on the sample course, is in item 64's
 roadmap entry.
+
+**E12 as built (item 65).** Tier C. It reads course pages, the syllabus and the activity kinds
+(assignments, quizzes, discussions) and not announcements, and asks for the sentence describing how
+learners take part in an activity (on their own, with one other person, in a small group, with the
+whole class) or a choice they are given. The counts are computed from the verified quotes by word
+tables, never asked of the model: quotes per interaction mode (self-reflection, one-on-one, small
+group, whole class, every mode present at zero, a quote naming two counted under both, one naming
+none counted as such and never guessed into one), and quotes naming the instructor, peers, or a
+choice. It drafts the question and proposes no rating. It runs from `python -m sightline.extract`
+and not in the batch (item 67); what its pass adds over the ENIN 7 · ENIN 8 and RSI 15 · 16 row
+passes on the sample course is in item 65's roadmap entry.
 
 #### How extraction works, as built
 

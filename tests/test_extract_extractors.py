@@ -62,9 +62,9 @@ def offending(text: str, patterns: tuple[str, ...]) -> list[str]:
 
 
 def test_the_built_extractors_are_registered() -> None:
-    """E01–E10 (item 10) and E11 (item 64). E12–E14 are in SPEC §05's table and not built."""
-    assert sorted(registry()) == [f"E{index:02d}" for index in range(1, 12)]
-    assert len(INVENTORY) == 11
+    """E01–E10 (item 10), E11 (item 64), E12 (item 65). E13–E14 are in SPEC §05's table, unbuilt."""
+    assert sorted(registry()) == [f"E{index:02d}" for index in range(1, 13)]
+    assert len(INVENTORY) == 12
 
 
 def test_the_registered_tiers_match_the_spec_table() -> None:
@@ -73,7 +73,7 @@ def test_the_registered_tiers_match_the_spec_table() -> None:
     block = spec.split("### Model-backed extraction")[1].split("### Human-only")[0]
     rows = [line.strip("|").split("|") for line in block.splitlines() if line.startswith("| E")]
     stated = {row[0].strip(): row[3].strip() for row in rows if len(row) >= 4}
-    assert {key: stated[key] for key in sorted(stated) if key <= "E11"}
+    assert {key: stated[key] for key in sorted(stated) if key <= "E12"}
     for extractor_id, cls in registry().items():
         assert stated[extractor_id] == cls.tier.value, extractor_id
 
