@@ -1,0 +1,700 @@
+{
+ "item": "65",
+ "model": "qwen4:35b-a3b-q4_K_M",
+ "digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+ "thinking_pinned": "on",
+ "planted": false,
+ "started_utc": [
+  "2026-12-16T04:30:42Z",
+  "2026-12-16T03:26:26Z",
+  "2026-12-16T03:42:32Z",
+  "2026-12-16T03:58:04Z",
+  "2026-12-16T04:14:52Z"
+ ],
+ "passages": [
+  "syllabus:4410#1",
+  "page:start-here#1",
+  "page:course-schedule#1",
+  "page:week-1-overview#1",
+  "page:week-2-materials#1",
+  "page:week-3-reading#1",
+  "page:overview#1",
+  "page:untitled-page#1",
+  "assignment:9001#1",
+  "assignment:9003#1",
+  "quiz:8001#1",
+  "discussion:7001#1",
+  "discussion:7002#1",
+  "announcement:6001#1",
+  "announcement:6002#1"
+ ],
+ "subjects": {
+  "E12": {
+   "evidence": [
+    {
+     "quote": "Post them in the Q&A discussion.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 427,
+     "end": 459
+    },
+    {
+     "quote": "Everything else is optional.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 388,
+     "end": 416
+    },
+    {
+     "quote": "Read the introduction chapter.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 132,
+     "end": 162
+    },
+    {
+     "quote": "Watch the orientation video, which is captioned.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 163,
+     "end": 211
+    },
+    {
+     "quote": "Post one reflection and reply to two classmates.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 212,
+     "end": 260
+    },
+    {
+     "quote": "You can also download the orientation video to watch offline.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 279,
+     "end": 340
+    },
+    {
+     "quote": "Read this page in full before starting the debate.",
+     "artifact": "page:week-3-reading",
+     "kind": "page",
+     "title": "Overview",
+     "passage": "page:week-3-reading#1",
+     "start": 162,
+     "end": 212
+    },
+    {
+     "quote": "Work through the extended example in the attached slides, and bring one disagreement to the debate.",
+     "artifact": "page:week-3-reading",
+     "kind": "page",
+     "title": "Overview",
+     "passage": "page:week-3-reading#1",
+     "start": 2079,
+     "end": 2178
+    },
+    {
+     "quote": "Write a 300\u2013400 word reflection on the introduction chapter and post it to the Reflection discussion.",
+     "artifact": "assignment:9001",
+     "kind": "assignment",
+     "title": "Reflection 1",
+     "passage": "assignment:9001#1",
+     "start": 0,
+     "end": 101
+    },
+    {
+     "quote": "Then reply to two classmates.",
+     "artifact": "assignment:9001",
+     "kind": "assignment",
+     "title": "Reflection 1",
+     "passage": "assignment:9001#1",
+     "start": 102,
+     "end": 131
+    },
+    {
+     "quote": "Submit your lab report as a PDF.",
+     "artifact": "assignment:9003",
+     "kind": "assignment",
+     "title": "Lab Report",
+     "passage": "assignment:9003#1",
+     "start": 0,
+     "end": 32
+    },
+    {
+     "quote": "Use the report template from the module 2 materials.",
+     "artifact": "assignment:9003",
+     "kind": "assignment",
+     "title": "Lab Report",
+     "passage": "assignment:9003#1",
+     "start": 33,
+     "end": 85
+    },
+    {
+     "quote": "You may consult the reading while you work.",
+     "artifact": "quiz:8001",
+     "kind": "quiz",
+     "title": "Module 2 Quiz",
+     "passage": "quiz:8001#1",
+     "start": 39,
+     "end": 82
+    },
+    {
+     "quote": "Post a short introduction: your name, your programme, and one thing you hope to get out of the course.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 19,
+     "end": 121
+    },
+    {
+     "quote": "Reply to at least two classmates.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 122,
+     "end": 155
+    },
+    {
+     "quote": "Take a position on the claim in the module 3 slides and defend it in one post of about 250 words.",
+     "artifact": "discussion:7002",
+     "kind": "discussion",
+     "title": "Week 3 Debate",
+     "passage": "discussion:7002#1",
+     "start": 0,
+     "end": 97
+    },
+    {
+     "quote": "Reply to one classmate who took the other position.",
+     "artifact": "discussion:7002",
+     "kind": "discussion",
+     "title": "Week 3 Debate",
+     "passage": "discussion:7002#1",
+     "start": 98,
+     "end": 149
+    }
+   ],
+   "discarded": [],
+   "failures": 0,
+   "examined": 13,
+   "calls": 13,
+   "failed_calls": 0,
+   "call_seconds": 828.4,
+   "completion_tokens": 5679,
+   "wall_s": 828.4,
+   "kept": [
+    "announcements",
+    "assignments",
+    "discussions",
+    "pages",
+    "quizzes",
+    "syllabus"
+   ]
+  },
+  "ENIN 7": {
+   "evidence": [
+    {
+     "quote": "Office hours are listed on the Modules page and are subject to change.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 278,
+     "end": 348
+    },
+    {
+     "quote": "Assignments shown in red are required. Everything else is optional.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 349,
+     "end": 416
+    },
+    {
+     "quote": "Post them in the Q&A discussion.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 427,
+     "end": 459
+    },
+    {
+     "quote": "Reflection 1",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 94,
+     "end": 106
+    },
+    {
+     "quote": "Module 2 Quiz",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 117,
+     "end": 130
+    },
+    {
+     "quote": "Debate post",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 142,
+     "end": 153
+    },
+    {
+     "quote": "Final project",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 164,
+     "end": 177
+    },
+    {
+     "quote": "Read the introduction chapter.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 132,
+     "end": 162
+    },
+    {
+     "quote": "Watch the orientation video, which is captioned.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 163,
+     "end": 211
+    },
+    {
+     "quote": "Post one reflection and reply to two classmates.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 212,
+     "end": 260
+    },
+    {
+     "quote": "You can also download the orientation video to watch offline.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 279,
+     "end": 340
+    },
+    {
+     "quote": "Read the attached document before attempting the quiz.",
+     "artifact": "page:week-2-materials",
+     "kind": "page",
+     "title": "Week 2 Materials",
+     "passage": "page:week-2-materials#1",
+     "start": 134,
+     "end": 188
+    },
+    {
+     "quote": "Work through the extended example in the attached slides, and bring one disagreement to the debate.",
+     "artifact": "page:week-3-reading",
+     "kind": "page",
+     "title": "Overview",
+     "passage": "page:week-3-reading#1",
+     "start": 2079,
+     "end": 2178
+    },
+    {
+     "quote": "Write a 300\u2013400 word reflection on the introduction chapter and post it to the Reflection discussion. Then reply to two classmates.",
+     "artifact": "assignment:9001",
+     "kind": "assignment",
+     "title": "Reflection 1",
+     "passage": "assignment:9001#1",
+     "start": 0,
+     "end": 131
+    },
+    {
+     "quote": "Post a short introduction: your name, your programme, and one thing you hope to get out of the course.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 19,
+     "end": 121
+    },
+    {
+     "quote": "Reply to at least two classmates.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 122,
+     "end": 155
+    },
+    {
+     "quote": "Take a position on the claim in the module 3 slides and defend it in one post of about 250 words. Reply to one classmate who took the other position.",
+     "artifact": "discussion:7002",
+     "kind": "discussion",
+     "title": "Week 3 Debate",
+     "passage": "discussion:7002#1",
+     "start": 0,
+     "end": 149
+    }
+   ],
+   "discarded": [],
+   "failures": 0,
+   "examined": 15,
+   "calls": 15,
+   "failed_calls": 0,
+   "call_seconds": 965.5,
+   "completion_tokens": 8388,
+   "wall_s": 965.6,
+   "kept": [
+    "announcements",
+    "assignments",
+    "discussions",
+    "pages",
+    "quizzes",
+    "syllabus"
+   ]
+  },
+  "ENIN 8": {
+   "evidence": [
+    {
+     "quote": "Post them in the Q&A discussion.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 427,
+     "end": 459
+    },
+    {
+     "quote": "Post one reflection and reply to two classmates.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 212,
+     "end": 260
+    },
+    {
+     "quote": "Write a 300\u2013400 word reflection on the introduction chapter and post it to the Reflection discussion. Then reply to two classmates.",
+     "artifact": "assignment:9001",
+     "kind": "assignment",
+     "title": "Reflection 1",
+     "passage": "assignment:9001#1",
+     "start": 0,
+     "end": 131
+    },
+    {
+     "quote": "Post a short introduction: your name, your programme, and one thing you hope to get out of the course.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 19,
+     "end": 121
+    },
+    {
+     "quote": "Reply to at least two classmates.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 122,
+     "end": 155
+    },
+    {
+     "quote": "Take a position on the claim in the module 3 slides and defend it in one post of about 250 words. Reply to one classmate who took the other position.",
+     "artifact": "discussion:7002",
+     "kind": "discussion",
+     "title": "Week 3 Debate",
+     "passage": "discussion:7002#1",
+     "start": 0,
+     "end": 149
+    }
+   ],
+   "discarded": [],
+   "failures": 0,
+   "examined": 15,
+   "calls": 15,
+   "failed_calls": 0,
+   "call_seconds": 931.3,
+   "completion_tokens": 4780,
+   "wall_s": 931.3,
+   "kept": [
+    "announcements",
+    "assignments",
+    "discussions",
+    "pages",
+    "quizzes",
+    "syllabus"
+   ]
+  },
+  "15": {
+   "evidence": [
+    {
+     "quote": "Office hours are listed on the Modules page and are subject to change.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 278,
+     "end": 348
+    },
+    {
+     "quote": "Assignments shown in red are required. Everything else is optional.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 349,
+     "end": 416
+    },
+    {
+     "quote": "Post them in the Q&A discussion.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 427,
+     "end": 459
+    },
+    {
+     "quote": "Reflection 1",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 94,
+     "end": 106
+    },
+    {
+     "quote": "Module 2 Quiz",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 117,
+     "end": 130
+    },
+    {
+     "quote": "Debate post",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 142,
+     "end": 153
+    },
+    {
+     "quote": "Final project",
+     "artifact": "page:course-schedule",
+     "kind": "page",
+     "title": "Course Schedule",
+     "passage": "page:course-schedule#1",
+     "start": 164,
+     "end": 177
+    },
+    {
+     "quote": "Read the introduction chapter.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 132,
+     "end": 162
+    },
+    {
+     "quote": "Watch the orientation video, which is captioned.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 163,
+     "end": 211
+    },
+    {
+     "quote": "Post one reflection and reply to two classmates.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 212,
+     "end": 260
+    },
+    {
+     "quote": "You can also download the orientation video to watch offline.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 279,
+     "end": 340
+    },
+    {
+     "quote": "Read the attached document before attempting the quiz.",
+     "artifact": "page:week-2-materials",
+     "kind": "page",
+     "title": "Week 2 Materials",
+     "passage": "page:week-2-materials#1",
+     "start": 134,
+     "end": 188
+    },
+    {
+     "quote": "Work through the extended example in the attached slides, and bring one disagreement to the debate.",
+     "artifact": "page:week-3-reading",
+     "kind": "page",
+     "title": "Overview",
+     "passage": "page:week-3-reading#1",
+     "start": 2079,
+     "end": 2178
+    },
+    {
+     "quote": "Write a 300\u2013400 word reflection on the introduction chapter and post it to the Reflection discussion. Then reply to two classmates.",
+     "artifact": "assignment:9001",
+     "kind": "assignment",
+     "title": "Reflection 1",
+     "passage": "assignment:9001#1",
+     "start": 0,
+     "end": 131
+    },
+    {
+     "quote": "Post a short introduction: your name, your programme, and one thing you hope to get out of the course.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 19,
+     "end": 121
+    },
+    {
+     "quote": "Reply to at least two classmates.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 122,
+     "end": 155
+    },
+    {
+     "quote": "Take a position on the claim in the module 3 slides and defend it in one post of about 250 words. Reply to one classmate who took the other position.",
+     "artifact": "discussion:7002",
+     "kind": "discussion",
+     "title": "Week 3 Debate",
+     "passage": "discussion:7002#1",
+     "start": 0,
+     "end": 149
+    }
+   ],
+   "discarded": [],
+   "failures": 0,
+   "examined": 15,
+   "calls": 15,
+   "failed_calls": 0,
+   "call_seconds": 1007.9,
+   "completion_tokens": 8388,
+   "wall_s": 1007.9,
+   "kept": [
+    "announcements",
+    "assignments",
+    "discussions",
+    "pages",
+    "quizzes",
+    "syllabus"
+   ]
+  },
+  "16": {
+   "evidence": [
+    {
+     "quote": "Post them in the Q&A discussion.",
+     "artifact": "page:start-here",
+     "kind": "page",
+     "title": "Start Here",
+     "passage": "page:start-here#1",
+     "start": 427,
+     "end": 459
+    },
+    {
+     "quote": "Post one reflection and reply to two classmates.",
+     "artifact": "page:week-1-overview",
+     "kind": "page",
+     "title": "Module 1 Overview",
+     "passage": "page:week-1-overview#1",
+     "start": 212,
+     "end": 260
+    },
+    {
+     "quote": "Write a 300\u2013400 word reflection on the introduction chapter and post it to the Reflection discussion. Then reply to two classmates.",
+     "artifact": "assignment:9001",
+     "kind": "assignment",
+     "title": "Reflection 1",
+     "passage": "assignment:9001#1",
+     "start": 0,
+     "end": 131
+    },
+    {
+     "quote": "Post a short introduction: your name, your programme, and one thing you hope to get out of the course.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 19,
+     "end": 121
+    },
+    {
+     "quote": "Reply to at least two classmates.",
+     "artifact": "discussion:7001",
+     "kind": "discussion",
+     "title": "Introduce yourself",
+     "passage": "discussion:7001#1",
+     "start": 122,
+     "end": 155
+    },
+    {
+     "quote": "Take a position on the claim in the module 3 slides and defend it in one post of about 250 words. Reply to one classmate who took the other position.",
+     "artifact": "discussion:7002",
+     "kind": "discussion",
+     "title": "Week 3 Debate",
+     "passage": "discussion:7002#1",
+     "start": 0,
+     "end": 149
+    }
+   ],
+   "discarded": [],
+   "failures": 0,
+   "examined": 15,
+   "calls": 15,
+   "failed_calls": 0,
+   "call_seconds": 942.6,
+   "completion_tokens": 4780,
+   "wall_s": 942.6,
+   "kept": [
+    "announcements",
+    "assignments",
+    "discussions",
+    "pages",
+    "quizzes",
+    "syllabus"
+   ]
+  }
+ }
+}

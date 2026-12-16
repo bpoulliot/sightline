@@ -25,6 +25,11 @@ together. Each call sees one passage and nothing else of the course, so a part's
 the calls the whole pass makes for those passages, and the parts of a subject must between them
 keep every body collection once (``merge`` refuses otherwise).
     .venv/bin/python scripts/measure_topic_vs_row.py compare A.json [B.json ...]
+    .venv/bin/python scripts/measure_topic_vs_row.py replicate A.json A2-e12.json
+
+``replicate`` compares two run files, or parts, subject by subject over the subjects both hold:
+quotes, discards, completion tokens, and each one's quotes recalled by the other. It is how a
+second run of one subject is read without re-running every other subject.
 
 Everything runs over the SYNTHETIC sample course (``examples/sample-course``). Nothing here reaches
 Canvas, and nothing writes anywhere but the ``--out`` path. The model host is ``OLLAMA_BASE_URL``
@@ -360,6 +365,32 @@ def command_compare(args: argparse.Namespace) -> None:
                     print(f"run {index} {name} DISCARDED {excerpt}")
 
 
+def command_replicate(args: argparse.Namespace) -> None:
+    self_test()
+    first, second = (json.loads(Path(path).read_text()) for path in (args.first, args.second))
+    for key in ("model", "digest", "thinking_pinned", "passages", "planted"):
+        if first[key] != second[key]:
+            raise SystemExit(f"The two files differ in {key}; they are not replicates.")
+    shared = [name for name in first["subjects"] if name in second["subjects"]]
+    if not shared:
+        raise SystemExit("The two files share no subject.")
+    print(
+        "| subject | quotes (1 / 2) | discarded (1 / 2) | completion tokens (1 / 2) "
+        "| 2's quotes in 1 | 1's quotes in 2 |"
+    )
+    print("|---|---|---|---|---|---|")
+    for name in shared:
+        a, b = first["subjects"][name], second["subjects"][name]
+        if sorted(a["kept"]) != sorted(b["kept"]):
+            raise SystemExit(f"{name}: the two keep different collections.")
+        qa, qb = a["evidence"], b["evidence"]
+        print(
+            f"| {name} | {len(qa)} / {len(qb)} | {len(a['discarded'])} / {len(b['discarded'])} | "
+            f"{a['completion_tokens']} / {b['completion_tokens']} | {recalled(qb, qa)} / {len(qb)} "
+            f"| {recalled(qa, qb)} / {len(qa)} |"
+        )
+
+
 def command_merge(args: argparse.Namespace) -> None:
     """One run assembled from per-subject runs, which must share the model, digest and passages."""
     parts = [json.loads(Path(path).read_text()) for path in args.parts]
@@ -415,6 +446,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     compare = commands.add_parser("compare")
     compare.add_argument("runs", nargs="+")
     compare.add_argument("--quotes", action="store_true", help="Print every quote and discard.")
+    replicate = commands.add_parser("replicate")
+    replicate.add_argument("first")
+    replicate.add_argument("second")
     args = parser.parse_args(argv)
     if args.command == "selftest":
         self_test()
@@ -423,6 +457,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         asyncio.run(command_run(args))
     elif args.command == "merge":
         command_merge(args)
+    elif args.command == "replicate":
+        command_replicate(args)
     else:
         command_compare(args)
 
