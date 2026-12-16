@@ -391,6 +391,15 @@ B:
     - "{code}: the search for located evidence stopped with an error and examined nothing. The error is in the log, not here, because it can quote course content."
     - "{code}: located evidence could not be gathered, because the search stopped with an error; the error is in the log rather than here, because it can quote course content."
     - "For {code}, the search for located evidence stopped with an error before examining anything. The error is in the log, not in this review, because it can quote course content."
+  # Passages holding the same text as another were asked once, at the first place in course order,
+  # and that answer was checked against each place's own text (roadmap item 81, decided 2026-12-16).
+  # {holding} is every passage that shares its text with another; {reusing} is those that were not
+  # asked again. Said in the register of the search for any routed row, Tier C's included, as the
+  # quotes are: it states how the passages were read, and proposes nothing.
+  quotes_shared:
+    - "Text found in more than one passage was asked once, at its first place: {reusing} of {holding} took that answer, each checked against its own place."
+    - "Asked once per text for {holding} that share their text with another passage; {reusing} of them took the answer given at the first place, each checked against its own place."
+    - "{holding} share their text with another passage, and each text was asked once, at its first place; {reusing} of them took that answer, each checked against its own place."
   quotes_not_run:
     - "{code}: located evidence for this row was not gathered in this run."
     - "{code}: this run did not gather located evidence for this row."

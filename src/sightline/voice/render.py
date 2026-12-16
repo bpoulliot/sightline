@@ -634,6 +634,7 @@ def _evidence(
             yield voice.say(
                 f"{head}_none", key, role, code=code, passages=passages, examined=examined
             )
+        yield from _shared(row, voice, result)
         return
 
     quotes = voice.count(len(result.evidence), "quote")
@@ -656,6 +657,7 @@ def _evidence(
     if unread:
         shape = "C.question_incomplete" if tier is Tier.C else "B.quotes_incomplete"
         yield voice.say(shape, _key(row.code, "incomplete"), role, unread=unread, passages=passages)
+    yield from _shared(row, voice, result)
     for item in result.evidence:
         yield voice.say(
             "B.quote",
@@ -666,6 +668,23 @@ def _evidence(
             place=voice.place(item.location),
             quote=verbatim(item.quote),
         )
+
+
+def _shared(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[Sentence]:
+    """How many passages were asked once for the same text (item 81). Nothing when none were.
+
+    Role ``evidence`` and register B in a Tier C row too, as its quotes are: it says how the
+    passages were read, so it is never counted as a question nor listed as an action line.
+    """
+    if not result.shared:
+        return
+    yield voice.say(
+        "B.quotes_shared",
+        _key(row.code, "shared"),
+        "evidence",
+        reusing=result.shared,
+        holding=voice.count(result.shared + result.shared_texts, "passage"),
+    )
 
 
 def _distribution(voice: Voice, evidence: Sequence[Evidence]) -> Piece:

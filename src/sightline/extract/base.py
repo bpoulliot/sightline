@@ -224,6 +224,25 @@ class Failure:
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
+class AnswerFrom:
+    """The place whose answer a passage with the same text used (roadmap item 81).
+
+    ``passage`` is that place's label as a prompt names it (its title, and its part when the
+    artifact took several calls); ``artifact_id`` tells two places with one title apart.
+    """
+
+    passage: str
+    artifact_id: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {"passage": self.passage, "artifact_id": self.artifact_id}
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> AnswerFrom:
+        return cls(passage=str(payload["passage"]), artifact_id=str(payload["artifact_id"]))
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
 class CallRecord:
     """What one model call cost and produced. Latency, tokens and model, per SPEC §06."""
 
@@ -243,9 +262,13 @@ class CallRecord:
     #: Answered from the answer store rather than by the host (roadmap item 80). Its latency and
     #: tokens are ``None``: the host did no work for it, so no cost or timing is attributed.
     reused: bool = False
+    #: Not asked: this passage's text is identical to an earlier passage's in the same routed row,
+    #: and that place's answer was verified and located here (roadmap item 81). No call was made,
+    #: so latency and tokens are ``None``; the quotes and their locations are this passage's own.
+    answer_from: AnswerFrom | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "extractor": self.extractor,
             "passage": self.passage,
             "artifact_id": self.artifact_id,
@@ -262,6 +285,11 @@ class CallRecord:
             "error": self.error,
             "reused": self.reused,
         }
+        if self.answer_from is not None:
+            # Present only on a passage that took another's answer, so every record written
+            # before item 81, and every asked call since, serializes as it did.
+            payload["answer_from"] = self.answer_from.to_dict()
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> CallRecord:
@@ -282,6 +310,9 @@ class CallRecord:
             error=payload.get("error"),
             # Absent from every record written before item 80: those calls were all made.
             reused=bool(payload.get("reused", False)),
+            answer_from=(
+                AnswerFrom.from_dict(payload["answer_from"]) if payload.get("answer_from") else None
+            ),
         )
 
 
@@ -296,7 +327,8 @@ class ExtractorResult:
     #: Artifacts opened. Zero is only ever paired with ``NOT_EXAMINED``.
     examined: int
     #: Passages sent to the model. Fewer than ``examined`` when an artifact carried no text, more
-    #: when one was long enough to need several calls.
+    #: when one was long enough to need several calls. A routed row's passage that took an earlier
+    #: passage's answer for the same text (item 81) is counted: it was read and answered, not asked.
     passages: int
     #: Passages that came back with a response conforming to the schema.
     answered: int
@@ -331,8 +363,24 @@ class ExtractorResult:
 
     @property
     def made(self) -> int:
-        """Calls the host answered or failed, as against answers reused (item 80)."""
-        return sum(1 for call in self.calls if not call.reused)
+        """Calls the host answered or failed, as against answers reused (item 80) or shared (81)."""
+        return sum(1 for call in self.calls if not call.reused and call.answer_from is None)
+
+    @property
+    def shared(self) -> int:
+        """Passages that took an earlier passage's answer for the same text (item 81). No call."""
+        return sum(1 for call in self.calls if call.answer_from is not None)
+
+    @property
+    def shared_texts(self) -> int:
+        """How many places' answers were taken by a later passage with the same text (item 81)."""
+        return len(
+            {
+                (call.answer_from.artifact_id, call.answer_from.passage)
+                for call in self.calls
+                if call.answer_from is not None
+            }
+        )
 
     @property
     def reused(self) -> int:
@@ -369,6 +417,11 @@ class ExtractorResult:
             parts.append(f"discarded {len(self.discarded)} unverifiable quote(s)")
         if self.failures:
             parts.append(f"{len(self.failures)} passage(s) could not be read")
+        if self.shared:
+            parts.append(
+                f"asked once for {self.shared + self.shared_texts} passage(s) with the same text "
+                f"as another ({self.shared} not asked again)"
+            )
         return ", ".join(parts) + "."
 
     def to_dict(self) -> dict[str, Any]:
@@ -659,6 +712,7 @@ __all__ = [
     "BODY_KINDS",
     "COLLECTION_OF",
     "DISCARD_EXCERPT",
+    "AnswerFrom",
     "CallRecord",
     "Corpus",
     "Discarded",

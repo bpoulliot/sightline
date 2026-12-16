@@ -47,6 +47,17 @@ told ``call_reused`` rather than ``call_made``, so the run's median call time is
 host answered. A fresh answer is kept only once :func:`parse_response` has accepted it, so a host
 error, a schema violation or a truncated answer is asked again next time. The router passes no
 store: its runs never answer each other.
+
+**A routed row asks each passage text once** (roadmap item 81, decided 2026-12-16). A course
+repeats itself — the same contact block on a page in every module — and the header that names the
+place makes each copy a different request, so item 80's store never matches one. Within one routed
+row, a passage whose ``text`` is identical (exactly, no normalization) to one already *answered* in
+course order is not sent: that earlier answer is verified and located in this passage, as a fresh
+answer would be, so every place keeps its own verified locations and links and nothing is dropped.
+Its call record names the place whose answer it used (``answer_from``) and carries no latency and
+no tokens, and the observer is told ``call_shared``. A passage whose first copy failed is asked
+itself. Only :func:`answer_request` does this: the router's runs and the topic extractors ask every
+passage.
 """
 
 from __future__ import annotations
@@ -79,6 +90,7 @@ from ..rubric.routing import ExtractionRequest
 from .base import (
     BODY_KINDS,
     DISCARD_EXCERPT,
+    AnswerFrom,
     CallRecord,
     Corpus,
     Discarded,
@@ -93,7 +105,7 @@ from .base import (
     extractors as registered_extractors,
 )
 from .passages import WORD_BUDGET, Passage
-from .schema import RESPONSE_SCHEMA, SchemaViolation, parse_response
+from .schema import RESPONSE_SCHEMA, RawFinding, SchemaViolation, parse_response
 
 log = get_logger(__name__)
 
@@ -128,6 +140,9 @@ class ExtractObserver(Protocol):
 
     def call_reused(self) -> None:
         """A call was answered from the answer store (item 80). No time is attributed to it."""
+
+    def call_shared(self) -> None:
+        """A passage took the answer of an earlier one with the same text (item 81). No call."""
 
     def retry(self, notice: RetryNotice) -> None:
         """A call is waiting to be retried, or its retry was just sent (item 83)."""
@@ -285,6 +300,7 @@ async def run_extractor(
     ask: str | None = None,
     observer: ExtractObserver | None = None,
     answers: ModelAnswers | None = None,
+    share_text: bool = False,
 ) -> ExtractorResult:
     """One extractor over one course, a crash in it reported rather than raised.
 
@@ -303,6 +319,7 @@ async def run_extractor(
             ask=ask,
             observer=observer,
             answers=answers,
+            share_text=share_text,
         )
     except ModelHostError:
         # FATAL among them: a condition of the run, which ends it. Never a crash of one extractor.
@@ -323,8 +340,12 @@ async def _examine(
     ask: str | None,
     observer: ExtractObserver | None = None,
     answers: ModelAnswers | None = None,
+    share_text: bool = False,
 ) -> ExtractorResult:
-    """The loop the module docstring describes. It raises whatever it meets."""
+    """The loop the module docstring describes. It raises whatever it meets.
+
+    ``share_text`` asks each passage text once (item 81); only a routed row sets it.
+    """
     corpus = Corpus(document, extractor, budget=budget)
     evidence: list[Evidence] = []
     discarded: list[Discarded] = []
@@ -333,9 +354,76 @@ async def _examine(
     answered = 0
     sent = 0
 
+    #: Item 81: the first answered passage holding each text, with its parsed answer.
+    first_asked: dict[str, tuple[Passage, list[RawFinding], ChatResult]] = {}
+
+    def locate(passage: Passage, returned: Sequence[RawFinding]) -> int:
+        """Verify and locate one answer's quotes in ``passage``; how many were accepted."""
+        accepted = 0
+        for finding in returned:
+            match = extractor.accept(finding, passage)
+            if match is None:
+                discarded.append(
+                    Discarded(
+                        extractor=extractor.id,
+                        artifact_id=passage.artifact.id,
+                        artifact_title=passage.artifact.title,
+                        excerpt=_excerpt(finding.quote),
+                        stated_location=finding.location,
+                    )
+                )
+                log.warning(
+                    "quote_discarded",
+                    extractor=extractor.id,
+                    model=card.name,
+                    passage=passage.label,
+                    artifact_id=passage.artifact.id,
+                    reason="not found in the source document",
+                    excerpt=_excerpt(finding.quote),
+                )
+                continue
+            accepted += 1
+            evidence.append(
+                Evidence(
+                    extractor=extractor.id,
+                    tier=extractor.tier,
+                    quote=match.text,
+                    location=corpus.location(
+                        passage.artifact,
+                        within=passage.within(match),
+                        line=passage.line_of(match),
+                    ),
+                    stated_location=finding.location,
+                    occurrences=match.occurrences,
+                    context=dict(extractor.annotate(match.text, passage)),
+                )
+            )
+        return accepted
+
     for passage in corpus.passages():
         sent += 1
         _tell(observer, "passage_started", sent)
+        earlier = first_asked.get(passage.text) if share_text else None
+        if earlier is not None:
+            # Same text as a passage already answered in this row (item 81): not asked again.
+            # The answer is verified and located here, in this passage, so this place keeps its
+            # own verified locations; the record names the place whose answer it used.
+            asked_at, returned, completion = earlier
+            answered += 1
+            accepted = locate(passage, returned)
+            calls.append(
+                _shared_call(
+                    extractor,
+                    passage,
+                    asked_at,
+                    card,
+                    completion,
+                    returned=len(returned),
+                    accepted=accepted,
+                )
+            )
+            _tell(observer, "call_shared")
+            continue
         started = time.perf_counter()
 
         def on_retry(notice: RetryNotice) -> None:
@@ -402,46 +490,11 @@ async def _examine(
         if answers is not None:
             # Parsed, so complete enough to keep; ``keep`` refuses a reused or truncated answer.
             answers.keep(completion)
+        if share_text:
+            # The first answered passage with this text is the one whose answer is used (item 81).
+            first_asked.setdefault(passage.text, (passage, returned, completion))
         answered += 1
-        accepted = 0
-        for finding in returned:
-            match = extractor.accept(finding, passage)
-            if match is None:
-                discarded.append(
-                    Discarded(
-                        extractor=extractor.id,
-                        artifact_id=passage.artifact.id,
-                        artifact_title=passage.artifact.title,
-                        excerpt=_excerpt(finding.quote),
-                        stated_location=finding.location,
-                    )
-                )
-                log.warning(
-                    "quote_discarded",
-                    extractor=extractor.id,
-                    model=card.name,
-                    passage=passage.label,
-                    artifact_id=passage.artifact.id,
-                    reason="not found in the source document",
-                    excerpt=_excerpt(finding.quote),
-                )
-                continue
-            accepted += 1
-            evidence.append(
-                Evidence(
-                    extractor=extractor.id,
-                    tier=extractor.tier,
-                    quote=match.text,
-                    location=corpus.location(
-                        passage.artifact,
-                        within=passage.within(match),
-                        line=passage.line_of(match),
-                    ),
-                    stated_location=finding.location,
-                    occurrences=match.occurrences,
-                    context=dict(extractor.annotate(match.text, passage)),
-                )
-            )
+        accepted = locate(passage, returned)
         calls.append(
             _call_record(
                 extractor,
@@ -590,7 +643,8 @@ async def answer_request(
 ) -> RowExtraction:
     """Serve one row routed by :mod:`sightline.rubric.routing`.
 
-    **It costs one call per passage of the course, per row.** That is the honest price of a rubric
+    **It costs one call per distinct passage text of the course, per row** (item 81: a text
+    held in several places is asked once, at the first). That is the honest price of a rubric
     Sightline ships no mapping for, and it is why the topic extractors exist alongside this:
     they answer a course once, and this answers a row. Which rows are routed is the routing
     contract's decision and is not re-made here.
@@ -608,6 +662,9 @@ async def answer_request(
         ask=extractor.ask,
         observer=observer,
         answers=answers,
+        # Identical passage text is asked once per row (item 81). The router calls
+        # run_extractor directly and never sets it: its runs make their own requests.
+        share_text=True,
     )
     return RowExtraction(
         criterion=request.criterion,
@@ -703,6 +760,33 @@ def _call_record(
         discarded=discarded,
         error=error,
         reused=completion.reused,
+    )
+    log.info("extraction_call", **record.to_dict())
+    return record
+
+
+def _shared_call(
+    extractor: Extractor,
+    passage: Passage,
+    asked_at: Passage,
+    card: ModelCard,
+    completion: ChatResult,
+    *,
+    returned: int,
+    accepted: int,
+) -> CallRecord:
+    """A passage answered by an earlier one with the same text (item 81). No call, no cost."""
+    record = CallRecord(
+        extractor=extractor.id,
+        passage=passage.label,
+        artifact_id=passage.artifact.id,
+        model=completion.model or card.name,
+        ok=True,
+        thinking_pinned=completion.thinking_pinned,
+        returned=returned,
+        accepted=accepted,
+        discarded=returned - accepted,
+        answer_from=AnswerFrom(passage=asked_at.label, artifact_id=asked_at.artifact.id),
     )
     log.info("extraction_call", **record.to_dict())
     return record

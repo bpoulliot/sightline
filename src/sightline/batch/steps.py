@@ -27,6 +27,10 @@ time, so it never enters the median, and it is never counted among the calls *ma
 records it as ``reused``. It is work done all the same, so it counts toward the calls the estimate
 says are left and toward the bar, and the text names both counts.
 
+**A passage that took an earlier passage's answer for the same text is counted apart too (item
+81).** No call was made for it either, so it is recorded as ``shared``, never timed, and counts
+toward the work done like a reused answer; the text names it in its own words.
+
 The bar the run page draws is the same two counts the text states — calls made, of calls expected
 — and it is drawn only beside them, only for a running course in the extract stage (SPEC §09, as
 amended by item 70). A review, a report and a finished run never carry one.
@@ -117,6 +121,7 @@ class ExtractSteps:
         self._passage = 0
         self._calls = 0
         self._reused = 0
+        self._shared = 0
         self._retry: dict[str, Any] | None = None
 
     def row_started(self, index: int) -> None:
@@ -154,6 +159,12 @@ class ExtractSteps:
         self._reused += 1
         self._write()
 
+    def call_shared(self) -> None:
+        """A passage with the same text as an earlier one (item 81): progress, no call, no time."""
+        self._retry = None
+        self._shared += 1
+        self._write()
+
     def _write(self) -> None:
         self._recorder.step(
             {
@@ -165,6 +176,7 @@ class ExtractSteps:
                 "passages": self._passages,
                 "calls": self._calls,
                 "reused": self._reused,
+                "shared": self._shared,
                 "calls_expected": self._rows * self._passages,
                 "median_call_ms": round(median(self._times), 1) if self._times else None,
                 "timed_calls": len(self._times),
@@ -246,14 +258,20 @@ class CourseStep:
         if self.stage == Stage.EXTRACT.value:
             calls, expected = self._int("calls"), self._int("calls_expected")
             reused = self._int("reused")
+            shared = self._int("shared")
             where = (
                 f"Row {self._int('row')} of {self._int('rows')}, passage "
                 f"{self._int('passage')} of {self._int('passages')}; "
             )
-            if reused:
+            if reused or shared:
+                done = [f"{calls:,} made"]
+                if reused:
+                    done.append(f"{reused:,} reused from identical earlier calls")
+                if shared:
+                    done.append(f"{shared:,} not asked again, holding the same text as another")
                 line = (
-                    f"{where}{calls + reused:,} of about {expected:,} model call(s) answered: "
-                    f"{calls:,} made, {reused:,} reused from identical earlier calls."
+                    f"{where}{calls + reused + shared:,} of about {expected:,} model call(s) "
+                    f"answered: {', '.join(done)}."
                 )
             else:
                 line = f"{where}{calls:,} of about {expected:,} model call(s) made."
@@ -312,7 +330,7 @@ class CourseStep:
         if expected <= 0:
             return None
         done = self._done()
-        verb = "answered" if self._int("reused") else "made"
+        verb = "answered" if self._int("reused") or self._int("shared") else "made"
         return Bar(
             value=done,
             max=max(expected, done),
@@ -320,8 +338,8 @@ class CourseStep:
         )
 
     def _done(self) -> int:
-        """Calls made plus answers reused (item 80): the work the stage has behind it."""
-        return self._int("calls") + self._int("reused")
+        """Calls made, answers reused (item 80) and passages shared (81): the work behind it."""
+        return self._int("calls") + self._int("reused") + self._int("shared")
 
     def to_dict(self) -> dict[str, Any]:
         estimate = self.estimate()

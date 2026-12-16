@@ -204,3 +204,6 @@ clean_wording:
 required:
   A.reading_placeholder: [placeholder]
   A.clean: [found none, found no]
+  # A routed row that asked a text once for every passage holding it says so in every variant, in
+  # the words roadmap item 81 gave it (decided 2026-12-16).
+  B.quotes_shared: [asked once]
