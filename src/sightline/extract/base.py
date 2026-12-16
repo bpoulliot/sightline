@@ -240,6 +240,9 @@ class CallRecord:
     accepted: int = 0
     discarded: int = 0
     error: str | None = None
+    #: Answered from the answer store rather than by the host (roadmap item 80). Its latency and
+    #: tokens are ``None``: the host did no work for it, so no cost or timing is attributed.
+    reused: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -257,6 +260,7 @@ class CallRecord:
             "accepted": self.accepted,
             "discarded": self.discarded,
             "error": self.error,
+            "reused": self.reused,
         }
 
     @classmethod
@@ -276,6 +280,8 @@ class CallRecord:
             accepted=int(payload.get("accepted", 0)),
             discarded=int(payload.get("discarded", 0)),
             error=payload.get("error"),
+            # Absent from every record written before item 80: those calls were all made.
+            reused=bool(payload.get("reused", False)),
         )
 
 
@@ -322,6 +328,16 @@ class ExtractorResult:
             and self.passages > 0
             and not self.evidence
         )
+
+    @property
+    def made(self) -> int:
+        """Calls the host answered or failed, as against answers reused (item 80)."""
+        return sum(1 for call in self.calls if not call.reused)
+
+    @property
+    def reused(self) -> int:
+        """Calls answered from the answer store (item 80). No cost is attributed to them."""
+        return sum(1 for call in self.calls if call.reused)
 
     @property
     def latency_ms(self) -> float:

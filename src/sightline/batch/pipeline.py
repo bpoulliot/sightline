@@ -44,6 +44,7 @@ from ..extract.runner import (
     RowExtractor,
     answer_requests,
 )
+from ..llm.answers import AnswerStore, ModelAnswers
 from ..llm.client import ModelCard, OllamaClient
 from ..llm.errors import (
     ModelHostConnectionError,
@@ -248,6 +249,11 @@ class ReviewPipeline:
     each course's bytes from that course's own export — one pipeline, many courses, no shared
     source to get wrong. ``files`` overrides that with one source for every course, which is what
     a test wants; with neither, the detectors report every document as not read.
+
+    **``answers`` is item 80's store of kept model answers.** With it, a course the extract stage
+    has asked about before — a resumed course, a re-run — pays only for the calls it has not made.
+    The model's digest is read from the host at the start of each course's extract stage, so a
+    model re-pulled between two courses misses rather than reusing the old weights' answers.
     """
 
     def __init__(
@@ -262,6 +268,7 @@ class ReviewPipeline:
         links: LinkResolver | None = None,
         effort: EffortModel | None = None,
         bindings: str | None = None,
+        answers: AnswerStore | None = None,
     ) -> None:
         self.source = source
         self.pack = pack
@@ -276,6 +283,7 @@ class ReviewPipeline:
         self.files = files
         self.data_paths = data_paths
         self.links = links
+        self.answers = answers
         self._card: ModelCard | None = None
 
     async def run(self, stage: Stage, work: CourseWork) -> StageOutcome:
@@ -413,9 +421,10 @@ class ReviewPipeline:
                 rows=len(routing.requests),
                 passages=passages_per_row(document, routing.requests),
             )
+        answers = await self._answers_for(card)
         try:
             rows = await answer_requests(
-                routing.requests, document, self.client, card, observer=observer
+                routing.requests, document, self.client, card, observer=observer, answers=answers
             )
         except ModelHostError as exc:
             # Every remaining call would fail the same way, one timeout at a time. Item 10 made
@@ -441,13 +450,18 @@ class ReviewPipeline:
         quotes = sum(len(row.result.evidence) for row in rows)
         discarded = sum(len(row.result.discarded) for row in rows)
         failures = sum(len(row.result.failures) for row in rows)
-        calls = sum(len(row.result.calls) for row in rows)
+        # Made and reused counted apart (item 80): a reused answer took no host time.
+        calls = sum(row.result.made for row in rows)
+        reused = sum(row.result.reused for row in rows)
         # A routed row whose extraction crashed was asked and not answered. Named, never counted
         # among the rows answered, because its rubric row would otherwise read as one that found
         # nothing (item 56).
         crashed_rows = [row.criterion for row in rows if row.result.crashed is not None]
         answered = len(rows) - len(crashed_rows)
-        statement = f"{calls} model call(s) on {card.name}; {answered} routed row(s) answered"
+        statement = f"{calls} model call(s) on {card.name}"
+        if reused:
+            statement += f"; {reused} answer(s) reused from identical earlier calls"
+        statement += f"; {answered} routed row(s) answered"
         if crashed_rows:
             statement += (
                 f"; {len(crashed_rows)} crashed and could not run ({', '.join(crashed_rows)})"
@@ -463,6 +477,7 @@ class ReviewPipeline:
             detail={
                 "model": card.name,
                 "calls": calls,
+                "reused": reused,
                 "quotes": quotes,
                 "discarded": discarded,
                 "failures": failures,
@@ -470,6 +485,27 @@ class ReviewPipeline:
                 "rows_crashed": crashed_rows,
             },
         )
+
+    async def _answers_for(self, card: ModelCard) -> ModelAnswers | None:
+        """The answer store bound to this model's digest now, or ``None`` to ask every call.
+
+        A digest that cannot be read bypasses the store for this course rather than ending it: the
+        calls themselves will say what is wrong with the host, with item 83's retries, and asking
+        every call is what Sightline did before item 80.
+        """
+        if self.answers is None or self.client is None:
+            return None
+        try:
+            digest = await self.client.digest(card.name)
+        except ModelHostError as exc:
+            log.warning(
+                "answer_store_bypassed",
+                model=card.name,
+                reason="digest not read",
+                error_type=type(exc).__name__,
+            )
+            return None
+        return self.answers.for_model(card.name, digest)
 
     async def _model_card(self) -> ModelCard:
         if self.client is None or not self.model:

@@ -37,6 +37,16 @@ the same model on the same passage at the same temperature, which is a different
 same question — and choosing between two answers to the same question is the redundancy SPEC §01
 rules out. Roadmap item 11 runs three times *as a router* and reports the disagreement instead of
 resolving it.
+
+**An answer already kept is not asked for again** (roadmap item 80). Given ``answers`` (the store of
+:mod:`sightline.llm.answers`, bound to the model and its digest), the client looks each request up
+before sending it. A hit is the raw answer that exact request got before, and it goes through
+everything below as a fresh answer does: the parse, the quote check against *this* passage and the
+location. Its call record says ``reused`` and carries no latency and no tokens, and the observer is
+told ``call_reused`` rather than ``call_made``, so the run's median call time is made of calls the
+host answered. A fresh answer is kept only once :func:`parse_response` has accepted it, so a host
+error, a schema violation or a truncated answer is asked again next time. The router passes no
+store: its runs never answer each other.
 """
 
 from __future__ import annotations
@@ -49,6 +59,7 @@ from typing import Any, Protocol
 
 from ..detect.base import ResultState, Tier
 from ..detect.runner import raised_at
+from ..llm.answers import ModelAnswers
 from ..llm.client import ChatResult, ModelCard, OllamaClient, RetryNotice, Thinking
 from ..llm.errors import (
     ModelHostError,
@@ -115,15 +126,18 @@ class ExtractObserver(Protocol):
 
     def call_made(self, latency_ms: float) -> None: ...
 
+    def call_reused(self) -> None:
+        """A call was answered from the answer store (item 80). No time is attributed to it."""
+
     def retry(self, notice: RetryNotice) -> None:
         """A call is waiting to be retried, or its retry was just sent (item 83)."""
 
 
-def _tell(observer: ExtractObserver | None, method: str, value: Any) -> None:
+def _tell(observer: ExtractObserver | None, method: str, *value: Any) -> None:
     if observer is None:
         return
     try:
-        getattr(observer, method)(value)
+        getattr(observer, method)(*value)
     except Exception as exc:  # noqa: BLE001 - progress is advisory; see ExtractObserver
         log.warning("progress_not_recorded", step=method, error_type=type(exc).__name__)
 
@@ -184,10 +198,12 @@ class ExtractionReport:
         if self.crashed:
             names = ", ".join(result.extractor for result in self.crashed)
             parts.append(f"{len(self.crashed)} crashed and could not run ({names})")
-        parts += [
-            f"{len(self.calls)} model call(s) on {self.model}",
-            f"{len(self.evidence)} quote(s) verified",
-        ]
+        reused = sum(1 for call in self.calls if call.reused)
+        parts.append(f"{len(self.calls) - reused} model call(s) on {self.model}")
+        if reused:
+            # Counted apart: no host time went into these (item 80).
+            parts.append(f"{reused} answer(s) reused from identical earlier calls")
+        parts.append(f"{len(self.evidence)} quote(s) verified")
         if self.discarded:
             parts.append(f"{len(self.discarded)} discarded as unverifiable")
         if self.failures:
@@ -268,6 +284,7 @@ async def run_extractor(
     require_usable: bool = True,
     ask: str | None = None,
     observer: ExtractObserver | None = None,
+    answers: ModelAnswers | None = None,
 ) -> ExtractorResult:
     """One extractor over one course, a crash in it reported rather than raised.
 
@@ -285,6 +302,7 @@ async def run_extractor(
             require_usable=require_usable,
             ask=ask,
             observer=observer,
+            answers=answers,
         )
     except ModelHostError:
         # FATAL among them: a condition of the run, which ends it. Never a crash of one extractor.
@@ -304,6 +322,7 @@ async def _examine(
     require_usable: bool,
     ask: str | None,
     observer: ExtractObserver | None = None,
+    answers: ModelAnswers | None = None,
 ) -> ExtractorResult:
     """The loop the module docstring describes. It raises whatever it meets."""
     corpus = Corpus(document, extractor, budget=budget)
@@ -336,6 +355,7 @@ async def _examine(
                 response_format=RESPONSE_SCHEMA,
                 require_usable=require_usable,
                 on_retry=on_retry,
+                answers=answers,
             )
         except FATAL:
             raise
@@ -357,14 +377,15 @@ async def _examine(
             _log_failure(extractor, passage, card, FailureKind.HOST, exc.summary)
             continue
 
-        latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        # A reused answer took no host time, and none is attributed to it (item 80).
+        latency_ms = None if completion.reused else round((time.perf_counter() - started) * 1000, 2)
         try:
             returned = parse_response(completion.content)
         except SchemaViolation as violation:
             calls.append(
                 _call_record(extractor, passage, card, completion, latency_ms, error=str(violation))
             )
-            _tell(observer, "call_made", latency_ms)
+            _tell_call(observer, latency_ms)
             failures.append(
                 Failure(
                     extractor=extractor.id,
@@ -378,6 +399,9 @@ async def _examine(
             _log_failure(extractor, passage, card, FailureKind.SCHEMA, violation.reason)
             continue
 
+        if answers is not None:
+            # Parsed, so complete enough to keep; ``keep`` refuses a reused or truncated answer.
+            answers.keep(completion)
         answered += 1
         accepted = 0
         for finding in returned:
@@ -430,7 +454,7 @@ async def _examine(
                 discarded=len(returned) - accepted,
             )
         )
-        _tell(observer, "call_made", latency_ms)
+        _tell_call(observer, latency_ms)
 
     examined = corpus.examined
     if examined == 0:
@@ -562,6 +586,7 @@ async def answer_request(
     budget: int = WORD_BUDGET,
     require_usable: bool = True,
     observer: ExtractObserver | None = None,
+    answers: ModelAnswers | None = None,
 ) -> RowExtraction:
     """Serve one row routed by :mod:`sightline.rubric.routing`.
 
@@ -582,6 +607,7 @@ async def answer_request(
         require_usable=require_usable,
         ask=extractor.ask,
         observer=observer,
+        answers=answers,
     )
     return RowExtraction(
         criterion=request.criterion,
@@ -604,6 +630,7 @@ async def answer_requests(
     """Every routed row, in the order the contract produced them.
 
     ``observer`` is told each row as it starts and each passage and call within it (item 70).
+    ``answers`` is item 80's store; see the module docstring.
     """
     card = model if isinstance(model, ModelCard) else await client.card(model)
     answered: list[RowExtraction] = []
@@ -654,7 +681,7 @@ def _call_record(
     passage: Passage,
     card: ModelCard,
     completion: ChatResult,
-    latency_ms: float,
+    latency_ms: float | None,
     *,
     returned: int = 0,
     accepted: int = 0,
@@ -668,16 +695,25 @@ def _call_record(
         model=completion.model or card.name,
         ok=error is None,
         latency_ms=latency_ms,
-        prompt_tokens=completion.prompt_tokens,
-        completion_tokens=completion.completion_tokens,
+        prompt_tokens=None if completion.reused else completion.prompt_tokens,
+        completion_tokens=None if completion.reused else completion.completion_tokens,
         thinking_pinned=completion.thinking_pinned,
         returned=returned,
         accepted=accepted,
         discarded=discarded,
         error=error,
+        reused=completion.reused,
     )
     log.info("extraction_call", **record.to_dict())
     return record
+
+
+def _tell_call(observer: ExtractObserver | None, latency_ms: float | None) -> None:
+    """``call_made`` with the call's time, or ``call_reused`` for a reused answer (item 80)."""
+    if latency_ms is None:
+        _tell(observer, "call_reused")
+    else:
+        _tell(observer, "call_made", latency_ms)
 
 
 def _failed_call(
