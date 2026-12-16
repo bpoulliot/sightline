@@ -647,6 +647,36 @@ of them. Decided 2026-12-16 (operator): reuse on identical text although the hea
   `scripts/measure_same_text.py`): 79 of 816 passages repeat an earlier passage's text, 0 to 49 a
   course; at 11 routed rows that is 869 of 8,976 calls a pass, 539 of 3,091 on the largest course.
 
+### The frozen prompt test sets, built 2026-12-16 (item 89)
+
+**A change to a prompt, a model or a setting is judged on the same passages every time.** Decided
+2026-12-16 (operator): two sets, one harness (`python -m sightline.promptset`; the commands are in
+`docs/DEVELOPMENT.md`).
+
+- **The synthetic set is committed.** It holds invented passages for every row the shipped packs
+  route, with the quotes each must yield, plus three course readings every row must yield nothing
+  on. Its reference is those quotes. CI proves the harness on it with a fake model: the scoring,
+  the quote check and the report. Which rows route is computed from the packs and this build's
+  detectors alone, as the coverage report computes it, and the set must hold exactly those rows.
+- **The pilot set never leaves the data volume.** It is a fixed sample of the cached pilot
+  courses' passages, chosen by a committed rule: per course, the newest cached document, and its
+  artifacts ranked by a hash of identifiers, never of text. It records each passage by identifier
+  and the SHA-256 of its text. A passage that no longer matches its hash refuses the set, and a
+  missing set file is an error, never an empty pass. Its reference is the current prompt, run twice.
+- **Every call goes through the shipped row pass** (`answer_request`), with the thinking pin the
+  model's capabilities choose. No kept answer is read (item 80), because a reference run answered
+  from the other's answers would report agreement nobody measured. Rows whose prompts are
+  identical over the same passages are asked once.
+- **Answers are spans and the report is counts.** An answer keeps each verified quote as a
+  passage and offsets, never the text. Per row, the report gives quotes kept, gained and lost
+  against the reference (item 33's overlap rule), plus discards and unreadable passages. Beside
+  them it puts the two reference runs' disagreement with each other, since a smaller difference
+  is not a difference between prompts (§01, item 10). The report is checked for counts only
+  before it is printed or written, and it is the only output a later item commits. Nothing here
+  rates a row, a prompt or a model.
+- **It refuses to run beside a Sightline run** that is going or waiting, since both would share
+  the model host.
+
 ### Escalation
 
 An OpenAI-compatible adapter lets a higher-capability model re-run *only the disagreement set* from
