@@ -758,8 +758,9 @@ with a queue (below). What counts as running is this process's tasks, or a run t
 `running` whose owner is live, which is how a command-line run in another process shows (item 43:
 a `running` row whose owner is gone holds nothing up). Bundles stay on the command
 line. *Run progress* is `/runs` (the recent runs) and `/runs/{id}`: per course and per stage, what
-each stage examined and its statement, never a percentage; a failed stage's summary and remedy; the
-run's own failures from its log; the run log itself; for each course with a result a link to its
+each stage examined and its statement, never a percentage in the page's words; a running course's step
+inside its stage, as counts (item 70, below); a failed stage's summary and remedy; the run's own
+failures from its log; the run log itself; for each course with a result a link to its
 review; and beside each course nobody has opened, a closed export control with the gate's own
 reason. An interrupted run names `python -m sightline.batch resume <id>` and has no resume button.
 The live log is the page re-read: an optional script polls `GET /api/runs/{id}` while a run is
@@ -976,6 +977,33 @@ and offers no button, and a post answers 409 naming it. Two readings taken:
   is not executing anything.
 - **A queued run keeps its one-step cancel.** The confirm step exists because a cancelled run cannot
   be resumed, and a queued run has done nothing to lose.
+
+**As built (item 70).** *A running course says where it is inside its stage.* Amended by the
+operator's decision of 2026-12-14: **a bar is allowed on a running course's run progress, and
+nowhere else** — labelled an estimate and always beside the counts it is drawn from; never on a
+review, a report, a finished run in the run list, or anything that describes the course. The rule
+it amends ("never a percentage") guards against anything that reads as a score of the course; the
+bar is about the work. As built: the stages record their **step** in the run store as they go
+(`run_courses.progress`, a JSON column; `sightline.batch.steps`), so a restart keeps it. *Acquire*
+records page bodies read of pages to read, then each check while Canvas builds a requested export
+and how long it has waited. *Extract* records the routed row and the passage within it (row 4 of
+12, passage 31 of 142), the model calls made of the calls expected, and the median of the call
+times **this run** has recorded **on this model** (`run_call_times`, append-only, read by
+`RunStore.call_times(run_id, model)` and nothing else). Detect, project and score never yield while
+they work, so they show as the stage running and then its statement. The page and
+`GET /api/runs/{id}` show the step of a course that is running — and, as *Stopped at*, of one that
+was interrupted or cancelled — and nothing for a finished course, whose stage table says the rest;
+a step recorded by an earlier stage is not shown as where the course is. A running extract step adds
+*Estimate: at the median call time so far (19 s, over the 612 call(s) this run has made on
+qwen4:…), about 5 h 40 min left in this stage*, or says there is no estimate until this run's first
+call on this model comes back; a run resumed on another model starts its estimate again. **The one
+bar** is a `<progress>` of calls made over calls expected, drawn only for a running course in
+extract on a live run: its label (*Estimated progress of this stage, in model calls*) is its
+accessible name, its `aria-valuetext` and fallback content are the counts, it is described by the
+counts line printed above it, and it is one colour at every length. Writing a step is advisory: one
+that cannot be written is logged and dropped, and never fails a row or a course. A course that
+starts again (a resume) clears its step and starts it again; its earlier attempt's call times are
+still this run's and stay in the median.
 
 **As built (item 47).** `docker-compose.signin.yml` and `docs/SIGN-IN.md`. Two containers, not
 three: the operator's decision attaches the deployment to an Authentik that already exists, so the

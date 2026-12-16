@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from ..acquire.bundle import BundleError, load_bundle
-from ..acquire.service import CourseAcquisition
+from ..acquire.service import CourseAcquisition, StepCallback
 from ..canvas.errors import CanvasError
 from ..detect.links import LinkResolver
 from ..detect.runner import DetectionReport, run_detectors
@@ -55,6 +55,7 @@ from ..rubric.project import Projection, project
 from ..rubric.routing import RoutingManifest, manifest
 from ..rubric.states import Coverage, Rating
 from .stages import BatchAborted, NothingExamined, Stage, StageError, StageOutcome
+from .steps import ExtractSteps, StepRecorder, acquire_step
 
 log = get_logger("sightline.batch")
 
@@ -84,6 +85,9 @@ class CourseWork:
     rows: tuple[RowExtraction, ...] = ()
     rollup: Rollup | None = None
     outcomes: dict[Stage, StageOutcome] = field(default_factory=dict)
+    #: Where the stages record their step as they go (roadmap item 70). The batch runner sets it
+    #: to the run store; ``None`` records nothing, which is what a caller outside a batch gets.
+    steps: StepRecorder | None = None
 
     def record(self, outcome: StageOutcome) -> StageOutcome:
         self.outcomes[outcome.stage] = outcome
@@ -151,9 +155,11 @@ class CanvasSource:
 
     acquisition: CourseAcquisition
 
-    async def acquire(self, reference: str) -> tuple[CourseDocument, str]:
+    async def acquire(
+        self, reference: str, *, on_step: StepCallback | None = None
+    ) -> tuple[CourseDocument, str]:
         try:
-            result = await self.acquisition.acquire(reference)
+            result = await self.acquisition.acquire(reference, on_step=on_step)
         except CanvasError as exc:
             raise StageError(
                 Stage.ACQUIRE,
@@ -263,7 +269,13 @@ class ReviewPipeline:
     # -- 1. acquire ---------------------------------------------------------------------------
 
     async def _acquire(self, work: CourseWork) -> StageOutcome:
-        document, statement = await self.source.acquire(work.reference)
+        if isinstance(self.source, CanvasSource) and work.steps is not None:
+            # Pages read and export checks, as counts (item 70). A bundle is read in one step.
+            document, statement = await self.source.acquire(
+                work.reference, on_step=acquire_step(work.steps)
+            )
+        else:
+            document, statement = await self.source.acquire(work.reference)
         work.document = document
         examined = sum(document.counts().values())
         if examined == 0:
@@ -365,8 +377,20 @@ class ReviewPipeline:
         # screen and no export: the review and the report read ``extraction.rows`` alone. On the
         # pilot's first course they were the first 148 calls and roughly an hour of a shared model
         # host, for nothing a reviewer saw. They still run from ``python -m sightline.extract``.
+        observer = None
+        if work.steps is not None and routing.requests:
+            # Row, passage, calls made and this run's median call time, in the store as they go
+            # (item 70). Every routed row reads the same passages, so one count serves them all.
+            observer = ExtractSteps(
+                work.steps,
+                model=card.name,
+                rows=len(routing.requests),
+                passages=passages_per_row(document, routing.requests),
+            )
         try:
-            rows = await answer_requests(routing.requests, document, self.client, card)
+            rows = await answer_requests(
+                routing.requests, document, self.client, card, observer=observer
+            )
         except ModelHostError as exc:
             # Every remaining call would fail the same way, one timeout at a time. Item 10 made
             # this split inside one course; here it ends the batch and names what is left.
@@ -532,9 +556,15 @@ def estimated_calls(document: CourseDocument, requests: Sequence[Any]) -> int:
     """
     if not requests:
         return 0
+    return passages_per_row(document, requests) * len(requests)
+
+
+def passages_per_row(document: CourseDocument, requests: Sequence[Any]) -> int:
+    """How many passages one routed row is asked about. Every routed row reads the same kinds."""
+    if not requests:
+        return 0
     probe = RowExtractor(requests[0])
-    passages = len(list(Corpus(document, probe).passages()))
-    return passages * len(requests)
+    return len(list(Corpus(document, probe).passages()))
 
 
 def _require(value: Any, stage: Stage, because: str) -> Any:
@@ -560,4 +590,5 @@ __all__ = [
     "Rollup",
     "estimated_calls",
     "is_bundle_reference",
+    "passages_per_row",
 ]

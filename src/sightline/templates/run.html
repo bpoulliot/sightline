@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {#- One run (roadmap item 36): per course and per stage, what each stage examined and its
     statement, every failure with what to change, and beside each course its review and the state
-    of its export. Counts only: there is no progress bar and no percentage. -#}
+    of its export. Counts, and no percentage in the page's words. One bar (item 70, SPEC §09 as
+    amended): on a running course's extract step only, labelled an estimate and always beside the
+    counts it is drawn from, in one colour whatever its length. Never on a review, a report, a
+    finished run in the list, or anything that describes the course. -#}
 {% block title %}Sightline — run {{ page.short_id }}{% endblock %}
 
 {% block content %}
@@ -109,6 +112,30 @@
     <span class="run-statement">Stopped in stage: {{ card.stage_title }}</span>
     {%- endif %}
   </p>
+
+  {%- set step = course.step %}
+  {%- if step and step.text() %}
+  <div class="run-step" data-step="{{ step.stage }}">
+    {%- if step.running %}
+    <p class="run-step-line" id="step-text-{{ card.number }}">{{ step.text() }}</p>
+    {%- set bar = step.bar() if page.live else none %}
+    {%- if bar %}
+    <div class="run-step-bar">
+      <label for="step-bar-{{ card.number }}">Estimated progress of this stage, in model calls</label>
+      <progress id="step-bar-{{ card.number }}" value="{{ bar.value }}" max="{{ bar.max }}" aria-valuetext="{{ bar.label }}" aria-describedby="step-text-{{ card.number }}">{{ bar.label }}</progress>
+    </div>
+    {%- endif %}
+    {%- set estimate = step.estimate() %}
+    {%- if estimate %}
+    <p class="run-step-estimate">{{ estimate.text() }}</p>
+    {%- elif step.no_estimate() %}
+    <p class="run-step-estimate muted">{{ step.no_estimate() }}</p>
+    {%- endif %}
+    {%- else %}
+    <p class="run-step-line">Stopped at: {{ step.text() }}</p>
+    {%- endif %}
+  </div>
+  {%- endif %}
 
   <div class="scroll-x">
     <table class="stages">

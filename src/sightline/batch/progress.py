@@ -29,6 +29,11 @@ from typing import Any
 from ..models import STATUS_LABELS, RunStatus, as_utc
 from ..store import RunStore
 from .stages import ORDER, Stage
+from .steps import CourseStep
+
+#: Course statuses whose recorded step is shown: where a running course is, and where an
+#: interrupted or cancelled one stopped. A finished course's stage table says the rest.
+STEP_SHOWN = frozenset({RunStatus.RUNNING, RunStatus.INTERRUPTED, RunStatus.CANCELLED})
 
 
 class StageState(StrEnum):
@@ -79,6 +84,9 @@ class CourseProgress:
     error: str | None
     stages: tuple[StageProgress, ...]
     review_opened_at: datetime | None = None
+    #: Where the course is inside its stage, as counts (roadmap item 70). ``None`` when nothing is
+    #: recorded for the stage it is in, or when it has finished.
+    step: CourseStep | None = None
 
     @property
     def status_label(self) -> str:
@@ -114,6 +122,7 @@ class CourseProgress:
                 self.review_opened_at.isoformat() if self.review_opened_at else None
             ),
             "stages": [stage.to_dict() for stage in self.stages],
+            "step": self.step.to_dict() if self.step is not None else None,
         }
 
 
@@ -174,6 +183,7 @@ def progress_of(store: RunStore, run_id: str) -> RunProgress | None:
             error=course.error,
             review_opened_at=as_utc(course.review_opened_at),
             stages=_stages_of(replayed.get(course.id, {})),
+            step=_step_of(course.progress, RunStatus(course.status), course.stage),
         )
         for course in sorted(run.courses, key=lambda course: course.ordinal)
     )
@@ -221,6 +231,20 @@ def _replay(store: RunStore, run_id: str) -> dict[str, dict[str, StageProgress]]
             continue
         folded.setdefault(event.course_id, {})[stage.value] = entry
     return folded
+
+
+def _step_of(payload: Any, status: RunStatus, stage: str | None) -> CourseStep | None:
+    """The recorded step, when it belongs to the stage the course is in and the status shows one.
+
+    A step from an earlier stage (acquire's last page count while detect runs) is not where the
+    course is, so it is not shown as if it were.
+    """
+    if status not in STEP_SHOWN:
+        return None
+    step = CourseStep.read(payload, running=status is RunStatus.RUNNING)
+    if step is None or step.stage != stage:
+        return None
+    return step
 
 
 def _stages_of(seen: Mapping[str, StageProgress]) -> tuple[StageProgress, ...]:

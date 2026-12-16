@@ -58,6 +58,7 @@ from ..redaction import scrub
 from ..store import RunStore
 from .pipeline import CoursePipeline, CourseWork
 from .stages import ORDER, BatchAborted, NothingExamined, Stage, StageError, StageOutcome
+from .steps import StoreSteps
 
 log = get_logger("sightline.batch.runner")
 
@@ -386,7 +387,15 @@ class BatchRunner:
                 ),
             )
 
-        work = CourseWork(reference=course.course_ref, course_id=course.id, ordinal=course.ordinal)
+        work = CourseWork(
+            reference=course.course_ref,
+            course_id=course.id,
+            ordinal=course.ordinal,
+            steps=StoreSteps(self.store, run.id, course.id),
+        )
+        # The step an earlier attempt reached is kept until now, so the page says where it
+        # stopped; this attempt starts again at the first stage, so its step starts again too.
+        self.store.set_course_progress(course.id, None)
         self.store.set_course_status(course.id, RunStatus.RUNNING, stage=ORDER[0].value)
         self.store.append_event(
             run.id, "course_started", course_id=course.id, ordinal=course.ordinal

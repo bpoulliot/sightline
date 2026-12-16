@@ -1,0 +1,294 @@
+"""Where a course is inside its stage, and an estimate of what is left (roadmap item 70).
+
+During the pilot's first run the run page said *In stage: Extract* for an hour and nothing else;
+how far along it was could be read only from the container's logs. So each stage that takes long
+enough to watch records its **step** in the run store as it goes, as counts:
+
+- **acquire**: page bodies read of pages to read, then — when Sightline asked Canvas for an export
+  — each check while Canvas builds it, and how long it has waited;
+- **extract**: the routed row and the passage within it, the model calls made of the calls the
+  project stage expected, and the median time of the calls this run has made on this model.
+
+Detect, project and score run without yielding to anything, so no page request could be served
+while they are part-way through; they show as the stage running and then its statement, which is
+the step they have.
+
+**The estimate is this run's own, and only this run's.** It is the calls left times the median of
+the calls *this run* made *on this model* (:meth:`sightline.store.RunStore.call_times` takes both
+keys): never another run's pace, never another model's, so the run before a slow one, or the same
+run resumed on another model, cannot move it. It is labelled an estimate wherever it is shown, and
+it is shown only while the course is running. It describes the work, never the course.
+
+The bar the run page draws is the same two counts the text states — calls made, of calls expected
+— and it is drawn only beside them, only for a running course in the extract stage (SPEC §09, as
+amended by item 70). A review, a report and a finished run never carry one.
+
+Writing a step is advisory. :class:`StoreSteps` logs and drops whatever the store raises, so a step
+that could not be written never fails a course or reads a row as crashed.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from statistics import median
+from typing import Any, Protocol
+
+from ..logging import get_logger
+from ..store import RunStore
+from .stages import Stage
+
+log = get_logger("sightline.batch.steps")
+
+
+class StepRecorder(Protocol):
+    """Where a course's steps and its run's call times go. The batch's is :class:`StoreSteps`."""
+
+    def step(self, payload: Mapping[str, Any]) -> None: ...
+
+    def call_made(self, model: str, latency_ms: float) -> None: ...
+
+    def call_times(self, model: str) -> list[float]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class StoreSteps:
+    """A :class:`StepRecorder` over the run store, for one course of one run."""
+
+    store: RunStore
+    run_id: str
+    course_id: str
+
+    def step(self, payload: Mapping[str, Any]) -> None:
+        try:
+            self.store.set_course_progress(self.course_id, dict(payload))
+        except Exception as exc:  # noqa: BLE001 - advisory; see the module docstring
+            log.warning("step_not_recorded", course_id=self.course_id, error=type(exc).__name__)
+
+    def call_made(self, model: str, latency_ms: float) -> None:
+        try:
+            self.store.record_call_time(self.run_id, model, latency_ms, course_id=self.course_id)
+        except Exception as exc:  # noqa: BLE001 - advisory; see the module docstring
+            log.warning(
+                "call_time_not_recorded", course_id=self.course_id, error=type(exc).__name__
+            )
+
+    def call_times(self, model: str) -> list[float]:
+        try:
+            return self.store.call_times(self.run_id, model)
+        except Exception as exc:  # noqa: BLE001 - no estimate is better than no run
+            log.warning("call_times_not_read", course_id=self.course_id, error=type(exc).__name__)
+            return []
+
+
+def acquire_step(recorder: StepRecorder) -> Any:
+    """The acquisition's ``on_step`` callback: each step it reports, recorded under acquire."""
+
+    def record(payload: Mapping[str, Any]) -> None:
+        recorder.step({"stage": Stage.ACQUIRE.value, **payload})
+
+    return record
+
+
+class ExtractSteps:
+    """The extract stage's :class:`~sightline.extract.runner.ExtractObserver`, written through.
+
+    Seeded with the call times this run already recorded on this model — an earlier course of the
+    run, or the attempt a restart cut short — so the estimate a resumed course shows is the run's
+    pace so far rather than nothing. Never seeded from anywhere else.
+    """
+
+    def __init__(self, recorder: StepRecorder, *, model: str, rows: int, passages: int) -> None:
+        self._recorder = recorder
+        self._model = model
+        self._rows = rows
+        self._passages = passages
+        self._times = list(recorder.call_times(model))
+        self._row = 0
+        self._passage = 0
+        self._calls = 0
+
+    def row_started(self, index: int) -> None:
+        self._row = index
+        self._passage = 0
+        self._write()
+
+    def passage_started(self, index: int) -> None:
+        self._passage = index
+        self._write()
+
+    def call_made(self, latency_ms: float) -> None:
+        self._calls += 1
+        self._times.append(float(latency_ms))
+        self._recorder.call_made(self._model, latency_ms)
+        self._write()
+
+    def _write(self) -> None:
+        self._recorder.step(
+            {
+                "stage": Stage.EXTRACT.value,
+                "model": self._model,
+                "row": self._row,
+                "rows": self._rows,
+                "passage": self._passage,
+                "passages": self._passages,
+                "calls": self._calls,
+                "calls_expected": self._rows * self._passages,
+                "median_call_ms": round(median(self._times), 1) if self._times else None,
+                "timed_calls": len(self._times),
+            }
+        )
+
+
+# ---------------------------------------------------------------------------------------------
+# Reading a step back
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Estimate:
+    """Time left on a running extract stage: calls left at this run's median call time."""
+
+    calls_left: int
+    median_ms: float
+    timed_calls: int
+    model: str
+
+    @property
+    def seconds_left(self) -> int:
+        return round(self.calls_left * self.median_ms / 1000)
+
+    def text(self) -> str:
+        return (
+            f"Estimate: at the median call time so far ({duration(self.median_ms / 1000)}, "
+            f"over the {self.timed_calls:,} call(s) this run has made on {self.model}), "
+            f"about {duration(self.seconds_left)} left in this stage."
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "calls_left": self.calls_left,
+            "median_call_ms": self.median_ms,
+            "timed_calls": self.timed_calls,
+            "model": self.model,
+            "seconds_left": self.seconds_left,
+            "text": self.text(),
+        }
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Bar:
+    """The bar's two numbers. The same counts its text states, and nothing else."""
+
+    value: int
+    max: int
+    label: str
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class CourseStep:
+    """One course's recorded step, read back for the page and ``GET /api/runs/{id}``.
+
+    ``running`` is whether the course is running now. A step read from a course that is not —
+    interrupted, cancelled — is where it stopped: it keeps its counts and has no estimate and no
+    bar.
+    """
+
+    stage: str
+    payload: Mapping[str, Any]
+    running: bool
+
+    @classmethod
+    def read(cls, payload: Mapping[str, Any] | None, *, running: bool) -> CourseStep | None:
+        if not isinstance(payload, Mapping) or not payload.get("stage"):
+            return None
+        return cls(stage=str(payload["stage"]), payload=payload, running=running)
+
+    def _int(self, key: str) -> int:
+        value = self.payload.get(key)
+        return int(value) if isinstance(value, int | float) else 0
+
+    def text(self) -> str:
+        """The step as counts, in one line. Never a percentage."""
+        if self.stage == Stage.EXTRACT.value:
+            calls, expected = self._int("calls"), self._int("calls_expected")
+            return (
+                f"Row {self._int('row')} of {self._int('rows')}, passage "
+                f"{self._int('passage')} of {self._int('passages')}; {calls:,} of about "
+                f"{expected:,} model call(s) made."
+            )
+        if self.stage == Stage.ACQUIRE.value:
+            if self.payload.get("step") == "export":
+                return (
+                    "Waiting for Canvas to build the content export: check "
+                    f"{self._int('check')}, {duration(self._int('seconds'))} so far."
+                )
+            if self.payload.get("step") == "pages":
+                return f"Page bodies read from Canvas: {self._int('read')} of {self._int('of')}."
+        return ""
+
+    def estimate(self) -> Estimate | None:
+        """Only while the course is running in extract, and only from this run's own calls."""
+        if not self.running or self.stage != Stage.EXTRACT.value:
+            return None
+        median_ms = self.payload.get("median_call_ms")
+        if not isinstance(median_ms, int | float) or median_ms <= 0:
+            return None
+        return Estimate(
+            calls_left=max(self._int("calls_expected") - self._int("calls"), 0),
+            median_ms=float(median_ms),
+            timed_calls=self._int("timed_calls"),
+            model=str(self.payload.get("model") or "the run's model"),
+        )
+
+    def no_estimate(self) -> str | None:
+        """Why there is no estimate yet, for a running extract stage that has none."""
+        if not self.running or self.stage != Stage.EXTRACT.value or self.estimate() is not None:
+            return None
+        return "No estimate yet: no model call of this run has come back on this model."
+
+    def bar(self) -> Bar | None:
+        """Drawn only for a running course in extract, from the counts :meth:`text` states."""
+        if not self.running or self.stage != Stage.EXTRACT.value:
+            return None
+        expected = self._int("calls_expected")
+        if expected <= 0:
+            return None
+        calls = self._int("calls")
+        return Bar(
+            value=calls,
+            max=max(expected, calls),
+            label=f"{calls:,} of about {expected:,} model call(s) made (an estimate)",
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        estimate = self.estimate()
+        return {
+            **self.payload,
+            "text": self.text(),
+            "estimate": estimate.to_dict() if estimate is not None else None,
+        }
+
+
+def duration(seconds: float) -> str:
+    """A span of time in the units a person reads: ``19 s``, ``12 min``, ``5 h 40 min``."""
+    whole = max(round(seconds), 0)
+    if whole < 60:
+        return f"{whole} s"
+    minutes = round(whole / 60)
+    if minutes < 60:
+        return f"{minutes} min"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours} h {minutes} min" if minutes else f"{hours} h"
+
+
+__all__ = [
+    "Bar",
+    "CourseStep",
+    "Estimate",
+    "ExtractSteps",
+    "StepRecorder",
+    "StoreSteps",
+    "acquire_step",
+    "duration",
+]

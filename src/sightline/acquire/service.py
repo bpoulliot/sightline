@@ -41,7 +41,7 @@ whose export downloaded perfectly well, which reads as an honest answer and is n
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -51,6 +51,7 @@ from ..canvas.errors import CanvasError
 from ..canvas.exports import (
     DEFAULT_PACING,
     ContentExport,
+    ExportProgress,
     PollPacing,
     ProgressCallback,
     build_fresh_export,
@@ -76,6 +77,12 @@ log = get_logger("sightline.acquire")
 #: Export types worth unpacking. A ``qti`` export holds assessments only and a ``zip`` export holds
 #: the Files tab with no manifest; a common cartridge is the one that carries the course.
 USABLE_EXPORT_TYPES = frozenset({"common_cartridge", "zip"})
+
+#: Told where an acquisition is (roadmap item 70), as a mapping of counts: ``{"step": "pages",
+#: "read": n, "of": m}`` while page bodies are read, and ``{"step": "export", "check": n,
+#: "seconds": s}`` while Canvas builds a requested export. Nothing in it names the course or the
+#: host.
+StepCallback = Callable[[Mapping[str, Any]], None]
 
 REMEDY_NO_EXPORT = (
     "No finished content export exists for this course, so document bytes were not read. "
@@ -155,8 +162,13 @@ class CourseAcquisition:
         use_cache: bool = True,
         include_export: bool = True,
         archive: Path | None = None,
+        on_step: StepCallback | None = None,
     ) -> AcquisitionResult:
-        """Normalize one course, reusing a cached document when nothing has changed."""
+        """Normalize one course, reusing a cached document when nothing has changed.
+
+        ``on_step`` is told where acquisition is, as counts (roadmap item 70): page bodies read of
+        pages to read, then — when an export is requested — each check of Canvas while it builds.
+        """
         ref = parse_course_ref(reference, expected_host=self._client.host)
         fresh = include_export and archive is None and self._request_export
         index = await self._reader.read_index(ref.api_segment, include_content_exports=not fresh)
@@ -180,14 +192,24 @@ class CourseAcquisition:
             for page in index.items("pages")
             if isinstance(page, Mapping) and page.get("url")
         ]
-        bodies = await self._reader.read_page_bodies(course_id, slugs)
+        bodies = await self._reader.read_page_bodies(
+            course_id,
+            slugs,
+            on_read=(
+                None
+                if on_step is None
+                else lambda read, of: on_step({"step": "pages", "read": read, "of": of})
+            ),
+        )
 
         export: UnpackedExport | None = None
         export_note: Examination | None = None
         if archive is not None:
             export, export_note = self._unpack(archive, entry.course_key)
         elif fresh:
-            export, export_note = await self._fresh_export(course_id, entry.course_key)
+            export, export_note = await self._fresh_export(
+                course_id, entry.course_key, on_step=on_step
+            )
         elif include_export:
             export, export_note = await self._existing_export(index, course_id, entry.course_key)
 
@@ -254,7 +276,7 @@ class CourseAcquisition:
     # -- content exports ---------------------------------------------------------------------
 
     async def _fresh_export(
-        self, course_id: str, key: str
+        self, course_id: str, key: str, *, on_step: StepCallback | None = None
     ) -> tuple[UnpackedExport | None, Examination | None]:
         """Ask Canvas to package the course, wait for it, unpack what comes back.
 
@@ -281,7 +303,7 @@ class CourseAcquisition:
                 self._client,
                 course_id,
                 download=fetch,
-                on_progress=self._on_export_progress,
+                on_progress=_export_progress(self._on_export_progress, on_step),
                 pacing=self._export_pacing,
             )
         except (CanvasError, ArchiveError) as exc:
@@ -409,6 +431,27 @@ class CourseAcquisition:
             ),
         )
         return (export if export.usable else None), note
+
+
+def _export_progress(
+    announce: ProgressCallback | None, on_step: StepCallback | None
+) -> ProgressCallback | None:
+    """The export wait's callback: the acquisition's own, and the step, either or both."""
+    if on_step is None:
+        return announce
+
+    def both(progress: ExportProgress) -> None:
+        if announce is not None:
+            announce(progress)
+        on_step(
+            {
+                "step": "export",
+                "check": progress.attempt,
+                "seconds": round(progress.elapsed_seconds),
+            }
+        )
+
+    return both
 
 
 def _newest_finished_export(items: tuple[Any, ...]) -> Mapping[str, Any] | None:
