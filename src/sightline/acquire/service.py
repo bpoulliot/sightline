@@ -79,8 +79,9 @@ log = get_logger("sightline.acquire")
 USABLE_EXPORT_TYPES = frozenset({"common_cartridge", "zip"})
 
 #: Told where an acquisition is (roadmap item 70), as a mapping of counts: ``{"step": "pages",
-#: "read": n, "of": m}`` while page bodies are read, ``{"step": "export", "check": n, "seconds": s}``
-#: while Canvas builds a requested export. Nothing in it names the course or the host.
+#: "read": n, "of": m}`` while page bodies are read, and ``{"step": "export", "check": n,
+#: "seconds": s}`` while Canvas builds a requested export. Nothing in it names the course or the
+#: host.
 StepCallback = Callable[[Mapping[str, Any]], None]
 
 REMEDY_NO_EXPORT = (

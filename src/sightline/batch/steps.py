@@ -67,11 +67,11 @@ class StoreSteps:
 
     def call_made(self, model: str, latency_ms: float) -> None:
         try:
-            self.store.record_call_time(
-                self.run_id, model, latency_ms, course_id=self.course_id
-            )
+            self.store.record_call_time(self.run_id, model, latency_ms, course_id=self.course_id)
         except Exception as exc:  # noqa: BLE001 - advisory; see the module docstring
-            log.warning("call_time_not_recorded", course_id=self.course_id, error=type(exc).__name__)
+            log.warning(
+                "call_time_not_recorded", course_id=self.course_id, error=type(exc).__name__
+            )
 
     def call_times(self, model: str) -> list[float]:
         try:
@@ -264,7 +264,7 @@ class CourseStep:
     def to_dict(self) -> dict[str, Any]:
         estimate = self.estimate()
         return {
-            **{key: value for key, value in self.payload.items()},
+            **self.payload,
             "text": self.text(),
             "estimate": estimate.to_dict() if estimate is not None else None,
         }

@@ -348,9 +348,7 @@ def test_the_duration_reads_in_the_units_a_person_uses() -> None:
 def test_the_estimate_line_matches_the_items_example() -> None:
     step = CourseStep.read(extract_payload(calls=612, median_call_ms=19_000.0), running=True)
     assert step is not None
-    assert step.text() == (
-        "Row 4 of 12, passage 31 of 142; 612 of about 1,704 model call(s) made."
-    )
+    assert step.text() == ("Row 4 of 12, passage 31 of 142; 612 of about 1,704 model call(s) made.")
     estimate = step.estimate()
     assert estimate is not None
     # 1,092 calls left at 19 s is 20,748 s: 5 h 46 min.
@@ -596,9 +594,8 @@ def test_the_acquire_step_is_shown_as_counts_with_no_bar(client: TestClient) -> 
         course.id, {"stage": "acquire", "step": "export", "check": 3, "seconds": 95}
     )
     page = client.get(f"/runs/{run_id}").text
-    assert (
-        "Waiting for Canvas to build the content export: check 3, 2 min so far."
-        in text_of(section(page, "course-1"))
+    assert "Waiting for Canvas to build the content export: check 3, 2 min so far." in text_of(
+        section(page, "course-1")
     )
     assert "<progress" not in page
 
