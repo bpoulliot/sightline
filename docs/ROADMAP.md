@@ -85,7 +85,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
 | 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
 | 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #86. A pending or running run is cancelled through a confirm step (compare-and-set, its own signal; shutdown stays *interrupted*); the model call's connection is closed; reviewed courses keep their reviews; never resumed; a command-line run's page names its process |
-| 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | — |
+| 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | **DONE** — PR #PRNUM. Acquire and extract record their step in the store as counts (a restart keeps it); extract adds an estimate from this run's own calls on this model and one labelled bar of calls made, on a running course only; SPEC §09 and item 36 amended |
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
 | 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
 | 73 | Group a criterion's repeated passages, and print a few of them with counts | 1 | **READY** — decided 2026-12-15 (operator), from the pilot: one course's Engagement and Interaction section printed at 145 pages | **DONE** — PR #85. One grouping function for the PDF, the workbook and the review screen; a criterion in full prints a count line, 5 groups and a pointer. The RSI pack prints no criterion in full, so the pilot's PDFs are unchanged (78) |
@@ -781,7 +781,7 @@ and an interrupted run is not executing. One that a restart will resume can ther
 cancelling it once it is running again. A **queued** run is still cancelled in one step, with no confirm page: the
 confirm step is there because a cancelled run cannot be resumed, and a queued run has done nothing to lose.
 
-**70 · READY (filed 2026-12-14, operator, from the pilot; decided the same day: option (b), text and a bar). Each
+**70 · DONE (PR #PRNUM; filed 2026-12-14, operator, from the pilot; decided the same day: option (b), text and a bar). Each
 course's current step and an estimated progress indicator.** During the pilot's first run the run page showed *In stage: Extract* for an hour with nothing
 else, and the only way to tell how far along it was or when it might finish was to read the container's logs. The
 operator asked for each course's current process and an estimated progress bar. *The conflict:* SPEC §09 says run
@@ -802,6 +802,10 @@ median call time), so the page and `GET /api/runs/{id}` can show it and a restar
 an estimate, recalculated from this run's own calls and never from another run or another model; the other stages
 show their step (acquire: artifacts fetched, export waiting) as counts; no percentage on a review, ever. *Not here:*
 an estimate of when a queued run starts (item 46 decided there is none).
+*Built (PR #PRNUM):* see SPEC §09 *As built (item 70)*. Two readings taken: acquire's step is *page bodies read of
+pages to read*, then the export checks and seconds waited (the index is a handful of listings and quick, so
+"artifacts fetched" is counted where it takes time: the page bodies, one request each); and detect, project and score show no step, because they never yield while they work, so no
+page request can see one part-way. `tests/test_run_steps.py` holds the item's tests.
 
 **67 · FILED 2026-12-14 by the operator (interactive), from the pilot. READY, DONE (PR #79). The batch ran the ten
 topic extractors and nothing read their results.** The pilot's first course (RSI pack; 370 artifacts, about 142
@@ -2697,7 +2701,8 @@ was open. The entry below is the contract it was built to, unchanged.
 2. **Run progress.**
    - A list of recent runs (`RunStore.list_runs`), and a page per run.
    - Per course and per stage: what each stage examined and its statement, never a percentage. Every
-     failure and its remedy are shown.
+     failure and its remedy are shown. (Item 70 adds a running course's step as counts, with an
+     estimate and one bar; see the trap below.)
    - The live log is the page re-read on reload, as the model-install progress already is. An
      optional script polls `GET /api/runs/{run_id}`.
    - Each reviewed course links to item 16's review.
@@ -2708,7 +2713,10 @@ was open. The entry below is the contract it was built to, unchanged.
    the screen is part of item 16.
 
 *Traps:*
-- no progress bar or completion percentage — a count of courses reviewed is a count;
+- no progress bar or completion percentage — a count of courses reviewed is a count. *Amended by item 70
+  (operator, 2026-12-14):* a bar is allowed on a running course's run progress only, labelled an
+  estimate and always beside the counts it is drawn from; never on a review, a report, a finished run
+  in the run list, or anything that describes the course;
 - `partial` must read as "Completed with failures" (`STATUS_LABELS`);
 - nothing logs a course reference (item 17);
 - starting a run from the screen requests a Canvas content export (item 23) — in tests and QA, use
@@ -3735,6 +3743,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-15 — item 70 built (PR #PRNUM).** SPEC §09's run-progress sentence and item 36's trap are amended
+by the operator's decision: a bar on a running course's run progress only, labelled an estimate and beside
+its counts; never on a review, a report, a finished run in the list, or anything that describes the course.
+SPEC §09 gains *As built (item 70)*. `templates/run.html`'s comment says the same. Item 70 is DONE.
 
 **2026-12-15 — item 69 built (PR #86).** SPEC §04 *Runtime* and §09 gain a run that has started being
 cancellable; §09's *As built (item 46)* said only a queued run can be cancelled, and now says that is item 46's half
