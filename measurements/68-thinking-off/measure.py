@@ -334,6 +334,7 @@ async def command_run(args: argparse.Namespace) -> None:
     out = Path(args.out)
     done = done_keys(out)
     digest = digest_of(endpoint, args.model)
+    began = time.time()
     async with RecordingClient(endpoint, context_tokens=num_ctx) as client:
         card = await client.card(args.model)
         if not card.supports_thinking:
@@ -349,6 +350,9 @@ async def command_run(args: argparse.Namespace) -> None:
                 for pin, thinking in PINS.items():
                     if (row.key, pin, run) in done:
                         continue
+                    if args.stop_starting_after and time.time() - began >= args.stop_starting_after:
+                        print("Chunk time used; stopping between subjects.", file=sys.stderr)
+                        return
                     client.records.clear()
                     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                     clock = time.perf_counter()
@@ -680,6 +684,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     run.add_argument("--num-ctx", type=int)
     run.add_argument("--out", required=True)
     run.add_argument("--rows", action="append", help="pack:code; repeatable. Default: all.")
+    run.add_argument(
+        "--stop-starting-after",
+        type=float,
+        help="Seconds. Start no new subject after this long, so one command fits a time limit.",
+    )
     run.add_argument(
         "--no-new-row-after",
         type=lambda value: time.mktime(time.strptime(value, "%Y-%m-%dT%H:%M")),
