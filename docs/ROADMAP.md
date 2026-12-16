@@ -104,7 +104,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | — |
 | 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | — |
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | — |
-| 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | — |
+| 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
 | 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | — |
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | — |
@@ -843,6 +843,23 @@ place. It unblocks 12b, 52, 66, 75 and 86's next step.
 model) and a pilot set kept only in the data volume (identifiers and hashes recorded, never text), with a command
 that reports quotes kept, gained and lost per row against reference answers, beside two reference runs'
 disagreement. Every later prompt, model or setting change is judged on it.
+*Done (PR #102).* `sightline.promptset`, commands in `docs/DEVELOPMENT.md`, design in SPEC §06 *The frozen
+prompt test sets*. Which rows route is computed from the packs and the build's detectors, as `coverage` computes
+it (the sample course's batch routing matches it, tested): 11 RSI rows and 46 3.1.3 rows, 57 in all, sending 46 distinct
+prompts. *Synthetic* (`src/sightline/promptset/synthetic.yaml`, an invented course): one passage per distinct
+prompt with 1 to 3 expected quotes (88 in all), and three course readings every row reads and must quote nothing
+from. That is 184 calls a run. The loader refuses a set that misses a routed row, a quote not found in its passage
+by the shipped check, or a passage that is not one call. *Pilot* (`runs/prompt-set/pilot/set.json`, data volume
+only): rule `pilot-1` takes per course the newest cached document, then its readable artifacts ranked by
+`sha256(cache path NUL artifact id)`, the first 2 (`PER_COURSE`); it records part numbers and the SHA-256 of each
+passage's text, and a changed hash refuses the set. About 46 calls a passage a run. *The harness:* every call goes
+through `answer_request` (thinking pin by capability, no kept answers, item 81's sharing within a document); answers
+are spans, never text; kept, lost and gained use item 33's overlap rule, against the expected quotes (synthetic) or
+reference run 1 (pilot), beside run 2 against run 1; a scoring self-test and `assert_counts_only` gate every report.
+`reference` and `run` refuse while a run is pending, queued or running with a live owner. `tests/test_promptset.py`
+(18 tests; the module does not exist on origin/main). *Not done here:* neither set has been run against the model
+host, and no pilot set has been chosen; both are the operator's to start on a quiet host (`select`, then
+`reference --set pilot`). Item 87 is the first to use it.
 
 **90 · READY (decided 2026-12-16).** Faculty fix a page at a time, and the PDF lists its plan by criterion.
 The PDF's plan becomes per Canvas item, each with its fixes and an edit link, Essential first, then effort band,
@@ -4086,6 +4103,9 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 89 built (PR #102).** SPEC §06 gains *The frozen prompt test sets*, and `docs/DEVELOPMENT.md`
+gains *Judging a prompt, model or setting change*. Item 89 is DONE.
 
 **2026-12-16 — item 81 built (PR #101).** SPEC §06's *Kept answers* named identical text under different
 headers as not built. It now points to the new *The same text, asked once per routed row*, and *What a routed
