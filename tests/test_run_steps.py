@@ -567,6 +567,19 @@ def test_a_step_from_an_earlier_stage_is_not_shown_as_where_the_course_is(
     assert progress_of(store, run_id).courses[0].step is None  # type: ignore[union-attr]
 
 
+@pytest.mark.parametrize("status", [RunStatus.SUCCEEDED, RunStatus.FAILED])
+def test_a_finished_course_shows_no_step_even_in_the_stage_it_recorded(
+    store: RunStore, status: RunStatus
+) -> None:
+    run_id = create_batch_run(store, ["one"], rubric_pack=PACK)
+    course = store.get_run(run_id).courses[0]  # type: ignore[union-attr]
+    store.set_course_status(course.id, status, stage="extract")
+    store.set_course_progress(course.id, extract_payload())
+    progress = progress_of(store, run_id)
+    assert progress is not None and progress.courses[0].step is None
+    assert progress.to_dict()["courses"][0]["step"] is None
+
+
 def test_the_acquire_step_is_shown_as_counts_with_no_bar(client: TestClient) -> None:
     store = store_of(client)
     run_id = create_batch_run(store, [COURSE], rubric_pack=PACK)
