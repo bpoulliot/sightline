@@ -650,7 +650,7 @@ def print_markdown(p: Mapping[str, Any]) -> None:
 
 
 async def command_probe(args: argparse.Namespace) -> None:
-    """Thinking off with no ``format`` constraint, on passages where thinking on found quotes.
+    """Thinking off with no ``format`` constraint, where thinking off with it missed on's quotes.
 
     A diagnostic, not a subject: it separates "thinking off abstains" from "thinking off under the
     JSON grammar abstains". It calls :meth:`OllamaClient.chat` directly, because the shipped loop
@@ -665,12 +665,19 @@ async def command_probe(args: argparse.Namespace) -> None:
     if not endpoint or not num_ctx:
         raise SystemExit("Name --endpoint and --num-ctx (or OLLAMA_BASE_URL and OLLAMA_NUM_CTX).")
     found: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    off: dict[str, list[dict[str, Any]]] = {}
     for line in Path(args.subjects).read_text().splitlines():
         record = json.loads(line) if line.strip() else None
-        if record and record["pin"] == "on" and record["run"] == 1:
+        if record and record["run"] == 1 and record["pin"] == "on":
             for quote in record["evidence"]:
                 found.setdefault((record["row"], quote["passage"]), []).append(quote)
-    targets = list(found)[: args.limit]
+        elif record and record["run"] == 1 and record["pin"] == "off":
+            off[record["row"]] = record["evidence"]
+    # The passages where thinking off (run 1, with the format constraint) missed a quote of
+    # thinking on's: the ones the probe can explain.
+    targets = [
+        key for key, quotes in found.items() if recalled(quotes, off.get(key[0], [])) < len(quotes)
+    ][: args.limit]
     document = load_bundle(BUNDLE)
     rows = {row.key: row for row in plan(document)[0]}
     out = Path(args.out)
