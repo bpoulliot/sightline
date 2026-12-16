@@ -93,6 +93,10 @@ def quoting(prompt: str) -> str:
     quote the source does not contain, so the discards are compared too."""
     quotes = [{"quote": s, "location": "passage"} for s in SENTENCES if s in prompt]
     quotes.append({"quote": "A sentence no passage contains.", "location": "nowhere"})
+    if 'list in "checks"' in prompt:
+        # A row with question checks (item 86) is sent a schema whose findings carry "checks",
+        # and a host that honours the schema fills it in.
+        quotes = [{**quote, "checks": []} for quote in quotes]
     return json.dumps({"findings": quotes})
 
 

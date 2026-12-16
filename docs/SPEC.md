@@ -101,6 +101,23 @@ tedious time. That's the wedge, and it is roadmap item 06.
 > Separate blocks in the PDF, distinct treatment in the workbook, different language registers.
 > Blending them transfers the uncertainty of the weakest finding onto the strongest.
 
+**As built (item 86): a checklist of observable facts on a pack row.** Decided 2026-12-16
+(operator): a pack row may carry a `checklist` (`rubric/pack.py` `Check`), at most eight checks,
+each one observable fact in plain words with `cites`, the words of its own row it comes from
+(refused at load unless they are in the row's text: item 79's rule, a row's own wording and never
+another instrument's). A check is **computed** (`tag`: it shows what the detectors behind that
+capability recorded in the run, each line with its place) or a **question** (`question`: asked of
+every passage in the row pass beside the criterion, in the same call; each finding then carries
+`checks`, the ids it answers, from that row's list only, and the check shows the row's verified
+quotes the model named for it). A review made before a row had a checklist says *not asked*, never
+*nothing quoted* (`RowExtraction.checks_asked`). The review screen shows each check's evidence under
+the row, the workbook in a `Checklist` column a pack without checklists does not get
+(`voice/checklist.py`), and the register lint reads every check's own words. **A checklist is
+structured evidence and nothing else:** no rating follows from it, no tier changes, and a check's
+tag is not a binding, so it adds no effort and moves no band. Whether a row's rating may follow
+from its checks is decided per row against the gold set (item 88), as item 66 does for RSI 14. The
+RSI pack carries drafts on rows 2, 3, 12 and 13, for the operator's approval in review.
+
 ---
 
 ## §03 What the rubric actually is
@@ -752,6 +769,8 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   coverage are columns, never colours. **The action-plan column carries the located items, not
   remediation steps:** no source for remediation wording exists, and §01 does not allow a machine
   to compose one. Decided 2026-10-29 (roadmap item 35): the reviewer writes the plan.
+  *Amended by item 86:* where the pack carries a row checklist (§02), a `Checklist` column after
+  Evidence lists each check and its evidence; a pack with none gets no column.
 - **PDF course report** — summary, what the course already does (item 92), prioritized action plan, accessibility and interaction sections
   in full (the sections the pack marks `full`; item 78), and the closing narrative.
 
