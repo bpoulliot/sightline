@@ -45,6 +45,7 @@ from .links import (
     LinkState,
     NoLinkResolver,
 )
+from .materials import MaterialTypeVariety
 from .mobile import (
     AttachmentFormats,
     EmbedFallbackLink,
@@ -114,6 +115,7 @@ __all__ = [
     "LinkText",
     "Location",
     "MappingFileSource",
+    "MaterialTypeVariety",
     "ModuleOverview",
     "NavigationPruning",
     "NestedIndentLevels",

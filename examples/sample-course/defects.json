@@ -314,9 +314,9 @@
     },
     {
       "detector": "D33",
-      "expectation": "defect",
+      "expectation": "clean",
       "artifact": "module:3003",
-      "note": "Module 3 is two files and a tool launch; one material type."
+      "note": "Module 3 is slides, a document, a tool launch and a discussion: three kinds of material (item 63's kinds). The one-kind case is exercised by the detector's own tests."
     },
     {
       "detector": "D34",

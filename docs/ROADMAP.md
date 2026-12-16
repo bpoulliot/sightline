@@ -78,7 +78,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 60 | `--export <file>`: acquire a course from a Canvas export with no API | 3 | **NEEDS DISCUSSION** — one decision: item-level links for objects an export names only by a hashed identifier (filed 2026-11-30 by item 59) | — |
 | 61 | The shared model host's model and context window: `qwen4` in the recommended list and the examples, `OLLAMA_NUM_CTX=32768` documented | 3 | **READY** — decided 2026-12-14 (operator; `~/docker` I333 part 3, I335) | **DONE** — PR #75. `qwen4:35b-a3b-q4_K_M` replaces `qwen3:30b` in the recommended list and names the examples; `OLLAMA_NUM_CTX=32768` on a shared host documented (`.env.example`, README, PILOT); code default unchanged |
 | 62 | `test_resume_all_works_through_what_a_restart_found_one_at_a_time` waits a fixed 50 ms for two runs and fails under CI load | 0 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #84. The test waits for both runs to reach a terminal status (30 s ceiling) instead of 50 ms; the same shape in `test_ownership.py` fixed too; under load 43/800 failures before, 0/800 after; runner unchanged |
-| 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | — |
+| 63 | D33: material-type variety per module (`material_type_variety`) | 1 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #88. A module of one kind is a finding; an empty module or one mixed only by an unrecognised embed is undetermined, never clean; coverage RSI 13 → 14, 3.1.3 41 → 42 deterministic |
 | 64 | E11: objectives stated within assessment information | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | — |
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
@@ -856,6 +856,19 @@ unrecognised embed is counted as a link, and the detector says so rather than re
 synthetic-course fixture with a one-kind module and a mixed module, and the coverage statement for both packs moving
 by one row (RSI 13 → 14 deterministic; 3.1.3 by one). *Not here:* any threshold beyond "more than one kind", which
 is what the tag says.
+
+*As built 2026-12-15 (PR #88), DONE.* `sightline.detect.materials.MaterialTypeVariety`. Kinds: course page; document,
+slides, spreadsheet, PDF, audio, video files (extension, then content type, then the item title); embeds recognised by
+element or provider (video, audio, Google document/slides/spreadsheet, H5P and Google Forms as interactive); external
+links; interactive items (assignments, quizzes, discussions, external tools); any other file or item type named by its
+extension or type. Finding `module_offers_one_kind_of_material` (advisory). An empty or sub-headings-only module is an
+undetermined record for that module; a course with no modules is NOT_EXAMINED. An unrecognised embed counts as an
+external link, and a module mixed *only* by such embeds is undetermined, saying so. `costs.yaml` D33 0.1 (uncalibrated).
+Coverage, `python -m sightline.rubric coverage`: **before** RSI 13 deterministic / 1 not yet implemented / 4
+evidence-only, 3.1.3 41 / 8 / 18 / 1 not determinable; **after** RSI 14 / 0 / 4, 3.1.3 42 / 7 / 18 / 1. Two calls made
+here for the operator to check: assignments count as interactive items; the sample course's planted D33 row (module
+3003, `defect`, "two files and a tool launch") was corrected to `clean`, since by these kinds that module holds
+three.
 
 **64 · READY. E11, objectives stated within assessment information** (SPEC §05; 3.1.3 ASFE 1, Tier B). The topic
 extractor the reference pack names for ASFE 1, built as E01–E10 were (item 10): one artifact per call over
