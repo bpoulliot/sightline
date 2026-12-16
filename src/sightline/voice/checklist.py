@@ -250,8 +250,13 @@ def _question(
         yield voice.say("B.checklist_not_asked", key, "evidence")
         return
     result = extraction.result
-    if result.crashed is not None or result.state is not ResultState.EXAMINED or not result.passages:
-        # The row's own sentences say what happened to its search; here, only that nothing was read.
+    if (
+        result.crashed is not None
+        or result.state is not ResultState.EXAMINED
+        or not result.passages
+    ):
+        # The row's own sentences say what happened to its search; here, only that nothing
+        # was read.
         yield voice.say("B.checklist_not_read", key, "evidence")
         return
     passages = voice.count(result.passages, "passage")

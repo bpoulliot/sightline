@@ -68,6 +68,7 @@ RESPONSE_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+
 def response_schema(checks: Sequence[str] = ()) -> dict[str, Any]:
     """The schema for a request asking ``checks`` (item 86); :data:`RESPONSE_SCHEMA` without."""
     if not checks:

@@ -192,6 +192,7 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "checklist_cites": ("cites",),
         "checklist_tag": ("tag",),
         "checklist_question": ("question",),
+        "checklist_more": ("lines", "code"),
     }.items()
 }
 

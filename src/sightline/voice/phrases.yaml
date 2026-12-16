@@ -50,6 +50,7 @@ nouns:
   unreadable: [item could not be read, items could not be read]
   item: [item, items]
   question: [question, questions]
+  further_line: [further line, further lines]
 
 # What each kind of Canvas artifact is called in a count ("3 pages, 1 syllabus").
 kinds:
@@ -175,6 +176,7 @@ formats:
   checklist_cites: {register: A, text: "From the criterion: “{cites}”"}
   checklist_tag: {register: A, text: "Computed: {tag}"}
   checklist_question: {register: B, text: "Asked of each passage: {question}"}
+  checklist_more: {register: A, text: "{lines} of the checklist for {code} are on the review screen."}
 
 # Fixed words with no placeholders: sheet names, column headers, and the values of the workbook's
 # categorical columns (roadmap item 13). Linted at load like everything else — a column header is

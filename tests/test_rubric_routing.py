@@ -114,7 +114,17 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
     about not writing one.
     """
     names = {field.name for field in fields(ExtractionRequest)}
-    assert names == {"criterion", "section", "text", "tier", "coverage", "reason", "expects"}
+    # ``checks`` is a row's question checks (item 86): narrow questions answered by quoting.
+    assert names == {
+        "criterion",
+        "section",
+        "text",
+        "tier",
+        "coverage",
+        "reason",
+        "expects",
+        "checks",
+    }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
 
@@ -250,8 +260,18 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     and to ``to_dict`` but forgotten in ``from_dict`` fails here instead of silently dropping out
     of the subset an escalation re-runs.
     """
-    plan = manifest(project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows)
+    rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
+    every = {field.name for field in fields(ExtractionRequest)}
+    plan = manifest(rows)
     for request in plan.requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == {field.name for field in fields(ExtractionRequest)}
+        # A row with no question checks omits the key, so a request recorded before item 86
+        # reads as it did; every other field is present.
+        assert set(payload) == every - {"checks"}
+    asked = manifest(rows, questions={row.code: (("a", "Does it say so?"),) for row in rows})
+    for request in asked.requests:
+        payload = json.loads(json.dumps(request.to_dict()))
+        assert ExtractionRequest.from_dict(payload) == request
+        assert request.checks == (("a", "Does it say so?"),)
+        assert set(payload) == every

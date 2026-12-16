@@ -584,6 +584,25 @@ td.num { font-family: var(--f-mono); }
 .places li { margin: .1rem 0; }
 .places a { color: var(--accent-ink); }
 
+/* A row's checklist (roadmap item 86): observable facts from the criterion's own words, each in a
+ * box in the register of its kind. Structured evidence under the row; it proposes no rating. */
+.checklist { margin: 1rem 0 0; }
+.checklist > h3 {
+  margin: 0 0 .3rem;
+  font-family: var(--f-mono);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.checklist-intro { margin: 0 0 .2rem; max-width: var(--measure); font-size: .85rem; color: var(--ink-mid); }
+.check { margin-top: .6rem; }
+.check-head { margin: 0 0 .15rem; max-width: var(--measure); font-weight: 600; overflow-wrap: anywhere; }
+.check-head .code { font-family: var(--f-mono); font-size: .8rem; margin-right: .3rem; }
+.check-cites,
+.check-source { margin: .1rem 0; max-width: var(--measure); font-size: .82rem; color: var(--ink-mid); overflow-wrap: anywhere; }
+
 .decision {
   margin: 1rem 0 0;
   padding-top: .9rem;

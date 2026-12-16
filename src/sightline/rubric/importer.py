@@ -917,7 +917,9 @@ def _apply_mapping(
             )
         )
         try:
-            _check_checklist(mapped[-1], origin=mapping.origin, path=f"criteria[{criterion.code!r}]")
+            _check_checklist(
+                mapped[-1], origin=mapping.origin, path=f"criteria[{criterion.code!r}]"
+            )
         except RubricPackError as exc:
             raise RubricImportError(f"{workbook} [{sheet}]: {exc}") from exc
 
