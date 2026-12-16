@@ -89,7 +89,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
 | 72 | A model call's 300 s limit counts time queued behind other clients of a shared host, so one burst aborts the batch | 0 | **READY** — filed and decided 2026-12-15 (operator, interactive): 15 minutes, overridable by `OLLAMA_TIMEOUT`; release and deploy authorized | **DONE** — see the entry. Default 900 s, `OLLAMA_TIMEOUT` (30–7200), connect stays 15 s; released as `v0.1.3` |
 | 73 | Group a criterion's repeated passages, and print a few of them with counts | 1 | **READY** — decided 2026-12-15 (operator), from the pilot: one course's Engagement and Interaction section printed at 145 pages | **DONE** — PR #85. One grouping function for the PDF, the workbook and the review screen; a criterion in full prints a count line, 5 groups and a pointer. The RSI pack prints no criterion in full, so the pilot's PDFs are unchanged (78) |
-| 74 | Do embeddings group paraphrased passages correctly, and how fast? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73; the outcome waits on the operator's marks | — |
+| 74 | Do embeddings group paraphrased passages correctly, and how fast? | 2 | MEASURED 2026-12-16 — **the outcome waits on the operator's marks** (179 pairs, `runs/74-2026-12-16/sheet.csv`) | Measured — PR #92, not DONE until the marks are scored. Pilot, leader clustering: bge-m3 merges 6.4 % of 7,912 groups at 0.90 and 3.0 % at 0.95; nomic 23.6 % and 7.6 %; containment alone 10.6 %. 15–30 ms a text; seconds per course |
 | 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
 | 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **CLOSED** 2026-12-16 — by its entry's rule, on 68's result | — Not measured. 68: thinking off loses 45 % of the quotes, and two thinking-off runs returned the same tokens on 240 of 240 calls, so the disagreement trigger would never fire |
 | 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | — |
@@ -655,7 +655,7 @@ and, if the 145-page document was the review screen's category page printed, whe
 also fold a criterion's groups after the first few. *Measured:* item 73's table above (RSI 12–16 is
 section `5`).
 
-**74 · NEEDS MEASUREMENT (filed 2026-12-15, operator). Do embeddings group paraphrased passages correctly, and how
+**74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
 contained in a longer one (*email me* inside *email me or use Teams chat*). The model host already carries two
 embedding models, `bge-m3:567m` and `nomic-embed-text`. *The measurement:* a harness under
@@ -669,6 +669,38 @@ build item naming the model and cut-off whose merges the operator accepts; or re
 *Rules for any build:* a cluster shows one member verbatim and says *and N similar passages*, with every member
 still listed in the workbook and on the review screen. The similarity is a computed distance used only to
 group. It is never shown to a reviewer and never called a confidence.
+
+*Measured 2026-12-16 (PR #92); the outcome waits on the operator's marks.* Harness, method and every
+number in `measurements/74-embedding-groups/` (README and `aggregates.json`, counts only). Nothing is
+built. Run on the synthetic sample course and on all **six** review files on the pilot host (73's three
+and three written since; all RSI pack), read in place by `docker exec -i sightline python -` with 73's
+`groups.py` inlined, since the deployed `v0.1.3` predates 73; inside the container 73's grouping gave
+73's own counts. Leader clustering (each group joins the nearest leader at or above the cut-off, so every
+member is near the member a build would print); single linkage reported only to show chaining.
+- **Merged, the six pilot files pooled** (10,790 quotes → 7,912 groups by 73), leader:
+
+  | | 0.80 | 0.85 | 0.88 | 0.90 | 0.92 | 0.94 | 0.95 | 0.96 | 0.97 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | bge-m3 | 19.9 % | 11.4 % | 8.2 % | 6.4 % | 4.8 % | 3.6 % | 3.0 % | 2.4 % | 1.9 % |
+  | nomic-embed-text | 66.3 % | 45.8 % | 32.1 % | 23.6 % | 15.9 % | 10.0 % | 7.6 % | 5.8 % | 4.2 % |
+
+  Containment alone, no model: 10.6 %. Sample course (3.1.3, 281 groups): bge-m3 2.1 % at 0.80 and
+  0 % from 0.90; nomic 24.6 % at 0.80, 3.2 % at 0.90. Per row and per file: the README.
+- **Single linkage chains** (pairs at 0.41 and 0.43 in one cluster at 0.80; at 0.86 and 0.82 even at
+  0.95), so a build, which prints one member and *and N similar passages*, would cluster by leader.
+- **The scales differ:** nomic places an unrelated sentence at 0.64 from the self-test's anchor where
+  bge-m3 places it at 0.39; nomic at 0.95 merges about what bge-m3 does at 0.88. A cut-off is not
+  the same claim on the two models.
+- **How fast:** batches of 32, warm, on the shared host: bge-m3 about 0.95 s a call and 30 ms a text,
+  4–86 s per pilot course; nomic about 0.47 s a call and 15 ms a text, 2–43 s per course. Clustering
+  adds seconds. Speed does not decide the item.
+- **No pilot PDF would change today:** the RSI pack prints no criterion in full (78).
+- **The marks.** 179 merged leader pairs, 10 per model and similarity band, from the pilot files,
+  blind to model and similarity, are at `~/docker/overnight/projects/sightline/runs/74-2026-12-16/sheet.csv`
+  (the run directory, never committed; the HEAD named it in place of the data directory), with
+  `key.csv` beside it. The operator marks each `same` or `not`; `measure.py score` then gives, per model
+  and cut-off, the share of merges estimated *same*. *Not determined:* whether any merge is correct (the
+  marks); whether containment merges are (not sampled; a no-model option if the operator wants one).
 
 **75 · NEEDS MEASUREMENT (filed 2026-12-15, operator). A relevance pass: which passage groups answer the
 criterion directly?** After grouping, a model pass sees the criterion's text and one passage group, and answers
