@@ -145,6 +145,7 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "passage_aside_both": (),
         "passage_line": ("group", "places"),
         "passage_more": ("passages", "places", "workbook"),
+        "evidence_more": ("passages", "code", "places"),
         "agreement_range": ("low", "high", "pairs", "courses"),
         "agreement_scope": ("courses", "majors", "instances"),
         "agreement_pair": ("passes", "rated", "identical"),

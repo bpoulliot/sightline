@@ -24,19 +24,23 @@ import openpyxl
 import pytest
 
 from pdf_reader import read_pdf
+from sightline.batch import ExportGate, create_batch_run
 from sightline.detect.base import Location, Tier
 from sightline.extract import groups as groups_module
 from sightline.extract.base import Evidence
 from sightline.extract.groups import PassageGroup, group_passages, passage_key
 from sightline.model import ArtifactKind
-from sightline.report import build_report, parse_review, to_pdf
+from sightline.report import REPORT_FILENAME, build_report, parse_review, to_pdf
+from sightline.report import export as export_module
+from sightline.report.export import export_course
 from sightline.report.loader import LoadedReview
 from sightline.report.model import PDF_PASSAGE_GROUPS, ReportModel, RowDetail
 from sightline.review.screen import ReviewScreen, View
+from sightline.store import RunStore
 from sightline.voice import Voice
 from sightline.voice import render as render_module
 from sightline.voice.render import render_passages
-from sightline.workbook import build_workbook, to_xlsx
+from sightline.workbook import CELL_LIMIT, WORKBOOK_FILENAME, build_workbook, to_xlsx
 
 SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "sample-report" / "review.json"
 OPENED = datetime.fromisoformat("2026-12-15T12:00:00+00:00")
@@ -454,3 +458,105 @@ def test_a_stored_review_file_loads_unchanged_and_carries_no_groups() -> None:
         evidence = extraction.result.evidence
         found = group_passages(evidence)
         assert sum(len(g.members) for g in found) == len(evidence), code
+
+
+# -- a criterion whose groups overflow the Evidence cell (roadmap item 77) -----------------------
+
+#: Enough distinct long quotes that their group lines run well past Excel's cell limit.
+OVERFLOW_QUOTES = 200
+OVERFLOW_FILLER = (
+    "Post your reflection to the discussion board, read what two classmates wrote, and reply to "
+    "each of them with a question about the method they chose and the evidence they gathered."
+)
+
+
+def overflowing(tier: Tier = Tier.B) -> tuple[Evidence, ...]:
+    """``OVERFLOW_QUOTES`` distinct invented quotes, each in its own place, with no digit in any
+    text so no two read the same once numbers are set aside."""
+    pairs = [(a, b) for a in TOPICS for b in TOPICS if a != b][:OVERFLOW_QUOTES]
+    assert len(pairs) == OVERFLOW_QUOTES
+    return tuple(
+        _quote(
+            f"Compare the {a} field notes with the {b} survey. {OVERFLOW_FILLER}",
+            _location(1000 + index, title=f"Field Study {a.title()} and {b.title()}"),
+            tier=tier,
+        )
+        for index, (a, b) in enumerate(pairs)
+    )
+
+
+@pytest.fixture(scope="module")
+def overflow(sample) -> LoadedReview:
+    return _with_evidence(sample, TIER_B_ROW, overflowing())
+
+
+def test_the_overflow_fixture_really_overflows_the_cell() -> None:
+    """Self-test: one line per group, every line in full, would be past the limit."""
+    rendered = render_passages(overflowing(), base_url="https://canvas.example.edu")
+    assert rendered is not None and len(rendered.groups) == OVERFLOW_QUOTES
+    voice = Voice()
+    full = "\n".join([rendered.count.text, *(g.line(voice).text for g in rendered.groups)])
+    assert len(full) > CELL_LIMIT + 10_000
+
+
+def test_an_overflowing_evidence_cell_keeps_whole_lines_and_names_the_rest(
+    overflow, tmp_path
+) -> None:
+    model = _workbook(overflow)
+    (_, criteria), (_, plan) = model.values()
+    header = criteria[0]
+    row = next(r for r in criteria[1:] if r[header.index("Code")] == TIER_B_ROW)
+    cell = row[header.index("Evidence")]
+    assert len(cell) <= CELL_LIMIT
+    lines = cell.split("\n")
+    rendered = render_passages(overflowing(), base_url=overflow.base_url)
+    assert rendered is not None
+    voice = Voice()
+    every = [g.line(voice).text for g in rendered.groups]
+    assert rendered.count.text in lines
+    # Whole group lines, in group order, none cut: a prefix of the full list.
+    kept = [line for line in lines if "” appears in " in line]
+    assert 0 < len(kept) < OVERFLOW_QUOTES
+    assert kept == every[: len(kept)]
+    # The closing line names the rest, in how many places, and where each place is listed.
+    rest = OVERFLOW_QUOTES - len(kept)
+    assert lines[-1] == (
+        f"The Action Plan sheet lists {rest} further distinct passages for {TIER_B_ROW}, "
+        f"in {rest} places, with a line for each place."
+    )
+    # Nothing dropped: the Action Plan sheet has a line for every place.
+    plan_header = plan[0]
+    listed = [p for p in plan[1:] if p[plan_header.index("Code")] == TIER_B_ROW]
+    assert len(listed) == OVERFLOW_QUOTES
+    text = "\n".join(p[plan_header.index("Action plan")] for p in listed)
+    for evidence in overflowing():
+        assert evidence.quote in text
+    assert model.violations() == []
+    assert _via_csv(to_xlsx(model), tmp_path) == model.values()
+
+
+def test_a_cell_under_the_limit_is_unchanged(twelve) -> None:
+    model = _workbook(twelve)
+    (_, criteria), _ = model.values()
+    header = criteria[0]
+    row = next(r for r in criteria[1:] if r[header.index("Code")] == TIER_B_ROW)
+    assert "Action Plan sheet lists" not in row[header.index("Evidence")]
+
+
+def test_export_course_writes_both_files_for_an_overflowing_review(
+    overflow, paths, monkeypatch
+) -> None:
+    store = RunStore.open(paths)
+    try:
+        run_id = create_batch_run(store, ["one"], rubric_pack=overflow.pack.id)
+        run = store.get_run(run_id)
+        assert run is not None
+        course_id = run.courses[0].id
+        ExportGate(store, paths).open_review(course_id)
+        # The read side is patched: the review file the store names is the overflow fixture.
+        monkeypatch.setattr(export_module, "read_review", lambda *_args, **_kw: overflow)
+        written = export_course(store, paths, course_id)
+    finally:
+        store.dispose()
+    assert sorted(path.name for path in written) == sorted([REPORT_FILENAME, WORKBOOK_FILENAME])
+    assert all(path.is_file() and path.stat().st_size > 0 for path in written)

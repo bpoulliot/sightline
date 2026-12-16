@@ -107,6 +107,10 @@ formats:
   # The PDF prints the first few groups of a criterion in full; this names how many more there are
   # and where every one of them is listed. Nothing is dropped.
   passage_more: {register: B, text: "The workbook {workbook} and the review screen also list {passages}, in {places}."}
+  # The workbook's Evidence cell keeps whole lines under Excel's cell limit; when a criterion's
+  # groups run past it, this names how many more there are and where every place is listed
+  # (roadmap item 77). Nothing is cut mid-line and nothing is dropped.
+  evidence_more: {register: B, text: "The Action Plan sheet lists {passages} for {code}, in {places}, with a line for each place."}
   # How often independent human reviewers choose the same rating (roadmap item 24). Every figure
   # comes from `agreement.yaml` through `sightline.voice.agreement`; no number is typed here. These
   # are statements about PEOPLE AGREEING WITH EACH OTHER — the difficulty of the task — and never
