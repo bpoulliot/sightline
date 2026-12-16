@@ -27,7 +27,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 10 | Extraction layer with verified quotes | 1 | READY | **DONE** — PR #15 |
 | 11 | Three-run disagreement router | 1 | READY | **DONE** — PR #17 |
 | 12a | Effort model — ship it | 1 | READY | **DONE** — PR #20 |
-| 12b | Effort model — fit the costs | 1 | **NEEDS MEASUREMENT** — decided 2026-11-04: on the pilot's runs of the calibration-corpus courses (item 50's checklist), not before | — |
+| 12b | Effort model — fit the costs | 1 | **NEEDS MEASUREMENT** — decided 2026-11-04: on the pilot's runs of the calibration-corpus courses (item 50's checklist), not before; the costs come from the gold set's reviews and minutes (88, 2026-12-16) | — |
 | 13 | XLSX writer | 2 | READY | **DONE** — PR #28 |
 | 14 | PDF course report | 2 | READY | **DONE** — PR #31 |
 | 15 | Narrative generator and voice contract | 2 | READY | **DONE** — PR #27 |
@@ -94,7 +94,20 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **CLOSED** 2026-12-16 — by its entry's rule, on 68's result | — Not measured. 68: thinking off loses 45 % of the quotes, and two thinking-off runs returned the same tokens on 240 of 240 calls, so the disagreement trigger would never fire |
 | 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | **DONE** — PR #93. The Evidence cell keeps whole lines under `CELL_LIMIT`, then names the further groups and places on the Action Plan sheet; a cell under the limit is unchanged |
 | 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **READY** — decided 2026-12-16 (operator): a per-pack *full* flag on sections; RSI sets it on `4` and `5` | **DONE** — PR #96. A `full` flag on a pack's sections, boolean, default false, read by the report; 3.1.3 sets `ACD` and `ENIN` (sample PDF byte-identical), RSI `4` and `5`. The sample course's RSI PDF: 5 → 9 pages |
-| 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **NEEDS DISCUSSION** — filed 2026-12-16 (operator); SPEC §03 corrected the same day | — |
+| 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **CLOSED** 2026-12-16 — decided (operator): an RSI review uses the RSI wording; already as built | — The RSI map binds from RSI's own text (no crosswalk), and a row pass sends the row's own criterion text |
+| 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | — |
+| 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | — |
+| 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); after the pilot's RSI test run, not beside it | — |
+| 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | — |
+| 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
+| 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
+| 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | — |
+| 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | — |
+| 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | — |
+| 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | — |
+| 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | — |
+| 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
+| 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | — |
 
 ---
 
@@ -707,6 +720,106 @@ text, and record per binding whether it rests on that text or on a 3.1.3 analogu
 rests on a 3.1.3 analogue is marked as a crosswalk on the review screen, the workbook and the PDF, in the
 phrase bank's words; (c) leave the bindings and note it in the pack only. Whatever is chosen stays
 evidence, not a verdict: no score of how good a crosswalk is.
+*Decided (operator, 2026-12-16), CLOSED:* **an RSI review uses the RSI wording.** That is already how it is
+built: `rubrics/maps/uccs-oscqr-rsi.yaml` reads every binding off the RSI row's own text (*there is no crosswalk in
+either direction*), and a routed row's pass sends the model the row's own criterion text (the routing contract).
+Nothing is built. The rule stands: a pack's bindings and row passes read that pack's own wording, never another
+instrument's.
+
+**80 · READY (filed and decided 2026-12-16, operator). Keep each model call's answer.** A resume is per course
+(`batch/runner.py`, *RESUME IS PER COURSE*), so a course interrupted mid-extract re-asks every call it had
+already made: 2026-12-16's pilot batch lost a course in progress when the host's Ollama restarted, and the
+pilot's courses take 0.4 to 14.9 model-hours (the 7 reviewed: 204 to 3,372 calls). *Build:* a store of answers
+under the data directory, keyed on a hash of everything that decides the answer (model name and the host's
+digest for it, the full messages, `think`, `format`, every option). Only a complete, parsed, successful answer
+is stored. A hit runs everything after the model (parsing, verification against this passage, location) as a
+fresh answer does, and its call record says *reused*, with no latency or tokens attributed; item 70's estimate
+and any cost measure (12b) count reused calls apart. The 3x router's runs (item 11) never answer each other. A
+reused answer is the answer this exact request got; it is not a second opinion and nothing picks between two
+(SPEC §01). *Not here:* identical text under different headers (81).
+
+**81 · READY (decided 2026-12-16, operator). Ask a routed row about identical passage text once.** Measured on
+the pilot's 8 cached courses (read in place, counts only): **79 of 816 passages (9.7 %) repeat another
+passage's text exactly** (0 to 49 a course; the largest course 49 of 281, about 590 of its 3,372 calls), and
+**none of the 79 repeats the whole prompt**, because the header names the place (title, kind, module path). So
+item 80 alone saves none of them. *Decided:* reuse on identical text although the headers differ (the operator
+chose this over measuring header sensitivity first). The answer is asked under the first place's header in
+course order, then verified and located in every passage holding the text, so each place keeps its own verified
+locations; each reusing record names the place whose answer it used, and the row's statement counts it. After 80.
+
+**82 · NEEDS MEASUREMENT (filed 2026-12-16, operator). Several short passages for one row in one call.** Model
+time is mostly generated tokens, and a short passage (pilot announcements and quizzes average roughly 100-150
+words) pays a whole call's instructions and reasoning for little text. Item 33 measured several *rows* per call
+(lost a third of the evidence) and narrowing filters (lost quotes), not several *passages* for one row.
+*Measure:* on the pilot's cached courses, RSI pack, qwen4 with thinking on, one passage a call as ground truth
+against packs of k = 2, 4 and 8 passages of at most 200 words each, each passage marked off with its own header;
+the harness verifies and locates every quote against each passage's own text. Report quotes kept, gained and
+lost against ground truth beside two ground-truth runs' disagreement (item 68's yardstick), misattributed
+quotes, calls, completion tokens and wall time, per k and per artifact kind (announcements first). *Outcome:* a
+READY build item at the largest k that loses no more than two ground-truth runs differ by, or closed. Not beside
+a pilot run: the host has one slot.
+
+**83–92 · FILED 2026-12-16 by the operator (interactive), from a review of where the pilot's time and
+ratings go.** Counts from the seven reviewed RSI pilot courses, read in place: **58 of 126 row ratings (46 %)
+are No Response** (rows 2, 13, 14, 15 and 16 in all seven; 3 in six; 12 in five); 6,003 of 8,988 row-pass calls
+(67 %) returned nothing; RSI 5 (Tier A) was No Response in all seven only because D33 was not yet built (63,
+in `v0.1.4`). The operator asked for performance, accuracy, determinism in interpretation and an actionable
+plan; *certainty in ratings* is answered by moving rows toward computed tiers (86, then per row against 88),
+never by a confidence score (SPEC §01). Two suggestions are not separate items: moving rows to Tier A is 86's
+purpose, and fitting effort levels is 12b, now on the gold set.
+
+**83 · READY (decided 2026-12-16).** A pilot course was lost on 2026-12-16 when the host's Ollama restarted
+mid-call (`RemoteProtocolError` after 7.6 s; the host's log shows the restart 4 s later), and the abort said
+*Nothing answered at that address* (unfiled since 72). *Fix:* a connection error or a 5xx is retried up to 3
+times after 30 s, 2 min and 5 min; a read timeout (72's 15 minutes) and a 4xx are not; each retry is logged and
+shown as the course's step; the abort names what happened. Cancel interrupts a wait.
+
+**84 · NEEDS MEASUREMENT.** The prompt puts the passage before the ask, and the host reuses an evaluated prompt
+prefix, but the extract stage goes row by row across passages, so each call evaluates its passage afresh.
+Measure row-major against passage-major on two cached pilot courses: prompt-evaluation time, cached tokens,
+wall time, and verified quotes beside two same-order runs. *Outcome:* the order is built only if it saves time
+and changes no answer beyond run-to-run variation.
+
+**85 · NEEDS MEASUREMENT.** Thinking on is not repeatable (68: 76/76 and 75/78 quotes on reruns). Measure
+whether a fixed `seed` makes item 68's requests repeat byte for byte and by quotes, and whether the host honours
+it. *Outcome:* pin it (and add it to 80's key) if it does, with no quotes lost; else close.
+
+**86 · READY (decided 2026-12-16): drafted in a PR, the operator approves.** A pack row may carry a
+`checklist`: observable facts in plain words, each computed (a capability tag) or a narrow question for the row
+pass, shown as structured evidence on the review screen and in the workbook. Drafts for RSI 2, 3, 12 and 13 from
+each row's own wording (79's rule). Row 14 is item 66's; 15 and 16 are Tier C and stay the reviewer's judgement.
+**No rating follows from a checklist here.** Whether one may, per row, is decided against the gold set (88), as
+66 does for row 14; that is how a row becomes more determinate, not by a score.
+
+**87 · READY (decided 2026-12-16): drafted in a PR, the operator approves; after 89.** A pack row may carry
+`guidance`, at most three short lines on what counts and what does not, from the row's own wording (and
+3.1.3's own evidence column), appended to the row pass's ask under a fixed label. Measured on 89's pilot set
+with and without; it is switched on only for rows where it loses nothing beyond run-to-run variation.
+
+**88 · READY (decided 2026-12-16: three courses).** Nothing measures accuracy until a person has reviewed
+courses by hand. The operator reviews three of the seven reviewed RSI pilot courses (small, middle, large) on
+the review screen, rating every row, noting misses, and recording minutes per course. The build is the
+checklist (`docs/GOLD-SET.md`) and a counts-only comparison of machine proposals against those ratings, run in
+place. It unblocks 12b, 52, 66, 75 and 86's next step.
+
+**89 · READY (decided 2026-12-16: both).** A synthetic set in the repository (CI proves the harness with a fake
+model) and a pilot set kept only in the data volume (identifiers and hashes recorded, never text), with a command
+that reports quotes kept, gained and lost per row against reference answers, beside two reference runs'
+disagreement. Every later prompt, model or setting change is judged on it.
+
+**90 · READY (decided 2026-12-16).** Faculty fix a page at a time, and the PDF lists its plan by criterion.
+The PDF's plan becomes per Canvas item, each with its fixes and an edit link, Essential first, then effort band,
+then course order; course-level fixes first. **The workbook keeps the rubric's shape**, which is the review of
+record (operator).
+
+**91 · READY (decided 2026-12-16): drafted in a PR, the operator approves.** One to three plain sentences per
+fix-type detector on how to fix it in Canvas, citing the WCAG technique or Canvas guide it comes from, in the
+phrase bank; never written by a model at review time; in the PDF's plan once per detector and as a workbook
+Action Plan column.
+
+**92 · READY (decided 2026-12-16).** After the PDF's summary, the criteria **the reviewer rated** Sufficiently
+Present, each with at most two verified quotes and links, in the bank's words; no model prose, no praise
+adjectives; no section when there are none; not on the review screen.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -3936,6 +4049,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — `v0.1.5` released (PR #97, item 78); deploy held until the pilot's RSI test run finishes. 79 closed; 80, 81 and 82 filed (operator, interactive).** 79: an RSI review uses the RSI
+wording, which is already as built; SPEC §03's correction no longer points at an open question. 80 and 81
+READY (answer reuse: the same request, and identical passage text), 82 NEEDS MEASUREMENT (several short passages
+in one call). 83–92 filed and decided (see their note); 12b's costs come from the gold set (88).
 
 **2026-12-16 — item 78 built (PR #96).** SPEC §08's *As built (item 14)* named ACD and ENIN as the
 sections in full, and item 73's amendment said an RSI PDF prints every criterion as one line. Both are

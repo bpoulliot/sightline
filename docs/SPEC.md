@@ -185,8 +185,8 @@ resolution*. It is not: the RSI indicators (regular and substantive interaction)
 OSCQR 4.0, which 3.1.3, a local adaptation of an earlier edition, predates. An RSI reading derived
 through 3.1.3's rows is therefore a crosswalk estimate, not an equivalence. Sightline never reads RSI
 through 3.1.3: both packs project the same detector findings, and the RSI pack describes itself as
-*complete on its own terms*. Item 79 asks whether any RSI binding rests on a 3.1.3 analogue rather
-than on the RSI row's own text, and whether that should be shown. The correction is recorded rather
+*complete on its own terms*. Decided with item 79 (closed): an RSI review uses the RSI wording,
+and a pack's bindings and row passes read that pack's own text, never another instrument's. The correction is recorded rather
 than quietly applied because the old heading is cited in earlier items.
 
 ---
