@@ -28,6 +28,9 @@ counts the others as that row (it says which). The prompts are compared in full,
 row's four subjects run back to back, so contention on the shared host falls on both pins
 alike, and a measurement cut short still holds every pin and run for the rows it reached.
 
+**A deadline, not a cut.** ``--no-new-row-after`` stops the run before a row it has not started,
+never inside one, so every row in the file has all four subjects or is listed as incomplete.
+
 **Resumable.** Each finished subject is one line of ``--out``; a re-run skips what is there. A
 subject cut off mid-way is not written and runs again from its first passage.
 
@@ -334,6 +337,10 @@ async def command_run(args: argparse.Namespace) -> None:
         if not card.supports_thinking:
             raise SystemExit(f"{card.name} reports no thinking capability; nothing to compare.")
         for row in rows:
+            fresh = not any((row.key, pin, run) in done for pin in PINS for run in RUNS)
+            if args.no_new_row_after and fresh and time.time() >= args.no_new_row_after:
+                print(f"Deadline passed; not starting {row.key}.", file=sys.stderr, flush=True)
+                break
             extractor = RowExtractor(row.request)
             every = list(Corpus(document, extractor).passages())
             for run in RUNS:
@@ -535,16 +542,18 @@ def print_markdown(p: Mapping[str, Any]) -> None:
         f"{p['rows_routed']} routed rows; incomplete: {p['incomplete'] or 'none'}\n"
     )
     print(
-        "| pin, run | calls | verified | discarded | schema failures | leaks | thinking returned "
+        "| pin, run | calls | verified | discarded | schema failures | host failures | leaks "
+        "| thinking returned "
         "| completion tokens | median / mean tokens per call | median / mean s per call (wall) "
         "| median s per call (generation) | wall s |"
     )
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for tag, t in p["totals"].items():
         c = t["per_call"]
         print(
             f"| {tag} | {t['calls']} | {t['verified']} | {t['discarded']} | "
-            f"{t['schema_failures']} | {t['leaks']} | {t['thinking_returned']} | "
+            f"{t['schema_failures']} | {t['other_failures']} | {t['leaks']} | "
+            f"{t['thinking_returned']} | "
             f"{t['completion_tokens']} | {c['completion_tokens_median']} / "
             f"{c['completion_tokens_mean']} | {c['wall_s_median']} / {c['wall_s_mean']} | "
             f"{c['eval_s_median']} | {t['wall_s']} |"
@@ -594,6 +603,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     run.add_argument("--num-ctx", type=int)
     run.add_argument("--out", required=True)
     run.add_argument("--rows", action="append", help="pack:code; repeatable. Default: all.")
+    run.add_argument(
+        "--no-new-row-after",
+        type=lambda value: time.mktime(time.strptime(value, "%Y-%m-%dT%H:%M")),
+        help="Local YYYY-MM-DDTHH:MM. A row already started is finished; no new one starts after.",
+    )
     aggregate = commands.add_parser("aggregate")
     aggregate.add_argument("subjects")
     aggregate.add_argument("--json")
