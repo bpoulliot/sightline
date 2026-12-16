@@ -537,18 +537,23 @@ def test_the_coverage_report_never_words_an_unbound_row_as_a_fault() -> None:
 def test_nothing_this_build_does_turns_not_yet_implemented_into_a_clean_reading() -> None:
     """**The headline invariant.** Projecting a run in which nothing ran must leave every row that
     is waiting on a detector at the instrument's default. If an absent detector could produce
-    Sufficiently Present, Sightline would report a course clean on criteria it never examined."""
+    Sufficiently Present, Sightline would report a course clean on criteria it never examined.
+
+    A pack may have no row waiting (the RSI pack has none since item 63), so the check needs a
+    pending row in *some* pack, or it would pass by examining nothing."""
+    checked = 0
     for pack in both():
         projection = project(pack, DetectionReport(results=()))
         by_code = {row.code: row for row in projection.rows}
         pending = coverage_of_pack(pack.id).not_yet_implemented
-        assert pending
+        checked += len(pending)
         for entry in pending:
             row = by_code[entry.code]
             assert row.coverage is Coverage.NOT_YET_IMPLEMENTED
             assert row.rating is not Rating.SUFFICIENTLY_PRESENT
             assert row.rating is Rating.NO_RESPONSE
         assert all(row.rating is not Rating.SUFFICIENTLY_PRESENT for row in projection.rows)
+    assert checked, "no pack has a row waiting on a detector, so this checked nothing"
 
 
 def test_an_unbound_row_routes_to_extraction_rather_than_reading_clean() -> None:

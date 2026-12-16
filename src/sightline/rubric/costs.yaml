@@ -76,6 +76,8 @@ costs:
   D28: 0.05  # type_size_and_family         UNCALIBRATED estimate
   D29: 0.1   # text_as_image                UNCALIBRATED estimate
   D30: 0.1   # document_accessibility       UNCALIBRATED estimate
+  # -- Content ----------------------------------------------------------------------------------
+  D33: 0.1   # material_type_variety        UNCALIBRATED estimate
   # -- Mobile -----------------------------------------------------------------------------------
   D39: 0.05  # embed_fallback_link          UNCALIBRATED estimate
   D40: 0.05  # table_semantics (layout)     UNCALIBRATED estimate
