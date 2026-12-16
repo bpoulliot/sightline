@@ -93,7 +93,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
 | 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **CLOSED** 2026-12-16 — by its entry's rule, on 68's result | — Not measured. 68: thinking off loses 45 % of the quotes, and two thinking-off runs returned the same tokens on 240 of 240 calls, so the disagreement trigger would never fire |
 | 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | **DONE** — PR #93. The Evidence cell keeps whole lines under `CELL_LIMIT`, then names the further groups and places on the Action Plan sheet; a cell under the limit is unchanged |
-| 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **READY** — decided 2026-12-16 (operator): a per-pack *full* flag on sections; RSI sets it on `4` and `5` | — |
+| 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **READY** — decided 2026-12-16 (operator): a per-pack *full* flag on sections; RSI sets it on `4` and `5` | **DONE** — PR #96. A `full` flag on a pack's sections, boolean, default false, read by the report; 3.1.3 sets `ACD` and `ENIN` (sample PDF byte-identical), RSI `4` and `5`. The sample course's RSI PDF: 5 → 9 pages |
 | 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **NEEDS DISCUSSION** — filed 2026-12-16 (operator); SPEC §03 corrected the same day | — |
 
 ---
@@ -657,7 +657,7 @@ Plan sheet carries all 200 places and every quote; the CSV round trip holds; and
 *holds 57933 characters* refusal. The pilot's review files were not re-read (the fix is a cell shape,
 and the deployed image predates it).
 
-**78 · NEEDS DECISION (filed 2026-12-15 by item 73's session). The RSI pack prints no criterion in full.**
+**78 · DONE (PR #96; filed 2026-12-15 by item 73's session, decided 2026-12-16). The RSI pack prints no criterion in full.**
 `FULL_SECTIONS = ("ACD", "ENIN")` names 3.1.3's section codes (decided 2026-09-08 for the reference
 instrument: accessibility and interaction). The RSI pack's sections are coded `1`–`6`, so its PDF prints
 every criterion as one compact line — counts and links, no quote — and item 73's PDF change cannot reach
@@ -677,6 +677,23 @@ course's PDF through both packs, before and after (3.1.3 byte-identical; RSI gai
 pack schema and `docs/RUBRIC-PACKS.md` amended; an uploaded pack with no flag still loads. Grouping is at
 render time, so a stored RSI review re-exported after this prints its sections 4 and 5 in full. *Not here:*
 the review screen's folding (the second half of the question above, not decided); 79.
+*Built (PR #96), DONE.* `Section.full` in `sightline.rubric.pack`, in the pack schema (a boolean,
+default false; anything else is refused at load, naming `$.sections[i].full`) and as a mapping override
+(`sections[CODE].full`), so `scripts/build-packs.sh` regenerates it from `rubrics/maps/`. The regenerated
+packs each gain exactly two `full: true` lines. `build_report` reads the flag from the review's pack, and
+`FULL_SECTIONS` is gone. A section the review holds rows for but the pack does not declare prints
+compactly. *Evidence:*
+- `tests/test_report_full_sections.py`, 12 tests, every one red on origin/main:
+  - through RSI, `4` and `5` print in full and `1 2 3 6` compact;
+  - RSI 14, with six stand-in quotes, prints five groups and the pointer; RSI 15 prints one group and no pointer;
+  - the RSI pack with its flags removed loads (through `load_review(packs_dir=…)`) and prints nothing in full;
+  - five non-boolean values are refused at load, in the pack and in a mapping.
+- 3.1.3 did not move: `tests/test_sample_report.py` passes in the dev image built from the branch (the
+  `render.json` environment, 7 passed, none skipped), so the committed 24-page sample is byte-identical.
+- The sample course's RSI PDF (synthetic course, the suite's stand-in extractions): **5 → 9 pages** with the
+  default stand-in (18 compact rows → 11 in full and 7 compact), and 6 → 10 pages with RSI quotes planted.
+
+The pilot's review files were not re-read: the deployed image predates this.
 
 **79 · NEEDS DISCUSSION (filed 2026-12-16, operator). An RSI row read through a 3.1.3 crosswalk is an
 estimate.** The operator: the RSI indicators were introduced with OSCQR 4.0, so an RSI reading derived
@@ -730,7 +747,8 @@ member is near the member a build would print); single linkage reported only to 
 - **How fast:** batches of 32, warm, on the shared host: bge-m3 about 0.95 s a call and 30 ms a text,
   4–86 s per pilot course; nomic about 0.47 s a call and 15 ms a text, 2–43 s per course. Clustering
   adds seconds. Speed does not decide the item.
-- **No pilot PDF would change today:** the RSI pack prints no criterion in full (78).
+- **No pilot PDF would change today:** the RSI pack prints no criterion in full (78). *(Item 78, PR #96, has
+  since made RSI sections 4 and 5 print in full.)*
 - **The marks.** 179 merged leader pairs, 10 per model and similarity band, from the pilot files,
   blind to model and similarity, are at `~/docker/overnight/projects/sightline/runs/74-2026-12-16/sheet.csv`
   (the run directory, never committed; the HEAD named it in place of the data directory), with
@@ -1793,7 +1811,8 @@ packages. `examples/sample-report/` made by `scripts/make-sample-report.sh` (D1)
   (pango, harfbuzz, fontconfig, freetype and the Python packages); the comparison runs where it
   matches and is required in the dev image (`SIGHTLINE_SAMPLE_REPORT_REQUIRED`), and CI's image job
   runs it there. The runner-host `test` job skips it, naming what differs.
-- **The RSI pack has no ACD or ENIN section**, so a report on it prints every row compactly.
+- **The RSI pack has no ACD or ENIN section**, so a report on it prints every row compactly
+  *(until item 78, PR #96: a pack's sections now carry a `full` flag, and RSI sets it on `4` and `5`)*.
 
 *Not done here.* The near-boundary marker and the agreement statement (item 24's re-run), a
 reviewer's overrides in exports (item 16, Q2), remediation wording (item 35).
@@ -3917,6 +3936,12 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 78 built (PR #96).** SPEC §08's *As built (item 14)* named ACD and ENIN as the
+sections in full, and item 73's amendment said an RSI PDF prints every criterion as one line. Both are
+amended: which sections print in full is now each pack's `full` flag. 3.1.3 sets it on `ACD` and `ENIN`,
+so its PDF does not move. RSI sets it on `4` and `5`, so its PDF now prints those two sections in full.
+`docs/RUBRIC-PACKS.md` documents the key. Item 78 is DONE.
 
 **2026-12-16 — decisions recorded (operator, interactive).** 78 decided: a per-pack *full* flag on
 sections, RSI `4` and `5`; READY. SPEC §03's *The RSI rubric is the same instrument at lower resolution* is
