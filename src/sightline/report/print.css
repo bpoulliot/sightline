@@ -168,6 +168,28 @@ table.counts td.zero {
   color: var(--ink-soft);
 }
 
+/* -- what the course already does (roadmap item 92) ---------------------------------------------- */
+
+.does-entry {
+  margin: 0 0 8pt;
+}
+
+.does-entry .head {
+  margin: 8pt 0 2pt;
+  font-weight: 600;
+  break-after: avoid;
+}
+
+.does-entry .head .code {
+  font-family: var(--f-mono);
+  margin-right: 4pt;
+}
+
+.does-entry .no-quote {
+  color: var(--ink-mid);
+  font-size: 8.5pt;
+}
+
 /* -- the action plan, one block per Canvas item (roadmap item 90) -------------------------------- */
 
 .plan-item {

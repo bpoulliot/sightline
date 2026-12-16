@@ -87,6 +87,32 @@
   </table>
 </section>
 
+{#- What the course already does (roadmap item 92): only where the reviewer rated a criterion
+    Sufficiently Present. Each entry's code leads to the criterion below; its quotes are item 73's
+    passage groups, at most two, every place linked. -#}
+{%- if model.does %}
+<section class="does">
+  <h2>{{ model.does.heading.text }}</h2>
+  <p class="intro" data-register="{{ model.does.intro.register }}">{{ model.does.intro.text }}</p>
+  {%- for entry in model.does.entries %}
+  <article class="does-entry">
+    <p class="head"><span class="code"><a href="#{{ entry.target }}">{{ entry.code }}</a></span> {{ entry.criterion.text }}</p>
+    {%- for quote in entry.quotes %}
+    <div class="passage-group">
+      <p class="line passage" data-register="{{ quote.text.register }}" data-role="passage">{{ quote.text.text }}</p>
+      <p class="where">
+        {%- for link in quote.places %}<a href="{{ link.url }}">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ model.labels.link_search.text }}</span>{% endif %}{% if not loop.last %}<span class="sep"> </span>{% endif %}{% endfor -%}
+      </p>
+    </div>
+    {%- endfor %}
+    {%- if entry.no_quote %}
+    <p class="line no-quote" data-register="{{ entry.no_quote.register }}">{{ entry.no_quote.text }}</p>
+    {%- endif %}
+  </article>
+  {%- endfor %}
+</section>
+{%- endif %}
+
 <section class="plan">
   <h2>{{ model.labels.report_plan_heading.text }}</h2>
   {%- if model.plan %}

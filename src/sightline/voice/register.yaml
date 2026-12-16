@@ -197,6 +197,54 @@ clean_wording:
     - in place
     - sufficiently present
 
+# Praise. Forbidden in the entries named, which are the words of the PDF's *what the course already
+# does* section (roadmap item 92, decided 2026-12-16): it lists the criteria a reviewer rated at the
+# instrument's no-revision reading and quotes the course, and Sightline adds no adjective of its own
+# about any of it. Course text quoted there is the course's, and is masked like every quote. Scoped
+# to entries, not registers, because the closing narrative's "What is strong" heading is SPEC §08's.
+praise:
+  forbidden_in:
+    - labels.report_does_heading
+    - labels.report_does_no_quote
+    - formats.report_does_intro
+  tokens:
+    - excellent
+    - outstanding
+    - exemplary
+    - exceptional
+    - impressive
+    - superb
+    - great
+    - good
+    - strong
+    - strength
+    - strengths
+    - effective
+    - effectively
+    - well
+    - well done
+    - commendable
+    - admirable
+    - praiseworthy
+    - best practice
+    - best practices
+    - robust
+    - thorough
+    - thoroughly
+    - engaging
+    - rich
+    - solid
+    - clear
+    - clearly
+    - successful
+    - successfully
+    - innovative
+    - model
+    - highlight
+    - highlights
+    - congratulations
+    - kudos
+
 # Wording a shape must carry: every variant of the shape holds at least one of the phrases listed.
 # A band on the shipped cost table is an estimate from a placeholder, and the sentence that shows it
 # says so in every variant (roadmap item 12a). The one clean reading says it examined and found

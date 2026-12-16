@@ -10,10 +10,12 @@ THE STRUCTURE (decided 2026-09-08, not to be re-opened here)
 ------------------------------------------------------------
 One document, addressed to the instructional designer and forwardable to the instructor unchanged,
 in this order: (a) *what this document is*; (b) counts by category and reading, with no aggregate
-of any shape; (c) the action plan, by Canvas item (roadmap item 90, below);
-(d) the categories the pack marks ``full`` **in full** — every sentence the voice layer gives
-those rows, with quotes, counts, locations and links; (e) every other row as **one compact line**,
-with the statement that the workbook holds everything; (f) the closing narrative.
+of any shape; (b') *what the course already does* (roadmap item 92, below), only where a
+reviewer rated a criterion Sufficiently Present; (c) the action plan, by Canvas item (roadmap
+item 90, below); (d) the categories the pack marks ``full`` **in full** — every sentence the
+voice layer gives those rows, with quotes, counts, locations and links; (e) every other row as
+**one compact line**, with the statement that the workbook holds everything; (f) the closing
+narrative.
 
 WHICH CATEGORIES PRINT IN FULL IS THE PACK'S TO SAY (roadmap item 78)
 ---------------------------------------------------------------------
@@ -84,6 +86,17 @@ every one. A criterion with that many groups or fewer prints them all and no suc
 sit in the located-evidence block, so the A and C blocks are as they were. Nothing is dropped: the
 workbook and the review screen carry every group, and the Action Plan sheet every place.
 
+WHAT THE COURSE ALREADY DOES, FROM THE REVIEWER'S RECORD (roadmap item 92)
+-------------------------------------------------------------------------
+Decided 2026-12-16 (operator). After the summary, the criteria **the reviewer rated** Sufficiently
+Present — the recorded rating, never the proposal: a row the pass proposed Sufficiently Present and
+nobody rated is not listed — in the pack's order, each with its code, its criterion text and at most
+:data:`DOES_PASSAGE_GROUPS` of its verified passage groups (item 73's, in item 73's order), every
+place linked. Every word is the bank's (``report_does_*``, which ``register.yaml``'s ``praise``
+list is read in) or the course's, quoted; nothing ranks the entries and nothing counts them. A
+review with no such rating prints no section at all, so a report nobody rated reads as before. The
+review screen does not carry it.
+
 THE COVERAGE STATES STAY DISTINGUISHABLE IN ONE LINE
 ----------------------------------------------------
 A compact line carries the row's coverage in the bank's words and a *located* cell that says what
@@ -137,6 +150,10 @@ LOCATED_ROLES = frozenset({"finding", "quote"})
 #: How many of a criterion's passage groups the PDF prints in full (roadmap item 73, decided
 #: 2026-12-15). The rest are counted in one line that says where every one of them is listed.
 PDF_PASSAGE_GROUPS = 5
+
+#: How many of a criterion's passage groups the *what the course already does* section prints
+#: (roadmap item 92, decided 2026-12-16): at most two verified quotes, each with its links.
+DOES_PASSAGE_GROUPS = 2
 
 
 class ReportError(ValueError):
@@ -303,6 +320,41 @@ class PlanItem:
 
 
 @dataclass(frozen=True, slots=True)
+class DoesEntry:
+    """One criterion the reviewer rated Sufficiently Present, and up to two of its passages."""
+
+    code: str
+    #: The anchor of the criterion's entry below — in full or compact.
+    target: str
+    criterion: Text
+    #: At most :data:`DOES_PASSAGE_GROUPS` verified passage groups, each with every place linked.
+    quotes: tuple[PassageEntry, ...]
+    #: Printed in place of the quotes when the row has no verified quote; ``None`` when it has.
+    no_quote: Text | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Does:
+    """*What the course already does* (roadmap item 92): only built when it has an entry."""
+
+    heading: Text
+    intro: Text
+    entries: tuple[DoesEntry, ...]
+
+    def texts(self) -> Iterator[tuple[str, Text]]:
+        yield "does heading", self.heading
+        yield "does intro", self.intro
+        for entry in self.entries:
+            yield f"does {entry.code} criterion", entry.criterion
+            if entry.no_quote is not None:
+                yield f"does {entry.code} no quote", entry.no_quote
+            for index, quote in enumerate(entry.quotes, start=1):
+                yield f"does {entry.code} passage {index}", quote.text
+                for place in quote.places:
+                    yield f"does {entry.code} passage {index} place", place.label
+
+
+@dataclass(frozen=True, slots=True)
 class SummaryRow:
     category: Text
     counts: tuple[str, ...]
@@ -346,6 +398,9 @@ class ReportModel:
     agreement: tuple[Sentence, ...] = ()
     #: The near-boundary marker's one explanation; ``None`` when no row carries a marker.
     legend: Sentence | None = None
+    #: *What the course already does* (item 92); ``None`` when the reviewer rated no row
+    #: Sufficiently Present.
+    does: Does | None = None
 
     # -- reading it back ------------------------------------------------------------------------
 
@@ -364,6 +419,8 @@ class ReportModel:
             yield f"summary column {index + 1}", column
         for row in self.summary.rows:
             yield f"summary row {row.category.text}", row.category
+        if self.does is not None:
+            yield from self.does.texts()
         for item in self.plan:
             yield f"plan item {item.title.text}", item.title
             if item.edit is not None:
@@ -421,6 +478,12 @@ class ReportModel:
     def links(self) -> Iterator[tuple[str, str]]:
         """Every Canvas link the report carries, with where it is."""
         yield "course", self.course_link
+        if self.does is not None:
+            for entry in self.does.entries:
+                for quote in entry.quotes:
+                    for place in quote.places:
+                        if place.url:
+                            yield f"does {entry.code}", place.url
         for item in self.plan:
             if item.link.url:
                 yield "plan", item.link.url
@@ -529,6 +592,7 @@ def build_report(
             )
 
     plan = ctx.plan(by_code)
+    does = ctx.does(by_code)
 
     marked = any(row.near_boundary is not None for row in projection.rows)
     course_name = review.course_name or review.course_id or ""
@@ -564,6 +628,7 @@ def build_report(
         reviewed=bool(reviewed),
         agreement=agreement.brief(voice=voice),
         legend=(agreement.near_boundary_legend(projection.effort, voice=voice) if marked else None),
+        does=does,
     )
     _check(model, rules)
     return model
@@ -799,6 +864,47 @@ class _Builder:
             )
         return PlanItem(title=title, link=link, edit=edit, fixes=fixes, course=course)
 
+    # -- what the course already does (roadmap item 92) -----------------------------------------
+
+    def does(self, by_code: Mapping[str, RenderedRow]) -> Does | None:
+        """The rows the reviewer rated Sufficiently Present, in the pack's order, or ``None``.
+
+        Read from the reviewer's record alone: a row the pass proposed Sufficiently Present that no
+        reviewer rated is not listed, and a row the reviewer rated otherwise is not either.
+        """
+        entries: list[DoesEntry] = []
+        for row in self.review.projection.rows:
+            if self.overrides.get(row.code) is not Rating.SUFFICIENTLY_PRESENT:
+                continue
+            passages = passages_of(
+                by_code[row.code],
+                self.review.extractions.get(row.code),
+                self.voice,
+                base_url=self.review.base_url,
+                shown=DOES_PASSAGE_GROUPS,
+            )
+            quotes = passages.groups if passages is not None else ()
+            entries.append(
+                DoesEntry(
+                    code=row.code,
+                    target=anchor_for(row.code),
+                    criterion=Text("A", verbatim(row.text)),
+                    quotes=quotes,
+                    no_quote=None if quotes else self.label("report_does_no_quote"),
+                )
+            )
+        if not entries:
+            return None
+        return Does(
+            heading=self.label("report_does_heading"),
+            intro=self.fragment(
+                "report_does_intro",
+                label=verbatim(_rating_word(self.review, Rating.SUFFICIENTLY_PRESENT)),
+                workbook=verbatim(WORKBOOK_FILENAME),
+            ),
+            entries=tuple(entries),
+        )
+
     # -- the summary ----------------------------------------------------------------------------
 
     def summary(self) -> Summary:
@@ -1019,6 +1125,19 @@ def _check(model: ReportModel, rules: Register) -> None:
             for fix in item.fixes
             if fix.sentence.role != "finding" or fix.sentence.register != "A"
         )
+    if model.does is not None:
+        if not model.does.entries:
+            problems.append("the already-does section is built with no entry")
+        for entry in model.does.entries:
+            if len(entry.quotes) > DOES_PASSAGE_GROUPS:
+                problems.append(f"does {entry.code}: more than {DOES_PASSAGE_GROUPS} passages")
+            if (entry.no_quote is None) != bool(entry.quotes):
+                problems.append(f"does {entry.code}: prints both or neither of quotes and no-quote")
+            problems.extend(
+                f"does {entry.code}: passage {index} has a place with no Canvas link"
+                for index, quote in enumerate(entry.quotes, start=1)
+                if not quote.places or any(not place.url for place in quote.places)
+            )
     if any(item.course for item in model.plan[1:]):
         problems.append("the course-level observations are not one group at the top of the plan")
     for section in model.full:
@@ -1055,6 +1174,9 @@ __all__ = [
     "REGISTER_ORDER",
     "Block",
     "CompactLine",
+    "DOES_PASSAGE_GROUPS",
+    "Does",
+    "DoesEntry",
     "Field",
     "Link",
     "NarrativeSlot",

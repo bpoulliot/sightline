@@ -31,6 +31,12 @@ The rules, per SPEC §08 and §11:
     reads it (roadmap item 04).
 ``required``
     Wording a shape must carry in every variant.
+``praise``
+    The entries named in it carry no praise word. They are the words of the PDF's *what the
+    course already does* section (roadmap item 92), which lists what a reviewer rated and quotes
+    the course; Sightline adds no adjective of its own about what it lists. Scoped to entries
+    rather than registers, as ``clean_wording`` is, because the closing narrative's own heading
+    is older and SPEC §08 names it.
 
 **What is read, and what is not.** Only the words Sightline wrote. Course text quoted verbatim, an
 artifact's title, a value a detector measured and the instrument's own labels are *spans* the
@@ -104,6 +110,9 @@ class Register:
     self_figure: re.Pattern[str]
     clean_forbidden_in: frozenset[str]
     clean: tuple[tuple[str, re.Pattern[str]], ...]
+    #: The entries the praise list is read in (``formats.<name>``, ``labels.<name>``), and the list.
+    praise_forbidden_in: frozenset[str] = frozenset()
+    praise: tuple[tuple[str, re.Pattern[str]], ...] = ()
     required: Mapping[str, tuple[tuple[str, re.Pattern[str]], ...]] = field(default_factory=dict)
 
     def lint(
@@ -158,6 +167,8 @@ class Register:
             )
         if shape is not None and shape in self.clean_forbidden_in:
             hits("clean_wording", self.clean)
+        if shape is not None and shape in self.praise_forbidden_in:
+            hits("praise", self.praise)
         if shape is not None and shape in self.required:
             wanted = self.required[shape]
             if not any(pattern.search(read) for _, pattern in wanted):
@@ -257,6 +268,10 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         forbidden_in = clean.get("forbidden_in")
         if not isinstance(forbidden_in, list) or not forbidden_in:
             raise RegisterConfigError("clean_wording.forbidden_in must be a non-empty list")
+        praise = payload["praise"]
+        praise_in = praise.get("forbidden_in")
+        if not isinstance(praise_in, list) or not praise_in:
+            raise RegisterConfigError("praise.forbidden_in must be a non-empty list")
         required_raw = payload.get("required") or {}
         if not isinstance(required_raw, Mapping):
             raise RegisterConfigError("required must map a shape to a list of phrases")
@@ -281,6 +296,8 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         self_figure=self_figure,
         clean_forbidden_in=frozenset(forbidden_in),
         clean=_tokens(clean, "clean_wording"),
+        praise_forbidden_in=frozenset(praise_in),
+        praise=_tokens(praise, "praise"),
         required=required,
     )
 
