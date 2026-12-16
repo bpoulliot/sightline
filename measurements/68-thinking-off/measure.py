@@ -32,7 +32,9 @@ alike, and a measurement cut short still holds every pin and run for the rows it
 never inside one, so every row in the file has all four subjects or is listed as incomplete.
 
 **Resumable.** Each finished subject is one line of ``--out``; a re-run skips what is there. A
-subject cut off mid-way is not written and runs again from its first passage.
+subject stopped part-way is not written; it runs again through the shipped loop, and the calls it
+had answered are replayed from ``<out>.calls.jsonl`` (:class:`RecordingClient`) rather than sent
+again. ``--stop-starting-after`` ends a command between calls, never during one.
 
 **What is recorded per call:** the client's wall time for the call (queueing on the shared host
 included), the host's own ``total_duration``, ``prompt_eval_duration`` and ``eval_duration``,
@@ -240,14 +242,57 @@ def locate(quote: str, artifact_id: str, passages: Sequence[Passage]) -> dict[st
 # The run
 
 
-class RecordingClient(OllamaClient):
-    """The shipped client, keeping each ``/api/chat`` body's measurements as it passes through."""
+class ChunkOver(BaseException):
+    """The chunk's time is used. Raised before a call is sent, never during one.
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    A ``BaseException`` so the shipped loop's containment (``except Exception``) does not report it
+    as a crashed extractor; it ends the command, and the subject runs again next time from the
+    call cache.
+    """
+
+
+class RecordingClient(OllamaClient):
+    """The shipped client, keeping each ``/api/chat`` body's measurements as it passes through.
+
+    **Resumable per call.** With a ``cache`` path, each answered call is appended to it, keyed by
+    the subject's pin and run and the request payload, and a later command replays it instead of
+    calling the host (its recorded measurements with it). So a subject stopped part-way re-runs
+    through the shipped loop without asking the host again what it has already answered, and
+    ``stop_at`` ends a command *between* calls: a call in flight is never abandoned by this
+    harness, because on a shared host that call may be queued behind another client (item 72).
+    """
+
+    def __init__(
+        self,
+        *args: Any,
+        cache: Path | None = None,
+        stop_at: float | None = None,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(*args, **kwargs)
         self.records: list[dict[str, Any]] = []
+        self.tag = ""
+        self.cache = cache
+        self.stop_at = stop_at
+        self.cached: dict[str, dict[str, Any]] = {}
+        if cache is not None and cache.exists():
+            for line in cache.read_text().splitlines():
+                if line.strip():
+                    entry = json.loads(line)
+                    self.cached[entry["key"]] = entry
+        self.replayed = 0
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
+        key = ""
+        if path == "/api/chat":
+            payload = json.dumps(kwargs.get("payload"), sort_keys=True)
+            key = f"{self.tag}:{hashlib.sha256(payload.encode()).hexdigest()}"
+            if key in self.cached:
+                self.replayed += 1
+                self.records.append(dict(self.cached[key]["record"]))
+                return self.cached[key]["body"]
+            if self.stop_at is not None and time.time() >= self.stop_at:
+                raise ChunkOver
         started = time.perf_counter()
         try:
             body = await super()._request(method, path, **kwargs)
@@ -262,22 +307,26 @@ class RecordingClient(OllamaClient):
             content = str(message.get("content") or "")
             thinking = str(message.get("thinking") or "")
             leak = leak_in(content)
-            self.records.append(
-                {
-                    "wall_s": round(time.perf_counter() - started, 2),
-                    "total_s": _seconds(body.get("total_duration")),
-                    "load_s": _seconds(body.get("load_duration")),
-                    "prompt_eval_s": _seconds(body.get("prompt_eval_duration")),
-                    "eval_s": _seconds(body.get("eval_duration")),
-                    "prompt_tokens": body.get("prompt_eval_count"),
-                    "completion_tokens": body.get("eval_count"),
-                    "done_reason": body.get("done_reason"),
-                    "thinking_chars": len(thinking),
-                    "leak": leak,
-                    "content_chars": len(content),
-                    "_content": content,
-                }
-            )
+            record = {
+                "wall_s": round(time.perf_counter() - started, 2),
+                "total_s": _seconds(body.get("total_duration")),
+                "load_s": _seconds(body.get("load_duration")),
+                "prompt_eval_s": _seconds(body.get("prompt_eval_duration")),
+                "eval_s": _seconds(body.get("eval_duration")),
+                "prompt_tokens": body.get("prompt_eval_count"),
+                "completion_tokens": body.get("eval_count"),
+                "done_reason": body.get("done_reason"),
+                "thinking_chars": len(thinking),
+                "leak": leak,
+                "content_chars": len(content),
+                "_content": content,
+            }
+            self.records.append(record)
+            if self.cache is not None and key:
+                entry = {"key": key, "record": dict(record), "body": body}
+                self.cached[key] = entry
+                with self.cache.open("a") as handle:
+                    handle.write(json.dumps(entry) + "\n")
         return body
 
 
@@ -334,8 +383,11 @@ async def command_run(args: argparse.Namespace) -> None:
     out = Path(args.out)
     done = done_keys(out)
     digest = digest_of(endpoint, args.model)
-    began = time.time()
-    async with RecordingClient(endpoint, context_tokens=num_ctx) as client:
+    stop_at = time.time() + args.stop_starting_after if args.stop_starting_after else None
+    cache = out.with_name(out.stem + ".calls.jsonl")
+    async with RecordingClient(
+        endpoint, context_tokens=num_ctx, cache=cache, stop_at=stop_at
+    ) as client:
         card = await client.card(args.model)
         if not card.supports_thinking:
             raise SystemExit(f"{card.name} reports no thinking capability; nothing to compare.")
@@ -350,15 +402,22 @@ async def command_run(args: argparse.Namespace) -> None:
                 for pin, thinking in PINS.items():
                     if (row.key, pin, run) in done:
                         continue
-                    if args.stop_starting_after and time.time() - began >= args.stop_starting_after:
-                        print("Chunk time used; stopping between subjects.", file=sys.stderr)
-                        return
                     client.records.clear()
+                    client.tag = f"{row.key}:{pin}:{run}"
                     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                     clock = time.perf_counter()
-                    result = await run_extractor(
-                        extractor, document, client, card, thinking=thinking, ask=extractor.ask
-                    )
+                    try:
+                        result = await run_extractor(
+                            extractor, document, client, card, thinking=thinking, ask=extractor.ask
+                        )
+                    except ChunkOver:
+                        print(
+                            f"{time.strftime('%H:%M:%S')} chunk time used, between calls, in "
+                            f"{client.tag} after {len(client.records)} call(s); it resumes there",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+                        return
                     wall = time.perf_counter() - clock
                     if result.crashed:
                         raise SystemExit(f"{row.key} {pin} {run}: crashed, {result.crashed}")
@@ -687,7 +746,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     run.add_argument(
         "--stop-starting-after",
         type=float,
-        help="Seconds. Start no new subject after this long, so one command fits a time limit.",
+        help="Seconds. Send no new call after this long (the call cache resumes the subject).",
     )
     run.add_argument(
         "--no-new-row-after",
