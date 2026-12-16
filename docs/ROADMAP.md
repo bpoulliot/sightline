@@ -106,7 +106,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
 | 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
 | 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | **DONE** — PR #104. The plan lists Canvas items, each with every observation on it and an edit link where Canvas has one; course-level first. Workbook byte-identical. Sample PDF 24 → 27 pages |
-| 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
+| 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | **BUILT, AWAITING APPROVAL** — PR #106 (HOLD: the operator approves the drafted text in review, then merges). 20 entries in the bank's `fixes`; the PDF prints each once at the end of its plan, the workbook in a *How to fix in Canvas* column |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 
 ---
@@ -903,6 +903,22 @@ pages** (24 Canvas-item groups, 80 observations). *Not here:* fix wording per de
 fix-type detector on how to fix it in Canvas, citing the WCAG technique or Canvas guide it comes from, in the
 phrase bank; never written by a model at review time; in the PDF's plan once per detector and as a workbook
 Action Plan column.
+*Built (PR #106), awaiting the operator's approval of the text; not merged.* `phrases.yaml` gains `fixes`, keyed
+by detector id: `{register, text, sources}`, one to three sentences, one to three `https` sources, no
+placeholders, linted in its register at load (`sightline.voice.bank.FixHowTo`, `PhraseBank.fix`). **20 entries:**
+D06, D07, D08, D09, D10, D11, D13, D15, D21–D27, D29, D30, D39, D40, D42, each citing WCAG 2.2 techniques and/or
+Canvas guide pages (now at `community.instructure.com/en/en/kb/articles/…`; the old `community.canvaslms.com/t5/`
+links 404), every URL fetched on 2026-12-16; the PR lists every entry with its sources. *No entry, on purpose:*
+D01–D05, D12, D14, D16–D20 (a gap in what the course says or offers, a teaching decision rather than an edit); D28,
+D33, D41, D43, D44 (no WCAG technique or Canvas guide page states the fix); D45 (no observations). *PDF:* after
+the last Canvas item, *How to make these fixes in Canvas*, one entry per check the plan lists a fix from and the
+bank holds a how-to for, once however many fixes, in the order the plan first lists one; title, id, the criteria
+its fixes sit under, the how-to, each source linked. *Workbook:* the Action Plan sheet's *How to fix in Canvas*
+column; a line with no check behind it, or from a check with no entry, reads *No how-to is written for this line*
+(no cell may be blank; no generic instruction). *Readings taken, each reversible:* "a column" read as a column of
+the Action Plan sheet, not the Criteria sheet's *Action plan* cell; the PDF block sits at the end of the plan
+rather than inline at a check's first fix. The sample PDF re-rendered from the committed review, **27 → 30 pages**.
+*Evidence:* `tests/test_fix_howto.py` (7, all fail on origin/main).
 
 **92 · READY (decided 2026-12-16).** After the PDF's summary, the criteria **the reviewer rated** Sufficiently
 Present, each with at most two verified quotes and links, in the bank's words; no model prose, no praise
@@ -4147,6 +4163,12 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 91 built (PR #106), awaiting the operator's approval of the text.** SPEC §08 said the
+workbook's action-plan column carries no remediation steps because "no source for remediation wording exists";
+item 91's decision supplies one (person-written, operator-approved, cited). §08 is amended under the workbook,
+under *As built (item 14)* and under *Canvas links* (the cited sources are the only non-Canvas links); §01's
+rule on machine-authored lines is unchanged. README's "renders no remediation wording" corrected likewise.
 
 **2026-12-16 — item 92 built (PR #105).** SPEC §08's *Two artifacts* gains the *what the course already does*
 section in the PDF's order and an *Amended by item 92* paragraph; README's report order likewise. Item 92 is
