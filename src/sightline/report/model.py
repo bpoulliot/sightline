@@ -101,8 +101,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from ..detect.base import Location, Tier
-from ..model import ArtifactKind, edit_path
 from ..extract.runner import RowExtraction
+from ..model import ArtifactKind, edit_path
 from ..rubric.effort import NearBoundary
 from ..rubric.project import RowResult, severity_rank
 from ..rubric.states import Coverage, Rating
@@ -766,9 +766,7 @@ class _Builder:
                     priority=self.priority(row),
                     sentence=sentence,
                 )
-                groups.setdefault(location.artifact_id, []).append(
-                    (key, fix, location, sentence)
-                )
+                groups.setdefault(location.artifact_id, []).append((key, fix, location, sentence))
 
         order = course_order(_course_sequences(self.review))
         items: list[tuple[tuple[int, int, int, str], PlanItem]] = []

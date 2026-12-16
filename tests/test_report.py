@@ -407,7 +407,8 @@ def test_the_three_coverage_states_read_differently_in_a_compact_line(model, loa
 def test_mobile_rows_carry_no_priority_and_sort_last(model, loaded) -> None:
     """Within every Canvas item of the plan (item 90), a row with no priority flag comes last."""
     no_flag = Voice().fragment("no_priority").text
-    rank = {row.code: loaded.projection.priority_rank(row.priority) for row in loaded.projection.rows}
+    projection = loaded.projection
+    rank = {row.code: projection.priority_rank(row.priority) for row in projection.rows}
     mobile = [fix for item in model.plan for fix in item.fixes if fix.code.startswith("MOB")]
     assert mobile and all(fix.priority.text == no_flag for fix in mobile)
     for item in model.plan:

@@ -1,4 +1,4 @@
-"""The PDF's action plan lists Canvas items; the workbook keeps the rubric's shape (roadmap item 90).
+"""The PDF's action plan lists Canvas items; the workbook keeps the rubric's shape (item 90).
 
 Decided 2026-12-16 (operator): faculty fix a page at a time, so the PDF's plan lists Canvas items,
 each with every observation located on it and a link to its edit screen where Canvas has one.
@@ -251,9 +251,7 @@ def test_course_order_merges_the_recorded_walks_and_is_deterministic() -> None:
 
 def test_the_sample_plan_lists_every_observation_once_by_canvas_item(sample, opened) -> None:
     model = build_report(sample, created=opened)
-    planned = sorted(
-        (fix.code, fix.sentence.text) for item in model.plan for fix in item.fixes
-    )
+    planned = sorted((fix.code, fix.sentence.text) for item in model.plan for fix in item.fixes)
     rendered = {row.code: row for row in sample.render().rows}
     expected = sorted(
         (row.code, sentence.text)
