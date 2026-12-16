@@ -83,7 +83,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 65 | E12: varied engagement options and interaction modes | 2 | **READY** — filed 2026-12-14 (operator) | **DONE** — PR #90. Tier C, counts by interaction mode from word tables; on the sample course it holds all of the ENIN 8 / RSI 16 row pass's quotes and overlaps ENIN 7 / RSI 15 (4 and 6 apart), at 13 calls against 15 per row |
 | 66 | Row 14's criterion decomposed into four computed components (RSI 14, ENIN 2 · ENIN 4): measure, then decide B-with-checklist or Tier A | 2 | **NEEDS MEASUREMENT** — decided 2026-12-14 (operator): on the pilot's reviewed courses, not before | — |
 | 67 | The batch runs the ten topic extractors over every passage and nothing reads their results | 1 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #79. The extract stage answers routed rows only; `extraction.topics` is always `null`; pilot course 1 spent its first 148 calls (~1 h) on them |
-| 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-14 (operator) | — |
+| 68 | Does thinking off on qwen4 keep the quotes and cut the time? | 2 | MEASURED | **DONE** — PR #91. No: the pin stays on, and nothing is built. Thinking off keeps 42 of thinking on's 76 quotes (on vs on: 76 / 76 and 75 / 78), with reasoning in `content` in 0 of 480 calls; completion tokens ÷16, wall time −23 % on the contended host; 27 of 57 routed rows on the sample course |
 | 69 | Cancel a run that has started, not only a queued one | 3 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #86. A pending or running run is cancelled through a confirm step (compare-and-set, its own signal; shutdown stays *interrupted*); the model call's connection is closed; reviewed courses keep their reviews; never resumed; a command-line run's page names its process |
 | 70 | Show each course's current step and an estimated progress indicator on the run page | 3 | **READY** — decided 2026-12-14 (operator): text and a bar; SPEC §09 and item 36 amended in the same PR, on run progress only | **DONE** — PR #87. Acquire and extract record their step in the store as counts (a restart keeps it); extract adds an estimate from this run's own calls on this model and one labelled bar of calls made, on a running course only; SPEC §09 and item 36 amended |
 | 71 | The home page's settings table reads the environment only, so settings saved in the app show as *not configured* | 0 | **READY** — filed 2026-12-14 (operator), from the pilot | **DONE** — PR #81. Each row names its source (environment, saved in Settings, the reader's own token, cannot be read); a *Review model* row; the startup log names the environment's answer and the store's apart |
@@ -91,7 +91,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 73 | Group a criterion's repeated passages, and print a few of them with counts | 1 | **READY** — decided 2026-12-15 (operator), from the pilot: one course's Engagement and Interaction section printed at 145 pages | **DONE** — PR #85. One grouping function for the PDF, the workbook and the review screen; a criterion in full prints a count line, 5 groups and a pointer. The RSI pack prints no criterion in full, so the pilot's PDFs are unchanged (78) |
 | 74 | Do embeddings group paraphrased passages correctly, and how fast? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73; the outcome waits on the operator's marks | — |
 | 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
-| 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **NEEDS MEASUREMENT** — decided 2026-12-15 (operator); waits on 68 | — |
+| 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **CLOSED** 2026-12-16 — by its entry's rule, on 68's result | — Not measured. 68: thinking off loses 45 % of the quotes, and two thinking-off runs returned the same tokens on 240 of 240 calls, so the disagreement trigger would never fire |
 | 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | — |
 | 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **NEEDS DECISION** — filed 2026-12-15 by item 73's session; which RSI sections, if any, print in full | — |
 
@@ -551,7 +551,8 @@ criterion only lightly. The report then prints every one of them (SPEC §08, *AC
   models cluster at the top of any confidence scale offered them; *verbalized self-confidence fares worse*), and
   so does the development rule. The operator chose the alternative: two thinking-off runs, and a row whose runs
   disagree goes to the thinking-on pass. That is item 11's router (*a router, not a validator*), with the cheap
-  runs first. It waits on item 68.
+  runs first. Item 68 found thinking off loses 45 % of the quotes and never disagrees with itself, so 76
+  closed with it (2026-12-16).
 
 **73 · READY (decided 2026-12-15, operator). Group a criterion's repeated passages, and print a few of them
 with counts.** *What it does:*
@@ -690,6 +691,13 @@ that thinking off keeps the quotes with no reasoning leak: on the synthetic samp
 that disagree and would escalate, the verified quotes of the off-off-then-on path against today's single
 thinking-on pass, and the total model time of each. *Outcome:* a READY build item if the escalated path keeps
 the quotes and saves time; otherwise record why and close. If 68 finds thinking off unusable, 76 closes with it.
+
+*Closed 2026-12-16, by the rule above, on 68's result (PR #91).* The measurement's precondition did not hold:
+on the sample course thinking off kept 42 of thinking on's 76 quotes, against an on-vs-on floor of 0 to 3. Its
+other premise fails too. The two thinking-off runs returned the same completion tokens on all 240 calls and the
+same 48 quotes, so two off runs never disagree, and a router comparing them would escalate nothing. Its misses
+are therefore invisible to it. Reopening it in another shape (a different first pass, a different trigger) is
+the operator's design, not a consequence of 68.
 
 **72 · FILED 2026-12-15 by the operator (interactive), from the pilot. READY, DONE. A model call's limit counted
 time queued behind the shared host's other clients.** The pilot's 11-course RSI batch (resumed 2026-12-14 19:27 UTC)
@@ -833,6 +841,34 @@ failures, whether reasoning text appears in `content` (the gemma4 failure), comp
 Commit the harness and aggregates. *Outcome:* if off keeps the verified quotes within the on-vs-on run-to-run
 difference and shows no leak, a READY item to make the pin selectable per model (default unchanged until then); if
 not, record why and keep it on. Runs on tycho, so it waits for a quiet time on the shared host.
+
+*Measured 2026-12-16 (PR #91), MEASURED, DONE: keep it on.* Harness, method and every number in
+`measurements/68-thinking-off/` (`measure.py`, `README.md`, `aggregates.json`, `probe.jsonl`). The sample course on
+`qwen4:35b-a3b-q4_K_M` (digest `2590105c1e3f`), `num_ctx` 32768, one call in flight. 16 distinct rows: all 11 the
+RSI pack routes, and the first 5 3.1.3 rows whose prompts no RSI row shares (COAL 2, 3, 4, 6, 7). Eleven more 3.1.3
+rows send the RSI rows' prompts call for call, so this answers 27 of the 57 routed rows. The other 30 3.1.3 rows
+were not run, because they did not fit the session at about 25 min a row on the contended host. Thinking on and
+off, two runs each, 240 calls a run.
+
+| | verified | on 1's quotes kept | reasoning in `content` | schema failures | completion tokens | host s / call (median) | wall s |
+|---|---|---|---|---|---|---|---|
+| on 1 / on 2 | 76 / 78 | 76 (by on 2) | 0 / 480 | 0 | 58 517 / 58 306 | 3.9 | 4 473 / 4 544 |
+| off 1 / off 2 | 48 / 48 | 42 / 42 | 0 / 480 | 0 | 3 573 / 3 573 | 0.9 | 3 573 / 3 395 |
+
+*By the outcome rule:* no leak. qwen4 puts no reasoning in `content` with the pin off and returns no `thinking`
+field; gemma4's failure (SPEC §06) does not occur. But off does **not** keep the quotes. It loses 34 of 76
+against an on-vs-on difference of 0 one way and 3 the other. It loses at least one in each of the 9 rows where on
+quoted anything, all of them in RSI 3 and COAL 3, and what it passes over is on the criterion (RSI 3's "All work
+is submitted through this Canvas site."). Off adds 11 quotes on lacks, 10 of them in one row, COAL 4, where it
+quotes a reading's sentences one by one. So no READY item follows, and the pin stays on. The time it would have
+saved is real: tokens fall sixteen-fold. Wall time fell only 23 % here, because most of each call's wall time was
+queueing behind the host's other clients; a quiet host would show more, unmeasured. *A probe* without the
+`format` constraint, on the 12 passages where off missed quotes, kept 11 of 28 (10 with the constraint). There were
+5 schema failures and still no leak, so the grammar is not why off passes the quotes over. *Not measured:* the 30
+remaining 3.1.3 rows, real courses, other models, other ways of reducing thinking than `think: false`. *A note
+for whoever next touches `extract.runner`:* its docstring gives gemma4's leak as the reason for the pin on every
+thinking model. On qwen4 the reason is the quotes, not a leak. That is not changed here, as a measurement PR
+carries no code but its harness.
 
 **63–66 · FILED 2026-12-14 by the operator (interactive), from the pilot's first RSI run.** The run's findings
 step read: *1 bound to a capability no detector implements yet; 4 with no binding, gathering evidence instead. 12
