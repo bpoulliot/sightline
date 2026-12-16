@@ -30,6 +30,14 @@
 # It comes out at A 7, B 9, C 2, D 0. Four rows are unbound, which is normal and permanent: they
 # route to the extraction layer for a quoted passage with a location.
 #
+# SEARCH GUIDANCE (roadmap item 87). Each routed row carries at most three short lines on what
+# counts for it and what does not, drawn from that row's own criterion text above and from no other
+# instrument (item 79's rule; this workbook's evidence column is empty, so the row text is the only
+# source). A row pass appends the lines to its ask only where `send: true`. A line is switched on
+# only for a row where the prompt test set (item 89) measured no quote lost beyond what two runs
+# without guidance lose against each other; until then a draft stays `send: false` and that row's
+# prompts are byte-identical to a row with no guidance at all. The operator approves the drafts.
+#
 # THE BANDS BELOW ARE THE INSTRUMENT'S OWN. This workbook prints "1/2 hour or less", "1/2-2 hours"
 # and "2+ hours" as column headers on rows 6-7, the same three the reference instrument prints.
 # Both packs declare them as pack data and neither hardcodes them; that two independent instruments
@@ -77,10 +85,22 @@ criteria:
     # recorded outcomes do not establish how they are worded.
     tier: B
     bindings: [outcomes_defined]
+    guidance:
+      lines:
+        - "Counts: a stated course or module objective, or a passage saying how success on an objective is measured."
+        - "Counts: a passage linking course objectives to program objectives."
+        - "Does not count: a topic list or a schedule that states no objective."
+      send: false
   "2":
     # "Assessments measure progress towards and/or achievement of module and course objectives."
     # Alignment between two things the course states; settled by reading them, not by a count.
     tier: B
+    guidance:
+      lines:
+        - "Counts: an assessment, or its instructions, naming the module or course objective it measures."
+        - "Counts: a passage mapping assessments to objectives, such as an alignment table."
+        - "Does not count: an assessment's instructions or due date that name no objective."
+      send: false
 
   # -- 2 · Getting Started and Overviews -----------------------------------------------------
 
@@ -89,10 +109,21 @@ criteria:
     # inventory of the tools is one part of four.
     tier: B
     bindings: [external_tool_inventory]
+    guidance:
+      lines:
+        - "Counts: a passage naming a required website, software or hardware, or the skills needed to use it."
+        - "Counts: a support resource for those tools, or a link to a privacy policy."
+        - "Does not count: a tool used in an activity with nothing on its requirements, skills, support or privacy."
+      send: false
   "4":
     # An overview for the course overall and for each module. The capability covers the modules.
     tier: B
     bindings: [module_overview]
+    guidance:
+      lines:
+        - "Counts: a course or module overview telling learners how to navigate, which objectives apply, or what tasks are due."
+        - "Does not count: the lesson content itself, or a due date given only inside one task's own instructions."
+      send: false
 
   # -- 3 · Organization and Representation ---------------------------------------------------
 
@@ -136,23 +167,51 @@ criteria:
     # Getting to know the instructor, through materials, activities and planned interactions.
     tier: B
     bindings: [instructor_presence]
+    guidance:
+      lines:
+        - "Counts: the instructor introducing themselves, their background or personality, or how they will be present online."
+        - "Counts: a planned activity or meeting for learners to get to know the instructor."
+        - "Does not count: the instructor's name or contact details alone."
+      send: false
   "13":
     # Activities intended to build community and establish trust. An inventory of discussions
     # locates candidates; the intent is read from them.
     tier: B
     bindings: [discussion_inventory]
+    guidance:
+      lines:
+        - "Counts: an activity meant to build class community, open communication or trust, such as class introductions."
+        - "Counts: a course questions discussion or another open forum for learners' questions."
+        - "Does not count: a discussion of course content that says nothing of community, communication or trust."
+      send: false
   "14":
     # "Expectations for timely and regular interaction with the instructor are clearly stated."
     # A passage of the course, quoted.
     tier: B
+    guidance:
+      lines:
+        - "Counts: a stated timeframe or routine for instructor feedback, replies to questions, or additional help."
+        - "Counts: how the instructor prefers to be contacted."
+        - "Does not count: expectations for learners' interaction with each other rather than with the instructor."
+      send: false
   "15":
     # "Varied types of activities and options for learners to engage..." — a judgement about the
     # range on offer.
     tier: C
+    guidance:
+      lines:
+        - "Counts: a passage describing an activity, or an option between activities, for engaging with the instructor, peers or the content."
+        - "Does not count: a passage that describes no activity or option for learners to engage."
+      send: false
   "16":
     # "Varied learner interactions (self-reflection, one-on-one, small group, whole class)" — the
     # same judgement at the level of one activity.
     tier: C
+    guidance:
+      lines:
+        - "Counts: a learning activity whose instructions say how learners interact: self-reflection, one-on-one, small group or whole class."
+        - "Does not count: an activity whose instructions do not say who learners interact with."
+      send: false
 
   # -- 6 · Assessment and Feedback -----------------------------------------------------------
 
@@ -161,8 +220,20 @@ criteria:
     # them, and not the only one.
     tier: B
     bindings: [assignment_rubric_attached]
+    guidance:
+      lines:
+        - "Counts: an activity's rubric, exemplar, or stated criteria the work will be judged against."
+        - "Counts: a passage stating what an activity expects of the submitted work."
+        - "Does not count: a due date, or where to submit, given alone."
+      send: false
   "18":
     # Opportunities to provide formative feedback. Low-stakes practice is where those opportunities
     # sit; whether feedback is actually offered on them is read from the course.
     tier: B
     bindings: [formative_opportunities]
+    guidance:
+      lines:
+        - "Counts: a practice or low-stakes activity on which learners get feedback toward a learning objective."
+        - "Counts: a passage saying when or how feedback is given while learners work toward an objective."
+        - "Does not count: an activity with no feedback mentioned."
+      send: false

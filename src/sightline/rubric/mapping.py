@@ -16,6 +16,7 @@ everything an author knows *beyond the file* lives here:
 * which capability tags each row is about,
 * what determinacy tier each row is (SPEC §02), which the workbook cannot say either,
 * whether a section may be switched off, and whether the PDF prints it in full,
+* a routed row's search guidance and whether its pass sends it (roadmap item 87),
 * the pack's identity, so regenerating it is one command with no arguments to remember.
 
 WHY IT IS NOT JUST HAND-EDITED INTO THE PACK. The workbooks get revised (SPEC §11). If the
@@ -52,6 +53,7 @@ from typing import Any
 import yaml
 
 from ..detect.base import Tier
+from .pack import Guidance
 
 #: Top-level keys a mapping file may carry. Anything else is a typo and is refused: a misspelled
 #: ``critera:`` block would otherwise import as an unmapped pack and look like a successful run.
@@ -70,7 +72,7 @@ TOP_LEVEL_KEYS = frozenset(
     }
 )
 
-ROW_KEYS = frozenset({"tier", "bindings", "note"})
+ROW_KEYS = frozenset({"tier", "bindings", "note", "guidance"})
 SECTION_KEYS = frozenset({"title", "optional", "enabled", "full", "note"})
 
 
@@ -128,6 +130,8 @@ class RowMapping:
     tier: Tier | None = None
     bindings: tuple[str, ...] = ()
     note: str | None = None
+    #: Item 87's search guidance for the row's pass. Checked against the pack schema at import.
+    guidance: Guidance | None = None
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -276,6 +280,8 @@ def _row_payload(row: RowMapping) -> dict[str, Any]:
     out["bindings"] = list(row.bindings)
     if row.note is not None:
         out["note"] = row.note
+    if row.guidance is not None:
+        out["guidance"] = row.guidance.to_dict()
     return out
 
 
@@ -395,8 +401,31 @@ def _criteria(value: Any, *, origin: str) -> Mapping[str, RowMapping]:
             tier=_tier(entry.get("tier"), label, origin=origin),
             bindings=_bindings(entry.get("bindings"), label, origin=origin),
             note=_text(entry.get("note"), f"{label}.note", origin=origin),
+            guidance=_guidance(entry.get("guidance"), label, origin=origin),
         )
     return out
+
+
+def _guidance(value: Any, label: str, *, origin: str) -> Guidance | None:
+    """A row's search guidance: ``lines`` (1 to 3 single lines) and ``send`` (a boolean).
+
+    Both keys are required, so whether a draft reaches a prompt is always written down rather than
+    defaulted: a draft left unswitched is the ordinary state until it has been measured (item 87).
+    """
+    if value is None:
+        return None
+    where = f"{label}.guidance"
+    if not isinstance(value, dict) or set(value) != {"lines", "send"}:
+        raise MappingError(f"{where} must be a mapping of exactly 'lines' and 'send'", origin=origin)
+    lines, send = value["lines"], value["send"]
+    if not isinstance(send, bool):
+        raise MappingError(f"{where}.send must be true or false, not {send!r}", origin=origin)
+    if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+        raise MappingError(f"{where}.lines must be a list of lines", origin=origin)
+    try:
+        return Guidance(lines=tuple(line.strip() for line in lines), send=send)
+    except ValueError as exc:
+        raise MappingError(f"{where}: {exc}", origin=origin) from exc
 
 
 def _tier(value: Any, label: str, *, origin: str) -> Tier | None:

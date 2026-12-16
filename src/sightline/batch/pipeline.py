@@ -372,7 +372,7 @@ class ReviewPipeline:
         report = _require(work.detection, Stage.PROJECT, "nothing was detected")
         projection = project(self.pack, report, effort=self.effort)
         work.projection = projection
-        routing = manifest(projection.rows)
+        routing = manifest(projection.rows, guidance=self.pack.sent_guidance())
         work.routing = routing
         if not projection.rows:
             raise NothingExamined(

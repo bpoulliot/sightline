@@ -86,7 +86,7 @@ from ..llm.errors import (
 from ..logging import get_logger
 from ..model import CourseDocument
 from ..redaction import scrub
-from ..rubric.routing import ExtractionRequest
+from ..rubric.routing import GUIDANCE_LABEL, ExtractionRequest
 from .base import (
     BODY_KINDS,
     DISCARD_EXCERPT,
@@ -598,6 +598,11 @@ class RowExtractor(Extractor, register=False):
             "reviewer would point at when deciding it. Quote the passage itself.\n\n"
             f"{request.expects}"
         )
+        # Item 87: a row's switched-on search guidance follows the ask under one fixed label. A
+        # request without any adds nothing here, so its prompts are byte-identical to before.
+        if request.guidance:
+            lines = "\n".join(f"- {line}" for line in request.guidance)
+            self.ask += f"\n\n{GUIDANCE_LABEL}\n{lines}"
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)

@@ -905,6 +905,7 @@ def _apply_mapping(
                 tier=row.tier if row.tier is not None else criterion.tier,
                 bindings=row.bindings,
                 note=row.note if row.note is not None else criterion.note,
+                guidance=row.guidance,
             )
         )
 

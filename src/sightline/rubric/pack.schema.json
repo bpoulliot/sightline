@@ -202,6 +202,29 @@
             "description": "A statement carried into the report beside this row — what a Tier D row cannot be determined from, for instance.",
             "type": "string"
           },
+          "guidance": {
+            "description": "Search guidance for a routed row's pass (roadmap item 87): at most three short lines on what counts for this row and what does not, drawn from this row's own wording and never another instrument's. A pass appends the lines to its ask under a fixed label, and only when 'send' is true; a row whose lines are not sent prompts exactly as a row with none. Never a rating, a band or a score.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lines", "send"],
+            "properties": {
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "not": { "pattern": "[\\r\\n]" }
+                }
+              },
+              "send": {
+                "description": "Whether the row pass sends the lines. Switched on only for a row where the prompt test set measured no loss beyond two unguided runs' disagreement.",
+                "type": "boolean"
+              }
+            }
+          },
           "source_ids": {
             "description": "The identifiers the source instrument carries for this row, kept verbatim so a re-import diffs cleanly instead of silently renumbering criteria (SPEC §11). Free-form: a third-party instrument's identifiers are its own business, and nothing here requires an OPEN SUNY number or any other instrument's numbering.",
             "type": "object",

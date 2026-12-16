@@ -174,6 +174,47 @@ class Section:
         return payload
 
 
+#: The most lines a row's guidance may carry, and the longest a line may be. The schema says the
+#: same; these are for code that builds a :class:`Guidance` without passing through it.
+GUIDANCE_MAX_LINES = 3
+GUIDANCE_MAX_CHARS = 160
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Guidance:
+    """Search guidance for one routed row's pass (roadmap item 87).
+
+    At most three short lines saying what counts for the row and what does not, drawn from the
+    row's own wording and never another instrument's (item 79's rule). The row pass appends them to
+    its ask under a fixed label (:data:`sightline.rubric.routing.GUIDANCE_LABEL`) only when
+    ``send`` is true. A row whose guidance is not sent prompts byte for byte as a row with none, so
+    drafts can sit in the pack for review without reaching a prompt.
+
+    Guidance narrows *where to look*; it is never a rating, a band or a score, and it changes no
+    verification: every quote is still checked against the passage.
+    """
+
+    lines: tuple[str, ...]
+    send: bool = False
+
+    def __post_init__(self) -> None:
+        if not 1 <= len(self.lines) <= GUIDANCE_MAX_LINES:
+            raise ValueError(f"guidance carries 1 to {GUIDANCE_MAX_LINES} lines")
+        for line in self.lines:
+            if not line or len(line) > GUIDANCE_MAX_CHARS or "\n" in line or "\r" in line:
+                raise ValueError(
+                    f"a guidance line is one line of 1 to {GUIDANCE_MAX_CHARS} characters"
+                )
+
+    @property
+    def sent(self) -> tuple[str, ...]:
+        """The lines a row pass sends: all of them when switched on, none otherwise."""
+        return self.lines if self.send else ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"lines": list(self.lines), "send": self.send}
+
+
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Criterion:
     """One row of the instrument.
@@ -192,12 +233,19 @@ class Criterion:
     priority: str | None = None
     bindings: tuple[str, ...] = ()
     note: str | None = None
+    #: Search guidance for this row's pass (item 87), or ``None``. Read by the routing contract.
+    guidance: Guidance | None = None
     #: The source instrument's own identifiers, verbatim.
     source_ids: Mapping[str, str | float | int | None] = field(default_factory=dict)
 
     @property
     def bound(self) -> bool:
         return bool(self.bindings)
+
+    @property
+    def sent_guidance(self) -> tuple[str, ...]:
+        """The guidance lines this row's pass sends; empty when it has none or none switched on."""
+        return self.guidance.sent if self.guidance is not None else ()
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -212,6 +260,8 @@ class Criterion:
             payload["bindings"] = list(self.bindings)
         if self.note is not None:
             payload["note"] = self.note
+        if self.guidance is not None:
+            payload["guidance"] = self.guidance.to_dict()
         if self.source_ids:
             payload["source_ids"] = dict(self.source_ids)
         return payload
@@ -338,6 +388,14 @@ class RubricPack:
             sections=replaced,
             criteria=self.criteria,
         )
+
+    def sent_guidance(self) -> dict[str, tuple[str, ...]]:
+        """Every row whose search guidance is switched on, by code, with the lines it sends."""
+        return {
+            criterion.code: criterion.sent_guidance
+            for criterion in self.criteria
+            if criterion.sent_guidance
+        }
 
     # -- ordering ----------------------------------------------------------------------------
 
@@ -484,6 +542,7 @@ def _build(payload: Mapping[str, Any], *, origin: str) -> RubricPack:
             priority=_text_or_none(entry.get("priority")),
             bindings=tuple(str(tag) for tag in entry.get("bindings", ())),
             note=_text_or_none(entry.get("note")),
+            guidance=_guidance(entry.get("guidance")),
             source_ids=dict(entry.get("source_ids", {})),
         )
         for entry in payload["criteria"]
@@ -669,6 +728,13 @@ def default_rating_scale() -> RatingScale:
     )
 
 
+def _guidance(payload: Any) -> Guidance | None:
+    """A row's guidance from schema-valid data; the schema has already bounded it."""
+    if payload is None:
+        return None
+    return Guidance(lines=tuple(str(line) for line in payload["lines"]), send=bool(payload["send"]))
+
+
 def _text_or_none(value: Any) -> str | None:
     if value is None:
         return None
@@ -687,6 +753,9 @@ __all__ = [
     "SCHEMA_FILENAME",
     "Band",
     "Criterion",
+    "GUIDANCE_MAX_CHARS",
+    "GUIDANCE_MAX_LINES",
+    "Guidance",
     "PackSource",
     "RatingScale",
     "RubricPack",

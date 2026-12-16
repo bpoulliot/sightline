@@ -114,7 +114,16 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
     about not writing one.
     """
     names = {field.name for field in fields(ExtractionRequest)}
-    assert names == {"criterion", "section", "text", "tier", "coverage", "reason", "expects"}
+    assert names == {
+        "criterion",
+        "section",
+        "text",
+        "tier",
+        "coverage",
+        "reason",
+        "expects",
+        "guidance",
+    }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
 
@@ -250,8 +259,16 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     and to ``to_dict`` but forgotten in ``from_dict`` fails here instead of silently dropping out
     of the subset an escalation re-runs.
     """
-    plan = manifest(project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows)
-    for request in plan.requests:
+    rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
+    # Every row carries guidance here, so every field is written; guidance is the one field a
+    # request leaves out when it is empty (item 87), which the second loop checks.
+    guided = manifest(rows, guidance={row.code: ("A line.",) for row in rows})
+    assert guided.requests
+    for request in guided.requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
         assert set(payload) == {field.name for field in fields(ExtractionRequest)}
+    for request in manifest(rows).requests:
+        payload = json.loads(json.dumps(request.to_dict()))
+        assert ExtractionRequest.from_dict(payload) == request
+        assert set(payload) == {field.name for field in fields(ExtractionRequest)} - {"guidance"}

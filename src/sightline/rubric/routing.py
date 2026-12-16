@@ -35,6 +35,12 @@ artifacts, and asking a model about it is how a fabrication gets in.
 written on the instrument, the tier, and the reason it is being asked. It carries no rating, no
 proposed rating, no band and no score, because there is no field here in which a model could put
 one. :attr:`ExtractionRequest.expects` states the same thing in the words that go into a prompt.
+
+**Search guidance** (roadmap item 87). A pack row may carry up to three short lines on what counts
+for it and what does not (:class:`~sightline.rubric.pack.Guidance`), and the request carries them
+only when the pack switches them on. The row pass appends them to its ask under
+:data:`GUIDANCE_LABEL`. A request with none carries an empty tuple, serializes without the key, and
+prompts exactly as a request did before guidance existed.
 """
 
 from __future__ import annotations
@@ -65,6 +71,11 @@ EXPECTATIONS: dict[Tier, str] = {
         "stays at the instrument's default rating whatever comes back, so do not propose one."
     ),
 }
+
+
+#: The fixed label a row's search guidance follows in the row pass's ask (item 87). One label for
+#: every row and every pack, so a prompt test can find it and a change to it is a prompt change.
+GUIDANCE_LABEL = "What counts for this criterion, and what does not:"
 
 
 class RoutingContractError(ValueError):
@@ -130,9 +141,11 @@ class ExtractionRequest:
     reason: str
     #: What the extractor must return, in the words that reach the prompt.
     expects: str
+    #: The row's search guidance lines, when its pack switches them on (item 87); else empty.
+    guidance: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "criterion": self.criterion,
             "section": self.section,
             "text": self.text,
@@ -141,6 +154,11 @@ class ExtractionRequest:
             "reason": self.reason,
             "expects": self.expects,
         }
+        # Written only when there is some, so a request without guidance serializes as one did
+        # before the field existed and a recorded review file keeps its bytes.
+        if self.guidance:
+            payload["guidance"] = list(self.guidance)
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> ExtractionRequest:
@@ -161,15 +179,17 @@ class ExtractionRequest:
             coverage=Coverage(payload["coverage"]),
             reason=str(payload["reason"]),
             expects=str(payload["expects"]),
+            guidance=tuple(str(line) for line in payload.get("guidance") or ()),
         )
 
 
-def extraction_request(row: Any) -> ExtractionRequest:
+def extraction_request(row: Any, *, guidance: Sequence[str] = ()) -> ExtractionRequest:
     """Build the request for one projected row.
 
     Takes a :class:`~sightline.rubric.project.RowResult` structurally rather than by import, so
     this module stays the lower layer and the projection depends on it and not the other way
-    round.
+    round. ``guidance`` is the row's switched-on search guidance, from
+    :meth:`~sightline.rubric.pack.RubricPack.sent_guidance`; a projected row does not carry it.
     """
     if not routes_to_extraction(row.tier, row.coverage):
         raise RoutingContractError(
@@ -185,13 +205,19 @@ def extraction_request(row: Any) -> ExtractionRequest:
         coverage=row.coverage,
         reason=routing_reason(row.tier, row.coverage),
         expects=EXPECTATIONS[row.tier],
+        guidance=tuple(guidance),
     )
 
 
-def extraction_requests(rows: Iterable[Any]) -> tuple[ExtractionRequest, ...]:
+def extraction_requests(
+    rows: Iterable[Any], *, guidance: Mapping[str, Sequence[str]] | None = None
+) -> tuple[ExtractionRequest, ...]:
     """Requests for every row the contract routes, in the order the rows were given."""
+    lines = guidance or {}
     return tuple(
-        extraction_request(row) for row in rows if routes_to_extraction(row.tier, row.coverage)
+        extraction_request(row, guidance=lines.get(row.code, ()))
+        for row in rows
+        if routes_to_extraction(row.tier, row.coverage)
     )
 
 
@@ -221,13 +247,20 @@ class RoutingManifest:
         }
 
 
-def manifest(rows: Sequence[Any]) -> RoutingManifest:
-    """Every row split into routed and withheld, each withheld row carrying why."""
+def manifest(
+    rows: Sequence[Any], *, guidance: Mapping[str, Sequence[str]] | None = None
+) -> RoutingManifest:
+    """Every row split into routed and withheld, each withheld row carrying why.
+
+    ``guidance`` maps a row code to its switched-on search guidance (item 87); a withheld row's is
+    never read, since nothing asks about that row.
+    """
+    lines = guidance or {}
     routed: list[ExtractionRequest] = []
     withheld: list[tuple[str, str]] = []
     for row in rows:
         if routes_to_extraction(row.tier, row.coverage):
-            routed.append(extraction_request(row))
+            routed.append(extraction_request(row, guidance=lines.get(row.code, ())))
         elif row.tier is Tier.D:
             withheld.append(
                 (
@@ -248,6 +281,7 @@ def manifest(rows: Sequence[Any]) -> RoutingManifest:
 
 __all__ = [
     "EXPECTATIONS",
+    "GUIDANCE_LABEL",
     "ExtractionRequest",
     "RoutingContractError",
     "RoutingManifest",
