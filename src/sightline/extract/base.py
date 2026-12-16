@@ -129,6 +129,10 @@ class Evidence:
     #: Anything computed *from* the verified quote — a task verb and its level, a stated response
     #: time. Always derived in code from the quote above, never asked of the model.
     context: Mapping[str, Any] = field(default_factory=dict)
+    #: The row's question checks the model said this quote answers (roadmap item 86), by id. The
+    #: quote is verified; the attribution is the model's answer to a narrow question, shown as
+    #: that. Empty for every quote of a row that asked none.
+    checks: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -141,6 +145,8 @@ class Evidence:
         }
         if self.context:
             payload["context"] = dict(sorted(self.context.items()))
+        if self.checks:
+            payload["checks"] = list(self.checks)
         return payload
 
     @classmethod
@@ -153,6 +159,7 @@ class Evidence:
             stated_location=str(payload["model_stated_location_unverified"]),
             occurrences=int(payload.get("occurrences", 1)),
             context=dict(payload.get("context") or {}),
+            checks=tuple(str(key) for key in payload.get("checks") or ()),
         )
 
 
@@ -570,6 +577,10 @@ class Extractor:
     #: The extraction question, in the words that reach the prompt. One near-objective question:
     #: "find every sentence that…". Never "assess", never "how well", never "rate".
     ask: ClassVar[str] = ""
+    #: The question-check ids a routed row asks beside its criterion (item 86). Empty for every
+    #: extractor but a :class:`~sightline.extract.runner.RowExtractor` whose row has some; it
+    #: decides the response schema sent and enforced.
+    checks: tuple[str, ...] = ()
 
     def __init_subclass__(cls, *, abstract: bool = False, register: bool = True, **kw: Any) -> None:
         super().__init_subclass__(**kw)

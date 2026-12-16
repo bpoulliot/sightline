@@ -59,7 +59,7 @@ from ..paths import DataPaths
 from ..rubric.effort import EffortModel
 from ..rubric.pack import RubricPack
 from ..rubric.project import Projection, project
-from ..rubric.routing import RoutingManifest, manifest
+from ..rubric.routing import RoutingManifest, manifest, questions_of
 from ..rubric.states import Coverage, Rating
 from .stages import BatchAborted, NothingExamined, Stage, StageError, StageOutcome
 from .steps import ExtractSteps, StepRecorder, acquire_step
@@ -372,7 +372,7 @@ class ReviewPipeline:
         report = _require(work.detection, Stage.PROJECT, "nothing was detected")
         projection = project(self.pack, report, effort=self.effort)
         work.projection = projection
-        routing = manifest(projection.rows)
+        routing = manifest(projection.rows, questions=questions_of(self.pack))
         work.routing = routing
         if not projection.rows:
             raise NothingExamined(

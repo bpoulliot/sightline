@@ -28,6 +28,13 @@ schema in ``format`` and constrains generation to it, measured working on the ta
 makes conforming output the common case — and changes nothing here. The host is not trusted to
 have honoured it: :func:`parse_response` validates every response it is given, including one from
 a host that promised to constrain it.
+
+**One addition, for a row with question checks** (roadmap item 86). A routed row whose pack row
+carries question checks is asked them beside the criterion, and each finding then carries exactly
+one more key, ``checks``: the ids of the checks the quote answers, from that row's own list, or an
+empty list. :func:`response_schema` builds that schema and :func:`parse_response` enforces it; an
+id the row does not have, or one named twice, is a violation like any other. Every other request
+sends and accepts exactly the schema above, so nothing about a row without a checklist changes.
 """
 
 from __future__ import annotations
@@ -60,6 +67,35 @@ RESPONSE_SCHEMA: dict[str, Any] = {
     "required": ["findings"],
     "additionalProperties": False,
 }
+
+def response_schema(checks: Sequence[str] = ()) -> dict[str, Any]:
+    """The schema for a request asking ``checks`` (item 86); :data:`RESPONSE_SCHEMA` without."""
+    if not checks:
+        return RESPONSE_SCHEMA
+    return {
+        "type": "object",
+        "properties": {
+            "findings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "quote": {"type": "string"},
+                        "location": {"type": "string"},
+                        "checks": {
+                            "type": "array",
+                            "items": {"type": "string", "enum": list(checks)},
+                        },
+                    },
+                    "required": ["quote", "location", "checks"],
+                    "additionalProperties": False,
+                },
+            }
+        },
+        "required": ["findings"],
+        "additionalProperties": False,
+    }
+
 
 #: A fenced block, with or without a language tag. The only wrapper unwrapped before parsing.
 _FENCE = re.compile(r"\A\s*```[A-Za-z0-9_+-]*\s*\n(?P<body>.*?)\n?\s*```\s*\Z", re.DOTALL)
@@ -95,14 +131,19 @@ class RawFinding:
 
     quote: str
     location: str
+    #: The ids of the row's question checks the model said this quote answers (item 86). Always
+    #: empty for a request that asked none. The model's attribution: the quote is verified, the
+    #: attribution is what was asked and is shown as that.
+    checks: tuple[str, ...] = ()
 
 
-def parse_response(content: str) -> tuple[RawFinding, ...]:
+def parse_response(content: str, *, checks: Sequence[str] = ()) -> tuple[RawFinding, ...]:
     """The findings in one model response, or :class:`SchemaViolation`.
 
     Returns an empty tuple for ``{"findings": []}``, which is a successful answer and not a
     failure. The caller tells the two apart by whether this raised, never by whether the result
-    is empty.
+    is empty. ``checks`` is the request's question-check ids; given any, every finding must carry
+    a ``checks`` list drawn from them (:func:`response_schema`).
     """
     payload = load_json(content)
     if not isinstance(payload, Mapping):
@@ -127,17 +168,18 @@ def parse_response(content: str) -> tuple[RawFinding, ...]:
             path="response.findings",
             excerpt=_excerpt(content),
         )
-    return tuple(_finding(entry, index) for index, entry in enumerate(findings))
+    return tuple(_finding(entry, index, tuple(checks)) for index, entry in enumerate(findings))
 
 
-def _finding(entry: Any, index: int) -> RawFinding:
+def _finding(entry: Any, index: int, checks: tuple[str, ...] = ()) -> RawFinding:
     path = f"response.findings[{index}]"
     if not isinstance(entry, Mapping):
         raise SchemaViolation(f"expected an object, got {_kind(entry)}", path=path)
     keys = sorted(entry)
-    if keys != ["location", "quote"]:
-        missing = [key for key in ("quote", "location") if key not in entry]
-        extra = [key for key in keys if key not in ("quote", "location")]
+    wanted = ("quote", "location", "checks") if checks else ("quote", "location")
+    if keys != sorted(wanted):
+        missing = [key for key in wanted if key not in entry]
+        extra = [key for key in keys if key not in wanted]
         parts = []
         if missing:
             parts.append(f"is missing {', '.join(repr(key) for key in missing)}")
@@ -164,7 +206,29 @@ def _finding(entry: Any, index: int) -> RawFinding:
             "limit.",
             path=path,
         )
-    return RawFinding(quote=quote, location=location.strip())
+    return RawFinding(
+        quote=quote,
+        location=location.strip(),
+        checks=_checks(entry["checks"], checks, path) if checks else (),
+    )
+
+
+def _checks(value: Any, allowed: tuple[str, ...], path: str) -> tuple[str, ...]:
+    """A finding's ``checks`` list (item 86): ids from the request's own list, each once."""
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise SchemaViolation(f"'checks' must be a list, got {_kind(value)}", path=path)
+    named: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or item not in allowed:
+            raise SchemaViolation(
+                f"'checks' names {item!r}, which is not one of this row's checks "
+                f"({', '.join(allowed)})",
+                path=path,
+            )
+        if item in named:
+            raise SchemaViolation(f"'checks' names {item!r} twice", path=path)
+        named.append(item)
+    return tuple(named)
 
 
 def load_json(content: str) -> Any:
@@ -214,4 +278,5 @@ __all__ = [
     "SchemaViolation",
     "load_json",
     "parse_response",
+    "response_schema",
 ]

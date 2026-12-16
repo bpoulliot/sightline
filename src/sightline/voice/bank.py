@@ -81,6 +81,12 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "B.quotes_no_text": ("code", "examined"),
         "B.quotes_nothing_examined": ("code",),
         "B.quotes_not_run": ("code",),
+        # A row's checklist (roadmap item 86), :mod:`sightline.voice.checklist`.
+        "B.checklist_quotes": ("quotes", "passages"),
+        "B.checklist_none": ("passages",),
+        "B.checklist_none_incomplete": ("unread", "passages"),
+        "B.checklist_not_asked": (),
+        "B.checklist_not_read": (),
         "B.quotes_crashed": ("code",),
         "B.quotes_shared": ("reusing", "holding"),
         "C.question": ("code", "quotes", "artifacts", "distribution"),
@@ -97,6 +103,9 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "D.no_deterministic_coverage": ("code",),
         "D.unresolved": ("code", "tags"),
         "D.held": ("label",),
+        "D.checklist_not_run": ("tag",),
+        "D.checklist_no_detector": ("tag",),
+        "D.checklist_unknown_tag": ("tag",),
         "D.narrative_not_yet_implemented": ("rows", "codes"),
         "D.narrative_unbound": ("rows", "codes"),
         "D.narrative_not_gathered": ("rows", "codes"),
@@ -180,6 +189,9 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "review_next": ("title",),
         "review_minutes_recorded": ("minutes", "reviewer", "date"),
         "review_minutes_saved": ("minutes",),
+        "checklist_cites": ("cites",),
+        "checklist_tag": ("tag",),
+        "checklist_question": ("question",),
     }.items()
 }
 
@@ -268,6 +280,10 @@ LABELS: frozenset[str] = frozenset(
         "review_filter_unresolved",
         "review_apply",
         "review_rows_none",
+        "checklist_heading",
+        "checklist_intro",
+        "col_checklist",
+        "checklist_none",
         "review_back",
         "review_unresolved",
         "review_form_rating",

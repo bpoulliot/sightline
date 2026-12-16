@@ -169,6 +169,12 @@ formats:
   # The minutes a review took (roadmap item 88): recorded by the reviewer, one figure per course.
   review_minutes_recorded: {register: A, text: "{minutes}, recorded by {reviewer} on {date}"}
   review_minutes_saved: {register: A, text: "Recorded: {minutes}."}
+  # A row's checklist (roadmap item 86): the row's own words a check comes from, the capability a
+  # computed check reads, and the question a question check put to the row pass. {cites} and {tag}
+  # are verbatim; {question} is the pack's plain words, linted. No format says a check is met.
+  checklist_cites: {register: A, text: "From the criterion: “{cites}”"}
+  checklist_tag: {register: A, text: "Computed: {tag}"}
+  checklist_question: {register: B, text: "Asked of each passage: {question}"}
 
 # Fixed words with no placeholders: sheet names, column headers, and the values of the workbook's
 # categorical columns (roadmap item 13). Linted at load like everything else — a column header is
@@ -265,6 +271,11 @@ labels:
   review_filter_unresolved: {register: A, text: "Only questions with no rating recorded"}
   review_apply: {register: A, text: "Apply"}
   review_rows_none: {register: A, text: "No criterion in this category matches this view."}
+  # A row's checklist (roadmap item 86). Structured evidence under the row; it proposes nothing.
+  checklist_heading: {register: A, text: "Checklist"}
+  checklist_intro: {register: A, text: "Observable facts from the criterion's own words, each with what this review computed or quoted for it. The checklist proposes no rating."}
+  col_checklist: {register: A, text: "Checklist"}
+  checklist_none: {register: A, text: "This criterion carries no checklist."}
   review_back: {register: A, text: "All categories"}
   review_unresolved: {register: C, text: "No rating recorded yet: the reviewer's call"}
   review_form_rating: {register: A, text: "Your rating"}
@@ -423,6 +434,31 @@ B:
     - "{code}: this run did not gather located evidence for this row."
     - "For {code}, located evidence was not gathered in this run."
 
+  # A question check of a row's checklist (roadmap item 86): the row pass put a narrow question to
+  # each passage beside the criterion, and the model named the quotes answering it. The quotes are
+  # checked against the source; which question a quote answers is what the model was asked. No
+  # variant says a check is met, and "none" is a statement about quotes, not about the course.
+  checklist_quotes:
+    - "Of {passages} searched for this row, {quotes} named as answering this question, each matched against the source."
+    - "{quotes} named as answering this question in {passages} searched, each checked word for word against the course."
+    - "In {passages} searched, the row pass named {quotes} as answering this question; each was matched to the course text."
+  checklist_none:
+    - "No quote was named as answering this question in {passages} searched."
+    - "In {passages} searched, no quote was named as answering this question."
+    - "The row pass named no quote as answering this question in {passages} searched."
+  checklist_none_incomplete:
+    - "{unread} of {passages} could not be read, and no quote was named as answering this question in the rest."
+    - "No quote was named as answering this question in what could be read; {unread} of {passages} could not be read."
+    - "In what could be read, no quote was named as answering this question, and {unread} of {passages} went unread."
+  checklist_not_asked:
+    - "This question was not asked in this run, so no quote is attributed to it."
+    - "The row pass in this run did not ask this question, and no quote is attributed to it."
+    - "No quote is attributed to this question: this run did not ask it."
+  checklist_not_read:
+    - "This question was asked, but the row's search read no passage in this run."
+    - "The row's search read no passage in this run, so this question was asked of nothing."
+    - "No passage was read for this row in this run, so this question was asked of nothing."
+
 C:
   # The question. Distribution first, then the call handed over. Never a rating.
   question:
@@ -488,6 +524,21 @@ D:
     - "It stays at {label}, the instrument's default."
     - "The row stays at {label}, the instrument's default."
     - "It is left at {label}, the instrument's default."
+
+  # A computed check of a row's checklist (roadmap item 86) that no detector answered in this
+  # review. Three different facts, none of them worded like a clean result.
+  checklist_not_run:
+    - "The checks for {tag} did not run in this review, so nothing was computed for this item."
+    - "Nothing was computed for this item: the checks for {tag} did not run in this review."
+    - "For this item, nothing was computed, because the checks for {tag} did not run in this review."
+  checklist_no_detector:
+    - "No check in this build examines {tag} yet, so nothing was computed for this item."
+    - "Nothing was computed for this item: no check in this build examines {tag} yet."
+    - "For this item, nothing was computed, because no check in this build examines {tag} yet."
+  checklist_unknown_tag:
+    - "This build does not recognise {tag}, so nothing was computed for this item."
+    - "Nothing was computed for this item: {tag} is not a capability this build recognises."
+    - "For this item, nothing was computed, because this build does not recognise {tag}."
 
   # The closing narrative's fourth slot. Each is a count and a list of codes, stated plainly.
   narrative_not_yet_implemented:

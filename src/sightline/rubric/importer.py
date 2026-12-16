@@ -68,7 +68,15 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from ..detect.base import Tier
 from .mapping import PackMapping
-from .pack import Criterion, PackSource, RubricPack, Section, default_rating_scale
+from .pack import (
+    Criterion,
+    PackSource,
+    RubricPack,
+    RubricPackError,
+    Section,
+    _check_checklist,
+    default_rating_scale,
+)
 
 #: A cell has to hold at least this much text to be a criterion rather than a label. Both
 #: instruments' shortest criterion is well over it and every column heading on both is well under.
@@ -905,8 +913,13 @@ def _apply_mapping(
                 tier=row.tier if row.tier is not None else criterion.tier,
                 bindings=row.bindings,
                 note=row.note if row.note is not None else criterion.note,
+                checklist=row.checklist or criterion.checklist,
             )
         )
+        try:
+            _check_checklist(mapped[-1], origin=mapping.origin, path=f"criteria[{criterion.code!r}]")
+        except RubricPackError as exc:
+            raise RubricImportError(f"{workbook} [{sheet}]: {exc}") from exc
 
     rebuilt: list[Section] = []
     for section in sections:
