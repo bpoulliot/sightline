@@ -899,6 +899,21 @@ decisions above leave open, made here: the exports carry the reviewer's rating a
 (the record keeps the name); and Tier A, B and D rows open with the proposal selected, so recording
 it unchanged records a confirmation.
 
+**As built (item 88).** *The gold set's instrument.* The review index records **the minutes a
+course's review took** (`POST /review/<id>/minutes`): a whole number from 1 to
+`REVIEW_MINUTES_MAX`, under the reviewer's name, in the run store's append-only `review_minutes`
+table, the latest record by id being the figure; refused before the review is opened and without
+a reviewer, as a rating is. `python -m sightline.goldset COURSE_ID ...` reads, in place, each
+course's review file and its latest recorded ratings and prints **counts and row codes only**:
+per course (rows, reviewed, unrated, agree, minutes) and per row, per tier and in total, each
+reviewed row's one outcome (agree; one band; more than one band; No Response rated; reviewer No
+Response; Not Applicable differs) and the evidence against the notes (rows the pass located
+something for; notes; notes tagged `Missed:` or `Over-reached:`; a `Missed:` note where nothing was
+located). Courses are `course N` in the order given. A course with no recorded rating is refused,
+and `assert_counts_only` refuses a report holding anything but codes, pack ids, positions and
+counts. It writes nothing. The checklist is `docs/GOLD-SET.md`. Nothing sums the counts into one
+figure (§11).
+
 **As built (item 36).** *New run* is the course screen extended: `POST /courses` resolves what
 was pasted or uploaded, and the courses Canvas resolved come back with a Start form — each course
 ticked where its content can be read, and a rubric picker over the shipped packs with

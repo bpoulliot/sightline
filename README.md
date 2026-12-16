@@ -1113,6 +1113,11 @@ status RUN` prints — never a Canvas host or course id. It reads the course bac
   record keeps the subject's stable id beside the display name.
 - **Overrides go through item 12a's record**: `MachineProposal.from_review` read from the review
   file, then `record_override`, append-only. The page shows each row's latest record and its note.
+- **Time this review took** (item 88): on the index, the reviewer records the whole minutes the
+  course's review took, every session together, under their name. Append-only like the ratings:
+  recording again keeps the earlier figure, and the latest is shown. It is the gold set's figure
+  for item 12b ([docs/GOLD-SET.md](docs/GOLD-SET.md)); a course nobody timed reads *not recorded*,
+  never zero.
 - **The export control** writes `report.pdf` and `review.xlsx` through the gate and offers each
   back, read through `ExportGate.destination`; both carry recorded ratings as the reviewer's. The
   export endpoint never opens a review itself, and refuses an unopened course with the gate's own
@@ -1540,7 +1545,8 @@ means the full run, and a push to `main` is always the full run.
 
 ```
 assets/fonts/    the fonts the PDF report is set in, each beside its licence
-docs/            SPEC.md, ROADMAP.md, RUBRIC-PACKS.md, SIGN-IN.md, PILOT.md, RELEASING.md, tokens.css
+docs/            SPEC.md, ROADMAP.md, RUBRIC-PACKS.md, SIGN-IN.md, PILOT.md, GOLD-SET.md,
+                 RELEASING.md, tokens.css
 examples/        synthetic sample course and sample report — never anything real
 rubrics/source/  the blank rubric workbooks
 rubrics/maps/    the authored mapping files: capability tags, determinacy tiers, section flags

@@ -478,7 +478,12 @@ def test_no_tier_c_row_ships_a_preselected_rating_and_no_bulk_accept_exists(
     # The only route that records a rating takes one row.
     router = review_routes.build_review_router(Jinja2Templates(directory=str(TEMPLATE_DIR)))
     posts = {route.path for route in router.routes if "POST" in getattr(route, "methods", set())}
-    assert posts == {"/review/{course_id}/override", "/review/{course_id}/export"}
+    # (Item 88's minutes route records one figure for the course and no rating.)
+    assert posts == {
+        "/review/{course_id}/override",
+        "/review/{course_id}/minutes",
+        "/review/{course_id}/export",
+    }
 
 
 def test_the_screen_refuses_to_build_a_question_with_a_rating_selected(loaded) -> None:
