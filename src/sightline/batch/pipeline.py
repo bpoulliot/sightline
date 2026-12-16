@@ -453,6 +453,8 @@ class ReviewPipeline:
         # Made and reused counted apart (item 80): a reused answer took no host time.
         calls = sum(row.result.made for row in rows)
         reused = sum(row.result.reused for row in rows)
+        # Passages that took an earlier passage's answer for the same text (item 81): no call.
+        shared = sum(row.result.shared for row in rows)
         # A routed row whose extraction crashed was asked and not answered. Named, never counted
         # among the rows answered, because its rubric row would otherwise read as one that found
         # nothing (item 56).
@@ -461,6 +463,8 @@ class ReviewPipeline:
         statement = f"{calls} model call(s) on {card.name}"
         if reused:
             statement += f"; {reused} answer(s) reused from identical earlier calls"
+        if shared:
+            statement += f"; {shared} passage(s) not asked again, holding the same text as another"
         statement += f"; {answered} routed row(s) answered"
         if crashed_rows:
             statement += (
@@ -478,6 +482,7 @@ class ReviewPipeline:
                 "model": card.name,
                 "calls": calls,
                 "reused": reused,
+                "shared": shared,
                 "quotes": quotes,
                 "discarded": discarded,
                 "failures": failures,

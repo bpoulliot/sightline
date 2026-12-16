@@ -567,7 +567,8 @@ runs returned different spans is marked *needs attention*.
 ### What a routed row costs, measured 2026-09-28 (item 33)
 
 A routed row is answered **one passage per call, one row per call, over every passage of the
-course**, and that stays the design. Item 33 measured the three ways of making fewer calls against
+course**, and that stays the design (a passage whose text another passage already holds is not
+asked again; item 81, below). Item 33 measured the three ways of making fewer calls against
 the current behaviour as ground truth, on one model (`qwen3-coder:30b`) over the synthetic sample
 course, and every one lost verified quotes well beyond two identical runs' disagreement with each
 other:
@@ -614,8 +615,37 @@ atomically) and never in the repository, and `cache/` is left out of backups (§
 - **The 3× router never reads the store.** Its runs exist to ask the same question three times and
   report the difference; a run answered from a kept answer would report agreement nobody measured.
   The topic extractors' command-line pass does not use it either.
-- **Not here:** identical passage text under different headers (item 81). Its prompt differs, so
-  its key differs.
+- **Identical passage text under different headers** has a different prompt, so a different key:
+  the store never matches it. That is item 81, below.
+
+### The same text, asked once per routed row, built 2026-12-16 (item 81)
+
+**Within one course, a routed row asks about a passage's text once, however many places hold it.**
+A course repeats itself (the same contact block on a page in every module), and the header that names
+the place (title, kind, module path) makes each copy a different request, so kept answers save none
+of them. Decided 2026-12-16 (operator): reuse on identical text although the headers differ.
+
+- **Identical means identical.** Two passages share an answer only when their `text`, the passage
+  exactly as it is sent and checked, is the same string. No normalization: a passage differing by
+  one character is asked itself.
+- **Asked under the first place's header, in course order.** For each routed row, the first passage
+  in course order holding a text is asked; every later passage holding it is not sent. If the first
+  copy could not be read (a host error, an answer that fails the schema), the next copy is asked
+  itself and is the one later copies use.
+- **Verified and located in every place.** The answer is checked word for word against each
+  passage that shares the text, and each verified quote is located in that passage, so every place
+  keeps its own verified locations and links and is in the review exactly as if it had been asked.
+  Nothing is dropped; a quote that fails verification is discarded at each place, as it would be.
+- **Each reusing place says whose answer it used.** Its call record carries `answer_from` (the
+  first place's label and artifact id), no latency and no tokens. The row says it in the phrase
+  bank's words (`B.quotes_shared`: every variant says *asked once*, linted at load), and the extract
+  stage's statement and the run page's step count these passages apart from calls made and answers
+  reused.
+- **Only a routed row does this.** The 3x router's runs (item 11) and the topic extractors' command-
+  line pass ask every passage: the router exists to ask the same question again and compare.
+- **Measured on the pilot's 8 cached courses** (read in place, counts only,
+  `scripts/measure_same_text.py`): 79 of 816 passages repeat an earlier passage's text, 0 to 49 a
+  course; at 11 routed rows that is 869 of 8,976 calls a pass, 539 of 3,091 on the largest course.
 
 ### Escalation
 

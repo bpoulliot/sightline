@@ -82,6 +82,7 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "B.quotes_nothing_examined": ("code",),
         "B.quotes_not_run": ("code",),
         "B.quotes_crashed": ("code",),
+        "B.quotes_shared": ("reusing", "holding"),
         "C.question": ("code", "quotes", "artifacts", "distribution"),
         "C.question_none": ("code", "passages", "examined"),
         "C.question_none_incomplete": ("code", "unread", "passages", "examined"),
