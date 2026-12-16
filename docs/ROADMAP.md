@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **79** (77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **93** (79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -98,7 +98,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | — |
 | 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | — |
 | 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); after the pilot's RSI test run, not beside it | — |
-| 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | — |
+| 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | — |
@@ -773,6 +773,15 @@ mid-call (`RemoteProtocolError` after 7.6 s; the host's log shows the restart 4 
 *Nothing answered at that address* (unfiled since 72). *Fix:* a connection error or a 5xx is retried up to 3
 times after 30 s, 2 min and 5 min; a read timeout (72's 15 minutes) and a 4xx are not; each retry is logged and
 shown as the course's step; the abort names what happened. Cancel interrupts a wait.
+*Done (PR #99).* `RETRY_WAITS` and `DROPPED` in `llm/client.py`; `OllamaClient.chat` retries a
+`ModelHostConnectionError` (refused, reset, `RemoteProtocolError`, connect timeout) or any 5xx, logs
+`model_call_retry` (attempt, wait, error type) and tells an `on_retry` callback, which the extract
+stage writes into the step (*Waiting 2 min to retry a model call (retry 2 of 3): …*). A read timeout
+raises `ModelHostTimeoutError` at once; a 4xx is never retried; discovery and health are not retried.
+`batch.pipeline.abort_summary` words the abort from the error's class. One consequence the entry did
+not spell out: a 5xx that outlasts its retries now ends the run instead of failing one passage,
+because the next passage would wait the same 7 min 30 s. The bindings proposer still treats one as a
+row's failure (it gets the retries, not the abort). `tests/test_model_call_retry.py`.
 
 **84 · NEEDS MEASUREMENT.** The prompt puts the passage before the ask, and the host reuses an evaluated prompt
 prefix, but the extract stage goes row by row across passages, so each call evaluates its passage afresh.
