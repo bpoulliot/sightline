@@ -677,6 +677,33 @@ of them. Decided 2026-12-16 (operator): reuse on identical text although the hea
 - **It refuses to run beside a Sightline run** that is going or waiting, since both would share
   the model host.
 
+### Per-row search guidance, built 2026-12-16 (item 87)
+
+**A pack row may tell its row pass what counts for it and what does not.** Decided 2026-12-16
+(operator): the guidance is drafted in a PR, the operator approves it, and it is measured on the
+pilot prompt test set before it reaches a prompt.
+
+- **What it is.** An optional `guidance` on a pack row: one to three single lines of at most 160
+  characters, and a required `send` flag. The schema bounds both, in the pack and in the mapping
+  file it is written in (`rubrics/maps/<pack>.yaml`). Each line opens *Counts:* or *Does not
+  count:*, and is drawn from that row's own wording (for 3.1.3, also its own *Course
+  Example/Evidence of Compliance* column), never another instrument's (item 79's rule). It passes
+  the register lint in its row's tier. It narrows where the model looks. It is never a rating, a
+  band or a score, and it changes no verification: every quote is still checked against its
+  passage.
+- **How it reaches a prompt.** The routing request carries a row's lines only when `send` is true
+  (`RubricPack.sent_guidance`, read by the batch's projection stage). The row pass appends them
+  to its ask, after the expectations and before the rules, under one fixed label (*What counts
+  for this criterion, and what does not:*), one bullet a line. A row without guidance, or with
+  `send: false`, prompts byte for byte as before item 87, and its request serializes without the
+  key. A review file therefore keeps its bytes.
+- **It is not a binding.** Guidance stays out of the bindings fingerprint (item 22), so editing a
+  draft never orphans an accepted bindings state.
+- **How a draft is switched on.** `python -m sightline.promptset run --guidance drafts` asks the
+  pilot set with every draft against a reference recorded with `--guidance none`. A row is
+  switched on only where its guided run loses no more of the reference's quotes than the second
+  reference run loses against the first (item 89's yardstick).
+
 ### Escalation
 
 An OpenAI-compatible adapter lets a higher-capability model re-run *only the disagreement set* from

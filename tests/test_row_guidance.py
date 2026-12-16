@@ -55,7 +55,6 @@ from sightline.rubric.routing import (
     GUIDANCE_LABEL,
     ExtractionRequest,
     extraction_request,
-    manifest,
     routes_to_extraction,
 )
 from sightline.rubric.shipped import shipped_pack
@@ -94,12 +93,14 @@ def switched(pack: RubricPack, *codes: str) -> RubricPack:
     return dataclasses.replace(
         pack,
         criteria=tuple(
-            dataclasses.replace(
-                row,
-                guidance=dataclasses.replace(row.guidance, send=row.code in codes),
+            (
+                dataclasses.replace(
+                    row,
+                    guidance=dataclasses.replace(row.guidance, send=row.code in codes),
+                )
+                if row.guidance is not None
+                else row
             )
-            if row.guidance is not None
-            else row
             for row in pack.criteria
         ),
     )
@@ -421,7 +422,7 @@ def test_a_report_names_guided_rows_by_code_only() -> None:
 
 
 def test_the_shipped_map_and_pack_agree_on_every_draft() -> None:
-    """The RSI map file is where the drafts are written; the generated pack carries them as written."""
+    """The RSI map file is where the drafts are written; the pack carries them as written."""
     mapping = yaml.safe_load((REPO / "rubrics" / "maps" / f"{RSI}.yaml").read_text("utf-8"))
     pack = shipped_pack(RSI)
     for code in DRAFTED:

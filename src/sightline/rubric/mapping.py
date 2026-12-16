@@ -416,7 +416,9 @@ def _guidance(value: Any, label: str, *, origin: str) -> Guidance | None:
         return None
     where = f"{label}.guidance"
     if not isinstance(value, dict) or set(value) != {"lines", "send"}:
-        raise MappingError(f"{where} must be a mapping of exactly 'lines' and 'send'", origin=origin)
+        raise MappingError(
+            f"{where} must be a mapping of exactly 'lines' and 'send'", origin=origin
+        )
     lines, send = value["lines"], value["send"]
     if not isinstance(send, bool):
         raise MappingError(f"{where}.send must be true or false, not {send!r}", origin=origin)

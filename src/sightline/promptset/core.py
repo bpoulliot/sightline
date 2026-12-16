@@ -463,9 +463,7 @@ def report(
         "passages": len(prompt_set.passages),
         # Which reported rows each side asked with search guidance (item 87): row codes only.
         "guided": sorted(row for row in candidate.guided if row in rows),
-        "reference_guided": sorted(
-            row for row in {*first.guided, *second.guided} if row in rows
-        ),
+        "reference_guided": sorted(row for row in {*first.guided, *second.guided} if row in rows),
         "rows": rows,
         "totals": totals,
     }

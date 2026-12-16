@@ -83,7 +83,14 @@ python -m sightline.promptset check
 python -m sightline.promptset select                       # pilot only, once
 python -m sightline.promptset reference --set pilot --model <model>
 python -m sightline.promptset run --set pilot --model <model> --json > <file>.json
+python -m sightline.promptset run --set pilot --model <model> --guidance drafts --json
 ```
+
+`--guidance` (on `reference` and `run`) chooses the rows' search guidance (roadmap item 87):
+`shipped`, the default, asks each row as the batch does, with what its pack switches on; `none`
+asks without any; `drafts` asks with every drafted line, switched on or not. A draft is measured
+with `run --guidance drafts` against a reference recorded with `--guidance none`. Each answer
+file and report names the rows that were asked with guidance (`guided`, `reference_guided`).
 
 Run the pilot set where the pilot courses are, inside the app container
 (`docker exec sightline python -m sightline.promptset ...`). A candidate that changes code is
