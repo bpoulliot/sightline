@@ -174,11 +174,20 @@ The workbooks contain no personal data. A scan across every sheet found zero ema
 `Course Profile` is an unfilled template; the apparent name hints in `CONFIG` are dropdown options
 (*Current instructor*, *Previous instructor*), not people.
 
-### The RSI rubric is the same instrument at lower resolution
+### The RSI rubric is a separate instrument, not 3.1.3 at lower resolution
 
-`UCCS OSCQR RSI Review` collapses the 68 into 18: its criterion 8 is ACD 5 verbatim, and its
-criterion 6 folds together ACD 2 and part of ACD 3. That many-to-one relationship is what dictates
-§04 — detectors are primary and rubrics are projections over them.
+`UCCS OSCQR RSI Review` has 18 criteria. Some reuse 3.1.3's wording: its criterion 8 is ACD 5
+verbatim, and its criterion 6 folds together ACD 2 and part of ACD 3. That many-to-one relationship
+is what dictates §04 — detectors are primary and rubrics are projections over them.
+
+**Corrected 2026-12-16 (operator; roadmap item 79).** This heading said *the same instrument at lower
+resolution*. It is not: the RSI indicators (regular and substantive interaction) were introduced with
+OSCQR 4.0, which 3.1.3, a local adaptation of an earlier edition, predates. An RSI reading derived
+through 3.1.3's rows is therefore a crosswalk estimate, not an equivalence. Sightline never reads RSI
+through 3.1.3: both packs project the same detector findings, and the RSI pack describes itself as
+*complete on its own terms*. Item 79 asks whether any RSI binding rests on a 3.1.3 analogue rather
+than on the RSI row's own text, and whether that should be shown. The correction is recorded rather
+than quietly applied because the old heading is cited in earlier items.
 
 ---
 

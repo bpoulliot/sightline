@@ -93,7 +93,8 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
 | 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **CLOSED** 2026-12-16 — by its entry's rule, on 68's result | — Not measured. 68: thinking off loses 45 % of the quotes, and two thinking-off runs returned the same tokens on 240 of 240 calls, so the disagreement trigger would never fire |
 | 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | **DONE** — PR #93. The Evidence cell keeps whole lines under `CELL_LIMIT`, then names the further groups and places on the Action Plan sheet; a cell under the limit is unchanged |
-| 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **NEEDS DECISION** — filed 2026-12-15 by item 73's session; which RSI sections, if any, print in full | — |
+| 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **READY** — decided 2026-12-16 (operator): a per-pack *full* flag on sections; RSI sets it on `4` and `5` | — |
+| 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **NEEDS DISCUSSION** — filed 2026-12-16 (operator); SPEC §03 corrected the same day | — |
 
 ---
 
@@ -666,6 +667,29 @@ do (for instance a per-pack list, or a `full` flag on the pack's sections, rathe
 and, if the 145-page document was the review screen's category page printed, whether that screen should
 also fold a criterion's groups after the first few. *Measured:* item 73's table above (RSI 12–16 is
 section `5`).
+*Decided (operator, 2026-12-16):* **a per-pack flag, and RSI prints sections `4` and `5` in full.** The
+code constant `FULL_SECTIONS` gives way to a `full` flag on a pack's sections, read from the pack file:
+3.1.3 sets it on `ACD` and `ENIN` (so its PDF does not move), RSI on `4` (*Accessible Course Design*) and `5`
+(*Engagement and Interaction*). A criterion in full prints as item 73 built it: a count line, at most five
+passage groups with their places, and a pointer to the workbook and the review screen. A pack that sets the
+flag nowhere prints every criterion as one line, as today. *Evidence the PR should carry:* the sample
+course's PDF through both packs, before and after (3.1.3 byte-identical; RSI gains sections 4 and 5); the
+pack schema and `docs/RUBRIC-PACKS.md` amended; an uploaded pack with no flag still loads. Grouping is at
+render time, so a stored RSI review re-exported after this prints its sections 4 and 5 in full. *Not here:*
+the review screen's folding (the second half of the question above, not decided); 79.
+
+**79 · NEEDS DISCUSSION (filed 2026-12-16, operator). An RSI row read through a 3.1.3 crosswalk is an
+estimate.** The operator: the RSI indicators were introduced with OSCQR 4.0, so an RSI reading derived
+through 3.1.3 can only be an estimate, by crosswalk. SPEC §03 said *the RSI rubric is the same instrument at
+lower resolution*; that is corrected the same day (the RSI pack's own description already said it is
+*complete on its own terms … not read through another rubric*). Detectors are primary and both packs are
+projections over them (SPEC §04), so a detector finding at an RSI row is not itself a crosswalk. What may be:
+an RSI row's capability-tag binding chosen because a 3.1.3 row with that tag looked equivalent, rather than
+from the RSI row's own text. *To discuss:* (a) audit the RSI pack's 14 bindings against each RSI row's own
+text, and record per binding whether it rests on that text or on a 3.1.3 analogue; (b) whether a binding that
+rests on a 3.1.3 analogue is marked as a crosswalk on the review screen, the workbook and the PDF, in the
+phrase bank's words; (c) leave the bindings and note it in the pack only. Whatever is chosen stays
+evidence, not a verdict: no score of how good a crosswalk is.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -3893,6 +3917,12 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — decisions recorded (operator, interactive).** 78 decided: a per-pack *full* flag on
+sections, RSI `4` and `5`; READY. SPEC §03's *The RSI rubric is the same instrument at lower resolution* is
+corrected in place: RSI carries OSCQR 4.0's regular-and-substantive-interaction indicators, which 3.1.3
+predates, so an RSI reading through 3.1.3 is a crosswalk estimate. 79 filed, NEEDS DISCUSSION. 77 was already
+DONE (PR #93) and needs no queue entry.
 
 **2026-12-15 — item 70 built (PR #87).** SPEC §09's run-progress sentence and item 36's trap are amended
 by the operator's decision: a bar on a running course's run progress only, labelled an estimate and beside
