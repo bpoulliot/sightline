@@ -45,7 +45,7 @@ from ..report.model import ReportError, anchor_for
 from ..report.pdf import REPORT_FILENAME
 from ..rubric.overrides import MachineProposal, latest_overrides, record_override
 from ..rubric.states import Rating
-from ..store import RunStore
+from ..store import REVIEW_MINUTES_MAX, RunStore
 from ..voice.render import Voice
 from ..workbook import WORKBOOK_FILENAME, WorkbookError
 from .identity import current_reviewer, reviewer_name
@@ -74,7 +74,9 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
     router = APIRouter()
 
     @router.get("/review/{course_id}", include_in_schema=False)
-    async def review_index(request: Request, course_id: str, exported: str | None = None) -> Any:
+    async def review_index(
+        request: Request, course_id: str, exported: str | None = None, timed: str | None = None
+    ) -> Any:
         try:
             screen, raw = _open(request, course_id)
         except _Refused as refused:
@@ -85,11 +87,13 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
             for name in EXPORT_FILES
             if gate.destination(course_id, name).is_file()
         ]
-        page = screen.index(exported=bool(exported) and bool(files), files=files)
+        page = screen.index(
+            exported=bool(exported) and bool(files), files=files, minutes_saved=bool(timed)
+        )
         return templates.TemplateResponse(
             request=request,
             name="review_index.html",
-            context={"nav": "review", "page": page},
+            context={"nav": "review", "page": page, "minutes_max": REVIEW_MINUTES_MAX},
         )
 
     @router.get("/review/{course_id}/category/{section}", include_in_schema=False)
@@ -205,6 +209,42 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
             status_code=303,
         )
 
+    @router.post("/review/{course_id}/minutes", include_in_schema=False)
+    async def record_minutes(
+        request: Request, course_id: str, minutes: Annotated[str, Form()] = ""
+    ) -> Any:
+        """Record the minutes this course's review took (roadmap item 88): one figure a course.
+
+        Refused, recording nothing, before the review is opened, without a reviewer name, and for
+        anything but a whole number from 1 to the store's maximum.
+        """
+        try:
+            _known(request, course_id)
+            gate = _gate(request)
+            if not gate.is_open(course_id):
+                raise _not_opened(gate, course_id)
+            reviewer = current_reviewer(request)
+            if reviewer is None:
+                voice = Voice()
+                _, needs = voice.label("review_needs_reviewer")
+                raise _Refused(409, needs.text)
+            text = minutes.strip()
+            count = int(text) if text.isascii() and text.isdigit() else 0
+            if not 1 <= count <= REVIEW_MINUTES_MAX:
+                raise _Refused(
+                    400,
+                    f"{text[:20]!r} is not a number of minutes from 1 to {REVIEW_MINUTES_MAX}; "
+                    "nothing was recorded.",
+                    "Enter the whole minutes the review took, every session together.",
+                )
+        except _Refused as refused:
+            return _message(request, templates, refused, course_id=course_id)
+        _store(request).record_review_minutes(
+            course_id, minutes=count, reviewer=reviewer.name, reviewer_subject=reviewer.subject
+        )
+        log.info("review_minutes_recorded", course_id=course_id)
+        return RedirectResponse(f"{index_href(course_id)}?timed=1#minutes", status_code=303)
+
     @router.post("/review/{course_id}/export", include_in_schema=False)
     async def export(request: Request, course_id: str) -> Any:
         """Write the PDF and the workbook through the gate. Never opens the review itself."""
@@ -307,6 +347,7 @@ def _open(request: Request, course_id: str) -> tuple[ReviewScreen, dict[str, Any
         opened=opened,
         records=latest_overrides(store, course_id),
         reviewer=reviewer_name(request),
+        minutes=store.latest_review_minutes(course_id),
     )
     return screen, raw
 

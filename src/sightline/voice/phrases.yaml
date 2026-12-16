@@ -161,6 +161,9 @@ formats:
   review_shown: {register: A, text: "{rows} shown"}
   review_previous: {register: A, text: "Previous: {title}"}
   review_next: {register: A, text: "Next: {title}"}
+  # The minutes a review took (roadmap item 88): recorded by the reviewer, one figure per course.
+  review_minutes_recorded: {register: A, text: "{minutes}, recorded by {reviewer} on {date}"}
+  review_minutes_saved: {register: A, text: "Recorded: {minutes}."}
 
 # Fixed words with no placeholders: sheet names, column headers, and the values of the workbook's
 # categorical columns (roadmap item 13). Linted at load like everything else — a column header is
@@ -238,6 +241,11 @@ labels:
   review_export_button: {register: A, text: "Write the report and the workbook"}
   review_exported: {register: A, text: "Written. Each file carries the ratings recorded when it was written; write them again after recording another."}
   review_export_files: {register: A, text: "Files written for this course"}
+  review_minutes_heading: {register: A, text: "Time this review took"}
+  review_minutes_intro: {register: A, text: "The minutes you spent reviewing this course, every session together. Recording a figure again keeps the earlier one in the record; the latest is the one shown."}
+  review_minutes_field: {register: A, text: "Minutes"}
+  review_minutes_submit: {register: A, text: "Record the minutes"}
+  review_minutes_none: {register: A, text: "No minutes are recorded for this review yet."}
   review_sort: {register: A, text: "Sort"}
   review_sort_instrument: {register: A, text: "Instrument order"}
   review_sort_severity: {register: A, text: "Priority, then proposed band"}

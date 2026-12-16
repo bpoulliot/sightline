@@ -41,6 +41,29 @@
   </div>
 </section>
 
+<section class="panel" id="minutes" aria-labelledby="h-minutes">
+  <h2 id="h-minutes">{{ page.labels.review_minutes_heading.text }}</h2>
+  <p class="note">{{ say(page.labels.review_minutes_intro) }}</p>
+  {%- if page.minutes_saved %}
+  <p class="banner banner-ok" role="status">{{ say(page.minutes_saved) }}</p>
+  {%- endif %}
+  <p class="recorded minutes-recorded">{{ say(page.minutes) }}</p>
+  {%- if page.header.reviewer_set %}
+  <form method="post" action="/review/{{ page.header.course_id | urlencode }}/minutes" class="form minutes">
+    {{ csrf_field() }}
+    <div class="field field-minutes">
+      <label for="review-minutes">{{ page.labels.review_minutes_field.text }}</label>
+      <input id="review-minutes" name="minutes" type="number" inputmode="numeric" min="1" max="{{ minutes_max }}" step="1" required>
+    </div>
+    <div class="actions">
+      <button type="submit" class="button button-primary">{{ page.labels.review_minutes_submit.text }}</button>
+    </div>
+  </form>
+  {%- else %}
+  <p class="hint">{{ say(page.header.reviewer) }} <a href="/settings#reviewer">{{ page.labels.review_settings_link.text }}</a></p>
+  {%- endif %}
+</section>
+
 <section class="panel" id="export" aria-labelledby="h-export">
   <h2 id="h-export">{{ page.labels.review_export_heading.text }}</h2>
   <p class="note">{{ say(page.labels.review_export_intro) }}</p>
