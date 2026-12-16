@@ -53,8 +53,10 @@ sections:
   title: Organization and Representation
 - code: '4'
   title: Accessible Course Design
+  full: true
 - code: '5'
   title: Engagement and Interaction
+  full: true
 - code: '6'
   title: Assessment and Feedback
 criteria:

@@ -653,14 +653,15 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   remediation steps:** no source for remediation wording exists, and §01 does not allow a machine
   to compose one. Decided 2026-10-29 (roadmap item 35): the reviewer writes the plan.
 - **PDF course report** — summary, prioritized action plan, accessibility and interaction sections
-  in full, and the closing narrative.
+  in full (the sections the pack marks `full`; item 78), and the closing narrative.
 
   **As built (item 14).** `sightline.report`, exported by `python -m sightline.report export
   COURSE` through the gate and only through it. A course is read back from its run's review file
   (`sightline.report.loader`) and nothing is re-run. Addressed to the designer and forwardable
   unchanged: *what this document is*, counts by category and reading with nothing added up, the
   action plan (one entry per criterion with something located, in §07's order, linking to its
-  entry below), ACD and ENIN in full, one line for every other criterion with a link to each Canvas
+  entry below), the sections the pack marks `full` in full (3.1.3's ACD and ENIN; amended by item
+  78, below), one line for every other criterion with a link to each Canvas
   item something was located in, and the closing narrative. Inside a criterion in full, sentences
   are set in one block per register, so a Tier A count and a Tier C question never share one.
   *Amended by item 73 (decided 2026-12-15):* a criterion in full prints its verified quotes as
@@ -676,8 +677,17 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   keeps one line per place. An Evidence cell that would pass Excel's 32,767-character limit keeps
   whole lines under it, then names how many further groups, in how many places, the Action Plan
   sheet lists (item 77); nothing is cut mid-line and nothing is dropped. Grouping is done at render time and nothing is added to the review
-  file. A pack whose section codes are neither `ACD` nor `ENIN` (the RSI pack's are `1`–`6`)
-  prints every criterion as one line, so this changes no RSI review's PDF.
+  file.
+  *Amended by item 78 (decided 2026-12-16):* which sections print in full is the **pack's** to say,
+  not a code constant. Each section carries a `full` flag, false by default and refused at load
+  unless it is a boolean. The 3.1.3 pack sets it on `ACD` and `ENIN`, so its PDF did not move (the
+  sample report is byte-identical); the RSI pack sets it on `4` (*Accessible Course Design*) and `5`
+  (*Engagement and Interaction*), so an RSI review's PDF now prints those two sections in full as
+  item 73 built it. A pack that sets the flag nowhere — an uploaded one, or one written before the
+  key — prints every criterion as one line, and a section a review holds rows for but the pack
+  does not declare prints compactly. Grouping is at render time, so a stored RSI review exported
+  again prints its sections 4 and 5 in full. (Before item 78, an RSI PDF printed no criterion in
+  full: `FULL_SECTIONS = ("ACD", "ENIN")` named 3.1.3's codes and the RSI pack's are `1`–`6`.)
   Every word is the voice layer's, and the suite reads the PDF back to prove the template adds
   none. HTML through WeasyPrint, US Letter, the light palette pinned, vendored fonts; the same
   review gives the same bytes, dated when the review was opened.

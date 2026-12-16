@@ -11,13 +11,21 @@ THE STRUCTURE (decided 2026-09-08, not to be re-opened here)
 One document, addressed to the instructional designer and forwardable to the instructor unchanged,
 in this order: (a) *what this document is*; (b) counts by category and reading, with no aggregate
 of any shape; (c) the action plan in :meth:`~sightline.rubric.project.Projection.action_plan_order`;
-(d) the accessibility and interaction categories **in full** — every sentence the voice layer gives
+(d) the categories the pack marks ``full`` **in full** — every sentence the voice layer gives
 those rows, with quotes, counts, locations and links; (e) every other row as **one compact line**,
 with the statement that the workbook holds everything; (f) the closing narrative.
 
+WHICH CATEGORIES PRINT IN FULL IS THE PACK'S TO SAY (roadmap item 78)
+---------------------------------------------------------------------
+Each section of a pack carries a ``full`` flag (:class:`sightline.rubric.pack.Section`), false by
+default. The reference instrument sets it on accessibility (ACD) and interaction (ENIN), decided
+2026-09-08; the RSI pack on its sections 4 and 5, the same two subjects, decided 2026-12-16. A pack
+that sets it nowhere — an uploaded one, or one written before the key — prints every criterion as
+one compact line, and the report says the workbook holds everything.
+
 The action plan lists *criteria*, one entry each, with what was located for them and a link to the
 entry below where those items are. It does not repeat the items themselves: section (d) carries
-them for its two categories, and the workbook carries them for every criterion (item 13's Action
+them for the categories in full, and the workbook carries them for every criterion (item 13's Action
 Plan sheet is the one-line-per-item form). What an entry holds is the located items, never a
 remediation step — nothing supplies remediation wording, and SPEC §01 forbids composing it (roadmap
 item 35).
@@ -99,11 +107,6 @@ from ..voice.render import (
 )
 from ..workbook import WORKBOOK_FILENAME
 from .loader import LoadedReview
-
-#: The categories rendered in full, by section code. Decided 2026-09-08 for the reference
-#: instrument: accessibility (ACD) and interaction (ENIN). A pack with neither renders every row
-#: compactly, and says the workbook holds everything.
-FULL_SECTIONS: tuple[str, ...] = ("ACD", "ENIN")
 
 #: The order the four registers' blocks take inside a row: counts, then located evidence, then the
 #: question, then the limits of the pass.
@@ -459,6 +462,9 @@ def build_report(
         rows_by_section.setdefault(row.section, []).append(row)
     order.extend(code for code in rows_by_section if code not in order)
 
+    # Which categories print in full is the pack's to say, section by section (roadmap item 78).
+    # A section the review holds rows for but the pack does not declare prints compactly.
+    in_full = {section.code for section in review.pack.sections if section.full}
     full: list[Section] = []
     compact: list[Section] = []
     for code in order:
@@ -466,7 +472,7 @@ def build_report(
         if not members:
             continue
         title = Text("A", verbatim(titles.get(code, code)))
-        if code in FULL_SECTIONS:
+        if code in in_full:
             full.append(
                 Section(
                     code=code,
@@ -914,7 +920,6 @@ def _check(model: ReportModel, rules: Register) -> None:
 
 
 __all__ = [
-    "FULL_SECTIONS",
     "LOCATED_ROLES",
     "REGISTER_ORDER",
     "Block",

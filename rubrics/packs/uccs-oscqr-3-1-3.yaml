@@ -48,8 +48,10 @@ sections:
   title: Organization and Representation
 - code: ACD
   title: Accessible Course Design
+  full: true
 - code: ENIN
   title: Engagement and Interaction
+  full: true
 - code: ASFE
   title: Assessment and Feedback
 - code: MOB
