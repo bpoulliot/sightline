@@ -1,4 +1,9 @@
-"""Roadmap item 64's instrument: what E11's topic pass adds over the row pass for the same rows.
+"""Roadmap items 64 and 65: what a topic extractor's pass adds over the row pass for the same rows.
+
+``--item`` picks the study (:data:`STUDIES`): ``64`` is E11 against ASFE 1 and RSI 2, ``65`` is E12
+against ENIN 7, ENIN 8, RSI 15 and RSI 16. It defaults to ``64``, so item 64's commands below
+reproduce item 64's files unchanged; a run file records its item, and ``compare`` reads it back
+(a file without one is item 64's).
 
     .venv/bin/python scripts/measure_topic_vs_row.py selftest
     .venv/bin/python scripts/measure_topic_vs_row.py run --model M --out A.json
@@ -7,10 +12,12 @@
         --keep syllabus,pages --out A-rsi2-a.json
     .venv/bin/python scripts/measure_topic_vs_row.py merge A-e11.json A-asfe1.json ... --out A.json
 
-``--plant`` is the positive control, and only that. The sample course's assignments and quizzes
-state no objective (read them), so a run over it that returns nothing cannot tell a correct null
-from a pass that finds nothing anywhere. ``--plant`` adds :data:`PLANTED` to two assessment bodies
-in memory, never on disk, and records that it did; a run without it is the measurement.
+``--plant`` is the positive control, and only that. For item 64, the sample course's assignments and
+quizzes state no objective (read them), so a run over it that returns nothing cannot tell a correct
+null from a pass that finds nothing anywhere; for item 65, the course names self-reflection and
+replies to classmates but no small group, no one-on-one and no choice. ``--plant`` adds the study's
+planted sentences to two bodies in memory, never on disk, and records that it did; a run without
+it is the measurement.
 
 ``--keep`` runs a subject over some of the course's body collections only, so that one invocation
 fits a session's command time limit on a contended host; ``merge`` adds a subject's parts back
@@ -23,13 +30,13 @@ Everything runs over the SYNTHETIC sample course (``examples/sample-course``). N
 Canvas, and nothing writes anywhere but the ``--out`` path. The model host is ``OLLAMA_BASE_URL``
 (or ``--endpoint``); the model's digest is read from ``/api/tags`` and recorded beside the numbers.
 
-**The three subjects of one run**, each exactly as shipped code runs it:
+**The subjects of one run**, each exactly as shipped code runs it:
 
-* ``E11`` — :func:`sightline.extract.runner.run_extractors` with ``only=["E11"]``: one call per
-  passage of the course's assignment and quiz bodies.
-* ``ASFE 1`` — :func:`sightline.extract.runner.answer_request` for the 3.1.3 pack's routed row,
-  as the batch's extract stage serves it: one call per passage of every body kind.
-* ``RSI 2`` — the same for the RSI pack's row 2.
+* the topic extractor (``E11`` or ``E12``) — :func:`sightline.extract.runner.run_extractors` with
+  ``only=[id]``: one call per passage of the kinds the extractor declares.
+* each row (``ASFE 1`` and RSI ``2``; or ``ENIN 7``, ``ENIN 8``, RSI ``15`` and ``16``) —
+  :func:`sightline.extract.runner.answer_request` for the pack's routed row, as the batch's extract
+  stage serves it: one call per passage of every body kind.
 
 **What "recalled" means.** A quote is (artifact, passage, source span), the span re-located by
 :func:`~sightline.extract.verify.verify` against the passage text; the model's stated location is
@@ -38,11 +45,11 @@ passage whose span overlaps *q*'s.
 
 **What ``compare`` reports**, per run: for each subject the verified quotes, discards, failed
 calls, calls and seconds (the sum of the calls' own latencies, and the subject's wall time); then
-E11's quotes recalled by each row pass (what the row pass already had), and each row pass's quotes
-that sit in an assignment or a quiz recalled by E11 (what E11 missed on its own ground). A row
-quote outside an assessment is counted apart: E11 does not read those by design, so it is not a
-miss. With two runs or more, each subject's run-to-run recall is the noise floor a difference has to
-exceed to mean anything.
+the topic extractor's quotes recalled by each row pass (what the row pass already had), and each row
+pass's quotes that sit in a kind the extractor reads recalled by it (what it missed on its own
+ground). A row quote in a kind the extractor does not read is counted apart: it does not read those
+by design, so it is not a miss. With two runs or more, each subject's run-to-run recall is the
+noise floor a difference has to exceed to mean anything.
 
 **Self-test, both directions** (``selftest``, and before every ``compare``): a subject scored
 against itself recalls everything; against an empty subject, nothing; a quote moved to another
@@ -66,12 +73,11 @@ from typing import Any
 
 from sightline.acquire.bundle import load_bundle
 from sightline.detect.runner import run_detectors
-from sightline.extract.base import Corpus, ExtractorResult
+from sightline.extract.base import Corpus, ExtractorResult, registry
 from sightline.extract.passages import Passage
 from sightline.extract.runner import RowExtractor, answer_request, run_extractors, thinking_for
 from sightline.extract.verify import verify
 from sightline.llm.client import OllamaClient
-from sightline.model import ArtifactKind
 from sightline.rubric.project import project
 from sightline.rubric.routing import ExtractionRequest, manifest
 from sightline.rubric.shipped import shipped_pack
@@ -79,22 +85,66 @@ from sightline.rubric.shipped import shipped_pack
 REPO = Path(__file__).resolve().parent.parent
 BUNDLE = REPO / "examples" / "sample-course"
 
-#: The rows the item names, by pack. Each must be routed on the sample course, or the run refuses.
-ROWS: tuple[tuple[str, str], ...] = (("uccs-oscqr-3-1-3", "ASFE 1"), ("uccs-oscqr-rsi", "2"))
 
-#: The positive control: (artifact title, sentence appended to its body). Invented, like the course.
-PLANTED: tuple[tuple[str, str], ...] = (
-    ("Lab Report", "This lab report addresses course objective 2: design a controlled experiment."),
-    (
-        "Module 2 Quiz",
-        "By completing this quiz you will be able to explain the method behind each result.",
+@dataclasses.dataclass(frozen=True)
+class Study:
+    """One item's comparison: a topic extractor, the rows it is compared with, its control."""
+
+    #: The topic extractor's id.
+    topic: str
+    #: The rows the item names, by pack. Each must be routed on the sample course, or the run
+    #: refuses.
+    rows: tuple[tuple[str, str], ...]
+    #: The positive control: (artifact title, sentence appended to its body). Invented, like the
+    #: course.
+    planted: tuple[tuple[str, str], ...]
+
+    @property
+    def subjects(self) -> tuple[str, ...]:
+        return (self.topic, *(code for _pack, code in self.rows))
+
+
+STUDIES: dict[str, Study] = {
+    "64": Study(
+        topic="E11",
+        rows=(("uccs-oscqr-3-1-3", "ASFE 1"), ("uccs-oscqr-rsi", "2")),
+        planted=(
+            (
+                "Lab Report",
+                "This lab report addresses course objective 2: design a controlled experiment.",
+            ),
+            (
+                "Module 2 Quiz",
+                "By completing this quiz you will be able to explain the method behind each "
+                "result.",
+            ),
+        ),
     ),
-)
+    "65": Study(
+        topic="E12",
+        rows=(
+            ("uccs-oscqr-3-1-3", "ENIN 7"),
+            ("uccs-oscqr-3-1-3", "ENIN 8"),
+            ("uccs-oscqr-rsi", "15"),
+            ("uccs-oscqr-rsi", "16"),
+        ),
+        planted=(
+            (
+                "Week 3 Debate",
+                "Before posting, meet with your small group of four to agree on which side each "
+                "member will argue.",
+            ),
+            (
+                "Lab Report",
+                "You may choose to submit a written report or to present your results to the "
+                "instructor in a one-on-one video call.",
+            ),
+        ),
+    ),
+}
 
 #: The document's collections that carry bodies, which ``--keep`` chooses among.
 COLLECTIONS = ("syllabus", "pages", "assignments", "quizzes", "discussions", "announcements")
-
-ASSESSMENT_KINDS = {ArtifactKind.ASSIGNMENT.value, ArtifactKind.QUIZ.value}
 
 
 def request_for(document: Any, pack_id: str, code: str) -> ExtractionRequest:
@@ -105,11 +155,8 @@ def request_for(document: Any, pack_id: str, code: str) -> ExtractionRequest:
     raise SystemExit(f"{pack_id} does not route {code} on the sample course.")
 
 
-SUBJECTS = ("E11", *(code for _pack, code in ROWS))
-
-
-def plant(document: Any) -> Any:
-    bodies = dict(PLANTED)
+def plant(document: Any, study: Study) -> Any:
+    bodies = dict(study.planted)
     found: set[str] = set()
 
     def planted(artifact: Any) -> Any:
@@ -123,6 +170,7 @@ def plant(document: Any) -> Any:
         document,
         assignments=tuple(planted(a) for a in document.assignments),
         quizzes=tuple(planted(q) for q in document.quizzes),
+        discussions=tuple(planted(d) for d in document.discussions),
     )
     if found != set(bodies):
         raise SystemExit(f"--plant found no artifact titled {sorted(set(bodies) - found)}")
@@ -184,11 +232,14 @@ async def command_run(args: argparse.Namespace) -> None:
     endpoint = args.endpoint or os.environ.get("OLLAMA_BASE_URL")
     if not endpoint:
         raise SystemExit("Name the model host with --endpoint or OLLAMA_BASE_URL.")
+    study = STUDIES[args.item]
     document = load_bundle(BUNDLE)
     if args.plant:
-        document = plant(document)
-    wanted = args.subject or list(SUBJECTS)
-    requests = {code: request_for(document, pack, code) for pack, code in ROWS}
+        document = plant(document, study)
+    wanted = args.subject or list(study.subjects)
+    if set(wanted) - set(study.subjects):
+        raise SystemExit(f"Item {args.item}'s subjects are {study.subjects}.")
+    requests = {code: request_for(document, pack, code) for pack, code in study.rows}
     every = list(Corpus(document, RowExtractor(next(iter(requests.values())))).passages())
     requests = {code: request for code, request in requests.items() if code in wanted}
     keep = sorted(args.keep.split(",")) if args.keep else sorted(COLLECTIONS)
@@ -202,19 +253,21 @@ async def command_run(args: argparse.Namespace) -> None:
     subjects: dict[str, Any] = {}
     async with OllamaClient(endpoint) as client:
         card = await client.card(args.model)
-        if "E11" in wanted:
+        topic = study.topic
+        if topic in wanted:
             clock = time.perf_counter()
-            report = await run_extractors(document, client, card, only=["E11"])
-            e11 = report.by_extractor("E11")
-            assert e11 is not None
-            subjects["E11"] = subject(e11, every, time.perf_counter() - clock)
-            print(f"E11: {subjects['E11']['calls']} call(s)", file=sys.stderr, flush=True)
+            report = await run_extractors(document, client, card, only=[topic])
+            result = report.by_extractor(topic)
+            assert result is not None
+            subjects[topic] = subject(result, every, time.perf_counter() - clock)
+            print(f"{topic}: {subjects[topic]['calls']} call(s)", file=sys.stderr, flush=True)
         for code, request in requests.items():
             clock = time.perf_counter()
             row = await answer_request(request, document, client, card)
             subjects[code] = subject(row.result, every, time.perf_counter() - clock)
             print(f"{code}: {subjects[code]['calls']} call(s)", file=sys.stderr, flush=True)
     payload = {
+        "item": args.item,
         "model": card.name,
         "digest": digest_of(endpoint, args.model),
         "thinking_pinned": thinking_for(card).value if card.supports_thinking else None,
@@ -258,7 +311,14 @@ def self_test() -> None:
 def command_compare(args: argparse.Namespace) -> None:
     self_test()
     runs = [json.loads(Path(path).read_text()) for path in args.runs]
+    items = {run.get("item", "64") for run in runs}
+    if len(items) != 1:
+        raise SystemExit(f"The runs are of different items, {sorted(items)}.")
+    study = STUDIES[items.pop()]
     names = list(runs[0]["subjects"])
+    if names[0] != study.topic:
+        raise SystemExit(f"The first subject is {names[0]}, not {study.topic}.")
+    own = {kind.value for kind in registry()[study.topic].kinds}
     print("| run | subject | calls | failed calls | call s | wall s | verified | discarded |")
     print("|---|---|---|---|---|---|---|---|")
     for index, run in enumerate(runs, start=1):
@@ -270,18 +330,18 @@ def command_compare(args: argparse.Namespace) -> None:
             )
     print()
     print(
-        "| run | row | E11 quotes the row pass also has | row quotes in an assessment "
-        "| of those, E11 also has | row quotes outside an assessment |"
+        f"| run | row | {study.topic} quotes the row pass also has | row quotes in a kind "
+        f"{study.topic} reads | of those, {study.topic} also has | row quotes in other kinds |"
     )
     print("|---|---|---|---|---|---|")
     for index, run in enumerate(runs, start=1):
-        e11 = run["subjects"]["E11"]["evidence"]
+        topic = run["subjects"][study.topic]["evidence"]
         for name in names[1:]:
             row = run["subjects"][name]["evidence"]
-            inside = [q for q in row if q["kind"] in ASSESSMENT_KINDS]
+            inside = [q for q in row if q["kind"] in own]
             print(
-                f"| {index} | {name} | {recalled(e11, row)} / {len(e11)} | {len(inside)} | "
-                f"{recalled(inside, e11)} / {len(inside)} | {len(row) - len(inside)} |"
+                f"| {index} | {name} | {recalled(topic, row)} / {len(topic)} | {len(inside)} | "
+                f"{recalled(inside, topic)} / {len(inside)} | {len(row) - len(inside)} |"
             )
     if len(runs) > 1:
         print()
@@ -304,11 +364,14 @@ def command_merge(args: argparse.Namespace) -> None:
     """One run assembled from per-subject runs, which must share the model, digest and passages."""
     parts = [json.loads(Path(path).read_text()) for path in args.parts]
     head = parts[0]
+    study = STUDIES[head.get("item", "64")]
     subjects: dict[str, Any] = {}
     for part in parts:
         for key in ("model", "digest", "thinking_pinned", "passages", "planted"):
             if part[key] != head[key]:
                 raise SystemExit(f"The parts differ in {key}; they are not one run.")
+        if part.get("item", "64") != head.get("item", "64"):
+            raise SystemExit("The parts are of different items; they are not one run.")
         for name, value in part["subjects"].items():
             if name not in subjects:
                 subjects[name] = value
@@ -325,9 +388,9 @@ def command_merge(args: argparse.Namespace) -> None:
     for name, value in subjects.items():
         if sorted(value["kept"]) != sorted(COLLECTIONS):
             raise SystemExit(f"{name}: the parts keep {sorted(value['kept'])}, not all of them.")
-    if set(subjects) != set(SUBJECTS):
-        raise SystemExit(f"A run needs every subject, {SUBJECTS}; got {sorted(subjects)}.")
-    merged = {**head, "subjects": {name: subjects[name] for name in SUBJECTS}}
+    if set(subjects) != set(study.subjects):
+        raise SystemExit(f"A run needs every subject, {study.subjects}; got {sorted(subjects)}.")
+    merged = {**head, "subjects": {name: subjects[name] for name in study.subjects}}
     merged["started_utc"] = [part["started_utc"] for part in parts]
     Path(args.out).write_text(json.dumps(merged, indent=1))
     print(f"-> {args.out}")
@@ -341,7 +404,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     run.add_argument("--model", required=True)
     run.add_argument("--endpoint")
     run.add_argument("--out", required=True)
-    run.add_argument("--subject", action="append", choices=SUBJECTS, help="Repeatable.")
+    run.add_argument("--item", choices=sorted(STUDIES), default="64")
+    subjects = sorted({name for study in STUDIES.values() for name in study.subjects})
+    run.add_argument("--subject", action="append", choices=subjects, help="Repeatable.")
     run.add_argument("--plant", action="store_true", help="The positive control; see above.")
     run.add_argument("--keep", help=f"Comma-separated, among {', '.join(COLLECTIONS)}.")
     merge = commands.add_parser("merge")
