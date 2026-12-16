@@ -72,8 +72,13 @@ def abort_summary(exc: ModelHostError) -> str:
     The host refused or dropped the connection, answered with an error, or did not answer within
     the limit. *Stopped answering* or *nothing answered* is never said of a host that answered.
     """
-    if isinstance(exc, ModelHostConnectionError | ModelHostTimeoutError):
-        return exc.summary  # each already says which of the two it was
+    if isinstance(exc, ModelHostConnectionError):
+        return (
+            "The model host refused or dropped the connection, so it may be restarting. "
+            f"{exc.summary}"
+        )
+    if isinstance(exc, ModelHostTimeoutError):
+        return f"The model host did not answer within the limit. {exc.summary}"
     if isinstance(exc, ModelHostUnreachableError):
         return f"The model host could not be reached. {exc.summary}"
     if exc.status_code is not None:

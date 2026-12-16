@@ -25,6 +25,8 @@ import pytest
 
 import detector_fixtures as fx
 import ollama_recordings as recordings
+from form_clients import FormClient as TestClient
+from sightline.app import create_app
 from sightline.batch import (
     DEFAULT_RUBRIC_PACK,
     BatchRunner,
@@ -34,6 +36,7 @@ from sightline.batch import (
 )
 from sightline.batch.progress import progress_of
 from sightline.batch.steps import CourseStep
+from sightline.config import Settings
 from sightline.llm import client as client_module
 from sightline.llm.client import RETRY_WAITS, OllamaClient, RetryNotice, Thinking
 from sightline.llm.errors import (
@@ -49,6 +52,7 @@ from sightline.paths import DataPaths
 from sightline.rubric.shipped import shipped_pack
 from sightline.runner import BackgroundRunner, Cancel
 from sightline.store import RunStore
+from test_run_screens import COURSE, section, text_of
 
 MODEL = "llama3.1:8b"
 QUOTE = "I reply to email within 24 hours on weekdays."
@@ -65,6 +69,12 @@ def store(paths: DataPaths) -> Iterator[RunStore]:
     opened = RunStore.open(paths)
     yield opened
     opened.dispose()
+
+
+@pytest.fixture
+def app_client(settings: Settings) -> Iterator[TestClient]:
+    with TestClient(create_app(settings)) as test_client:
+        yield test_client
 
 
 @pytest.fixture
@@ -425,3 +435,43 @@ def test_a_step_without_a_retry_reads_as_before() -> None:
     )
     assert step is not None
     assert step.text() == "Row 2 of 3, passage 1 of 5; 0 of about 0 model call(s) made."
+
+
+def test_the_run_page_says_a_course_is_waiting_to_retry(app_client: TestClient) -> None:
+    """The step (item 70) a running course shows while its call waits, in the page's words."""
+    store: RunStore = app_client.app.state.store  # type: ignore[attr-defined]
+    run_id = create_batch_run(store, [COURSE], rubric_pack=DEFAULT_RUBRIC_PACK)
+    course = store.get_run(run_id).courses[0]  # type: ignore[union-attr]
+    store.set_run_status(run_id, RunStatus.RUNNING)
+    store.set_course_status(course.id, RunStatus.RUNNING, stage="extract")
+    store.set_course_progress(
+        course.id,
+        {
+            "stage": "extract",
+            "model": MODEL,
+            "row": 4,
+            "rows": 12,
+            "passage": 31,
+            "passages": 142,
+            "calls": 612,
+            "calls_expected": 1704,
+            "median_call_ms": 19000.0,
+            "timed_calls": 612,
+            "retry": {
+                "phase": "waiting",
+                "attempt": 2,
+                "retries": 3,
+                "wait_seconds": 120.0,
+                "what": "the model host refused or dropped the connection (it may be restarting)",
+                "error_type": "ModelHostConnectionError",
+            },
+        },
+    )
+    words = text_of(section(app_client.get(f"/runs/{run_id}").text, "course-1"))
+    assert (
+        "Row 4 of 12, passage 31 of 142; 612 of about 1,704 model call(s) made. Waiting 2 min to "
+        "retry a model call (retry 2 of 3): the model host refused or dropped the connection (it "
+        "may be restarting)."
+    ) in words
+    step = app_client.get(f"/api/runs/{run_id}").json()["courses"][0]["step"]
+    assert step["retry"]["attempt"] == 2 and "Waiting 2 min" in step["text"]

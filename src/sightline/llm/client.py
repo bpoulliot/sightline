@@ -438,9 +438,14 @@ class OllamaClient:
                     timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT,
                 )
             except DROPPED as exc:
+                connected = not isinstance(exc, httpx.ConnectError | httpx.ConnectTimeout)
                 raise ModelHostConnectionError(
-                    f"{self.host} refused or dropped the connection without answering; it may "
-                    "be restarting.",
+                    (
+                        f"{self.host} dropped the connection without answering."
+                        if connected
+                        else f"Could not reach {self.host}: the connection was refused or not "
+                        "accepted."
+                    ),
                     detail=f"{endpoint}: {type(exc).__name__}.",
                     endpoint=endpoint,
                 ) from exc
