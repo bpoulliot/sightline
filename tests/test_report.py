@@ -367,8 +367,12 @@ def test_every_rendered_finding_carries_an_item_level_canvas_link(model, pages) 
         for line in section.lines:
             for link in line.links:
                 assert link.url in printed
-    # Every URI in the file is a Canvas item under the configured base URL.
-    assert printed and all(link.startswith("https://canvas.example.edu/") for link in printed)
+    # Every URI in the file is a Canvas item under the configured base URL, or a source a how-to
+    # cites (roadmap item 91) — and those only where the how-to block prints them.
+    sources = {url for _, url in model.sources()}
+    assert printed and all(
+        link.startswith("https://canvas.example.edu/") or link in sources for link in printed
+    )
 
 
 def test_the_three_coverage_states_read_differently_in_a_compact_line(model, loaded) -> None:
@@ -440,6 +444,7 @@ def test_the_pdf_prints_no_word_the_model_did_not_supply(model, pdf_text) -> Non
         [text.text for _, text in model.texts()]
         + [sentence.text for _, sentence in model.sentences()]
         + [link for _, link in model.links()]
+        + [url for _, url in model.sources()]
         + [line.code for s in model.compact for line in s.lines]
         + [d.code for s in model.full for d in s.details]
         + [str(n) for n in range(0, 200)]

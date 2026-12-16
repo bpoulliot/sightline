@@ -303,6 +303,8 @@ class PlanFix:
     priority: Text
     #: The voice layer's sentence for the observation: what was located, and where.
     sentence: Sentence
+    #: The check that located it; its how-to, if the bank holds one, is under :class:`HowTo`.
+    detector: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -317,6 +319,25 @@ class PlanItem:
     fixes: tuple[PlanFix, ...]
     #: True for the group of observations located on no single item.
     course: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class HowTo:
+    """How to make one check's kind of fix in Canvas, printed once in the plan (roadmap item 91).
+
+    The bank's words (:class:`sightline.voice.bank.FixHowTo`), written by a person from the pages
+    it cites; never composed at review time. Only a check the plan lists a fix for, and only one
+    the bank holds an entry for: a check with none prints nothing.
+    """
+
+    detector: str
+    anchor: str
+    #: The check's own title, as the review file records it.
+    title: Text
+    #: The criteria the plan lists this check's fixes under, in the order first met.
+    codes: tuple[str, ...]
+    text: Text
+    sources: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -401,6 +422,8 @@ class ReportModel:
     #: *What the course already does* (item 92); ``None`` when the reviewer rated no row
     #: Sufficiently Present.
     does: Does | None = None
+    #: One how-to per check the plan lists a fix for and the bank holds an entry for (item 91).
+    howto: tuple[HowTo, ...] = ()
 
     # -- reading it back ------------------------------------------------------------------------
 
@@ -427,6 +450,10 @@ class ReportModel:
                 yield f"plan item {item.title.text} edit", item.edit.label
             for fix in item.fixes:
                 yield f"plan {fix.code} priority", fix.priority
+        for entry in self.howto:
+            yield f"howto {entry.detector} title", entry.title
+            yield f"howto {entry.detector} id", Text("A", verbatim(entry.detector))
+            yield f"howto {entry.detector}", entry.text
         for section in (*self.full, *self.compact):
             yield f"section {section.code} title", section.title
             for detail in section.details:
@@ -475,8 +502,14 @@ class ReportModel:
         found.extend(v for where, s in self.sentences() for v in s.lint(rules, where=where))
         return found
 
+    def sources(self) -> Iterator[tuple[str, str]]:
+        """Every source a how-to cites (item 91): the only links that are not Canvas links."""
+        for entry in self.howto:
+            for url in entry.sources:
+                yield f"howto {entry.detector}", url
+
     def links(self) -> Iterator[tuple[str, str]]:
-        """Every Canvas link the report carries, with where it is."""
+        """Every Canvas link the report carries, with where it is. Sources are :meth:`sources`."""
         yield "course", self.course_link
         if self.does is not None:
             for entry in self.does.entries:
@@ -592,6 +625,7 @@ def build_report(
             )
 
     plan = ctx.plan(by_code)
+    howto = ctx.howto(plan)
     does = ctx.does(by_code)
 
     marked = any(row.near_boundary is not None for row in projection.rows)
@@ -629,6 +663,7 @@ def build_report(
         agreement=agreement.brief(voice=voice),
         legend=(agreement.near_boundary_legend(projection.effort, voice=voice) if marked else None),
         does=does,
+        howto=howto,
     )
     _check(model, rules)
     return model
@@ -658,6 +693,10 @@ _LABELS: tuple[str, ...] = (
     "col_reviewer_rating",
     "reviewer_none",
     "report_reviewer_intro",
+    "report_howto_heading",
+    "report_howto_intro",
+    "report_howto_source",
+    "report_howto_codes",
 )
 
 
@@ -830,6 +869,7 @@ class _Builder:
                     tier=row.tier.value,
                     priority=self.priority(row),
                     sentence=sentence,
+                    detector=finding.detector,
                 )
                 groups.setdefault(location.artifact_id, []).append((key, fix, location, sentence))
 
@@ -863,6 +903,38 @@ class _Builder:
                 label=self.label("report_plan_edit"),
             )
         return PlanItem(title=title, link=link, edit=edit, fixes=fixes, course=course)
+
+    # -- how to make each check's fixes (roadmap item 91) ---------------------------------------
+
+    def howto(self, plan: Sequence[PlanItem]) -> tuple[HowTo, ...]:
+        """One entry per check the plan lists a fix for, in the order the plan first lists it.
+
+        Only checks the bank holds a how-to for. Nothing stands in for a missing one: a generic
+        line would read as advice about a fix nobody wrote advice for.
+        """
+        codes: dict[str, list[str]] = {}
+        for item in plan:
+            for fix in item.fixes:
+                seen = codes.setdefault(fix.detector, [])
+                if fix.code not in seen:
+                    seen.append(fix.code)
+        out: list[HowTo] = []
+        for detector, under in codes.items():
+            entry = self.voice.bank.fix(detector)
+            if entry is None:
+                continue
+            result = self.review.report.by_detector(detector)
+            out.append(
+                HowTo(
+                    detector=detector,
+                    anchor=f"howto-{detector}",
+                    title=Text("A", verbatim(result.title if result is not None else detector)),
+                    codes=tuple(under),
+                    text=Text(entry.register, plain(entry.text)),
+                    sources=entry.sources,
+                )
+            )
+        return tuple(out)
 
     # -- what the course already does (roadmap item 92) -----------------------------------------
 
@@ -1125,6 +1197,15 @@ def _check(model: ReportModel, rules: Register) -> None:
             for fix in item.fixes
             if fix.sentence.role != "finding" or fix.sentence.register != "A"
         )
+    planned = {fix.detector for item in model.plan for fix in item.fixes}
+    detectors = [entry.detector for entry in model.howto]
+    if len(set(detectors)) != len(detectors):
+        problems.append("a check's how-to is printed more than once")
+    for entry in model.howto:
+        if entry.detector not in planned:
+            problems.append(f"howto {entry.detector}: the plan lists no fix from this check")
+        if not entry.sources:
+            problems.append(f"howto {entry.detector}: cites no source")
     if model.does is not None:
         if not model.does.entries:
             problems.append("the already-does section is built with no entry")
@@ -1183,6 +1264,7 @@ __all__ = [
     "PDF_PASSAGE_GROUPS",
     "PassageEntry",
     "Passages",
+    "HowTo",
     "PlanFix",
     "PlanItem",
     "ReportError",

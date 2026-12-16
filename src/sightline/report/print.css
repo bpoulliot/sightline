@@ -222,6 +222,41 @@ table.plan-table td:nth-child(2) {
   width: 14%;
 }
 
+/* -- how to make each check's fixes, once per check (roadmap item 91) ---------------------------- */
+
+.howto {
+  margin: 14pt 0 0;
+}
+
+.howto-entry {
+  margin: 0 0 8pt;
+  break-inside: avoid;
+}
+
+.howto-entry h4 {
+  margin: 8pt 0 1pt;
+  break-after: avoid;
+}
+
+.howto-entry h4 .detector {
+  margin-left: 4pt;
+  font-family: var(--f-mono);
+  font-size: 7.5pt;
+  font-weight: 400;
+  color: var(--ink-mid);
+}
+
+.howto-entry .codes,
+.howto-entry .source {
+  margin: 0 0 2pt;
+  font-size: 7.5pt;
+  color: var(--ink-mid);
+}
+
+.howto-entry .source a {
+  overflow-wrap: anywhere;
+}
+
 /* -- a criterion in full ------------------------------------------------------------------------ */
 
 .criterion {

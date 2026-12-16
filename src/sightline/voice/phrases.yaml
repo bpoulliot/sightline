@@ -169,6 +169,8 @@ formats:
   # The minutes a review took (roadmap item 88): recorded by the reviewer, one figure per course.
   review_minutes_recorded: {register: A, text: "{minutes}, recorded by {reviewer} on {date}"}
   review_minutes_saved: {register: A, text: "Recorded: {minutes}."}
+  # One source a how-to cites (roadmap item 91), as the workbook's How to fix column prints it.
+  howto_source: {register: A, text: "Source: {url}"}
 
 # Fixed words with no placeholders: sheet names, column headers, and the values of the workbook's
 # categorical columns (roadmap item 13). Linted at load like everything else — a column header is
@@ -239,6 +241,14 @@ labels:
   # The PDF's *what the course already does* section (roadmap item 92).
   report_does_heading: {register: A, text: "What the course already does"}
   report_does_no_quote: {register: A, text: "No passage was quoted for this criterion in this review pass."}
+  # How to make each check's fixes in Canvas (roadmap item 91): the PDF's block at the end of the
+  # action plan, and the workbook's column beside each Action Plan line.
+  report_howto_heading: {register: A, text: "How to make these fixes in Canvas"}
+  report_howto_intro: {register: A, text: "For each check whose observations are listed above, how to make that kind of fix in Canvas, in a few sentences written by a person from the page each one cites and approved before it was added. The words are the same in every report. A check with no entry here has none written for it."}
+  report_howto_codes: {register: A, text: "Listed above under"}
+  report_howto_source: {register: A, text: "Source"}
+  col_how_to_fix: {register: A, text: "How to fix in Canvas"}
+  howto_none: {register: A, text: "No how-to is written for this line"}
   report_reviewer_intro: {register: A, text: "Where the reviewer recorded a rating in Sightline, it is printed as the reviewer's rating beside the proposed rating. The proposed rating and its effort estimate are left exactly as the review pass made them."}
   # The review screen (roadmap item 16).
   review_lede: {register: A, text: "Each criterion with what the review pass located, its proposed rating, and a place to record yours. Nothing is run again here: the page reads the review file the run saved."}
@@ -554,3 +564,133 @@ narrative:
     - "With no revision band proposed, there is no action-plan order to start from."
     - "No row has a proposed band, so there is no action-plan order to start from."
     - "There is no action-plan order to start from, since no row has a proposed band."
+
+# HOW TO MAKE EACH CHECK'S FIXES IN CANVAS (roadmap item 91, decided 2026-12-16). One entry per
+# check whose observation is a fix, keyed by the detector's id: one to three plain sentences on how
+# to make that kind of fix in Canvas, and the page each was written from (a WCAG technique or a
+# Canvas guide page), by URL. Written by a person from those pages and approved by the operator in
+# review; never composed at review time. Each entry is linted in its register when the bank loads.
+#
+# A check with no entry here prints nothing — no generic line stands in for one. The PDF prints an
+# entry once, in its action plan, for each check the plan lists a fix from; the workbook prints it
+# beside every Action Plan line from that check.
+fixes:
+  D06:
+    register: A
+    text: "In Settings, open the Navigation tab, drag each link learners do not use, or that leads to nothing, into the list of links hidden from students, and save."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660741-how-do-i-manage-course-navigation-links
+  D07:
+    register: A
+    text: "Create an assignment group for each kind of work, then open Assignments Settings, turn on weighting by assignment group and give every group its weight, so the weights add up to 100."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660669-how-do-i-weight-the-final-course-grade-based-on-assignment-groups
+  D08:
+    register: A
+    text: "Open the assignment and add a rubric with + Rubric, or with Find Rubric where enhanced rubrics are on. A rubric attached to nothing is either attached to the assignment it was written for or deleted."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/661102-how-do-i-add-a-rubric-to-an-assignment
+      - https://community.instructure.com/en/en/kb/articles/661109-how-do-i-add-a-rubric-to-an-assignment-using-enhanced-rubrics
+  D09:
+    register: A
+    text: "Open the item, choose Edit, and write in the Rich Content Editor what learners are to do and what they hand in, then save. A graded assignment also needs a submission type that matches how the work is handed in."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660674-how-do-i-add-or-edit-details-in-an-assignment
+  D10:
+    register: A
+    text: "Open the graded item, choose Edit, set a due date in its Assign Access section, and save."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660688-how-do-i-assign-an-assignment-to-everyone-individual-students-differentiated-tags-or-sections
+  D11:
+    register: A
+    text: "In Outcomes, create an outcome for each thing the course sets out to teach, and in its description say what a learner knows or can do once it is met. To add a description to an existing outcome, choose Edit, write it, and save."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660920-how-do-i-create-an-outcome-for-a-course
+      - https://community.instructure.com/en/en/kb/articles/660923-how-do-i-edit-or-delete-an-outcome-in-a-course
+  D13:
+    register: A
+    text: "Click the link in the Rich Content Editor, choose Link Options, and replace its address with the policy's current page, then save."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/662917-how-do-i-edit-or-remove-hyperlinks-in-the-rich-content-editor
+  D15:
+    register: A
+    text: "Write the time limit into the quiz's own instructions, in the same words as its Time Limit setting, so learners read it before they start."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660995-what-options-can-i-set-in-a-quiz
+      - https://community.instructure.com/en/en/kb/articles/661070-how-do-i-manage-settings-for-a-quiz-in-new-quizzes
+  D21:
+    register: A
+    text: "In the Rich Content Editor, click the image, choose Options, and write alt text that says in a short phrase what the image shows or does, including any words in it a reader needs. A file name is not alt text, and a longer description belongs in the page itself. If the image is decoration only, select Decorative Image instead, so screen readers skip it."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H37
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H67
+      - https://community.instructure.com/en/en/kb/articles/662921-how-do-i-manage-alt-text-and-display-options-for-images-embedded-in-the-rich-content-editor
+  D22:
+    register: A
+    text: "Select each section title and choose a heading level for it from the Rich Content Editor's block menu instead of setting it in bold or a larger size. Use the levels in order without skipping one (Heading 2, then Heading 3 beneath it), and leave no heading empty. The editor's Accessibility Checker lists the heading problems it reads."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H42
+      - https://www.w3.org/WAI/WCAG22/Techniques/general/G141
+      - https://community.instructure.com/en/en/kb/articles/662936-how-do-i-use-the-accessibility-checker-in-the-rich-content-editor
+  D23:
+    register: A
+    text: "Click the link in the Rich Content Editor, choose Link Options, and change its text to words that say where it goes or what it opens, such as the page or document name, instead of \"click here\" or the web address. Give links to different places different text, and turn a web address typed as plain text into a link with words of its own."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H30
+      - https://www.w3.org/WAI/WCAG22/Techniques/general/G91
+      - https://community.instructure.com/en/en/kb/articles/662917-how-do-i-edit-or-remove-hyperlinks-in-the-rich-content-editor
+  D24:
+    register: A
+    text: "Use a table for data only, and set out anything else with headings and paragraphs. For a data table, open Table Properties in the Rich Content Editor to add a caption, and in the cell properties make the first row's cells header cells with their scope set to column (or the first column's, with scope row). The old summary attribute is obsolete in HTML: remove it in the HTML editor and let the caption name the table."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H51
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H63
+      - https://community.instructure.com/en/en/kb/articles/662911-how-do-i-insert-a-table-using-the-rich-content-editor
+  D25:
+    register: A
+    text: "Change the text colour, or the background behind it, until the two reach a contrast ratio of at least 4.5:1, or 3:1 for text 18pt and larger or 14pt bold. The Rich Content Editor's Accessibility Checker measures the ratio for text on a page and lets you pick a new colour there."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/general/G18
+      - https://community.instructure.com/en/en/kb/articles/662936-how-do-i-use-the-accessibility-checker-in-the-rich-content-editor
+  D26:
+    register: A
+    text: "Where colour marks something, say it in words as well, for example with a label such as \"Required\" beside the coloured text. Rewrite instructions that point to a colour alone (\"the items in red\") so they name the items or their label."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/general/G14
+      - https://www.w3.org/WAI/WCAG22/Techniques/failures/F13
+  D27:
+    register: A
+    text: "Click the video in the Rich Content Editor, choose Video Options, pick the language under Closed Captions/Subtitles, and upload a caption file (SRT or WebVTT) for it. For a video embedded from another service, add the captions where the video is hosted. Captions carry the dialogue and the sounds that matter, not only the speech."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/general/G87
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H95
+      - https://community.instructure.com/en/en/kb/articles/662930-how-do-i-add-captions-to-new-or-uploaded-videos-in-the-rich-content-editor-in-canvas
+  D29:
+    register: A
+    text: "Type the words that are in the picture onto the page itself and style them with the Rich Content Editor, rather than showing them as an image. If a picture of text is still needed, give it alt text that repeats its words."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/css/C22
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H37
+  D30:
+    register: A
+    text: "Fix the file in the program it was made in, with its built-in heading styles or slide titles, alt text on images and a header row on tables, and save or export it as a tagged PDF rather than printing it to PDF. Run text recognition (OCR) on a scanned PDF so its words are text, and set a PDF's language in its document properties. Then upload the fixed file to Canvas in place of the old one."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF9
+      - https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF7
+      - https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF16
+  D39:
+    register: A
+    text: "Under each embedded player, add an ordinary link to the same content: in the Rich Content Editor choose the Link icon, then External Link, and give it text that names what it opens. A learner whose phone does not show the player can still open the link."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/662914-how-do-i-create-hyperlinks-to-external-urls-in-the-rich-content-editor
+  D40:
+    register: A
+    text: "To bring a module item back to two indent levels or fewer, open its Options menu in Modules, choose Edit, change the Indent setting, and update it. On a page, turn deeply nested lists into headings with short lists beneath them, and split a table placed inside another table into separate tables."
+    sources:
+      - https://community.instructure.com/en/en/kb/articles/660909-how-do-i-edit-module-items
+      - https://www.w3.org/WAI/WCAG22/Techniques/html/H51
+  D42:
+    register: A
+    text: "Open the page in the HTML editor and remove the fixed pixel width from the element, or give it a width relative to the page instead, so it fits a phone's screen."
+    sources:
+      - https://www.w3.org/WAI/WCAG22/Techniques/css/C24
