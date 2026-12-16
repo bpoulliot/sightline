@@ -31,6 +31,7 @@ from sightline.batch import (
     create_batch_run,
     pipeline_factory,
 )
+from sightline.batch.pipeline import abort_summary
 from sightline.llm.errors import ModelHostUnreachableError
 from sightline.logging import configure_logging
 from sightline.models import RunStatus
@@ -196,9 +197,7 @@ async def test_a_model_host_condition_still_stops_the_batch(
         try:
             raise ModelHostUnreachableError("The model host did not answer.")
         except ModelHostUnreachableError as exc:
-            raise BatchAborted(
-                f"The model host stopped answering. {exc.summary}", stage=Stage.EXTRACT
-            ) from exc
+            raise BatchAborted(abort_summary(exc), stage=Stage.EXTRACT) from exc
 
     pipeline = ProbePipeline(crash_at=Stage.EXTRACT, raises=host_gone)
     run_id = await _run(store, paths, pipeline, ["one", "two"])

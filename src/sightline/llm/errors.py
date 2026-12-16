@@ -105,10 +105,12 @@ class ModelHostConnectionError(ModelHostUnreachableError):
     """
 
     default_remedy = (
-        "The host refused or dropped the connection without answering, which is what it does "
-        "while Ollama restarts. If it keeps happening, check that Ollama is running on that "
-        "machine and its log for a restart or a crash, then start the run again; it continues "
-        "from the course that stopped."
+        "The host refused or dropped the connection without answering. If it was answering "
+        "before, Ollama on that machine may have restarted: check its log for a restart or a "
+        "crash, then start the run again; it continues from the course that stopped. If it has "
+        "never answered, check the hostname and port for a typo and that Ollama is running — "
+        "Ollama binds to 127.0.0.1 by default, so a host on the network needs OLLAMA_HOST=0.0.0.0 "
+        "set on the server before anything else can connect."
     )
 
 

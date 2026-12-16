@@ -447,7 +447,7 @@ class OllamaClient:
             except httpx.TimeoutException as exc:
                 limit = timeout if timeout is not None else self.timeout
                 raise ModelHostTimeoutError(
-                    f"{self.host} did not answer within the {_span(limit)} limit.",
+                    f"{self.host} did not answer in time (the limit is {_span(limit)}).",
                     detail=f"{endpoint}: {type(exc).__name__}.",
                     endpoint=endpoint,
                 ) from exc
