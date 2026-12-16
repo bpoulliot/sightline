@@ -2,6 +2,21 @@
 
     .venv/bin/python scripts/measure_topic_vs_row.py selftest
     .venv/bin/python scripts/measure_topic_vs_row.py run --model M --out A.json
+    .venv/bin/python scripts/measure_topic_vs_row.py run --model M --subject E11 --out A-e11.json
+    .venv/bin/python scripts/measure_topic_vs_row.py run --model M --subject 2 \
+        --keep syllabus,pages --out A-rsi2-a.json
+    .venv/bin/python scripts/measure_topic_vs_row.py merge A-e11.json A-asfe1.json ... --out A.json
+
+``--plant`` is the positive control, and only that. The sample course's assignments and quizzes
+state no objective (read them), so a run over it that returns nothing cannot tell a correct null
+from a pass that finds nothing anywhere. ``--plant`` adds :data:`PLANTED` to two assessment bodies
+in memory, never on disk, and records that it did; a run without it is the measurement.
+
+``--keep`` runs a subject over some of the course's body collections only, so that one invocation
+fits a session's command time limit on a contended host; ``merge`` adds a subject's parts back
+together. Each call sees one passage and nothing else of the course, so a part's calls are exactly
+the calls the whole pass makes for those passages, and the parts of a subject must between them
+keep every body collection once (``merge`` refuses otherwise).
     .venv/bin/python scripts/measure_topic_vs_row.py compare A.json [B.json ...]
 
 Everything runs over the SYNTHETIC sample course (``examples/sample-course``). Nothing here reaches
@@ -39,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import dataclasses
 import json
 import os
 import sys
@@ -66,6 +82,18 @@ BUNDLE = REPO / "examples" / "sample-course"
 #: The rows the item names, by pack. Each must be routed on the sample course, or the run refuses.
 ROWS: tuple[tuple[str, str], ...] = (("uccs-oscqr-3-1-3", "ASFE 1"), ("uccs-oscqr-rsi", "2"))
 
+#: The positive control: (artifact title, sentence appended to its body). Invented, like the course.
+PLANTED: tuple[tuple[str, str], ...] = (
+    ("Lab Report", "This lab report addresses course objective 2: design a controlled experiment."),
+    (
+        "Module 2 Quiz",
+        "By completing this quiz you will be able to explain the method behind each result.",
+    ),
+)
+
+#: The document's collections that carry bodies, which ``--keep`` chooses among.
+COLLECTIONS = ("syllabus", "pages", "assignments", "quizzes", "discussions", "announcements")
+
 ASSESSMENT_KINDS = {ArtifactKind.ASSIGNMENT.value, ArtifactKind.QUIZ.value}
 
 
@@ -75,6 +103,30 @@ def request_for(document: Any, pack_id: str, code: str) -> ExtractionRequest:
         if request.criterion == code:
             return request
     raise SystemExit(f"{pack_id} does not route {code} on the sample course.")
+
+
+SUBJECTS = ("E11", *(code for _pack, code in ROWS))
+
+
+def plant(document: Any) -> Any:
+    bodies = dict(PLANTED)
+    found: set[str] = set()
+
+    def planted(artifact: Any) -> Any:
+        if artifact.title not in bodies:
+            return artifact
+        found.add(artifact.title)
+        body = f"{artifact.body_html or ''}<p>{bodies[artifact.title]}</p>"
+        return dataclasses.replace(artifact, body_html=body)
+
+    document = dataclasses.replace(
+        document,
+        assignments=tuple(planted(a) for a in document.assignments),
+        quizzes=tuple(planted(q) for q in document.quizzes),
+    )
+    if found != set(bodies):
+        raise SystemExit(f"--plant found no artifact titled {sorted(set(bodies) - found)}")
+    return document
 
 
 def passage_key(passage: Passage) -> str:
@@ -133,18 +185,30 @@ async def command_run(args: argparse.Namespace) -> None:
     if not endpoint:
         raise SystemExit("Name the model host with --endpoint or OLLAMA_BASE_URL.")
     document = load_bundle(BUNDLE)
+    if args.plant:
+        document = plant(document)
+    wanted = args.subject or list(SUBJECTS)
     requests = {code: request_for(document, pack, code) for pack, code in ROWS}
     every = list(Corpus(document, RowExtractor(next(iter(requests.values())))).passages())
+    requests = {code: request for code, request in requests.items() if code in wanted}
+    keep = sorted(args.keep.split(",")) if args.keep else sorted(COLLECTIONS)
+    if set(keep) - set(COLLECTIONS):
+        raise SystemExit(f"--keep names something not in {COLLECTIONS}")
+    dropped = {
+        name: (None if name == "syllabus" else ()) for name in COLLECTIONS if name not in keep
+    }
+    document = dataclasses.replace(document, **dropped)
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     subjects: dict[str, Any] = {}
     async with OllamaClient(endpoint) as client:
         card = await client.card(args.model)
-        clock = time.perf_counter()
-        report = await run_extractors(document, client, card, only=["E11"])
-        e11 = report.by_extractor("E11")
-        assert e11 is not None
-        subjects["E11"] = subject(e11, every, time.perf_counter() - clock)
-        print(f"E11: {subjects['E11']['calls']} call(s)", file=sys.stderr, flush=True)
+        if "E11" in wanted:
+            clock = time.perf_counter()
+            report = await run_extractors(document, client, card, only=["E11"])
+            e11 = report.by_extractor("E11")
+            assert e11 is not None
+            subjects["E11"] = subject(e11, every, time.perf_counter() - clock)
+            print(f"E11: {subjects['E11']['calls']} call(s)", file=sys.stderr, flush=True)
         for code, request in requests.items():
             clock = time.perf_counter()
             row = await answer_request(request, document, client, card)
@@ -154,9 +218,10 @@ async def command_run(args: argparse.Namespace) -> None:
         "model": card.name,
         "digest": digest_of(endpoint, args.model),
         "thinking_pinned": thinking_for(card).value if card.supports_thinking else None,
+        "planted": bool(args.plant),
         "started_utc": started,
         "passages": [passage_key(passage) for passage in every],
-        "subjects": subjects,
+        "subjects": {name: {**value, "kept": keep} for name, value in subjects.items()},
     }
     Path(args.out).write_text(json.dumps(payload, indent=1))
     print(f"-> {args.out}")
@@ -235,6 +300,39 @@ def command_compare(args: argparse.Namespace) -> None:
                     print(f"run {index} {name} DISCARDED {excerpt}")
 
 
+def command_merge(args: argparse.Namespace) -> None:
+    """One run assembled from per-subject runs, which must share the model, digest and passages."""
+    parts = [json.loads(Path(path).read_text()) for path in args.parts]
+    head = parts[0]
+    subjects: dict[str, Any] = {}
+    for part in parts:
+        for key in ("model", "digest", "thinking_pinned", "passages", "planted"):
+            if part[key] != head[key]:
+                raise SystemExit(f"The parts differ in {key}; they are not one run.")
+        for name, value in part["subjects"].items():
+            if name not in subjects:
+                subjects[name] = value
+                continue
+            into = subjects[name]
+            if set(into["kept"]) & set(value["kept"]):
+                raise SystemExit(f"{name}: two parts keep the same collection.")
+            for key in ("evidence", "discarded", "kept"):
+                into[key] = into[key] + value[key]
+            for key in ("failures", "examined", "calls", "failed_calls", "completion_tokens"):
+                into[key] += value[key]
+            for key in ("call_seconds", "wall_s"):
+                into[key] = round(into[key] + value[key], 1)
+    for name, value in subjects.items():
+        if sorted(value["kept"]) != sorted(COLLECTIONS):
+            raise SystemExit(f"{name}: the parts keep {sorted(value['kept'])}, not all of them.")
+    if set(subjects) != set(SUBJECTS):
+        raise SystemExit(f"A run needs every subject, {SUBJECTS}; got {sorted(subjects)}.")
+    merged = {**head, "subjects": {name: subjects[name] for name in SUBJECTS}}
+    merged["started_utc"] = [part["started_utc"] for part in parts]
+    Path(args.out).write_text(json.dumps(merged, indent=1))
+    print(f"-> {args.out}")
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -243,6 +341,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     run.add_argument("--model", required=True)
     run.add_argument("--endpoint")
     run.add_argument("--out", required=True)
+    run.add_argument("--subject", action="append", choices=SUBJECTS, help="Repeatable.")
+    run.add_argument("--plant", action="store_true", help="The positive control; see above.")
+    run.add_argument("--keep", help=f"Comma-separated, among {', '.join(COLLECTIONS)}.")
+    merge = commands.add_parser("merge")
+    merge.add_argument("parts", nargs="+")
+    merge.add_argument("--out", required=True)
     compare = commands.add_parser("compare")
     compare.add_argument("runs", nargs="+")
     compare.add_argument("--quotes", action="store_true", help="Print every quote and discard.")
@@ -252,6 +356,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         print("self-test passed")
     elif args.command == "run":
         asyncio.run(command_run(args))
+    elif args.command == "merge":
+        command_merge(args)
     else:
         command_compare(args)
 
