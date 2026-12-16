@@ -92,7 +92,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 74 | Do embeddings group paraphrased passages correctly, and how fast? | 2 | MEASURED 2026-12-16 — **the outcome waits on the operator's marks** (179 pairs, `runs/74-2026-12-16/sheet.csv`) | Measured — PR #92, not DONE until the marks are scored. Pilot, leader clustering: bge-m3 merges 6.4 % of 7,912 groups at 0.90 and 3.0 % at 0.95; nomic 23.6 % and 7.6 %; containment alone 10.6 %. 15–30 ms a text; seconds per course |
 | 75 | A relevance pass: which passage groups answer the criterion directly? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-15 (operator); after 73, on a sample the operator labels; not queued | — |
 | 76 | Two thinking-off runs, escalated to thinking on where they disagree (not on a confidence score) | 2 | **CLOSED** 2026-12-16 — by its entry's rule, on 68's result | — Not measured. 68: thinking off loses 45 % of the quotes, and two thinking-off runs returned the same tokens on 240 of 240 calls, so the disagreement trigger would never fire |
-| 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | **DONE** — PR #PRNUM. The Evidence cell keeps whole lines under `CELL_LIMIT`, then names the further groups and places on the Action Plan sheet; a cell under the limit is unchanged |
+| 77 | A criterion whose quotes overflow the workbook's Evidence cell refuses the whole export, PDF included | 0 | **READY** — filed 2026-12-15 by item 73's session; two of the pilot's three review files cannot be exported | **DONE** — PR #93. The Evidence cell keeps whole lines under `CELL_LIMIT`, then names the further groups and places on the Action Plan sheet; a cell under the limit is unchanged |
 | 78 | The RSI pack prints no criterion in full: its section codes are not `ACD` or `ENIN` | 1 | **NEEDS DECISION** — filed 2026-12-15 by item 73's session; which RSI sections, if any, print in full | — |
 
 ---
@@ -643,7 +643,7 @@ per place). Nothing is cut mid-line and nothing is dropped. *Tests:* the overflo
 Evidence cell is under the limit and names the rest, the Action Plan sheet carries every place, the CSV
 round trip holds; and `export_course` writes both files for that review. *Not here:* which sections
 print in full (78).
-*Built (PR #PRNUM), DONE.* `_Builder.evidence_cell` keeps its sentences, the count line and whole
+*Built (PR #93), DONE.* `_Builder.evidence_cell` keeps its sentences, the count line and whole
 group lines under `CELL_LIMIT` less the margin the Action plan cell already used (now
 `_CELL_MARGIN = 200`, shared by both), then closes with one new bank line, `evidence_more`
 (*The Action Plan sheet lists N further distinct passages for CODE, in M places, with a line for each
