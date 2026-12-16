@@ -138,6 +138,10 @@ WORKBOOK_FILENAME = "review.xlsx"
 #: every line.
 CELL_LIMIT = 32_767
 
+#: Room a shortened Criteria cell leaves under :data:`CELL_LIMIT` for its closing line, which names
+#: how many further lines or passages are on the Action Plan sheet.
+_CELL_MARGIN = 200
+
 #: What an XML-illegal control character becomes. XML 1.0 cannot carry them, so no ``.xlsx`` can;
 #: the replacement is visible rather than silent.
 REPLACEMENT = "�"
@@ -547,10 +551,39 @@ class _Builder:
                 f"{row.code}: the renderer quoted {len(quotes)} passage(s) and the extraction "
                 f"holds {len(items)} verified quote(s); the groups would not stand for the quotes"
             )
-        return _sentences_cell(
-            [s for s in evidence if s.role != "quote"],
+        head = [s for s in evidence if s.role != "quote"]
+        lines = [entry.line(self.voice) for entry in grouped.groups]
+        cell = _sentences_cell(
+            head,
             (PASSAGE_REGISTER, grouped.count),
-            *((PASSAGE_REGISTER, entry.line(self.voice)) for entry in grouped.groups),
+            *((PASSAGE_REGISTER, line) for line in lines),
+        )
+        if len(cell.text) <= CELL_LIMIT:
+            return cell
+        # Keep the sentences, the count line and whole group lines under the limit, then say how
+        # many further groups there are and where every place is listed (roadmap item 77). Nothing
+        # is cut mid-line and nothing is dropped: the Action Plan sheet has a line for each place.
+        size = len(_sentences_cell(head, (PASSAGE_REGISTER, grouped.count)).text)
+        kept = 0
+        for line in lines:
+            size += 1 + len(clean_text(line).text)
+            if size > CELL_LIMIT - _CELL_MARGIN:
+                break
+            kept += 1
+        rest = grouped.groups[kept:]
+        places = {place for entry in rest for place in entry.group.places}
+        register, _ = self.voice.bank.fmt("evidence_more")
+        more = self.voice.fragment(
+            "evidence_more",
+            passages=self.voice.count(len(rest), "further_passage"),
+            code=verbatim(row.code),
+            places=self.voice.count(len(places), "place"),
+        )
+        return _sentences_cell(
+            head,
+            (PASSAGE_REGISTER, grouped.count),
+            *((PASSAGE_REGISTER, line) for line in lines[:kept]),
+            (register, more),
         )
 
     def effort_cell(self, row: RowResult) -> Cell:
@@ -570,7 +603,7 @@ class _Builder:
         kept: list[Sentence] = []
         for sentence in actions:
             trial = _sentences_cell([*kept, sentence])
-            if len(trial.text) > CELL_LIMIT - 200:
+            if len(trial.text) > CELL_LIMIT - _CELL_MARGIN:
                 break
             kept.append(sentence)
         register, _ = self.voice.bank.fmt("action_plan_more")

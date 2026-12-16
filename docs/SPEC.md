@@ -664,7 +664,9 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   `PDF_PASSAGE_GROUPS = 5` groups (most places first, then course order), then one line naming how
   many further groups the workbook and the review screen list; five groups or fewer print without
   it. The workbook's Evidence cell and the review screen list every group; the Action Plan sheet
-  keeps one line per place. Grouping is done at render time and nothing is added to the review
+  keeps one line per place. An Evidence cell that would pass Excel's 32,767-character limit keeps
+  whole lines under it, then names how many further groups, in how many places, the Action Plan
+  sheet lists (item 77); nothing is cut mid-line and nothing is dropped. Grouping is done at render time and nothing is added to the review
   file. A pack whose section codes are neither `ACD` nor `ENIN` (the RSI pack's are `1`–`6`)
   prints every criterion as one line, so this changes no RSI review's PDF.
   Every word is the voice layer's, and the suite reads the PDF back to prove the template adds
