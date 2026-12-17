@@ -83,7 +83,10 @@ class FakeModel:
             return httpx.Response(200, json={"models": [{"name": MODEL, "digest": DIGEST}]})
         assert path == "/api/chat", path
         self.chats += 1
-        user = json.loads(request.content)["messages"][1]["content"]
+        body = json.loads(request.content)
+        user = body["messages"][1]["content"]
+        # A row with question checks (item 86) is sent a schema whose findings carry "checks".
+        asks_checks = "checks" in body["format"]["properties"]["findings"]["items"]["properties"]
         passage = user.split("---\n", 1)[1].split("\n---\n\n", 1)[0]
         ask = user.split("\n---\n\n", 1)[1].split("\n\nRules:\n", 1)[0]
         rows = self.by_ask[ask]
@@ -92,7 +95,10 @@ class FakeModel:
         if isinstance(reply, str):
             content = reply
         else:
-            content = json.dumps({"findings": [{"quote": q, "location": "here"} for q in reply]})
+            extra = {"checks": []} if asks_checks else {}
+            content = json.dumps(
+                {"findings": [{"quote": q, "location": "here", **extra} for q in reply]}
+            )
         return httpx.Response(200, json=chat_response(MODEL, content))
 
 
@@ -215,15 +221,16 @@ def test_the_synthetic_runner_scores_a_planted_fake_model_exactly() -> None:
         return base
 
     planted = {
+        # GSOV 1 and ENIN 1 repeat RSI 3's and RSI 12's criteria, but since item 86 the RSI rows
+        # also ask their checklist's questions, so the four are asked apart and the plans below,
+        # which name the RSI rows, reach only those.
         RSI3: row(2, candidate=1, kept=1, lost=1),
-        "uccs-oscqr-3-1-3:GSOV 1": row(2, candidate=1, kept=1, lost=1),
         RSI4: row(2, candidate=3, gained=1),
         "uccs-oscqr-3-1-3:GSOV 4": row(2, candidate=3, gained=1),
         COAL4: row(1, candidate=2, gained=1),
         GSOV3: row(3, discarded=1),
         MOB9: row(1, candidate=0, kept=0, lost=1, failed=1),
         RSI12: row(2, noise_lost=1),
-        "uccs-oscqr-3-1-3:ENIN 1": row(2, noise_lost=1),
         OREP2: row(1, noise_gained=1),
     }
     expected = found.expected or {}
@@ -233,13 +240,13 @@ def test_the_synthetic_runner_scores_a_planted_fake_model_exactly() -> None:
     total = sum(len(spans) for spans in expected.values())
     assert counts["totals"] == {
         "reference": total,
-        "candidate": total,
-        "kept": total - 3,
-        "lost": 3,
+        "candidate": total + 1,
+        "kept": total - 2,
+        "lost": 2,
         "gained": 3,
         "discarded": 1,
         "failed": 1,
-        "noise_lost": 2,
+        "noise_lost": 1,
         "noise_gained": 1,
     }
     assert counts["reference"] == "expected quotes"

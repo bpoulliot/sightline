@@ -101,6 +101,23 @@ tedious time. That's the wedge, and it is roadmap item 06.
 > Separate blocks in the PDF, distinct treatment in the workbook, different language registers.
 > Blending them transfers the uncertainty of the weakest finding onto the strongest.
 
+**As built (item 86): a checklist of observable facts on a pack row.** Decided 2026-12-16
+(operator): a pack row may carry a `checklist` (`rubric/pack.py` `Check`), at most eight checks,
+each one observable fact in plain words with `cites`, the words of its own row it comes from
+(refused at load unless they are in the row's text: item 79's rule, a row's own wording and never
+another instrument's). A check is **computed** (`tag`: it shows what the detectors behind that
+capability recorded in the run, each line with its place) or a **question** (`question`: asked of
+every passage in the row pass beside the criterion, in the same call; each finding then carries
+`checks`, the ids it answers, from that row's list only, and the check shows the row's verified
+quotes the model named for it). A review made before a row had a checklist says *not asked*, never
+*nothing quoted* (`RowExtraction.checks_asked`). The review screen shows each check's evidence under
+the row, the workbook in a `Checklist` column a pack without checklists does not get
+(`voice/checklist.py`), and the register lint reads every check's own words. **A checklist is
+structured evidence and nothing else:** no rating follows from it, no tier changes, and a check's
+tag is not a binding, so it adds no effort and moves no band. Whether a row's rating may follow
+from its checks is decided per row against the gold set (item 88), as item 66 does for RSI 14. The
+RSI pack carries drafts on rows 2, 3, 12 and 13, for the operator's approval in review.
+
 ---
 
 ## §03 What the rubric actually is
@@ -693,7 +710,8 @@ pilot prompt test set before it reaches a prompt.
   passage.
 - **How it reaches a prompt.** The routing request carries a row's lines only when `send` is true
   (`RubricPack.sent_guidance`, read by the batch's projection stage). The row pass appends them
-  to its ask, after the expectations and before the rules, under one fixed label (*What counts
+  to its ask, after the expectations and after a row's checklist questions (item 86), and before
+  the rules, under one fixed label (*What counts
   for this criterion, and what does not:*), one bullet a line. A row without guidance, or with
   `send: false`, prompts byte for byte as before item 87, and its request serializes without the
   key. A review file therefore keeps its bytes.
@@ -779,6 +797,17 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   coverage are columns, never colours. **The action-plan column carries the located items, not
   remediation steps:** no source for remediation wording exists, and §01 does not allow a machine
   to compose one. Decided 2026-10-29 (roadmap item 35): the reviewer writes the plan.
+  *Amended by item 86:* where the pack carries a row checklist (§02), a `Checklist` column after
+  Evidence lists each check and its evidence; a pack with none gets no column.
+  *Amended by item 91 (decided 2026-12-16):* the Action Plan sheet gains a *How to fix in Canvas*
+  column. For a line a check located, it carries that check's how-to from the phrase bank's `fixes`
+  section — one to three plain sentences on how to make that kind of fix in Canvas — and a line per
+  source it cites (*Source: <url>*). Every other line, and a line from a check the bank holds no
+  entry for, says no how-to is written for it; no generic instruction stands in. The entries are
+  written by a person from the WCAG technique or Canvas guide page each cites, and approved by the
+  operator before they are committed. They are fixed text, the same in every report, and never
+  composed at review time, so §01's rule on machine-authored lines is not relaxed: no line a machine
+  writes about a course says how to fix it. The reviewer still writes the plan.
 - **PDF course report** — summary, what the course already does (item 92), prioritized action plan, accessibility and interaction sections
   in full (the sections the pack marks `full`; item 78), and the closing narrative.
 
@@ -844,11 +873,19 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   entries or counts them. A review with no such rating prints no section and no heading, so a report
   nobody rated — the committed sample among them — is unchanged. The section is the PDF's only: the
   review screen and the workbook do not carry it.
+  *Amended by item 91 (decided 2026-12-16):* after the last Canvas item, the action plan prints
+  *How to make these fixes in Canvas*: one entry for each check the plan lists a fix from and the
+  phrase bank holds a how-to for (above, under the workbook), once however many fixes the check
+  located, in the order the plan first lists one. Each entry carries the check's title and id, the
+  criteria the plan lists its fixes under, the how-to and each source as a link. A check with no
+  entry prints nothing, and a plan with no such check prints no heading. Each entry is linted in its
+  register when the bank loads; the sources are URLs and are printed verbatim.
 
 ### Canvas links
 
 Every finding links to the page or item in the Canvas UI, built from the configured base URL.
-Item-level, not the editor.
+Item-level, not the editor. The only other links in an output are the public pages the how-to
+entries cite (item 91), printed beside the entry that cites them.
 
 *Amended by item 90 (decided 2026-12-16):* the PDF's action plan, which lists Canvas items for
 faculty to fix one at a time, also links each item's **edit screen** where Canvas has one of its

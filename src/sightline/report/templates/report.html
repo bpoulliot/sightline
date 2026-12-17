@@ -147,6 +147,24 @@
     </table>
   </article>
   {%- endfor %}
+  {#- How to make each check's fixes in Canvas (roadmap item 91): once per check the plan lists, in
+      the bank's words, each citing its source. A check the bank holds no entry for prints nothing. #}
+  {%- if model.howto %}
+  <section class="howto">
+    <h3>{{ model.labels.report_howto_heading.text }}</h3>
+    <p class="intro">{{ model.labels.report_howto_intro.text }}</p>
+    {%- for entry in model.howto %}
+    <article class="howto-entry" id="{{ entry.anchor }}">
+      <h4>{{ entry.title.text }} <span class="detector">{{ entry.detector }}</span></h4>
+      <p class="codes">{{ model.labels.report_howto_codes.text }}: {% for code in entry.codes %}{{ ', ' if not loop.first else '' }}{{ code }}{% endfor %}</p>
+      <p class="line" data-register="{{ entry.text.register }}">{{ entry.text.text }}</p>
+      {%- for url in entry.sources %}
+      <p class="source">{{ model.labels.report_howto_source.text }}: <a href="{{ url }}">{{ url }}</a></p>
+      {%- endfor %}
+    </article>
+    {%- endfor %}
+  </section>
+  {%- endif %}
   {%- else %}
   <p class="intro">{{ model.labels.report_plan_none.text }}</p>
   {%- endif %}

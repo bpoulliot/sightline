@@ -15,7 +15,7 @@ from sightline.acquire.bundle import load_bundle
 from sightline.detect.runner import run_detectors
 from sightline.promptset.core import PACKS, routed_requests
 from sightline.rubric.project import project
-from sightline.rubric.routing import manifest
+from sightline.rubric.routing import manifest, questions_of
 from sightline.rubric.shipped import shipped_pack
 
 
@@ -24,8 +24,10 @@ def test_pack_level_routing_is_the_batch_routing(repo_root: Path) -> None:
     batch = {}
     for pack_id in PACKS:
         pack = shipped_pack(pack_id)
-        # As the batch's projection stage calls it: with the pack's switched-on guidance (item 87).
+        # As the batch's projection stage builds it: a row's question checks (item 86) and its
+        # switched-on guidance (item 87) ride with its request.
         rows = project(pack, detected).rows
-        for request in manifest(rows, guidance=pack.sent_guidance()).requests:
+        plan = manifest(rows, questions=questions_of(pack), guidance=pack.sent_guidance())
+        for request in plan.requests:
             batch[f"{pack_id}:{request.criterion}"] = request
     assert batch and batch == routed_requests()

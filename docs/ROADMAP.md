@@ -101,12 +101,12 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
-| 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | — |
-| 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | **BUILT, AWAITING APPROVAL** — PR #108 (HOLD: the operator approves the drafts and the measurement). Drafts for the 11 routed RSI rows; on the pilot set (17 passages) two unguided runs were span-identical, and guidance lost no quote only on RSI 1 and 15, so those two are switched on and nine stay off |
+| 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | **DONE** — PR #107; the drafted checklists approved as written by the operator 2026-12-17. The `checklist` key, both kinds of check on the review screen and in the workbook, and drafts for RSI 2, 3, 12 and 13 |
+| 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | **DONE** — PR #108; the drafts, the measurement and the per-row switches approved as written by the operator 2026-12-17. Drafts for the 11 routed RSI rows; on the pilot set (17 passages) two unguided runs were span-identical, and guidance lost no quote only on RSI 1 and 15, so those two are switched on and nine stay off. In the row pass's ask the checklist's questions (item 86) come first and the guidance last |
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
 | 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. First run against the host by item 87 (2026-12-16): the pilot set chosen (17 passages, 8 courses) and a reference recorded for the 11 RSI rows |
 | 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | **DONE** — PR #104. The plan lists Canvas items, each with every observation on it and an edit link where Canvas has one; course-level first. Workbook byte-identical. Sample PDF 24 → 27 pages |
-| 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | — |
+| 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | **DONE** — PR #106; the drafted text approved as written by the operator 2026-12-17. 20 entries in the bank's `fixes`; the PDF prints each once at the end of its plan, the workbook in a *How to fix in Canvas* column |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 | 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
 
@@ -828,6 +828,19 @@ pass, shown as structured evidence on the review screen and in the workbook. Dra
 each row's own wording (79's rule). Row 14 is item 66's; 15 and 16 are Tier C and stay the reviewer's judgement.
 **No rating follows from a checklist here.** Whether one may, per row, is decided against the gold set (88), as
 66 does for row 14; that is how a row becomes more determinate, not by a score.
+*Drafted (PR #107, HOLD): awaiting the operator's approval of the drafted checklists; the PR lists them row by
+row.* SPEC §02 *As built (item 86)* and `docs/RUBRIC-PACKS.md` (`checklist`) describe the build. A check is
+`id`, `check` (plain words, linted), `cites` (its own row's words, refused at load if not in the row's text) and
+one of `tag` (computed: what that capability's detectors recorded) or `question` (asked in the row pass, in the
+same call; each finding names the check ids it answers, and the check shows the verified quotes named for it).
+A check's tag is not a binding, so projection, effort and tiers are untouched (asserted: the RSI pack projects
+the same with and without its checklists). The review screen shows each check under its row; the workbook adds
+a `Checklist` column only for a pack with a checklist. Drafting calls left to the operator: RSI 3's privacy check
+is a question rather than D13 (which counts any policy link); intent words (2's *measure progress towards*, 13's
+*build a sense of class community*, *establish trust*) are not checks; three questions carry plain-word examples
+of the drafter's. *Not measured:* the four rows' asks change, and the pilot-set comparison with and without the
+questions (89's rule for a prompt change) needs the pilot host; the synthetic set gives the 3.1.3 rows that
+repeat these criteria (COAL 5, GSOV 1, ENIN 1, ENIN 3) their own cases.
 
 **87 · READY (decided 2026-12-16): drafted in a PR, the operator approves; after 89.** A pack row may carry
 `guidance`, at most three short lines on what counts and what does not, from the row's own wording (and
@@ -924,6 +937,22 @@ pages** (24 Canvas-item groups, 80 observations). *Not here:* fix wording per de
 fix-type detector on how to fix it in Canvas, citing the WCAG technique or Canvas guide it comes from, in the
 phrase bank; never written by a model at review time; in the PDF's plan once per detector and as a workbook
 Action Plan column.
+*Built (PR #106), awaiting the operator's approval of the text; not merged.* `phrases.yaml` gains `fixes`, keyed
+by detector id: `{register, text, sources}`, one to three sentences, one to three `https` sources, no
+placeholders, linted in its register at load (`sightline.voice.bank.FixHowTo`, `PhraseBank.fix`). **20 entries:**
+D06, D07, D08, D09, D10, D11, D13, D15, D21–D27, D29, D30, D39, D40, D42, each citing WCAG 2.2 techniques and/or
+Canvas guide pages (now at `community.instructure.com/en/en/kb/articles/…`; the old `community.canvaslms.com/t5/`
+links 404), every URL fetched on 2026-12-16; the PR lists every entry with its sources. *No entry, on purpose:*
+D01–D05, D12, D14, D16–D20 (a gap in what the course says or offers, a teaching decision rather than an edit); D28,
+D33, D41, D43, D44 (no WCAG technique or Canvas guide page states the fix); D45 (no observations). *PDF:* after
+the last Canvas item, *How to make these fixes in Canvas*, one entry per check the plan lists a fix from and the
+bank holds a how-to for, once however many fixes, in the order the plan first lists one; title, id, the criteria
+its fixes sit under, the how-to, each source linked. *Workbook:* the Action Plan sheet's *How to fix in Canvas*
+column; a line with no check behind it, or from a check with no entry, reads *No how-to is written for this line*
+(no cell may be blank; no generic instruction). *Readings taken, each reversible:* "a column" read as a column of
+the Action Plan sheet, not the Criteria sheet's *Action plan* cell; the PDF block sits at the end of the plan
+rather than inline at a check's first fix. The sample PDF re-rendered from the committed review, **27 → 30 pages**.
+*Evidence:* `tests/test_fix_howto.py` (7, all fail on origin/main).
 
 **92 · READY (decided 2026-12-16).** After the PDF's summary, the criteria **the reviewer rated** Sufficiently
 Present, each with at most two verified quotes and links, in the bank's words; no model prose, no praise
@@ -4179,6 +4208,17 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 86 drafted (PR #107, HOLD: the operator approves the drafted checklists).** SPEC §02 gains
+*As built (item 86)* (a pack row's checklist), and §08's workbook paragraph an *Amended by item 86* line for the
+`Checklist` column; `docs/RUBRIC-PACKS.md` documents the key. Item 86 stays open until the PR is approved and
+merged.
+
+**2026-12-16 — item 91 built (PR #106), awaiting the operator's approval of the text.** SPEC §08 said the
+workbook's action-plan column carries no remediation steps because "no source for remediation wording exists";
+item 91's decision supplies one (person-written, operator-approved, cited). §08 is amended under the workbook,
+under *As built (item 14)* and under *Canvas links* (the cited sources are the only non-Canvas links); §01's
+rule on machine-authored lines is unchanged. README's "renders no remediation wording" corrected likewise.
 
 **2026-12-16 — item 92 built (PR #105).** SPEC §08's *Two artifacts* gains the *what the course already does*
 section in the PDF's order and an *Amended by item 92* paragraph; README's report order likewise. Item 92 is

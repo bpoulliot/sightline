@@ -945,6 +945,10 @@ for everything else.
   items*), then one line per group naming every place it is in — rather than one line per repeat.
   The Action plan column and the Action Plan sheet still carry one line per located quote, each with
   its own link. See *The PDF course report* for what makes two quotes one group.
+- **How to fix it in Canvas, where a person has written how** (item 91). The Action Plan sheet's
+  *How to fix in Canvas* column carries, beside each line a check located, that check's how-to from
+  the phrase bank's `fixes` section and the WCAG technique or Canvas guide page it was written from.
+  A line with no check behind it, or from a check with no entry, says none is written for it.
 - **Every word is the voice layer's.** Sentences come from `render_review`; column headers, sheet
   names and categorical values are `labels` in the same phrase bank, linted when it loads; every
   cell is linted again before a byte is written.
@@ -1000,6 +1004,13 @@ the closing narrative. A pack that marks no section `full` prints every criterio
   then by the criterion's proposed band, then in course order. Quotes and questions are not fixes:
   they stay under their criterion and in the workbook. **The workbook keeps the rubric's shape** —
   its Action Plan sheet is by criterion, and it is the review of record.
+- **How to make each fix in Canvas, once per check** (item 91, decided 2026-12-16). After the last
+  Canvas item, the plan prints one entry for each check it lists a fix from that the phrase bank
+  holds a how-to for: one to three plain sentences on how to make that kind of fix in Canvas,
+  written by a person from the WCAG technique or Canvas guide page it cites (each linked), and
+  approved by the operator — never written by a model at review time. A check with no entry prints
+  nothing rather than a generic line. The entries live in `src/sightline/voice/phrases.yaml` under
+  `fixes`, keyed by detector id, and are linted when the bank loads.
 
 - **A criterion's quotes print as passage groups, five at most** (item 73, decided 2026-12-15). Two
   verified quotes for one criterion are one group when they match once case is folded, runs of
@@ -1026,7 +1037,8 @@ the closing narrative. A pack that marks no section `full` prints every criterio
   the suite reads the PDF back to prove it — every word on the page is one the linted model
   supplied, and item 15's lint passes over the extracted text.
 - **Every located item links to it in Canvas**, the page or item and never the editor. A link that
-  can only find the item by search says so.
+  can only find the item by search says so. The only other links are the sources the how-to
+  entries cite.
 - **Byte-identical on a rerun.** WeasyPrint writes a date only from the document's own metadata,
   which is pinned to the moment the review was opened; its fontTools font subsetter stamps the clock
   unless `SOURCE_DATE_EPOCH` is set, so the render sets it to that same moment and puts it back.
@@ -1037,8 +1049,9 @@ the closing narrative. A pack that marks no section `full` prints every criterio
 
 Its *what this document is* block says how often human reviewers choose the same rating (see
 [How often two reviewers choose the same rating](#how-often-two-reviewers-choose-the-same-rating)),
-and a row near a band threshold carries the near-boundary marker (item 24). It renders no
-remediation wording (item 35) — the action plan names what was located.
+and a row near a band threshold carries the near-boundary marker (item 24). Apart from the
+person-written how-to entries above (item 91), it renders no remediation wording (item 35) — the
+action plan names what was located.
 
 **A rating a reviewer recorded is printed as the reviewer's** (item 16, operator decision Q2): a
 *Reviewer's rating* field beside *Proposed rating* in a criterion in full, a labelled fact in a

@@ -44,7 +44,12 @@ from ..llm.client import OllamaClient
 from ..llm.selection import ModelCard
 from ..model import CourseDocument
 from ..rubric.coverage import pack_coverage
-from ..rubric.routing import ExtractionRequest, extraction_request, routes_to_extraction
+from ..rubric.routing import (
+    ExtractionRequest,
+    extraction_request,
+    questions_of,
+    routes_to_extraction,
+)
 from ..rubric.shipped import shipped_pack
 
 #: The packs whose routed rows a set covers, in the order rows are reported.
@@ -104,6 +109,7 @@ def routed_requests(
     for pack_id in packs:
         pack = shipped_pack(pack_id)
         coverage = {row.code: row.coverage for row in pack_coverage(pack).rows}
+        questions = questions_of(pack)
         for criterion in pack.rendered_criteria():
             state = coverage[criterion.code]
             if not routes_to_extraction(criterion.tier, state):
@@ -121,7 +127,9 @@ def routed_requests(
                 lines = criterion.guidance.lines
             else:
                 lines = ()
-            requests[row_key(pack_id, criterion.code)] = extraction_request(row, guidance=lines)
+            requests[row_key(pack_id, criterion.code)] = extraction_request(
+                row, checks=questions.get(criterion.code, ()), guidance=lines
+            )
     return requests
 
 

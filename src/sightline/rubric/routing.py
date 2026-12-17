@@ -41,6 +41,13 @@ for it and what does not (:class:`~sightline.rubric.pack.Guidance`), and the req
 only when the pack switches them on. The row pass appends them to its ask under
 :data:`GUIDANCE_LABEL`. A request with none carries an empty tuple, serializes without the key, and
 prompts exactly as a request did before guidance existed.
+
+**A row's question checks travel with it** (roadmap item 86). A pack row may carry a checklist
+(:class:`sightline.rubric.pack.Check`); its *question* checks are narrow questions the row pass puts
+to each passage beside the criterion, and :attr:`ExtractionRequest.checks` carries them as
+``(id, question)`` pairs. The model answers a question check the only way it answers anything: by
+quoting, and by naming which checks a quote answers. Still no field for a rating. A request for a
+row with no question checks serializes exactly as it did before the field existed.
 """
 
 from __future__ import annotations
@@ -143,6 +150,9 @@ class ExtractionRequest:
     expects: str
     #: The row's search guidance lines, when its pack switches them on (item 87); else empty.
     guidance: tuple[str, ...] = ()
+    #: The row's question checks (item 86), as ``(id, question)`` in checklist order. Empty for a
+    #: row with none, which is every row of a pack without a checklist.
+    checks: tuple[tuple[str, str], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -158,6 +168,10 @@ class ExtractionRequest:
         # before the field existed and a recorded review file keeps its bytes.
         if self.guidance:
             payload["guidance"] = list(self.guidance)
+        if self.checks:
+            # Only when there are any, so a request for a row without a checklist, and every
+            # review file recorded before item 86, reads byte for byte as it did.
+            payload["checks"] = [{"id": key, "question": text} for key, text in self.checks]
         return payload
 
     @classmethod
@@ -179,16 +193,35 @@ class ExtractionRequest:
             coverage=Coverage(payload["coverage"]),
             reason=str(payload["reason"]),
             expects=str(payload["expects"]),
+            checks=tuple(
+                (str(entry["id"]), str(entry["question"])) for entry in payload.get("checks") or ()
+            ),
             guidance=tuple(str(line) for line in payload.get("guidance") or ()),
         )
 
 
-def extraction_request(row: Any, *, guidance: Sequence[str] = ()) -> ExtractionRequest:
+def questions_of(pack: Any) -> dict[str, tuple[tuple[str, str], ...]]:
+    """Each row's question checks, by row code, for :func:`manifest` (item 86).
+
+    Takes a :class:`~sightline.rubric.pack.RubricPack` structurally. Rows with none are absent.
+    """
+    out: dict[str, tuple[tuple[str, str], ...]] = {}
+    for criterion in pack.criteria:
+        asked = tuple((check.id, check.question) for check in criterion.questions)
+        if asked:
+            out[criterion.code] = asked
+    return out
+
+
+def extraction_request(
+    row: Any, *, checks: Sequence[tuple[str, str]] = (), guidance: Sequence[str] = ()
+) -> ExtractionRequest:
     """Build the request for one projected row.
 
     Takes a :class:`~sightline.rubric.project.RowResult` structurally rather than by import, so
     this module stays the lower layer and the projection depends on it and not the other way
-    round. ``guidance`` is the row's switched-on search guidance, from
+    round. ``checks`` is the row's question checks (:func:`questions_of`). ``guidance`` is the
+    row's switched-on search guidance, from
     :meth:`~sightline.rubric.pack.RubricPack.sent_guidance`; a projected row does not carry it.
     """
     if not routes_to_extraction(row.tier, row.coverage):
@@ -206,16 +239,21 @@ def extraction_request(row: Any, *, guidance: Sequence[str] = ()) -> ExtractionR
         reason=routing_reason(row.tier, row.coverage),
         expects=EXPECTATIONS[row.tier],
         guidance=tuple(guidance),
+        checks=tuple((str(key), str(text)) for key, text in checks),
     )
 
 
 def extraction_requests(
-    rows: Iterable[Any], *, guidance: Mapping[str, Sequence[str]] | None = None
+    rows: Iterable[Any],
+    *,
+    questions: Mapping[str, Sequence[tuple[str, str]]] | None = None,
+    guidance: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[ExtractionRequest, ...]:
     """Requests for every row the contract routes, in the order the rows were given."""
+    asked = questions or {}
     lines = guidance or {}
     return tuple(
-        extraction_request(row, guidance=lines.get(row.code, ()))
+        extraction_request(row, checks=asked.get(row.code, ()), guidance=lines.get(row.code, ()))
         for row in rows
         if routes_to_extraction(row.tier, row.coverage)
     )
@@ -248,19 +286,29 @@ class RoutingManifest:
 
 
 def manifest(
-    rows: Sequence[Any], *, guidance: Mapping[str, Sequence[str]] | None = None
+    rows: Sequence[Any],
+    *,
+    questions: Mapping[str, Sequence[tuple[str, str]]] | None = None,
+    guidance: Mapping[str, Sequence[str]] | None = None,
 ) -> RoutingManifest:
     """Every row split into routed and withheld, each withheld row carrying why.
 
-    ``guidance`` maps a row code to its switched-on search guidance (item 87); a withheld row's is
-    never read, since nothing asks about that row.
+    ``questions`` is :func:`questions_of` the pack: each routed row's question checks go into its
+    request. A withheld row's are not asked, and its checklist says so. ``guidance`` maps a row
+    code to its switched-on search guidance (item 87); a withheld row's is never read, since
+    nothing asks about that row.
     """
+    asked = questions or {}
     lines = guidance or {}
     routed: list[ExtractionRequest] = []
     withheld: list[tuple[str, str]] = []
     for row in rows:
         if routes_to_extraction(row.tier, row.coverage):
-            routed.append(extraction_request(row, guidance=lines.get(row.code, ())))
+            routed.append(
+                extraction_request(
+                    row, checks=asked.get(row.code, ()), guidance=lines.get(row.code, ())
+                )
+            )
         elif row.tier is Tier.D:
             withheld.append(
                 (
@@ -288,6 +336,7 @@ __all__ = [
     "extraction_request",
     "extraction_requests",
     "manifest",
+    "questions_of",
     "routes_to_extraction",
     "routing_reason",
 ]

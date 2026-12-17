@@ -114,6 +114,7 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
     about not writing one.
     """
     names = {field.name for field in fields(ExtractionRequest)}
+    # ``checks`` is a row's question checks (item 86): narrow questions answered by quoting.
     assert names == {
         "criterion",
         "section",
@@ -123,6 +124,7 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
         "reason",
         "expects",
         "guidance",
+        "checks",
     }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
@@ -260,15 +262,22 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     of the subset an escalation re-runs.
     """
     rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
-    # Every row carries guidance here, so every field is written; guidance is the one field a
-    # request leaves out when it is empty (item 87), which the second loop checks.
-    guided = manifest(rows, guidance={row.code: ("A line.",) for row in rows})
-    assert guided.requests
-    for request in guided.requests:
-        payload = json.loads(json.dumps(request.to_dict()))
-        assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == {field.name for field in fields(ExtractionRequest)}
+    every = {field.name for field in fields(ExtractionRequest)}
+    # A request leaves out ``checks`` (item 86) and ``guidance`` (item 87) when they are empty, so
+    # a request recorded before either reads as it did; every other field is present.
     for request in manifest(rows).requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == {field.name for field in fields(ExtractionRequest)} - {"guidance"}
+        assert set(payload) == every - {"checks", "guidance"}
+    full = manifest(
+        rows,
+        questions={row.code: (("a", "Does it say so?"),) for row in rows},
+        guidance={row.code: ("A line.",) for row in rows},
+    )
+    assert full.requests
+    for request in full.requests:
+        payload = json.loads(json.dumps(request.to_dict()))
+        assert ExtractionRequest.from_dict(payload) == request
+        assert request.checks == (("a", "Does it say so?"),)
+        assert request.guidance == ("A line.",)
+        assert set(payload) == every

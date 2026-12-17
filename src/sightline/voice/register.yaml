@@ -184,6 +184,12 @@ clean_wording:
     - D.unresolved
     - D.limit
     - D.held
+    # A row's checklist (roadmap item 86): a check nothing computed, or a question nobody asked.
+    - D.checklist_not_run
+    - D.checklist_no_detector
+    - D.checklist_unknown_tag
+    - B.checklist_not_asked
+    - B.checklist_not_read
   tokens:
     - found none
     - found no

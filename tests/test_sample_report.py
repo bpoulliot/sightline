@@ -31,6 +31,7 @@ import pytest
 from pdf_reader import PdfDocument, read_pdf
 from sightline.report import build_report, parse_review, to_pdf
 from sightline.report.pdf import render_environment
+from sightline.voice import default_bank
 from sightline.workbook import build_workbook
 
 SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "sample-report"
@@ -147,6 +148,20 @@ _TOKEN = re.compile(
 )
 _ADDRESS = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 
+#: The public pages the bank's how-to entries cite (roadmap item 91): WCAG techniques and Canvas
+#: guide pages. Exactly these URLs are taken out before the scan, and nothing else: a Canvas guide's
+#: slug is long enough to read as a token, and its host is not a Canvas instance.
+_CITED = sorted(
+    {url for entry in default_bank().fixes.values() for url in entry.sources}, key=len, reverse=True
+)
+
+
+def _without_cited(text: str) -> str:
+    """``text`` with every cited source removed, including one a PDF line break split."""
+    for url in _CITED:
+        text = re.sub(r"\s*".join(re.escape(char) for char in url), " ", text)
+    return text
+
 
 def _readable(name: str, data: bytes) -> str:
     """Everything in a committed file a person or a scanner could read."""
@@ -174,7 +189,7 @@ def _readable(name: str, data: bytes) -> str:
 def test_nothing_committed_carries_a_real_host_path_address_or_token(committed) -> None:
     problems: list[str] = []
     for name, data in committed.items():
-        text = _readable(name, data)
+        text = _without_cited(_readable(name, data))
         for host in _HOST.findall(text):
             # A host at the end of a sentence or a quote carries its punctuation.
             bare = host.split("@")[-1].split(":")[0].lower().rstrip(".,;”’")
@@ -213,3 +228,8 @@ def test_the_scan_fires_on_what_it_looks_for() -> None:
     assert _TOKEN.findall("key " + "x9" * 20 + " end") == ["x9" * 20]
     assert _TOKEN.findall("time_limit_not_stated_in_the_quiz_description_field") == []
     assert not _ABSOLUTE.findall("https://canvas.example.edu/courses/4410/pages/start-here")
+    # Only the cited sources are taken out, whole, even split across a line; nothing else is.
+    cited = max(_CITED, key=len)
+    split = f"Source: {cited[:40]}\n{cited[40:]} and https://canvas.realcollege.edu/x"
+    assert _HOST.findall(_without_cited(split)) == ["canvas.realcollege.edu"]
+    assert _TOKEN.findall(split) and not _TOKEN.findall(_without_cited(split))

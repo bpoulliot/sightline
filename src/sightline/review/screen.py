@@ -38,6 +38,15 @@ sits near a band threshold carries item 12a's persisted marker as a field after 
 *Estimated effort*, rendered from the review file and never recomputed, and that row's collapsed
 statement adds :func:`sightline.voice.agreement.near_boundary_legend`. Neither is a new grouping, a
 filter or a sort: the rows, their order and their categories are exactly as before.
+
+A ROW'S CHECKLIST, UNDER THE ROW (roadmap item 86)
+--------------------------------------------------
+A pack row may carry a checklist of observable facts. The screen shows it after the row's blocks
+and before the rating form: each check's own words, the row's words it cites, what it reads (a
+capability, or the question the row pass asked) and its evidence in this review, from
+:func:`sightline.voice.checklist.render_checklist`. Each check is its own box in the register of its
+kind, so a computed count and a quoted passage do not share one. **Nothing in it proposes a rating
+or says a check is met**, and the rating form below it is unchanged.
 """
 
 from __future__ import annotations
@@ -62,6 +71,7 @@ from ..report.model import (
 from ..rubric.project import RowResult
 from ..rubric.states import Coverage, Rating
 from ..voice import agreement
+from ..voice.checklist import RenderedCheck, render_checklist
 from ..voice.lint import Register, Violation, default_register
 from ..voice.render import Piece, RenderedRow, Sentence, Voice, plain, verbatim
 
@@ -125,6 +135,8 @@ _LABELS: tuple[str, ...] = (
     "report_summary_question",
     "link_search",
     "agreement_heading",
+    "checklist_heading",
+    "checklist_intro",
 )
 
 
@@ -250,6 +262,8 @@ class ReviewRow:
     hint: Text
     #: Whether the proposal carries a near-boundary marker, so the row's legend is shown.
     near: bool = False
+    #: The pack row's checklist with its evidence (item 86). Empty for a row without one.
+    checklist: tuple[RenderedCheck, ...] = ()
 
     @property
     def question(self) -> bool:
@@ -418,6 +432,9 @@ class ReviewCategory(_Page):
                     yield f"{row.code} note", row.recorded.note
             if row.unresolved is not None:
                 yield f"{row.code} unresolved", row.unresolved
+            for check in row.checklist:
+                for name, register, piece in check.texts():
+                    yield f"{check.label} {name}", Text(register, piece)
             for choice in row.choices:
                 yield f"{row.code} choice {choice.value}", choice.label
             yield f"{row.code} hint", row.hint
@@ -431,6 +448,9 @@ class ReviewCategory(_Page):
             for block in row.blocks:
                 for sentence in block.sentences:
                     yield f"{row.code} {sentence.shape}", sentence
+            for check in row.checklist:
+                for sentence in check.sentences:
+                    yield f"{check.label} {sentence.shape}", sentence
 
 
 class ReviewScreenError(ValueError):
@@ -751,6 +771,20 @@ class ReviewScreen:
                 "review_form_hint_question" if question else "review_form_hint_proposal"
             ),
             near=row.near_boundary is not None,
+            checklist=self._checklist(row),
+        )
+
+    def _checklist(self, row: RowResult) -> tuple[RenderedCheck, ...]:
+        """The pack row's checklist and its evidence (item 86), from the file the run saved."""
+        criterion = self.review.pack.criterion(row.code)
+        if criterion is None:
+            return ()
+        return render_checklist(
+            criterion,
+            report=self.review.report,
+            extraction=self.review.extractions.get(row.code),
+            voice=self.voice,
+            base_url=self.review.base_url,
         )
 
     def _priority(self, row: RowResult) -> Text:
