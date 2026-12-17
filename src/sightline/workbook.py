@@ -182,6 +182,7 @@ _ACTION_COLUMNS = (
     "col_near_boundary",
     "col_determinacy",
     "col_action_plan",
+    "col_how_to_fix",
     "col_link",
     "col_link_kind",
 )
@@ -200,6 +201,7 @@ _WIDTHS = {
     "col_near_boundary": 30,
     "col_evidence": 80,
     "col_action_plan": 80,
+    "col_how_to_fix": 80,
     "col_link": 45,
     "col_link_kind": 22,
 }
@@ -629,16 +631,50 @@ class _Builder:
             self.near(row),
             self.determinacy(row),
         )
+        findings = iter(row.findings)
         out = []
         for sentence in lines:
+            # A finding line is the next of the row's findings: the renderer states them in order,
+            # one sentence each (the PDF's plan holds it to that, and so does this zip).
+            detector = None
+            if sentence.role == "finding":
+                finding = next(findings, None)
+                if finding is None:
+                    raise WorkbookError(
+                        f"{row.code}: more observation lines than observations; the how-to "
+                        "column would not stand beside the line it is about"
+                    )
+                detector = finding.detector
             if sentence.link:
                 link = _verbatim_cell(sentence.link, link=sentence.link)
                 kind = self.label("link_item" if sentence.link_exact else "link_search")
             else:
                 link = self.label("link_none")
                 kind = self.label("link_none")
-            out.append((*shared, _sentences_cell([sentence]), link, kind))
+            out.append((*shared, _sentences_cell([sentence]), self.howto(detector), link, kind))
+        if next(findings, None) is not None:
+            raise WorkbookError(
+                f"{row.code}: more observations than observation lines; the how-to column "
+                "would not stand beside the line it is about"
+            )
         return out
+
+    def howto(self, detector: str | None) -> Cell:
+        """How to make this line's fix in Canvas (roadmap item 91), with the source it cites.
+
+        The bank's words, written by a person from the cited page; a line with no check behind it,
+        or from a check the bank holds no entry for, says that none is written — never a generic
+        instruction in its place.
+        """
+        entry = self.voice.bank.fix(detector) if detector is not None else None
+        if entry is None:
+            return self.label("howto_none")
+        register, _ = self.voice.bank.fmt("howto_source")
+        sources = [
+            (register, clean_text(self.voice.fragment("howto_source", url=verbatim(url))))
+            for url in entry.sources
+        ]
+        return Cell(parts=((entry.register, clean_text(plain(entry.text))), *sources))
 
 
 def _check(model: WorkbookModel, rules: Register) -> None:

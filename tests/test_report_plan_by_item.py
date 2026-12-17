@@ -266,7 +266,10 @@ def test_the_sample_plan_lists_every_observation_once_by_canvas_item(sample, ope
 
 
 def test_the_workbook_is_byte_identical_to_the_committed_one(sample, opened) -> None:
-    """Item 90 leaves the workbook alone: the review of record keeps the rubric's shape."""
+    """Item 90 leaves the workbook's shape alone: the review of record keeps the rubric's shape.
+
+    The committed workbook moved once since, for item 91's how-to column on the Action Plan sheet.
+    """
     data = to_xlsx(
         build_workbook(
             sample.projection,
