@@ -4209,6 +4209,14 @@ to this.**
 
 ## Corrections log
 
+**2026-12-17 — `v0.2.0` (PR for this bump); 86, 87 and 91 approved and merged (operator, interactive).** The operator
+approved the drafted text of 91 (PR #106), the RSI checklists of 86 (PR #107) and the guidance drafts, measurement
+and switches of 87 (PR #108) as written. #107 and #108 overlapped; the merge keeps both, with the checklist's
+questions before the guidance in the row pass's ask (SPEC §06). A minor version: since v0.1.5 the RSI rows' prompts
+changed (86, 87), kept answers (80), shared-text reuse (81), retries (83), the prompt and gold sets (88, 89) and the
+PDF's plan by item, how-tos and *what the course already does* (90, 91, 92). The operator authorized the tag and the
+deploy in the same session; no batch was running.
+
 **2026-12-16 — item 86 drafted (PR #107, HOLD: the operator approves the drafted checklists).** SPEC §02 gains
 *As built (item 86)* (a pack row's checklist), and §08's workbook paragraph an *Amended by item 86* line for the
 `Checklist` column; `docs/RUBRIC-PACKS.md` documents the key. Item 86 stays open until the PR is approved and
