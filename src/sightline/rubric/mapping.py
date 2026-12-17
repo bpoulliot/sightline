@@ -52,6 +52,7 @@ from typing import Any
 import yaml
 
 from ..detect.base import Tier
+from .pack import Check
 
 #: Top-level keys a mapping file may carry. Anything else is a typo and is refused: a misspelled
 #: ``critera:`` block would otherwise import as an unmapped pack and look like a successful run.
@@ -70,7 +71,9 @@ TOP_LEVEL_KEYS = frozenset(
     }
 )
 
-ROW_KEYS = frozenset({"tier", "bindings", "note"})
+ROW_KEYS = frozenset({"tier", "bindings", "note", "checklist"})
+#: The keys one checklist entry may carry (item 86). Exactly one of ``tag`` and ``question``.
+CHECK_KEYS = frozenset({"id", "check", "cites", "tag", "question"})
 SECTION_KEYS = frozenset({"title", "optional", "enabled", "full", "note"})
 
 
@@ -128,6 +131,9 @@ class RowMapping:
     tier: Tier | None = None
     bindings: tuple[str, ...] = ()
     note: str | None = None
+    #: The row's checklist (item 86), as authored. Its citations are checked against the row's
+    #: text when the import applies it, because this file does not hold the text.
+    checklist: tuple[Check, ...] = ()
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -276,6 +282,8 @@ def _row_payload(row: RowMapping) -> dict[str, Any]:
     out["bindings"] = list(row.bindings)
     if row.note is not None:
         out["note"] = row.note
+    if row.checklist:
+        out["checklist"] = [check.to_dict() for check in row.checklist]
     return out
 
 
@@ -395,8 +403,62 @@ def _criteria(value: Any, *, origin: str) -> Mapping[str, RowMapping]:
             tier=_tier(entry.get("tier"), label, origin=origin),
             bindings=_bindings(entry.get("bindings"), label, origin=origin),
             note=_text(entry.get("note"), f"{label}.note", origin=origin),
+            checklist=_checklist(entry.get("checklist"), label, origin=origin),
         )
     return out
+
+
+def _checklist(value: Any, label: str, *, origin: str) -> tuple[Check, ...]:
+    """A row's checklist (item 86): its shape only. The pack schema and loader check the rest.
+
+    Each entry must be a mapping of known keys with ``id``, ``check`` and ``cites`` as text and
+    exactly one of ``tag`` and ``question``. Whether ``cites`` is in the row's own text is checked
+    where the text is known: when the import applies this mapping, and again when the pack loads.
+    """
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not value:
+        raise MappingError(
+            f"{label}.checklist must be a non-empty list of checks; leave the key out for none",
+            origin=origin,
+        )
+    checks: list[Check] = []
+    for position, entry in enumerate(value):
+        where = f"{label}.checklist[{position}]"
+        if not isinstance(entry, dict):
+            raise MappingError(f"{where} must be a mapping", origin=origin)
+        unknown = sorted(set(entry) - CHECK_KEYS)
+        if unknown:
+            raise MappingError(
+                f"{where} has unrecognised key(s): {', '.join(unknown)}. Known keys are "
+                f"{', '.join(sorted(CHECK_KEYS))}.",
+                origin=origin,
+            )
+        texts: dict[str, str | None] = {}
+        for key in sorted(CHECK_KEYS):
+            raw = entry.get(key)
+            if raw is not None and (not isinstance(raw, str) or not raw.strip()):
+                raise MappingError(f"{where}.{key} must be text, not {raw!r}", origin=origin)
+            texts[key] = raw.strip() if isinstance(raw, str) else None
+        for key in ("id", "check", "cites"):
+            if texts[key] is None:
+                raise MappingError(f"{where} has no {key!r}", origin=origin)
+        if (texts["tag"] is None) == (texts["question"] is None):
+            raise MappingError(
+                f"{where} must carry exactly one of 'tag' (a computed check) and 'question' "
+                "(asked in the row pass)",
+                origin=origin,
+            )
+        checks.append(
+            Check(
+                id=str(texts["id"]),
+                check=str(texts["check"]),
+                cites=str(texts["cites"]),
+                tag=texts["tag"],
+                question=texts["question"],
+            )
+        )
+    return tuple(checks)
 
 
 def _tier(value: Any, label: str, *, origin: str) -> Tier | None:

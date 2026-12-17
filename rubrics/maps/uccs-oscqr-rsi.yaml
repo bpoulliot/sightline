@@ -36,6 +36,25 @@
 # print the same three is a corroboration of SPEC §07's thresholds, not a reason to compile them in.
 #
 # ------------------------------------------------------------------------------------------------
+# CHECKLISTS (roadmap item 86, decided 2026-12-16; DRAFTS for the operator's approval)
+#
+# Rows 2, 3, 12 and 13 end in No Response in most reviewed pilot courses. Each carries a checklist:
+# observable facts in plain words, each citing the words of ITS OWN ROW it comes from (`cites`, which
+# the loader checks is in the row's text). Never another instrument's wording (item 79). A check is
+# either COMPUTED (`tag`: what the detectors behind that capability recorded) or a QUESTION
+# (`question`: asked of each passage in the row pass beside the criterion, answered by quoting).
+#
+# A CHECKLIST IS STRUCTURED EVIDENCE AND NOTHING ELSE. No rating follows from it and no tier
+# changes: a check's tag is not a binding, so row 2 stays unbound and every row keeps its tier and
+# its bindings. Whether a row's rating may follow from its checks is decided later, per row, against
+# the gold set (item 88), as item 66 does for row 14. Row 14 is item 66's; rows 15 and 16 are Tier C
+# and stay the reviewer's judgement, so neither carries a checklist here.
+#
+# WHAT IS DELIBERATELY NOT A CHECK. Words that name an intent or a judgement rather than something a
+# passage shows: row 2's "measure progress towards" (whether an assessment does measure it), row
+# 13's "intended to build a sense of class community" and "establish trust". Those stay the
+# reviewer's, read from the quotes.
+# ------------------------------------------------------------------------------------------------
 
 pack: uccs-oscqr-rsi
 name: UCCS OSCQR RSI Review
@@ -81,6 +100,21 @@ criteria:
     # "Assessments measure progress towards and/or achievement of module and course objectives."
     # Alignment between two things the course states; settled by reading them, not by a count.
     tier: B
+    checklist:
+      - id: a
+        check: An assessment names the module or course objective it measures.
+        cites: Assessments measure progress towards and/or achievement of module and course objectives
+        question: >-
+          Does the passage tie an assessment (an assignment, a quiz, an exam or a discussion) to a
+          module or course objective it measures?
+      - id: b
+        check: A module states its own objectives.
+        cites: module and course objectives
+        question: Does the passage state the objectives of a module?
+      - id: c
+        check: Learning outcomes the course records in Canvas, and any recorded with no description.
+        cites: course objectives
+        tag: outcomes_defined
 
   # -- 2 · Getting Started and Overviews -----------------------------------------------------
 
@@ -89,6 +123,37 @@ criteria:
     # inventory of the tools is one part of four.
     tier: B
     bindings: [external_tool_inventory]
+    # "Links to privacy policies" is a question, not D13: D13 counts a link naming any campus
+    # policy, so a privacy policy is one match among many and a count of them would overstate it.
+    checklist:
+      - id: a
+        check: A passage names a website, software or hardware learners are required to use.
+        cites: required technology tools (websites, software, and hardware)
+        question: >-
+          Does the passage name a website, software or hardware that learners are required to use
+          or to have?
+      - id: b
+        check: External tools the course launches, and whether the course's own text names each one.
+        cites: required technology tools
+        tag: external_tool_inventory
+      - id: c
+        check: A passage states a skill learners need to use the course's technology.
+        cites: requisite skills for use
+        question: >-
+          Does the passage state a skill learners need in order to use the course's technology?
+      - id: d
+        check: A passage names a support resource learners can use.
+        cites: support resources
+        question: Does the passage name a support resource learners can use?
+      - id: e
+        check: >-
+          Links to learner support services, where they are, and whether the syllabus carries any.
+        cites: support resources
+        tag: support_resource_links
+      - id: f
+        check: A passage links to or names a privacy policy.
+        cites: links to privacy policies
+        question: Does the passage link to or name a privacy policy?
   "4":
     # An overview for the course overall and for each module. The capability covers the modules.
     tier: B
@@ -136,11 +201,52 @@ criteria:
     # Getting to know the instructor, through materials, activities and planned interactions.
     tier: B
     bindings: [instructor_presence]
+    checklist:
+      - id: a
+        check: >-
+          A page, announcement, discussion or the syllabus titled or written as an introduction to
+          the instructor.
+        cites: getting to know the instructor
+        tag: instructor_presence
+      - id: b
+        check: A passage in which the instructor tells learners about themselves.
+        cites: getting to know the instructor (e.g., personality
+        question: Does the passage have the instructor telling learners about themselves?
+      - id: c
+        check: A learning material that presents the instructor in a recording, a video or a picture.
+        cites: online presence
+        question: >-
+          Does the passage present a recording, a video or a picture of the instructor, or point
+          learners to one?
+      - id: d
+        check: A planned interaction between learners and the instructor.
+        cites: planned learner-instructor interactions
+        question: >-
+          Does the passage describe a planned interaction between learners and the instructor, such
+          as a live session or a meeting?
   "13":
     # Activities intended to build community and establish trust. An inventory of discussions
     # locates candidates; the intent is read from them.
     tier: B
     bindings: [discussion_inventory]
+    checklist:
+      - id: a
+        check: The discussions the course holds, how many are graded, and which open with no prompt.
+        cites: class introductions, course questions discussion
+        tag: discussion_inventory
+      - id: b
+        check: An activity asks learners to introduce themselves to the class.
+        cites: class introductions
+        question: Does the passage ask learners to introduce themselves to the class?
+      - id: c
+        check: A discussion or forum set aside for learners' questions about the course.
+        cites: course questions discussion
+        question: Does the passage set aside a discussion or forum for questions about the course?
+      - id: d
+        check: A passage sets out how members of the class communicate with one another.
+        cites: support open communication
+        question: >-
+          Does the passage say how members of the class are to communicate with one another?
   "14":
     # "Expectations for timely and regular interaction with the instructor are clearly stated."
     # A passage of the course, quoted.

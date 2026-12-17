@@ -133,7 +133,7 @@ python -m sightline.rubric import --workbook "my-rubric.xlsx" --map my-rubric-ma
 | `imported_at` | Fixed, not read off the clock. This is what makes regeneration byte-identical. |
 | `join_key_column` | The spreadsheet column that identifies a row across sheets and across a re-import. Checked on import: a column that repeats or is blank on any row is refused. |
 | `sections[CODE]` | `title`, `optional`, `enabled`, `full`, `note`. `optional`, `enabled` and `full` must be `true` or `false`. |
-| `criteria[CODE]` | `tier`, `bindings`, `note`. A row named with no body keeps its imported defaults. |
+| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`. A row named with no body keeps its imported defaults. |
 
 **A mapping naming a row the import did not produce is fatal.** That is the point of keeping the
 bindings in a separate file: when an instrument is revised and a criterion is renumbered or
@@ -388,6 +388,7 @@ as one line. Set it in the mapping file (`sections[CODE].full`) so a regenerated
 | `bindings` | no | Capability tags. Zero is normal. |
 | `note` | no | A statement carried into the report beside this row. |
 | `source_ids` | no | The source instrument's own identifiers, verbatim. |
+| `checklist` | no | Observable facts the row's evidence is laid out against. See below. |
 
 **Codes, not positions.** The reference instrument's assessment category runs 1, 2, 3, 4, 5, **7** —
 it skips an index. Anything walking positions misaligns criteria silently, which is the quietest
@@ -400,6 +401,44 @@ fills it in with a default.
 **`source_ids` is free-form on purpose.** A third-party instrument's identifiers are its own
 business. Keeping them verbatim is what lets a re-import of a revised edition diff cleanly instead
 of silently renumbering criteria.
+
+### `checklist`
+
+A row may carry a short checklist of **observable facts** (roadmap item 86), each one in plain
+words, so its evidence is laid out against the parts of the criterion rather than as one pile of
+quotes. At most eight checks:
+
+```yaml
+    checklist:
+      - id: f
+        check: A passage links to or names a privacy policy.
+        cites: links to privacy policies
+        question: Does the passage link to or name a privacy policy?
+      - id: e
+        check: Links to learner support services, where they are, and whether the syllabus carries any.
+        cites: support resources
+        tag: support_resource_links
+```
+
+| Field | Required | Notes |
+|---|---|---|
+| `id` | yes | One or two lower-case letters, unique in the row. Shown after the row code: `3.f`. |
+| `check` | yes | The fact, in plain words. Read by the register lint like every word Sightline writes. |
+| `cites` | yes | The words of **this row** the check comes from, as the instrument prints them. Refused at load if they are not in the row's text, so a check can only rest on its own row's wording. |
+| `tag` | one of | A **computed** check: a capability tag. It shows what the detectors behind that tag recorded in the run, each observation with its place. |
+| `question` | one of | A **question** check: a narrow question the row pass asks of every passage beside the criterion, in the same call. Each quote then names the checks it answers, and the check shows the verified quotes named for it. |
+
+**A checklist is structured evidence and nothing else.** No rating follows from it and it changes
+no tier. A check's `tag` is **not a binding**: nothing reads it when the row is rated, so it adds no
+effort, moves no band, and an unbound row with a computed check stays unbound. Whether a row's
+rating may ever follow from its checks is decided per row, against completed reviews. A Tier D row
+may not carry one. An unrecognised tag is reported on the check, as a binding's is, and never
+worded like a clean result.
+
+The review screen shows each check's evidence under its row; the workbook adds a `Checklist` column
+when the pack carries any checklist. A review made before a row had one says the question was
+*not asked*, never that nothing was found. Set it in the mapping file
+(`criteria[CODE].checklist`) so a regenerated pack keeps it.
 
 ### `rating_scale`
 
@@ -440,7 +479,8 @@ my-rubric.yaml: $.criteria[37].tier: 'E' is not one of ['A', 'B', 'C', 'D']
 
 Beyond the schema, the loader also rejects: a duplicate row code, a duplicate section code, a row
 in a section the pack does not declare, `enabled: false` without `optional: true`, bands that do
-not ascend, and a closed top band.
+not ascend, a closed top band, and in a checklist a repeated check id, a `cites` that is not in the
+row's text, or a checklist on a Tier D row.
 
 An unrecognised capability tag is **not** in that list. It is reported and the row degrades.
 

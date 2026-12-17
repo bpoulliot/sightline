@@ -84,6 +84,24 @@
     {%- endif %}
   </section>
   {%- endfor %}
+  {#- The row's checklist (item 86): observable facts from the criterion's own words, each with its
+      evidence. Structured evidence only; it proposes no rating and the form below is unchanged. #}
+  {%- if row.checklist %}
+  <section class="checklist" aria-label="{{ page.labels.checklist_heading.text }} {{ row.code }}">
+    <h3>{{ page.labels.checklist_heading.text }}</h3>
+    <p class="checklist-intro">{{ say(page.labels.checklist_intro) }}</p>
+    {%- for check in row.checklist %}
+    <div class="check check-{{ check.kind }} block block-{{ check.register | lower }}" data-check="{{ check.label }}" data-kind="{{ check.kind }}" data-register="{{ check.register }}">
+      <p class="check-head"><span class="code">{{ check.label }}</span> <span data-register="{{ check.register }}">{{ check.check.text }}</span></p>
+      <p class="check-cites" data-register="{{ check.register }}">{{ check.cites.text }}</p>
+      <p class="check-source" data-register="{{ check.register }}">{{ check.source.text }}</p>
+      {%- for s in check.sentences %}
+      {{ sentence(s, page) }}
+      {%- endfor %}
+    </div>
+    {%- endfor %}
+  </section>
+  {%- endif %}
 
   <div class="decision">
     <h3>{{ page.labels.col_reviewer_rating.text }}</h3>

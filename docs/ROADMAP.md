@@ -101,7 +101,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
-| 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | — |
+| 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | **DONE** — PR #107; the drafted checklists approved as written by the operator 2026-12-17. The `checklist` key, both kinds of check on the review screen and in the workbook, and drafts for RSI 2, 3, 12 and 13 |
 | 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | — |
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
 | 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
@@ -827,6 +827,19 @@ pass, shown as structured evidence on the review screen and in the workbook. Dra
 each row's own wording (79's rule). Row 14 is item 66's; 15 and 16 are Tier C and stay the reviewer's judgement.
 **No rating follows from a checklist here.** Whether one may, per row, is decided against the gold set (88), as
 66 does for row 14; that is how a row becomes more determinate, not by a score.
+*Drafted (PR #107, HOLD): awaiting the operator's approval of the drafted checklists; the PR lists them row by
+row.* SPEC §02 *As built (item 86)* and `docs/RUBRIC-PACKS.md` (`checklist`) describe the build. A check is
+`id`, `check` (plain words, linted), `cites` (its own row's words, refused at load if not in the row's text) and
+one of `tag` (computed: what that capability's detectors recorded) or `question` (asked in the row pass, in the
+same call; each finding names the check ids it answers, and the check shows the verified quotes named for it).
+A check's tag is not a binding, so projection, effort and tiers are untouched (asserted: the RSI pack projects
+the same with and without its checklists). The review screen shows each check under its row; the workbook adds
+a `Checklist` column only for a pack with a checklist. Drafting calls left to the operator: RSI 3's privacy check
+is a question rather than D13 (which counts any policy link); intent words (2's *measure progress towards*, 13's
+*build a sense of class community*, *establish trust*) are not checks; three questions carry plain-word examples
+of the drafter's. *Not measured:* the four rows' asks change, and the pilot-set comparison with and without the
+questions (89's rule for a prompt change) needs the pilot host; the synthetic set gives the 3.1.3 rows that
+repeat these criteria (COAL 5, GSOV 1, ENIN 1, ENIN 3) their own cases.
 
 **87 · READY (decided 2026-12-16): drafted in a PR, the operator approves; after 89.** A pack row may carry
 `guidance`, at most three short lines on what counts and what does not, from the row's own wording (and
@@ -4163,6 +4176,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-16 — item 86 drafted (PR #107, HOLD: the operator approves the drafted checklists).** SPEC §02 gains
+*As built (item 86)* (a pack row's checklist), and §08's workbook paragraph an *Amended by item 86* line for the
+`Checklist` column; `docs/RUBRIC-PACKS.md` documents the key. Item 86 stays open until the PR is approved and
+merged.
 
 **2026-12-16 — item 91 built (PR #106), awaiting the operator's approval of the text.** SPEC §08 said the
 workbook's action-plan column carries no remediation steps because "no source for remediation wording exists";

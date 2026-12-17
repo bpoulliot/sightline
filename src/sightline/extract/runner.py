@@ -58,6 +58,15 @@ Its call record names the place whose answer it used (``answer_from``) and carri
 no tokens, and the observer is told ``call_shared``. A passage whose first copy failed is asked
 itself. Only :func:`answer_request` does this: the router's runs and the topic extractors ask every
 passage.
+
+**A row's question checks are asked in the same call** (roadmap item 86). A pack row may carry a
+checklist; its question checks reach :class:`RowExtractor` through the request, are listed in the
+ask under the criterion, and each finding then names which of them its quote answers
+(:func:`sightline.extract.schema.response_schema`). No extra call is made for them: a passage is
+read once per row as before. The quote is verified as every quote is; the check ids are the model's
+attribution and are kept on the verified :class:`Evidence` as that. :class:`RowExtraction` records
+which checks were asked, so a review made before a row had a checklist says *not asked* rather than
+*nothing quoted*.
 """
 
 from __future__ import annotations
@@ -105,7 +114,7 @@ from .base import (
     extractors as registered_extractors,
 )
 from .passages import WORD_BUDGET, Passage
-from .schema import RESPONSE_SCHEMA, RawFinding, SchemaViolation, parse_response
+from .schema import RawFinding, SchemaViolation, parse_response, response_schema
 
 log = get_logger(__name__)
 
@@ -396,6 +405,7 @@ async def _examine(
                     stated_location=finding.location,
                     occurrences=match.occurrences,
                     context=dict(extractor.annotate(match.text, passage)),
+                    checks=finding.checks,
                 )
             )
         return accepted
@@ -440,7 +450,7 @@ async def _examine(
                 prompt_for(extractor, passage, ask=ask),
                 thinking=thinking,
                 operation=f"extract.{extractor.id}",
-                response_format=RESPONSE_SCHEMA,
+                response_format=response_schema(extractor.checks),
                 require_usable=require_usable,
                 on_retry=on_retry,
                 answers=answers,
@@ -468,7 +478,7 @@ async def _examine(
         # A reused answer took no host time, and none is attributed to it (item 80).
         latency_ms = None if completion.reused else round((time.perf_counter() - started) * 1000, 2)
         try:
-            returned = parse_response(completion.content)
+            returned = parse_response(completion.content, checks=extractor.checks)
         except SchemaViolation as violation:
             calls.append(
                 _call_record(extractor, passage, card, completion, latency_ms, error=str(violation))
@@ -591,6 +601,7 @@ class RowExtractor(Extractor, register=False):
         self.id = f"ROW {request.criterion}"
         self.tier = request.tier
         self.title = f"Passages bearing on {request.criterion}"
+        self.checks = tuple(key for key, _ in request.checks)
         self.ask = (
             "The criterion this course is being read against is:\n"
             f"    “{request.text}”\n\n"
@@ -598,6 +609,17 @@ class RowExtractor(Extractor, register=False):
             "reviewer would point at when deciding it. Quote the passage itself.\n\n"
             f"{request.expects}"
         )
+        if request.checks:
+            # Item 86: the row's question checks, asked in the same call. A row without any
+            # sends exactly the ask above, byte for byte.
+            listed = "\n".join(f"    {key}: {question}" for key, question in request.checks)
+            self.ask += (
+                "\n\nThese narrower questions belong to the same criterion:\n"
+                f"{listed}\n"
+                "A passage that answers one of them bears on the criterion. For each quote, list "
+                'in "checks" the letter of every one of these questions the quoted passage itself '
+                "answers, and an empty list if it answers none of them."
+            )
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -609,15 +631,21 @@ class RowExtraction:
     tier: Tier
     reason: str
     result: ExtractorResult
+    #: The question checks this row's pass asked (item 86), by id. Empty when it asked none, so a
+    #: review made before the row had a checklist reads "not asked", never "nothing quoted".
+    checks_asked: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "criterion": self.criterion,
             "section": self.section,
             "tier": self.tier.value,
             "reason": self.reason,
             "result": self.result.to_dict(),
         }
+        if self.checks_asked:
+            payload["checks_asked"] = list(self.checks_asked)
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> RowExtraction:
@@ -627,6 +655,7 @@ class RowExtraction:
             tier=Tier(payload["tier"]),
             reason=str(payload["reason"]),
             result=ExtractorResult.from_dict(payload["result"]),
+            checks_asked=tuple(str(key) for key in payload.get("checks_asked") or ()),
         )
 
 
@@ -672,6 +701,7 @@ async def answer_request(
         tier=request.tier,
         reason=request.reason,
         result=result,
+        checks_asked=extractor.checks,
     )
 
 

@@ -35,6 +35,13 @@ artifacts, and asking a model about it is how a fabrication gets in.
 written on the instrument, the tier, and the reason it is being asked. It carries no rating, no
 proposed rating, no band and no score, because there is no field here in which a model could put
 one. :attr:`ExtractionRequest.expects` states the same thing in the words that go into a prompt.
+
+**A row's question checks travel with it** (roadmap item 86). A pack row may carry a checklist
+(:class:`sightline.rubric.pack.Check`); its *question* checks are narrow questions the row pass puts
+to each passage beside the criterion, and :attr:`ExtractionRequest.checks` carries them as
+``(id, question)`` pairs. The model answers a question check the only way it answers anything: by
+quoting, and by naming which checks a quote answers. Still no field for a rating. A request for a
+row with no question checks serializes exactly as it did before the field existed.
 """
 
 from __future__ import annotations
@@ -130,9 +137,12 @@ class ExtractionRequest:
     reason: str
     #: What the extractor must return, in the words that reach the prompt.
     expects: str
+    #: The row's question checks (item 86), as ``(id, question)`` in checklist order. Empty for a
+    #: row with none, which is every row of a pack without a checklist.
+    checks: tuple[tuple[str, str], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "criterion": self.criterion,
             "section": self.section,
             "text": self.text,
@@ -141,6 +151,11 @@ class ExtractionRequest:
             "reason": self.reason,
             "expects": self.expects,
         }
+        if self.checks:
+            # Only when there are any, so a request for a row without a checklist, and every
+            # review file recorded before item 86, reads byte for byte as it did.
+            payload["checks"] = [{"id": key, "question": text} for key, text in self.checks]
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> ExtractionRequest:
@@ -161,15 +176,31 @@ class ExtractionRequest:
             coverage=Coverage(payload["coverage"]),
             reason=str(payload["reason"]),
             expects=str(payload["expects"]),
+            checks=tuple(
+                (str(entry["id"]), str(entry["question"])) for entry in payload.get("checks") or ()
+            ),
         )
 
 
-def extraction_request(row: Any) -> ExtractionRequest:
+def questions_of(pack: Any) -> dict[str, tuple[tuple[str, str], ...]]:
+    """Each row's question checks, by row code, for :func:`manifest` (item 86).
+
+    Takes a :class:`~sightline.rubric.pack.RubricPack` structurally. Rows with none are absent.
+    """
+    out: dict[str, tuple[tuple[str, str], ...]] = {}
+    for criterion in pack.criteria:
+        asked = tuple((check.id, check.question) for check in criterion.questions)
+        if asked:
+            out[criterion.code] = asked
+    return out
+
+
+def extraction_request(row: Any, *, checks: Sequence[tuple[str, str]] = ()) -> ExtractionRequest:
     """Build the request for one projected row.
 
     Takes a :class:`~sightline.rubric.project.RowResult` structurally rather than by import, so
     this module stays the lower layer and the projection depends on it and not the other way
-    round.
+    round. ``checks`` is the row's question checks (:func:`questions_of`).
     """
     if not routes_to_extraction(row.tier, row.coverage):
         raise RoutingContractError(
@@ -185,13 +216,19 @@ def extraction_request(row: Any) -> ExtractionRequest:
         coverage=row.coverage,
         reason=routing_reason(row.tier, row.coverage),
         expects=EXPECTATIONS[row.tier],
+        checks=tuple((str(key), str(text)) for key, text in checks),
     )
 
 
-def extraction_requests(rows: Iterable[Any]) -> tuple[ExtractionRequest, ...]:
+def extraction_requests(
+    rows: Iterable[Any], *, questions: Mapping[str, Sequence[tuple[str, str]]] | None = None
+) -> tuple[ExtractionRequest, ...]:
     """Requests for every row the contract routes, in the order the rows were given."""
+    asked = questions or {}
     return tuple(
-        extraction_request(row) for row in rows if routes_to_extraction(row.tier, row.coverage)
+        extraction_request(row, checks=asked.get(row.code, ()))
+        for row in rows
+        if routes_to_extraction(row.tier, row.coverage)
     )
 
 
@@ -221,13 +258,20 @@ class RoutingManifest:
         }
 
 
-def manifest(rows: Sequence[Any]) -> RoutingManifest:
-    """Every row split into routed and withheld, each withheld row carrying why."""
+def manifest(
+    rows: Sequence[Any], *, questions: Mapping[str, Sequence[tuple[str, str]]] | None = None
+) -> RoutingManifest:
+    """Every row split into routed and withheld, each withheld row carrying why.
+
+    ``questions`` is :func:`questions_of` the pack: each routed row's question checks go into its
+    request. A withheld row's are not asked, and its checklist says so.
+    """
+    asked = questions or {}
     routed: list[ExtractionRequest] = []
     withheld: list[tuple[str, str]] = []
     for row in rows:
         if routes_to_extraction(row.tier, row.coverage):
-            routed.append(extraction_request(row))
+            routed.append(extraction_request(row, checks=asked.get(row.code, ())))
         elif row.tier is Tier.D:
             withheld.append(
                 (
@@ -254,6 +298,7 @@ __all__ = [
     "extraction_request",
     "extraction_requests",
     "manifest",
+    "questions_of",
     "routes_to_extraction",
     "routing_reason",
 ]

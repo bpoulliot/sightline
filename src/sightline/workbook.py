@@ -56,6 +56,15 @@ count line, then one line per group with every place it is in. A sentence repeat
 is one line naming twelve places rather than twelve lines. The Action plan column and the Action
 Plan sheet are unchanged: one line per located item, each with its own Canvas link.
 
+A ROW'S CHECKLIST IS A COLUMN OF ITS OWN (roadmap item 86)
+---------------------------------------------------------
+A pack row may carry a checklist of observable facts. Where the pack has one on any rendered row,
+the Criteria sheet carries a ``Checklist`` column after Evidence: per check, its id and words, the
+row's words it cites, what it reads, then its evidence in this review
+(:func:`sightline.voice.checklist.render_checklist`). A row without a checklist says so in the
+cell. A pack with none, the 3.1.3 pack among them, gets no column, so its workbook is unchanged.
+Nothing in the column proposes a rating or says a check is met.
+
 WHY THE HUMAN AGREEMENT FIGURES ARE NOT HERE
 --------------------------------------------
 The PDF and the review screen state how often independent human reviewers choose the same rating
@@ -98,7 +107,7 @@ from __future__ import annotations
 import io
 import zipfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -114,6 +123,7 @@ from .extract.runner import RowExtraction
 from .rubric.pack import RubricPack
 from .rubric.project import Projection, RowResult
 from .rubric.states import Coverage, Rating
+from .voice.checklist import RenderedCheck, render_checklists
 from .voice.lint import Register, Violation, default_register
 from .voice.render import (
     PASSAGE_REGISTER,
@@ -200,6 +210,7 @@ _WIDTHS = {
     "col_effort": 30,
     "col_near_boundary": 30,
     "col_evidence": 80,
+    "col_checklist": 80,
     "col_action_plan": 80,
     "col_how_to_fix": 80,
     "col_link": 45,
@@ -392,6 +403,9 @@ def build_workbook(
     if problems:
         raise WorkbookError("rendered sentences break the register:\n  " + "\n  ".join(problems))
 
+    checklists = render_checklists(
+        pack, report=report, extractions=_by_code(extractions), voice=voice, base_url=base_url
+    )
     reviewed = dict(overrides or {})
     unknown = sorted(set(reviewed) - set(rendered))
     if unknown:
@@ -415,8 +429,9 @@ def build_workbook(
         overrides=reviewed,
         extractions=by_code,
         base_url=base_url,
+        checklists=checklists,
     )
-    criteria_columns = _with_reviewer(_CRITERIA_COLUMNS, reviewed)
+    criteria_columns = _with_checklist(_with_reviewer(_CRITERIA_COLUMNS, reviewed), checklists)
     action_columns = _with_reviewer(_ACTION_COLUMNS, reviewed)
 
     criteria = Sheet(
@@ -447,6 +462,26 @@ def _with_reviewer(columns: tuple[str, ...], overrides: Mapping[str, Rating]) ->
     return (*columns[:at], "col_reviewer_rating", *columns[at:])
 
 
+def _with_checklist(
+    columns: tuple[str, ...], checklists: Mapping[str, tuple[RenderedCheck, ...]]
+) -> tuple[str, ...]:
+    """``columns`` with the Checklist column after Evidence, if any row carries a checklist."""
+    if not checklists:
+        return columns
+    at = columns.index("col_evidence") + 1
+    return (*columns[:at], "col_checklist", *columns[at:])
+
+
+def _by_code(
+    extractions: Sequence[RowExtraction] | Mapping[str, RowExtraction] | None,
+) -> Mapping[str, RowExtraction]:
+    if extractions is None:
+        return {}
+    if isinstance(extractions, Mapping):
+        return extractions
+    return {entry.criterion: entry for entry in extractions}
+
+
 def _rating_labels(projection: Projection, pack: RubricPack) -> Mapping[str, str]:
     scale = projection.rating_scale or pack.rating_scale
     out = {
@@ -467,6 +502,8 @@ class _Builder:
     overrides: Mapping[str, Rating]
     extractions: Mapping[str, RowExtraction]
     base_url: str
+    #: Each row's rendered checklist (item 86). Empty when the pack has none: then no column.
+    checklists: Mapping[str, tuple[RenderedCheck, ...]] = field(default_factory=dict)
 
     def label(self, name: str) -> Cell:
         register, piece = self.voice.label(name)
@@ -536,8 +573,41 @@ class _Builder:
             self.effort_cell(row),
             self.near(row),
             self.evidence_cell(row, rendered),
+            *((self.checklist_cell(row),) if self.checklists else ()),
             self.action_cell(row, rendered),
         )
+
+    def checklist_cell(self, row: RowResult) -> Cell:
+        """A row's checklist, one check after another: its words, then its evidence (item 86)."""
+        checks = self.checklists.get(row.code, ())
+        if not checks:
+            return self.label("checklist_none")
+        lines: list[tuple[str, Piece]] = []
+        for check in checks:
+            lines.append((check.register, verbatim(check.label) + plain(" ") + check.check))
+            lines.append((check.register, check.cites))
+            lines.append((check.register, check.source))
+            lines.extend((s.register, Piece(s.text, s.spans)) for s in check.sentences)
+        cell = _sentences_cell((), *lines)
+        if len(cell.text) <= CELL_LIMIT:
+            return cell
+        # Whole lines under the limit, then how many more there are and where every one is: a
+        # computed check over a large course can list hundreds of observations. Nothing is cut
+        # mid-line, and the review screen lists them all.
+        size = 0
+        kept = 0
+        for _, piece in lines:
+            size += 1 + len(clean_text(piece).text)
+            if size > CELL_LIMIT - _CELL_MARGIN:
+                break
+            kept += 1
+        register, _ = self.voice.bank.fmt("checklist_more")
+        more = self.voice.fragment(
+            "checklist_more",
+            lines=self.voice.count(len(lines) - kept, "further_line"),
+            code=verbatim(row.code),
+        )
+        return _sentences_cell((), *lines[:kept], (register, more))
 
     def evidence_cell(self, row: RowResult, rendered: RenderedRow) -> Cell:
         """What was examined and located; a row's quotes as passage groups, every one listed."""

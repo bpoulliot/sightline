@@ -175,6 +175,51 @@ class Section:
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
+class Check:
+    """One entry of a row's checklist: an observable fact, and where its evidence comes from.
+
+    Roadmap item 86 (decided 2026-12-16). A check is **structured evidence and nothing else**. No
+    rating follows from it and it changes no tier; whether a row's rating may ever follow from its
+    checks is decided per row against the gold set (item 88), as item 66 does for one row. Its
+    ``tag`` is not a binding: nothing in :mod:`sightline.rubric.project` reads it, so a computed
+    check adds no effort and moves no band.
+
+    Exactly one of ``tag`` and ``question`` is set. A **computed** check names a capability tag and
+    shows what the detectors behind it recorded. A **question** check carries a narrow question the
+    row pass puts to each passage beside the criterion; the model quotes, the quote is verified
+    against the course as every quote is, and the check shows the verified quotes the model said
+    answer it. ``cites`` is the row's own words the check comes from, verbatim, and the loader
+    refuses one that is not in the row's text: a check rests on this instrument's wording and no
+    other's (item 79, decided 2026-12-16).
+    """
+
+    id: str
+    check: str
+    cites: str
+    tag: str | None = None
+    question: str | None = None
+
+    def __post_init__(self) -> None:
+        if (self.tag is None) == (self.question is None):
+            raise ValueError(
+                f"check {self.id!r} must carry exactly one of 'tag' (computed) and 'question' "
+                "(asked in the row pass)"
+            )
+
+    @property
+    def computed(self) -> bool:
+        return self.tag is not None
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {"id": self.id, "check": self.check, "cites": self.cites}
+        if self.tag is not None:
+            payload["tag"] = self.tag
+        if self.question is not None:
+            payload["question"] = self.question
+        return payload
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
 class Criterion:
     """One row of the instrument.
 
@@ -194,10 +239,17 @@ class Criterion:
     note: str | None = None
     #: The source instrument's own identifiers, verbatim.
     source_ids: Mapping[str, str | float | int | None] = field(default_factory=dict)
+    #: Observable facts the row's evidence is laid out against (item 86). Empty is normal.
+    checklist: tuple[Check, ...] = ()
 
     @property
     def bound(self) -> bool:
         return bool(self.bindings)
+
+    @property
+    def questions(self) -> tuple[Check, ...]:
+        """The checklist's question checks, the ones the row pass asks, in checklist order."""
+        return tuple(check for check in self.checklist if check.question is not None)
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -212,6 +264,8 @@ class Criterion:
             payload["bindings"] = list(self.bindings)
         if self.note is not None:
             payload["note"] = self.note
+        if self.checklist:
+            payload["checklist"] = [check.to_dict() for check in self.checklist]
         if self.source_ids:
             payload["source_ids"] = dict(self.source_ids)
         return payload
@@ -485,6 +539,16 @@ def _build(payload: Mapping[str, Any], *, origin: str) -> RubricPack:
             bindings=tuple(str(tag) for tag in entry.get("bindings", ())),
             note=_text_or_none(entry.get("note")),
             source_ids=dict(entry.get("source_ids", {})),
+            checklist=tuple(
+                Check(
+                    id=str(check["id"]),
+                    check=str(check["check"]),
+                    cites=str(check["cites"]),
+                    tag=_text_or_none(check.get("tag")),
+                    question=_text_or_none(check.get("question")),
+                )
+                for check in entry.get("checklist", ())
+            ),
         )
         for entry in payload["criteria"]
     )
@@ -546,6 +610,45 @@ def _check_criteria(
                 origin=origin,
                 path=f"{path}.section",
             )
+        _check_checklist(criterion, origin=origin, path=f"{path}.checklist")
+
+
+def _check_checklist(criterion: Criterion, *, origin: str, path: str) -> None:
+    """What the schema cannot say about a row's checklist (item 86)."""
+    if not criterion.checklist:
+        return
+    if criterion.tier is Tier.D:
+        raise RubricPackError(
+            f"criterion {criterion.code!r} is Tier D and carries a checklist. A Tier D row is not "
+            "determinable from course materials, so there is no observable fact in them to list.",
+            origin=origin,
+            path=path,
+        )
+    seen: set[str] = set()
+    for position, check in enumerate(criterion.checklist):
+        where = f"{path}[{position}]"
+        if check.id in seen:
+            raise RubricPackError(
+                f"check id {check.id!r} is used twice on criterion {criterion.code!r}. The row "
+                "pass attributes a quote to a check by its id, so a duplicate makes one of the two "
+                "unreachable.",
+                origin=origin,
+                path=f"{where}.id",
+            )
+        seen.add(check.id)
+        if _spaced(check.cites) not in _spaced(criterion.text):
+            raise RubricPackError(
+                f"check {check.id!r} cites {check.cites!r}, which is not in the text of criterion "
+                f"{criterion.code!r}. A check rests on its own row's words, quoted as the "
+                "instrument prints them, and on no other instrument's.",
+                origin=origin,
+                path=f"{where}.cites",
+            )
+
+
+def _spaced(text: str) -> str:
+    """Runs of whitespace as one space: the only difference a citation may have from its row."""
+    return " ".join(text.split())
 
 
 def _scale(payload: Any, *, origin: str) -> RatingScale:
@@ -686,6 +789,7 @@ __all__ = [
     "BAND_RATINGS",
     "SCHEMA_FILENAME",
     "Band",
+    "Check",
     "Criterion",
     "PackSource",
     "RatingScale",

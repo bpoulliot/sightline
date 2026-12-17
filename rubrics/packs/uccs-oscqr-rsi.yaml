@@ -76,6 +76,20 @@ criteria:
   section: '1'
   text: Assessments measure progress towards and/or achievement of module and course objectives.
   tier: B
+  checklist:
+  - id: a
+    check: An assessment names the module or course objective it measures.
+    cites: Assessments measure progress towards and/or achievement of module and course objectives
+    question: Does the passage tie an assessment (an assignment, a quiz, an exam or a discussion) to a
+      module or course objective it measures?
+  - id: b
+    check: A module states its own objectives.
+    cites: module and course objectives
+    question: Does the passage state the objectives of a module?
+  - id: c
+    check: Learning outcomes the course records in Canvas, and any recorded with no description.
+    cites: course objectives
+    tag: outcomes_defined
   source_ids:
     row: 11
     join_key: '2'
@@ -88,6 +102,32 @@ criteria:
   tier: B
   bindings:
   - external_tool_inventory
+  checklist:
+  - id: a
+    check: A passage names a website, software or hardware learners are required to use.
+    cites: required technology tools (websites, software, and hardware)
+    question: Does the passage name a website, software or hardware that learners are required to use
+      or to have?
+  - id: b
+    check: External tools the course launches, and whether the course's own text names each one.
+    cites: required technology tools
+    tag: external_tool_inventory
+  - id: c
+    check: A passage states a skill learners need to use the course's technology.
+    cites: requisite skills for use
+    question: Does the passage state a skill learners need in order to use the course's technology?
+  - id: d
+    check: A passage names a support resource learners can use.
+    cites: support resources
+    question: Does the passage name a support resource learners can use?
+  - id: e
+    check: Links to learner support services, where they are, and whether the syllabus carries any.
+    cites: support resources
+    tag: support_resource_links
+  - id: f
+    check: A passage links to or names a privacy policy.
+    cites: links to privacy policies
+    question: Does the passage link to or name a privacy policy?
   source_ids:
     row: 15
     join_key: '3'
@@ -200,6 +240,26 @@ criteria:
   tier: B
   bindings:
   - instructor_presence
+  checklist:
+  - id: a
+    check: A page, announcement, discussion or the syllabus titled or written as an introduction to the
+      instructor.
+    cites: getting to know the instructor
+    tag: instructor_presence
+  - id: b
+    check: A passage in which the instructor tells learners about themselves.
+    cites: getting to know the instructor (e.g., personality
+    question: Does the passage have the instructor telling learners about themselves?
+  - id: c
+    check: A learning material that presents the instructor in a recording, a video or a picture.
+    cites: online presence
+    question: Does the passage present a recording, a video or a picture of the instructor, or point learners
+      to one?
+  - id: d
+    check: A planned interaction between learners and the instructor.
+    cites: planned learner-instructor interactions
+    question: Does the passage describe a planned interaction between learners and the instructor, such
+      as a live session or a meeting?
   source_ids:
     row: 33
     join_key: '12'
@@ -212,6 +272,23 @@ criteria:
   tier: B
   bindings:
   - discussion_inventory
+  checklist:
+  - id: a
+    check: The discussions the course holds, how many are graded, and which open with no prompt.
+    cites: class introductions, course questions discussion
+    tag: discussion_inventory
+  - id: b
+    check: An activity asks learners to introduce themselves to the class.
+    cites: class introductions
+    question: Does the passage ask learners to introduce themselves to the class?
+  - id: c
+    check: A discussion or forum set aside for learners' questions about the course.
+    cites: course questions discussion
+    question: Does the passage set aside a discussion or forum for questions about the course?
+  - id: d
+    check: A passage sets out how members of the class communicate with one another.
+    cites: support open communication
+    question: Does the passage say how members of the class are to communicate with one another?
   source_ids:
     row: 34
     join_key: '13'

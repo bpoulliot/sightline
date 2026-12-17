@@ -202,6 +202,50 @@
             "description": "A statement carried into the report beside this row — what a Tier D row cannot be determined from, for instance.",
             "type": "string"
           },
+          "checklist": {
+            "description": "Optional. A short list of observable facts this row's evidence is laid out against, each in plain words and each citing the words of this row it comes from. A check is either COMPUTED (it names a capability tag, and shows what the detectors behind that tag recorded) or a QUESTION (a narrow question put to the row pass, which shows the verified quotes the model attributed to it). A checklist is structured evidence and nothing else: no rating follows from it, it changes no tier, and a check's tag is not a binding, so it adds nothing to the row's effort. Roadmap item 86.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "check", "cites"],
+              "properties": {
+                "id": {
+                  "description": "The check's identifier within its row: a lower-case letter or two. Shown after the row code (`3.b`) and used by the row pass to attribute a quote.",
+                  "type": "string",
+                  "pattern": "^[a-z]{1,2}$"
+                },
+                "check": {
+                  "description": "The observable fact, in plain words. Linted by the register lint like every word Sightline writes.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "cites": {
+                  "description": "The words of this row the check comes from, verbatim: checked at load to appear in the row's own text, so a check can only rest on this instrument's wording (item 79's rule).",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tag": {
+                  "description": "A computed check: the capability tag whose detectors observe this fact. An unrecognised tag is reported, as a binding's is, and the check shows that nothing examined it.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "question": {
+                  "description": "A question check: the narrow question the row pass puts to each passage beside the criterion, answered by quoting. Linted like the check's wording.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "oneOf": [
+                { "required": ["tag"], "not": { "required": ["question"] } },
+                { "required": ["question"], "not": { "required": ["tag"] } }
+              ]
+            }
+          },
           "source_ids": {
             "description": "The identifiers the source instrument carries for this row, kept verbatim so a re-import diffs cleanly instead of silently renumbering criteria (SPEC §11). Free-form: a third-party instrument's identifiers are its own business, and nothing here requires an OPEN SUNY number or any other instrument's numbering.",
             "type": "object",
