@@ -771,6 +771,15 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   to compose one. Decided 2026-10-29 (roadmap item 35): the reviewer writes the plan.
   *Amended by item 86:* where the pack carries a row checklist (§02), a `Checklist` column after
   Evidence lists each check and its evidence; a pack with none gets no column.
+  *Amended by item 91 (decided 2026-12-16):* the Action Plan sheet gains a *How to fix in Canvas*
+  column. For a line a check located, it carries that check's how-to from the phrase bank's `fixes`
+  section — one to three plain sentences on how to make that kind of fix in Canvas — and a line per
+  source it cites (*Source: <url>*). Every other line, and a line from a check the bank holds no
+  entry for, says no how-to is written for it; no generic instruction stands in. The entries are
+  written by a person from the WCAG technique or Canvas guide page each cites, and approved by the
+  operator before they are committed. They are fixed text, the same in every report, and never
+  composed at review time, so §01's rule on machine-authored lines is not relaxed: no line a machine
+  writes about a course says how to fix it. The reviewer still writes the plan.
 - **PDF course report** — summary, what the course already does (item 92), prioritized action plan, accessibility and interaction sections
   in full (the sections the pack marks `full`; item 78), and the closing narrative.
 
@@ -836,11 +845,19 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
   entries or counts them. A review with no such rating prints no section and no heading, so a report
   nobody rated — the committed sample among them — is unchanged. The section is the PDF's only: the
   review screen and the workbook do not carry it.
+  *Amended by item 91 (decided 2026-12-16):* after the last Canvas item, the action plan prints
+  *How to make these fixes in Canvas*: one entry for each check the plan lists a fix from and the
+  phrase bank holds a how-to for (above, under the workbook), once however many fixes the check
+  located, in the order the plan first lists one. Each entry carries the check's title and id, the
+  criteria the plan lists its fixes under, the how-to and each source as a link. A check with no
+  entry prints nothing, and a plan with no such check prints no heading. Each entry is linted in its
+  register when the bank loads; the sources are URLs and are printed verbatim.
 
 ### Canvas links
 
 Every finding links to the page or item in the Canvas UI, built from the configured base URL.
-Item-level, not the editor.
+Item-level, not the editor. The only other links in an output are the public pages the how-to
+entries cite (item 91), printed beside the entry that cites them.
 
 *Amended by item 90 (decided 2026-12-16):* the PDF's action plan, which lists Canvas items for
 faculty to fix one at a time, also links each item's **edit screen** where Canvas has one of its

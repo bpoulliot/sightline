@@ -27,6 +27,7 @@ asserts the rows they share are byte-identical.
 from __future__ import annotations
 
 import hashlib
+import re
 import string
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -193,6 +194,7 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "checklist_tag": ("tag",),
         "checklist_question": ("question",),
         "checklist_more": ("lines", "code"),
+        "howto_source": ("url",),
     }.items()
 }
 
@@ -296,8 +298,45 @@ LABELS: frozenset[str] = frozenset(
         "review_settings_link",
         "review_unknown_course",
         "agreement_heading",
+        "report_howto_heading",
+        "report_howto_intro",
+        "report_howto_source",
+        "report_howto_codes",
+        "col_how_to_fix",
+        "howto_none",
     }
 )
+
+#: How many sentences a how-to may run to (roadmap item 91): one to three plain sentences.
+FIX_MAX_SENTENCES = 3
+
+#: How many sources one how-to may cite.
+FIX_MAX_SOURCES = 3
+
+#: A detector id, as the registry names it.
+_DETECTOR_ID = re.compile(r"^D\d{2}$")
+
+#: A cited source: an ``https`` URL with a host, no whitespace and nothing a cell or a PDF link
+#: would have to escape.
+_SOURCE_URL = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s\"'<>]*)?$")
+
+#: Where one sentence ends and the next begins, in a how-to.
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=\S)")
+
+
+@dataclass(frozen=True, slots=True)
+class FixHowTo:
+    """How to make one check's kind of fix in Canvas (roadmap item 91).
+
+    Written by a person from the pages it cites and approved by the operator before it was
+    committed; never composed at review time. The text is Sightline's own words and is linted in
+    its register; the sources are URLs, printed as they are.
+    """
+
+    register: str
+    text: str
+    sources: tuple[str, ...]
+
 
 #: The nouns the renderer counts with.
 NOUNS: frozenset[str] = frozenset(
@@ -368,6 +407,9 @@ class PhraseBank:
     kinds: Mapping[str, tuple[str, str]]
     #: Label name -> ``(register, text)``. See :data:`LABELS`.
     labels: Mapping[str, tuple[str, str]] = field(default_factory=dict)
+    #: Detector id -> how to make its kind of fix in Canvas. A detector with no entry has none, and
+    #: every surface prints nothing for it rather than a generic line (roadmap item 91).
+    fixes: Mapping[str, FixHowTo] = field(default_factory=dict)
 
     def variant(self, shape: str, key: str) -> str:
         variants = self.shapes[shape]
@@ -380,6 +422,10 @@ class PhraseBank:
     def label(self, name: str) -> tuple[str, str]:
         """``(register, text)`` for a fixed label."""
         return self.labels[name]
+
+    def fix(self, detector: str) -> FixHowTo | None:
+        """The how-to for ``detector``'s fixes, or ``None`` when the bank holds none for it."""
+        return self.fixes.get(detector)
 
     def noun(self, name: str, count: int) -> str:
         singular, plural = self.nouns[name]
@@ -562,9 +608,76 @@ def parse_bank(
         )
         named[name] = (entry["register"], entry["text"])
 
+    fixes = _parse_fixes(payload.get("fixes"), origin, rules, problems)
+
     if problems:
         raise PhraseBankError(origin, problems)
-    return PhraseBank(shapes=found, formats=fixed, nouns=nouns, kinds=kinds, labels=named)
+    return PhraseBank(
+        shapes=found, formats=fixed, nouns=nouns, kinds=kinds, labels=named, fixes=fixes
+    )
+
+
+def _parse_fixes(
+    raw: Any, origin: str, rules: Register, problems: list[str]
+) -> dict[str, FixHowTo]:
+    """The ``fixes`` section: detector id -> ``{register, text, sources}``, each held to its rules.
+
+    The section must be present (it may be empty). Each entry is one to
+    :data:`FIX_MAX_SENTENCES` sentences with no placeholders, passes the register lint in its
+    register, and cites one to :data:`FIX_MAX_SOURCES` ``https`` URLs.
+    """
+    out: dict[str, FixHowTo] = {}
+    if not isinstance(raw, Mapping):
+        problems.append("section 'fixes' is missing or is not a mapping")
+        return out
+    for name, entry in sorted(raw.items(), key=lambda item: str(item[0])):
+        where = f"{origin} fixes.{name}"
+        if not isinstance(name, str) or not _DETECTOR_ID.match(name):
+            problems.append(f"{where}: the key must be a detector id such as D21")
+            continue
+        if (
+            not isinstance(entry, Mapping)
+            or set(entry) != {"register", "text", "sources"}
+            or entry.get("register") not in REGISTERS
+            or not isinstance(entry.get("text"), str)
+            or not entry["text"].strip()
+            or not isinstance(entry.get("sources"), list)
+        ):
+            problems.append(
+                f"{where} must be {{register: A|B|C|D, text: <non-empty>, sources: [<url>, ...]}}"
+            )
+            continue
+        text = entry["text"].strip()
+        try:
+            used = placeholders(text)
+        except ValueError as exc:
+            problems.append(f"{where}: {exc}")
+            continue
+        if used:
+            problems.append(f"{where}: a how-to takes no placeholders")
+            continue
+        sentences = _SENTENCE_END.split(text)
+        if len(sentences) > FIX_MAX_SENTENCES or not text.endswith("."):
+            problems.append(
+                f"{where}: one to {FIX_MAX_SENTENCES} sentences, each ending in a full stop "
+                f"(found {len(sentences)})"
+            )
+        sources = entry["sources"]
+        if not 1 <= len(sources) <= FIX_MAX_SOURCES:
+            problems.append(f"{where}: cite one to {FIX_MAX_SOURCES} sources")
+        bad = [s for s in sources if not isinstance(s, str) or not _SOURCE_URL.match(s)]
+        if bad:
+            problems.append(f"{where}: a source must be an https URL: {bad!r}")
+        if len(set(sources)) != len(sources):
+            problems.append(f"{where}: a source is cited twice")
+        problems.extend(
+            violation.line()
+            for violation in rules.lint(
+                text, entry["register"], where=where, shape=f"fixes.{name}", sentence=True
+            )
+        )
+        out[name] = FixHowTo(register=entry["register"], text=text, sources=tuple(sources))
+    return out
 
 
 def lint_bank(
@@ -622,6 +735,9 @@ __all__ = [
     "MIN_VARIANTS",
     "NOUNS",
     "SHAPES",
+    "FIX_MAX_SENTENCES",
+    "FIX_MAX_SOURCES",
+    "FixHowTo",
     "PhraseBank",
     "PhraseBankError",
     "choose",
