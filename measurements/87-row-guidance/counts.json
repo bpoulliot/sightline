@@ -1,0 +1,160 @@
+{
+  "format": "sightline-prompt-set/counts/1",
+  "set": "pilot",
+  "set_digest": "80c7bfdf90a98d38d6fb57ae2c7556a8836eb962e63d1e543381a689d17fb8fc",
+  "reference": "reference run 1",
+  "reference_model": "qwen4:35b-a3b-q4_K_M",
+  "reference_model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+  "model": "qwen4:35b-a3b-q4_K_M",
+  "model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+  "context_tokens": 32768,
+  "passages": 17,
+  "guided": [
+    "uccs-oscqr-rsi:1",
+    "uccs-oscqr-rsi:12",
+    "uccs-oscqr-rsi:13",
+    "uccs-oscqr-rsi:14",
+    "uccs-oscqr-rsi:15",
+    "uccs-oscqr-rsi:16",
+    "uccs-oscqr-rsi:17",
+    "uccs-oscqr-rsi:18",
+    "uccs-oscqr-rsi:2",
+    "uccs-oscqr-rsi:3",
+    "uccs-oscqr-rsi:4"
+  ],
+  "reference_guided": [],
+  "rows": {
+    "uccs-oscqr-rsi:1": {
+      "reference": 11,
+      "candidate": 6,
+      "kept": 11,
+      "lost": 0,
+      "gained": 1,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:2": {
+      "reference": 10,
+      "candidate": 3,
+      "kept": 3,
+      "lost": 7,
+      "gained": 0,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:3": {
+      "reference": 21,
+      "candidate": 10,
+      "kept": 14,
+      "lost": 7,
+      "gained": 0,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:4": {
+      "reference": 38,
+      "candidate": 25,
+      "kept": 23,
+      "lost": 15,
+      "gained": 1,
+      "discarded": 1,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:12": {
+      "reference": 1,
+      "candidate": 0,
+      "kept": 0,
+      "lost": 1,
+      "gained": 0,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:13": {
+      "reference": 16,
+      "candidate": 12,
+      "kept": 12,
+      "lost": 4,
+      "gained": 0,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:14": {
+      "reference": 11,
+      "candidate": 7,
+      "kept": 10,
+      "lost": 1,
+      "gained": 0,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:15": {
+      "reference": 36,
+      "candidate": 49,
+      "kept": 36,
+      "lost": 0,
+      "gained": 11,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:16": {
+      "reference": 11,
+      "candidate": 10,
+      "kept": 9,
+      "lost": 2,
+      "gained": 1,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:17": {
+      "reference": 25,
+      "candidate": 18,
+      "kept": 17,
+      "lost": 8,
+      "gained": 2,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    },
+    "uccs-oscqr-rsi:18": {
+      "reference": 7,
+      "candidate": 6,
+      "kept": 6,
+      "lost": 1,
+      "gained": 0,
+      "discarded": 0,
+      "failed": 0,
+      "noise_lost": 0,
+      "noise_gained": 0
+    }
+  },
+  "totals": {
+    "reference": 187,
+    "candidate": 146,
+    "kept": 141,
+    "lost": 46,
+    "gained": 16,
+    "discarded": 1,
+    "failed": 0,
+    "noise_lost": 0,
+    "noise_gained": 0
+  }
+}

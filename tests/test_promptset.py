@@ -60,12 +60,11 @@ class FakeModel:
         self.plan = plan
         self.prompt_set = prompt_set
         self.by_text = {passage.text: key for key, passage in prompt_set.passages.items()}
-        requests = routed_requests()
-        # Keyed on the whole ask, not the criterion text: since item 86 a row with question
-        # checks asks more than its criterion, and 3.1.3 repeats RSI criteria word for word.
-        self.by_ask: dict[str, tuple[str, ...]] = {}
-        for group in prompt_set.groups:
-            self.by_ask[ask_of(requests[group.rows[0]])] = group.rows
+        # Keyed on the whole ask, not the criterion text: two rows with the same text send
+        # different prompts when one of them sends search guidance (item 87).
+        self.by_ask: dict[str, tuple[str, ...]] = {
+            ask_of(group.request): group.rows for group in prompt_set.groups
+        }
         self.chats = 0
 
     def perfect(self, rows: tuple[str, ...], key: str) -> list[str]:
@@ -89,8 +88,8 @@ class FakeModel:
         # A row with question checks (item 86) is sent a schema whose findings carry "checks".
         asks_checks = "checks" in body["format"]["properties"]["findings"]["items"]["properties"]
         passage = user.split("---\n", 1)[1].split("\n---\n\n", 1)[0]
-        asked = user.split("\n---\n\n", 1)[1].split("\n\nRules:\n", 1)[0]
-        rows = self.by_ask[asked]
+        ask = user.split("\n---\n\n", 1)[1].split("\n\nRules:\n", 1)[0]
+        rows = self.by_ask[ask]
         key = self.by_text[passage]
         reply = self.plan(rows, key, self.perfect(rows, key))
         if isinstance(reply, str):

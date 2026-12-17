@@ -67,6 +67,13 @@ criteria:
   tier: B
   bindings:
   - outcomes_defined
+  guidance:
+    lines:
+    - 'Counts: a stated course or module objective, or a passage saying how success on an objective is
+      measured.'
+    - 'Counts: a passage linking course objectives to program objectives.'
+    - 'Does not count: a topic list or a schedule that states no objective.'
+    send: true
   source_ids:
     row: 10
     join_key: '1'
@@ -76,6 +83,12 @@ criteria:
   section: '1'
   text: Assessments measure progress towards and/or achievement of module and course objectives.
   tier: B
+  guidance:
+    lines:
+    - 'Counts: an assessment, or its instructions, naming the module or course objective it measures.'
+    - 'Counts: a passage mapping assessments to objectives, such as an alignment table.'
+    - 'Does not count: an assessment''s instructions or due date that name no objective.'
+    send: false
   checklist:
   - id: a
     check: An assessment names the module or course objective it measures.
@@ -102,6 +115,14 @@ criteria:
   tier: B
   bindings:
   - external_tool_inventory
+  guidance:
+    lines:
+    - 'Counts: a passage naming a required website, software or hardware, or the skills needed to use
+      it.'
+    - 'Counts: a support resource for those tools, or a link to a privacy policy.'
+    - 'Does not count: a tool used in an activity with nothing on its requirements, skills, support or
+      privacy.'
+    send: false
   checklist:
   - id: a
     check: A passage names a website, software or hardware learners are required to use.
@@ -140,6 +161,12 @@ criteria:
   tier: B
   bindings:
   - module_overview
+  guidance:
+    lines:
+    - 'Counts: a course or module overview telling learners how to navigate, which objectives apply, or
+      what tasks are due.'
+    - 'Does not count: the lesson content itself, or a due date given only inside one task''s own instructions.'
+    send: false
   source_ids:
     row: 16
     join_key: '4'
@@ -240,6 +267,13 @@ criteria:
   tier: B
   bindings:
   - instructor_presence
+  guidance:
+    lines:
+    - 'Counts: the instructor introducing themselves, their background or personality, or how they will
+      be present online.'
+    - 'Counts: a planned activity or meeting for learners to get to know the instructor.'
+    - 'Does not count: the instructor''s name or contact details alone.'
+    send: false
   checklist:
   - id: a
     check: A page, announcement, discussion or the syllabus titled or written as an introduction to the
@@ -272,6 +306,14 @@ criteria:
   tier: B
   bindings:
   - discussion_inventory
+  guidance:
+    lines:
+    - 'Counts: an activity meant to build class community, open communication or trust, such as class
+      introductions.'
+    - 'Counts: a course questions discussion or another open forum for learners'' questions.'
+    - 'Does not count: a discussion of course content that says nothing of community, communication or
+      trust.'
+    send: false
   checklist:
   - id: a
     check: The discussions the course holds, how many are graded, and which open with no prompt.
@@ -299,6 +341,13 @@ criteria:
   text: Expectations for timely and regular interaction with the instructor are clearly stated (feedback,
     additional help, questions, mode preference).
   tier: B
+  guidance:
+    lines:
+    - 'Counts: a stated timeframe or routine for instructor feedback, replies to questions, or additional
+      help.'
+    - 'Counts: how the instructor prefers to be contacted.'
+    - 'Does not count: expectations for learners'' interaction with each other rather than with the instructor.'
+    send: false
   source_ids:
     row: 35
     join_key: '14'
@@ -309,6 +358,12 @@ criteria:
   text: Course leverages varied types of activities and options for learners to engage with the instructor,
     their peers, and the content.
   tier: C
+  guidance:
+    lines:
+    - 'Counts: a passage describing an activity, or an option between activities, for engaging with the
+      instructor, peers or the content.'
+    - 'Does not count: a passage that describes no activity or option for learners to engage.'
+    send: true
   source_ids:
     row: 36
     join_key: '15'
@@ -319,6 +374,12 @@ criteria:
   text: Learning activities incorporate varied learner interactions (i.e., self-reflection, one-on-one,
     small group, whole class).
   tier: C
+  guidance:
+    lines:
+    - 'Counts: a learning activity whose instructions say how learners interact: self-reflection, one-on-one,
+      small group or whole class.'
+    - 'Does not count: an activity whose instructions do not say who learners interact with.'
+    send: false
   source_ids:
     row: 37
     join_key: '16'
@@ -330,6 +391,12 @@ criteria:
   tier: B
   bindings:
   - assignment_rubric_attached
+  guidance:
+    lines:
+    - 'Counts: an activity''s rubric, exemplar, or stated criteria the work will be judged against.'
+    - 'Counts: a passage stating what an activity expects of the submitted work.'
+    - 'Does not count: a due date, or where to submit, given alone.'
+    send: false
   source_ids:
     row: 41
     join_key: '17'
@@ -341,6 +408,12 @@ criteria:
   tier: B
   bindings:
   - formative_opportunities
+  guidance:
+    lines:
+    - 'Counts: a practice or low-stakes activity on which learners get feedback toward a learning objective.'
+    - 'Counts: a passage saying when or how feedback is given while learners work toward an objective.'
+    - 'Does not count: an activity with no feedback mentioned.'
+    send: false
   source_ids:
     row: 42
     join_key: '18'

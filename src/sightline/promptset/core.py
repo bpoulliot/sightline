@@ -59,6 +59,11 @@ ANSWERS_FORMAT = "sightline-prompt-set/answers/1"
 REFERENCE_FORMAT = "sightline-prompt-set/reference/1"
 COUNTS_FORMAT = "sightline-prompt-set/counts/1"
 
+#: Which search guidance (item 87) a set's rows are asked with: what the shipped packs switch on,
+#: none at all, or every drafted line whether switched on or not. ``drafts`` is how a draft is
+#: measured before it is switched on, and ``none`` how a reference is recorded without any.
+GUIDANCE_MODES: tuple[str, ...] = ("shipped", "none", "drafts")
+
 #: The per-row figures a report carries, in the order they are printed.
 ROW_FIGURES: tuple[str, ...] = (
     "reference",
@@ -85,14 +90,21 @@ def row_key(pack_id: str, code: str) -> str:
     return f"{pack_id}:{code}"
 
 
-def routed_requests(packs: Sequence[str] = PACKS) -> dict[str, ExtractionRequest]:
+def routed_requests(
+    packs: Sequence[str] = PACKS, *, guidance: str = "shipped"
+) -> dict[str, ExtractionRequest]:
     """Every row the shipped packs route, keyed ``pack:code``, in pack order.
+
+    ``guidance`` is one of :data:`GUIDANCE_MODES`. ``shipped`` builds the request the batch builds
+    for the row, its switched-on guidance included.
 
     Computed from the packs and this build's detectors alone, as ``python -m sightline.rubric
     coverage`` computes it: which rows route depends on a row's tier and on whether a detector in
     this build answers it (SPEC §02, :func:`~sightline.rubric.routing.routes_to_extraction`), and
     on no course. The request is the one the batch builds, by the same function.
     """
+    if guidance not in GUIDANCE_MODES:
+        raise PromptSetError(f"Guidance is one of {', '.join(GUIDANCE_MODES)}, not {guidance!r}.")
     requests: dict[str, ExtractionRequest] = {}
     for pack_id in packs:
         pack = shipped_pack(pack_id)
@@ -109,8 +121,14 @@ def routed_requests(packs: Sequence[str] = PACKS) -> dict[str, ExtractionRequest
                 tier=criterion.tier,
                 coverage=state,
             )
+            if guidance == "shipped":
+                lines = criterion.sent_guidance
+            elif guidance == "drafts" and criterion.guidance is not None:
+                lines = criterion.guidance.lines
+            else:
+                lines = ()
             requests[row_key(pack_id, criterion.code)] = extraction_request(
-                row, checks=questions.get(criterion.code, ())
+                row, checks=questions.get(criterion.code, ()), guidance=lines
             )
     return requests
 
@@ -177,6 +195,11 @@ class PromptSet:
     @property
     def rows(self) -> tuple[str, ...]:
         return tuple(row for group in self.groups for row in group.rows)
+
+    @property
+    def guided(self) -> tuple[str, ...]:
+        """The rows whose prompts carry search guidance (item 87) as this set was loaded."""
+        return tuple(row for group in self.groups if group.request.guidance for row in group.rows)
 
     def calls(self, rows: Sequence[str] | None = None) -> int:
         """Model calls one run of the set makes at most (identical passage text is asked once)."""
@@ -260,9 +283,12 @@ class Answers:
     context_tokens: int
     rows: dict[str, RowAnswer]
     format: str = ANSWERS_FORMAT
+    #: The rows asked with search guidance (item 87). Written only when there are some, so an
+    #: answer file made without any reads as one made before guidance existed.
+    guided: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "format": self.format,
             "set": self.set_name,
             "set_digest": self.set_digest,
@@ -271,6 +297,9 @@ class Answers:
             "context_tokens": self.context_tokens,
             "rows": {row: answer.to_dict() for row, answer in self.rows.items()},
         }
+        if self.guided:
+            payload["guided"] = list(self.guided)
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> Answers:
@@ -283,6 +312,7 @@ class Answers:
             model_digest=payload.get("model_digest"),
             context_tokens=int(payload["context_tokens"]),
             rows={row: RowAnswer.from_dict(entry) for row, entry in payload["rows"].items()},
+            guided=tuple(str(row) for row in payload.get("guided") or ()),
         )
 
     def spans(self) -> dict[str, tuple[Span, ...]]:
@@ -344,6 +374,7 @@ async def ask_set(
         model_digest=model_digest,
         context_tokens=client.context_tokens,
         rows=answered,
+        guided=tuple(row for row in prompt_set.guided if row in answered),
     )
 
 
@@ -438,6 +469,9 @@ def report(
         "model_digest": candidate.model_digest,
         "context_tokens": candidate.context_tokens,
         "passages": len(prompt_set.passages),
+        # Which reported rows each side asked with search guidance (item 87): row codes only.
+        "guided": sorted(row for row in candidate.guided if row in rows),
+        "reference_guided": sorted(row for row in {*first.guided, *second.guided} if row in rows),
         "rows": rows,
         "totals": totals,
     }
@@ -455,6 +489,8 @@ def render(payload: Mapping[str, Any]) -> str:
         f" ({payload['model_digest'] or 'no digest'}), num_ctx {payload['context_tokens']}.",
         "noise_* is reference run 2 against reference run 1: a difference no larger than it is "
         "not a difference between prompts.",
+        f"asked with search guidance: candidate {', '.join(payload['guided']) or 'no row'}; "
+        f"reference {', '.join(payload['reference_guided']) or 'no row'}.",
         "",
     ]
     width = max(len(head[0]), *(len(row) for row in payload["rows"])) + 2
@@ -488,6 +524,8 @@ _TOP = {
     "model_digest",
     "context_tokens",
     "passages",
+    "guided",
+    "reference_guided",
     "rows",
     "totals",
 }
@@ -516,6 +554,12 @@ def assert_counts_only(payload: Mapping[str, Any]) -> None:
     for key in ("context_tokens", "passages"):
         if not isinstance(payload[key], int) or isinstance(payload[key], bool):
             fail(f"{key} is not a count")
+    for key in ("guided", "reference_guided"):
+        listed = payload[key]
+        if not isinstance(listed, list) or not all(
+            isinstance(row, str) and _ROW_KEY.match(row) for row in listed
+        ):
+            fail(f"{key} is not a list of row codes")
     rows = payload["rows"]
     if not isinstance(rows, Mapping):
         fail("rows is not a mapping")
@@ -532,6 +576,7 @@ def assert_counts_only(payload: Mapping[str, Any]) -> None:
 __all__ = [
     "ANSWERS_FORMAT",
     "COUNTS_FORMAT",
+    "GUIDANCE_MODES",
     "PACKS",
     "REFERENCE_FORMAT",
     "ROW_FIGURES",

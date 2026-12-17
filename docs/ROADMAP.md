@@ -102,12 +102,13 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | **DONE** — PR #107; the drafted checklists approved as written by the operator 2026-12-17. The `checklist` key, both kinds of check on the review screen and in the workbook, and drafts for RSI 2, 3, 12 and 13 |
-| 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | — |
+| 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | **DONE** — PR #108; the drafts, the measurement and the per-row switches approved as written by the operator 2026-12-17. Drafts for the 11 routed RSI rows; on the pilot set (17 passages) two unguided runs were span-identical, and guidance lost no quote only on RSI 1 and 15, so those two are switched on and nine stay off. In the row pass's ask the checklist's questions (item 86) come first and the guidance last |
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
-| 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. Not yet run against the host |
+| 89 | A frozen prompt test set: synthetic in the repository, pilot in the data volume | 1 | **READY** — decided 2026-12-16 (operator): both | **DONE** — PR #102. `python -m sightline.promptset`: the synthetic set covers 57 routed rows (46 prompts, 49 passages, 88 expected quotes), and CI scores it with a fake model; the pilot set is kept in the data volume by rule `pilot-1` (2 artifacts a course, by identifier and hash); the report is counts only, beside two reference runs' disagreement. First run against the host by item 87 (2026-12-16): the pilot set chosen (17 passages, 8 courses) and a reference recorded for the 11 RSI rows |
 | 90 | The PDF's action plan by Canvas item; the workbook keeps the rubric's shape | 2 | **READY** — decided 2026-12-16 (operator) | **DONE** — PR #104. The plan lists Canvas items, each with every observation on it and an edit link where Canvas has one; course-level first. Workbook byte-identical. Sample PDF 24 → 27 pages |
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | **DONE** — PR #106; the drafted text approved as written by the operator 2026-12-17. 20 entries in the bank's `fixes`; the PDF prints each once at the end of its plan, the workbook in a *How to fix in Canvas* column |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
+| 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
 
 ---
 
@@ -845,6 +846,26 @@ repeat these criteria (COAL 5, GSOV 1, ENIN 1, ENIN 3) their own cases.
 `guidance`, at most three short lines on what counts and what does not, from the row's own wording (and
 3.1.3's own evidence column), appended to the row pass's ask under a fixed label. Measured on 89's pilot set
 with and without; it is switched on only for rows where it loses nothing beyond run-to-run variation.
+*Built (PR #108), awaiting the operator's approval; not merged (decided 2026-12-16).* `Guidance` on a pack row
+(`rubric/pack.py`, `pack.schema.json`, the mapping file): 1 to 3 single lines of at most 160 characters and a
+required `send`. The routing request carries the lines only when `send` is true (`RubricPack.sent_guidance`, read
+by the projection stage). `RowExtractor` appends them after the ask's expectations under `GUIDANCE_LABEL` (*What
+counts for this criterion, and what does not:*). A row without guidance, or not switched on, prompts byte for byte
+as before, and its request serializes without the key. Guidance stays out of the bindings fingerprint. Drafts
+for the 11 routed RSI rows are in `rubrics/maps/uccs-oscqr-rsi.yaml`, from each row's own text (the RSI
+workbook's evidence column is empty); there are no 3.1.3 drafts. `promptset --guidance {shipped,none,drafts}`;
+answer files and reports name guided rows. SPEC §06 *Per-row search guidance*. `tests/test_row_guidance.py`.
+*Measured* (`measurements/87-row-guidance/`): item 89's pilot set was chosen for the first time (8 courses,
+17 passages), with the RSI rows only, `qwen4:35b-a3b-q4_K_M` with thinking, `num_ctx` 32768. **Two unguided
+reference runs were span-identical on all 11 rows**, so the noise floor is zero. The guided run kept 141 of the
+reference's 187 quotes, lost 46 and gained 16. It lost none only on **RSI 1** (11 kept by 6 longer quotes) and
+**RSI 15** (36 kept, 11 gained). Those two ship `send: true`. Rows 2, 3, 4, 12, 13, 14, 16, 17 and 18 lost 1 to 15
+each and stay `send: false`. *Readings taken, open to the operator:* the rule scores against both reference
+runs; a row whose reference holds no quote would stay off as not measurable (none did); a lost quote counts
+as a loss even where a *Does not count* line was written to exclude it, because nothing yet says which
+quotes a reviewer wants (88). The 3.1.3 rows whose text is RSI 1's and RSI 15's (COAL 1 and ENIN 7) now send
+different prompts from them, so the synthetic set gives them cases of their own (copies) and asks them separately. *Overlaps HOLD #107 (item
+86)* in the pack, mapping, routing request and the ask; whichever merges second is refreshed onto the other.
 
 **88 · READY (decided 2026-12-16: three courses).** Nothing measures accuracy until a person has reviewed
 courses by hand. The operator reviews three of the seven reviewed RSI pilot courses (small, middle, large) on
@@ -947,6 +968,17 @@ lints one. *Evidence:* `tests/test_report_already_does.py` — two reviewer-conf
 proposals print two entries; three reviews with no recorded Sufficiently Present print no heading; quotes and
 links match item 73's groups and appear in the PDF; a planted praise word fails the bank load. The committed
 sample records no ratings, so its PDF is byte-identical (CI's image job).
+
+**93 · READY (filed 2026-12-16 by item 87's session). A sign-in test fails about one run in 1,024.**
+`tests/test_signin.py::test_a_wrong_token_and_a_token_without_its_cookie_are_refused` makes its wrong token as
+`token[:-2] + "AA"`. A token is the unpadded base64url of a 32-byte HMAC (`csrf.py` `CsrfTokens.token`), 43
+characters: the last carries 4 bits (16 values, `A` among them) and the one before it 6, so the "wrong" token
+equals the right one whenever the right one already ends `AA`, one time in 16 × 64 = 1,024, and the request is
+accepted. Seen once, 2026-12-16, in item 87's start gate on an extract of origin/main (1 failed under `-x`); the
+file passed alone (125 passed) and the full suite passed on a rerun (2,584 passed, 5 skipped). The test is
+parametrized, so CI meets it more than once a run. *Fix:* make the wrong token differ by construction (replace
+the first character with a different one, chosen from the token itself), and assert it differs before it is
+sent. Test-only; nothing in `csrf.py` changes. Shares the cause: none — one test's own arithmetic.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote

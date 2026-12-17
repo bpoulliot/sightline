@@ -55,7 +55,7 @@ KINDS = ("page", "syllabus", "assignment", "quiz", "discussion", "announcement")
 BASE_URL = "https://canvas.example.edu"
 
 
-def load(path: Path = SET_FILE) -> PromptSet:
+def load(path: Path = SET_FILE, *, guidance: str = "shipped") -> PromptSet:
     """The synthetic set, checked. Raises :class:`PromptSetError` naming the first fault."""
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, Mapping) or raw.get("version") != 1:
@@ -71,7 +71,7 @@ def load(path: Path = SET_FILE) -> PromptSet:
         )
     cases = _cases(raw.get("rows") or {}, passages, pool)
 
-    requests = routed_requests()
+    requests = routed_requests(guidance=guidance)
     missing = [row for row in requests if row not in cases]
     extra = [row for row in cases if row not in requests]
     if missing or extra:

@@ -105,7 +105,7 @@ def write(paths: DataPaths, payload: Mapping[str, Any], *, replace: bool = False
     paths.save_text(*SET_PARTS, text=json.dumps(payload, indent=2, sort_keys=True) + "\n")
 
 
-def load(paths: DataPaths) -> PromptSet:
+def load(paths: DataPaths, *, guidance: str = "shipped") -> PromptSet:
     """The pilot set, its passages rebuilt from the cache and checked against their hashes.
 
     A missing set file is an error that says how to make one, never an empty set: an empty set
@@ -164,7 +164,7 @@ def load(paths: DataPaths) -> PromptSet:
         documents.append(_only(document, set(wanted)))
 
     grouped: dict[str, list[str]] = {}
-    requests = routed_requests()
+    requests = routed_requests(guidance=guidance)
     for row, request in requests.items():
         grouped.setdefault(ask_of(request), []).append(row)
     every = tuple(range(len(documents)))

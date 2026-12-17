@@ -123,6 +123,7 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
         "coverage",
         "reason",
         "expects",
+        "guidance",
         "checks",
     }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
@@ -262,16 +263,21 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     """
     rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
     every = {field.name for field in fields(ExtractionRequest)}
-    plan = manifest(rows)
-    for request in plan.requests:
+    # A request leaves out ``checks`` (item 86) and ``guidance`` (item 87) when they are empty, so
+    # a request recorded before either reads as it did; every other field is present.
+    for request in manifest(rows).requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        # A row with no question checks omits the key, so a request recorded before item 86
-        # reads as it did; every other field is present.
-        assert set(payload) == every - {"checks"}
-    asked = manifest(rows, questions={row.code: (("a", "Does it say so?"),) for row in rows})
-    for request in asked.requests:
+        assert set(payload) == every - {"checks", "guidance"}
+    full = manifest(
+        rows,
+        questions={row.code: (("a", "Does it say so?"),) for row in rows},
+        guidance={row.code: ("A line.",) for row in rows},
+    )
+    assert full.requests
+    for request in full.requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
         assert request.checks == (("a", "Does it say so?"),)
+        assert request.guidance == ("A line.",)
         assert set(payload) == every

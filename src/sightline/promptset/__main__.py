@@ -2,9 +2,10 @@
 
     python -m sightline.promptset check
     python -m sightline.promptset select [--per-course N] [--replace]
-    python -m sightline.promptset reference --set {synthetic,pilot} --model M [--rows R ...]
+    python -m sightline.promptset reference --set {synthetic,pilot} --model M [--rows R ...] \
+        [--guidance {shipped,none,drafts}]
     python -m sightline.promptset run --set {synthetic,pilot} --model M [--rows R ...] \
-        [--json]
+        [--guidance {shipped,none,drafts}] [--json]
 
 ``check`` needs no model host: it loads the synthetic set (every check in
 :mod:`sightline.promptset.synthetic`), runs the scoring self-test, and, when a pilot set is
@@ -24,6 +25,11 @@ they will make before making any. ``--json`` prints the report as JSON for a lat
 
 The model host is ``OLLAMA_BASE_URL`` (or ``--endpoint``). The data root is ``SIGHTLINE_DATA_DIR``;
 answers are written under ``runs/prompt-set/<set>/`` and never hold a quote's text.
+
+``--guidance`` chooses the rows' search guidance (roadmap item 87): ``shipped`` (the default) asks
+each row as the batch does, with what its pack switches on; ``none`` asks without any; ``drafts``
+asks with every drafted line, switched on or not, which is how a draft is measured before it is
+switched on. Each answer file and report names the rows that were asked with guidance.
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ from ..paths import DataPathError, DataPaths
 from ..store import RunStore
 from . import pilot, synthetic
 from .core import (
+    GUIDANCE_MODES,
     REFERENCE_FORMAT,
     Answers,
     PromptSet,
@@ -80,6 +87,12 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--endpoint", help="Model host; defaults to OLLAMA_BASE_URL.")
         command.add_argument("--num-ctx", type=int, help="Context window; OLLAMA_NUM_CTX else.")
         command.add_argument("--rows", nargs="+", metavar="PACK:CODE", help="Only these rows.")
+        command.add_argument(
+            "--guidance",
+            choices=GUIDANCE_MODES,
+            default="shipped",
+            help="Search guidance: as the packs switch it on, none, or every draft (item 87).",
+        )
         if name == "reference":
             command.add_argument(
                 "--replace", action="store_true", help="Replace a reference made otherwise."
@@ -134,8 +147,10 @@ def _check() -> int:
     return 0
 
 
-def load_set(name: str, paths: DataPaths) -> PromptSet:
-    return synthetic.load() if name == "synthetic" else pilot.load(paths)
+def load_set(name: str, paths: DataPaths, *, guidance: str = "shipped") -> PromptSet:
+    if name == "synthetic":
+        return synthetic.load(guidance=guidance)
+    return pilot.load(paths, guidance=guidance)
 
 
 def active_runs(paths: DataPaths) -> int:
@@ -181,7 +196,7 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
     endpoint = args.endpoint or settings.ollama_base_url
     if not endpoint:
         raise PromptSetError("Name the model host with --endpoint or OLLAMA_BASE_URL.")
-    prompt_set = load_set(args.set_name, paths)
+    prompt_set = load_set(args.set_name, paths, guidance=args.guidance)
     rows = args.rows
     prompt_set.chosen(rows)  # an unknown row is refused before anything else
     reference = read_reference(paths, prompt_set) if args.command == "run" else None
@@ -256,8 +271,11 @@ def _write_reference(
             for old, new in ((old_first, first), (old_second, second))
         )
         if same and not replace:
-            old_first.rows.update(first.rows)
-            old_second.rows.update(second.rows)
+            for old, new in ((old_first, first), (old_second, second)):
+                # A row recorded again takes the new run's guidance with its answer (item 87).
+                kept = [row for row in old.guided if row not in new.rows]
+                old.rows.update(new.rows)
+                old.guided = tuple(row for row in old.rows if row in {*kept, *new.guided})
             first, second = old_first, old_second
         elif not replace:
             raise PromptSetError(
