@@ -430,3 +430,17 @@ def test_the_shipped_map_and_pack_agree_on_every_draft() -> None:
         assert pack.criterion(code).guidance == Guidance(
             lines=tuple(written["lines"]), send=written["send"]
         )
+
+
+def test_guidance_is_switched_on_exactly_where_the_measurement_says() -> None:
+    """The pack sends guidance for the rows ``measurements/87-row-guidance`` decided "on", only."""
+    decision = json.loads(
+        (REPO / "measurements" / "87-row-guidance" / "decision.json").read_text("utf-8")
+    )
+    measured_on = sorted(
+        row.split(":", 1)[1]
+        for row, figures in decision["rows"].items()
+        if figures["decision"] == "on"
+    )
+    assert sorted(shipped_pack(RSI).sent_guidance()) == measured_on
+    assert sorted(decision["rows"]) == sorted(f"{RSI}:{code}" for code in DRAFTED)

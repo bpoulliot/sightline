@@ -7,7 +7,8 @@
 # exactly, and the harness checks it does); a passage with no quotes must yield nothing. So
 # `every_row_reads` is the set of passages that bear on no row: course readings about the subject,
 # with no course logistics in them. A row whose criterion text is another row's word for word
-# (3.1.3 repeats several RSI rows) says `same_as`, and is asked once with it.
+# (3.1.3 repeats several RSI rows) says `same_as`, and is asked once with it, unless one of the two
+# sends search guidance (item 87): then the prompts differ, and it carries a copy of the cases.
 #
 # Passages: `kind` is one of page, syllabus, assignment, quiz, discussion, announcement. `text` is
 # paragraphs separated by blank lines; a line starting "# " is a heading. One passage is one call,
@@ -490,7 +491,10 @@ rows:
 
   # -- the 3.1.3 pack --------------------------------------------------------------------------
   "uccs-oscqr-3-1-3:COAL 1":
-    same_as: "uccs-oscqr-rsi:1"
+    cases:
+      - passage: course-objectives
+        quotes:
+          - "By the end of this course, you will be able to classify the major intertidal habitats of the Pacific coast and measure species density using a quadrat survey."
   "uccs-oscqr-3-1-3:COAL 2":
     cases:
       - passage: module-objectives
@@ -642,7 +646,11 @@ rows:
         quotes:
           - "Write the report as if you were advising your city council on whether to open a new beach access path."
   "uccs-oscqr-3-1-3:ENIN 7":
-    same_as: "uccs-oscqr-rsi:15"
+    cases:
+      - passage: varied-activities
+        quotes:
+          - "This week you can choose to record a short video tour of a local shoreline or to write a field journal entry."
+          - "You will also meet in small groups on Zoom to compare observations."
   "uccs-oscqr-3-1-3:ENIN 8":
     same_as: "uccs-oscqr-rsi:16"
   "uccs-oscqr-3-1-3:ENIN 9":

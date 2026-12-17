@@ -73,7 +73,7 @@ criteria:
       measured.'
     - 'Counts: a passage linking course objectives to program objectives.'
     - 'Does not count: a topic list or a schedule that states no objective.'
-    send: false
+    send: true
   source_ids:
     row: 10
     join_key: '1'
@@ -286,7 +286,7 @@ criteria:
     - 'Counts: a passage describing an activity, or an option between activities, for engaging with the
       instructor, peers or the content.'
     - 'Does not count: a passage that describes no activity or option for learners to engage.'
-    send: false
+    send: true
   source_ids:
     row: 36
     join_key: '15'

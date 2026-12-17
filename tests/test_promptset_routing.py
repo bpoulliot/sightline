@@ -23,6 +23,9 @@ def test_pack_level_routing_is_the_batch_routing(repo_root: Path) -> None:
     detected = run_detectors(load_bundle(repo_root / "examples" / "sample-course"))
     batch = {}
     for pack_id in PACKS:
-        for request in manifest(project(shipped_pack(pack_id), detected).rows).requests:
+        pack = shipped_pack(pack_id)
+        # As the batch's projection stage calls it: with the pack's switched-on guidance (item 87).
+        rows = project(pack, detected).rows
+        for request in manifest(rows, guidance=pack.sent_guidance()).requests:
             batch[f"{pack_id}:{request.criterion}"] = request
     assert batch and batch == routed_requests()

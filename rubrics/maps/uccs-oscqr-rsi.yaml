@@ -37,6 +37,8 @@
 # only for a row where the prompt test set (item 89) measured no quote lost beyond what two runs
 # without guidance lose against each other; until then a draft stays `send: false` and that row's
 # prompts are byte-identical to a row with no guidance at all. The operator approves the drafts.
+# Which rows passed is recorded in measurements/87-row-guidance/decision.json, and the suite holds
+# the `send` flags here to it.
 #
 # THE BANDS BELOW ARE THE INSTRUMENT'S OWN. This workbook prints "1/2 hour or less", "1/2-2 hours"
 # and "2+ hours" as column headers on rows 6-7, the same three the reference instrument prints.
@@ -90,7 +92,7 @@ criteria:
         - "Counts: a stated course or module objective, or a passage saying how success on an objective is measured."
         - "Counts: a passage linking course objectives to program objectives."
         - "Does not count: a topic list or a schedule that states no objective."
-      send: false
+      send: true
   "2":
     # "Assessments measure progress towards and/or achievement of module and course objectives."
     # Alignment between two things the course states; settled by reading them, not by a count.
@@ -202,7 +204,7 @@ criteria:
       lines:
         - "Counts: a passage describing an activity, or an option between activities, for engaging with the instructor, peers or the content."
         - "Does not count: a passage that describes no activity or option for learners to engage."
-      send: false
+      send: true
   "16":
     # "Varied learner interactions (self-reflection, one-on-one, small group, whole class)" — the
     # same judgement at the level of one activity.
