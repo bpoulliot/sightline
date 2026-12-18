@@ -24,10 +24,15 @@ def test_pack_level_routing_is_the_batch_routing(repo_root: Path) -> None:
     batch = {}
     for pack_id in PACKS:
         pack = shipped_pack(pack_id)
-        # As the batch's projection stage builds it: a row's question checks (item 86) and its
-        # switched-on guidance (item 87) ride with its request.
+        # As the batch's projection stage builds it: a row's question checks (item 86), its
+        # switched-on guidance (item 87) and its document terms (item 95) ride with its request.
         rows = project(pack, detected).rows
-        plan = manifest(rows, questions=questions_of(pack), guidance=pack.sent_guidance())
+        plan = manifest(
+            rows,
+            questions=questions_of(pack),
+            guidance=pack.sent_guidance(),
+            documents=pack.document_terms(),
+        )
         for request in plan.requests:
             batch[f"{pack_id}:{request.criterion}"] = request
     assert batch and batch == routed_requests()

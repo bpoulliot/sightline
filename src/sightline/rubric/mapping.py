@@ -431,9 +431,7 @@ def _documents(value: Any, label: str, *, origin: str) -> DocumentTerms | None:
         return None
     where = f"{label}.documents"
     if not isinstance(value, dict) or not set(value) <= {"terms", "filter"} or not value:
-        raise MappingError(
-            f"{where} must be a mapping of 'terms', 'filter' or both", origin=origin
-        )
+        raise MappingError(f"{where} must be a mapping of 'terms', 'filter' or both", origin=origin)
     terms = value.get("terms", [])
     send_all = value.get("filter", True)
     if not isinstance(send_all, bool):

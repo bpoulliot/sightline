@@ -127,6 +127,9 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
         "checks",
         # Whether the row pass reads Word and PDF text too (item 94): a source, not a reading.
         "documents",
+        # Which of those files reach it (item 95): keyword terms a file must match. A filter on
+        # what is read, never a reading.
+        "terms",
     }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
@@ -265,13 +268,13 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     """
     rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
     every = {field.name for field in fields(ExtractionRequest)}
-    # A request leaves out ``checks`` (item 86), ``guidance`` (item 87) and ``documents`` (item 94)
-    # when they are empty or false, so a request recorded before any of them reads as it did; every
-    # other field is present.
+    # A request leaves out ``checks`` (item 86), ``guidance`` (item 87), ``documents`` (item 94)
+    # and ``terms`` (item 95) when they are empty or false, so a request recorded before any of
+    # them reads as it did; every other field is present.
     for request in manifest(rows).requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == every - {"checks", "guidance", "documents"}
+        assert set(payload) == every - {"checks", "guidance", "documents", "terms"}
     full = manifest(
         rows,
         questions={row.code: (("a", "Does it say so?"),) for row in rows},
@@ -283,8 +286,9 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
         assert ExtractionRequest.from_dict(payload) == request
         assert request.checks == (("a", "Does it say so?"),)
         assert request.guidance == ("A line.",)
-        assert set(payload) == every - {"documents"}
-        reading = replace(request, documents=True)
+        assert set(payload) == every - {"documents", "terms"}
+        reading = replace(request, documents=True, terms=("syllabus", "assess*"))
         payload = json.loads(json.dumps(reading.to_dict()))
         assert payload["documents"] is True and set(payload) == every
+        assert payload["terms"] == ["syllabus", "assess*"]
         assert ExtractionRequest.from_dict(payload) == reading
