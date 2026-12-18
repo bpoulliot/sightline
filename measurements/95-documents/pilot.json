@@ -1,0 +1,157 @@
+{
+ "calls_made": 231,
+ "context_tokens": 32768,
+ "courses": [
+  {
+   "course": 1,
+   "kept": 111,
+   "lost": 12,
+   "passages": 3,
+   "sent_to_rows": 18
+  },
+  {
+   "course": 2,
+   "kept": 17,
+   "lost": 0,
+   "passages": 3,
+   "sent_to_rows": 12
+  },
+  {
+   "course": 3,
+   "kept": 0,
+   "lost": 0,
+   "passages": 3,
+   "sent_to_rows": 33
+  },
+  {
+   "course": 4,
+   "kept": 57,
+   "lost": 13,
+   "passages": 3,
+   "sent_to_rows": 23
+  },
+  {
+   "course": 5,
+   "kept": 0,
+   "lost": 0,
+   "passages": 3,
+   "sent_to_rows": 31
+  },
+  {
+   "course": 6,
+   "kept": 0,
+   "lost": 0,
+   "passages": 3,
+   "sent_to_rows": 12
+  },
+  {
+   "course": 8,
+   "kept": 0,
+   "lost": 0,
+   "passages": 3,
+   "sent_to_rows": 33
+  }
+ ],
+ "model": "qwen4:35b-a3b-q4_K_M",
+ "model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+ "pack": "uccs-oscqr-rsi",
+ "per_course": 3,
+ "rows": {
+  "1": {
+   "discarded": 1,
+   "kept": 15,
+   "lost": 0,
+   "pairs_sent": 18,
+   "pairs_skipped": 3,
+   "unanswered": 0
+  },
+  "12": {
+   "discarded": 0,
+   "kept": 9,
+   "lost": 0,
+   "pairs_sent": 14,
+   "pairs_skipped": 7,
+   "unanswered": 0
+  },
+  "13": {
+   "discarded": 0,
+   "kept": 16,
+   "lost": 2,
+   "pairs_sent": 13,
+   "pairs_skipped": 8,
+   "unanswered": 0
+  },
+  "14": {
+   "discarded": 0,
+   "kept": 19,
+   "lost": 0,
+   "pairs_sent": 19,
+   "pairs_skipped": 2,
+   "unanswered": 0
+  },
+  "15": {
+   "discarded": 0,
+   "kept": 15,
+   "lost": 11,
+   "pairs_sent": 17,
+   "pairs_skipped": 4,
+   "unanswered": 1
+  },
+  "16": {
+   "discarded": 0,
+   "kept": 13,
+   "lost": 0,
+   "pairs_sent": 14,
+   "pairs_skipped": 7,
+   "unanswered": 0
+  },
+  "17": {
+   "discarded": 1,
+   "kept": 20,
+   "lost": 0,
+   "pairs_sent": 15,
+   "pairs_skipped": 6,
+   "unanswered": 0
+  },
+  "18": {
+   "discarded": 0,
+   "kept": 0,
+   "lost": 8,
+   "pairs_sent": 11,
+   "pairs_skipped": 10,
+   "unanswered": 0
+  },
+  "2": {
+   "discarded": 0,
+   "kept": 0,
+   "lost": 4,
+   "pairs_sent": 11,
+   "pairs_skipped": 10,
+   "unanswered": 0
+  },
+  "3": {
+   "discarded": 2,
+   "kept": 30,
+   "lost": 0,
+   "pairs_sent": 14,
+   "pairs_skipped": 7,
+   "unanswered": 0
+  },
+  "4": {
+   "discarded": 0,
+   "kept": 48,
+   "lost": 0,
+   "pairs_sent": 16,
+   "pairs_skipped": 5,
+   "unanswered": 0
+  }
+ },
+ "rule": "docs-1",
+ "seconds": 2016,
+ "totals": {
+  "kept": 185,
+  "lost": 25,
+  "pairs_sent": 162,
+  "pairs_skipped": 69
+ }
+}

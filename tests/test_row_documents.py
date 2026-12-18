@@ -186,11 +186,34 @@ def test_a_phrase_matches_its_words_in_order_and_a_file_name_reads_as_words() ->
 # -- the pack and its map -------------------------------------------------------------------------
 
 
+#: The rows the pilot measurement switched to ``filter: false``: their terms lost quotes on the
+#: pilot courses' files (``measurements/95-documents/pilot.json``), and the 3.1.3 rows of the same
+#: text follow them.
+UNFILTERED = {
+    f"{RSI}:2",
+    f"{RSI}:13",
+    f"{RSI}:15",
+    f"{RSI}:18",
+    f"{REFERENCE}:COAL 5",
+    f"{REFERENCE}:ENIN 3",
+    f"{REFERENCE}:ENIN 7",
+    f"{REFERENCE}:ASFE 4",
+}
+
+
 def test_every_routed_row_of_the_shipped_packs_carries_document_terms() -> None:
     """A row that starts routing without terms would read no file at all: the suite says so."""
+    unfiltered = set()
     for key, request in routed_requests().items():
         assert request.documents, f"{key} reads no Word or PDF file"
-        assert request.terms, f"{key} names no terms and has no filter: false"
+        if not request.terms:
+            unfiltered.add(key)
+    assert unfiltered == UNFILTERED
+    # Each switched-off row keeps its drafted terms in the pack, for a later revision.
+    for key in UNFILTERED:
+        pack_id, code = key.split(":")
+        documents = shipped_pack(pack_id).criterion(code).documents
+        assert documents is not None and not documents.filter and documents.terms
 
 
 def test_the_terms_stay_out_of_the_prompt_and_out_of_the_bindings_fingerprint() -> None:
@@ -250,7 +273,11 @@ def test_a_docx_syllabus_reaches_the_rows_that_read_the_syllabus() -> None:
         }
         # By its name alone: its text matches none of these rows' terms.
         assert expected <= reached, sorted(expected - reached)
-        assert reached == {code for code, r in requests.items() if "syllabus" in r.terms}
+        assert reached == {
+            code
+            for code, r in requests.items()
+            if "syllabus" in r.terms or (r.documents and not r.terms)
+        }
         # Before item 95 only the objectives rows read it (item 94).
         before = _requests(pack_id, document, files=files, terms=False)
         assert {
@@ -265,17 +292,17 @@ def test_a_file_whose_text_matches_a_term_reaches_the_row_whatever_its_name() ->
     files = MappingFileSource(
         {
             "ENGL 1000 Syllabus Spring.docx": fx.docx_paragraphs(QUIET_SYLLABUS),
-            "Chapter 1 Rhetoric.pdf": _text_pdf(["Join the icebreaker discussion this week."]),
+            "Chapter 1 Rhetoric.pdf": _text_pdf(["Meet the instructor in office hours."]),
         }
     )
     requests = _requests(RSI, document, files=files)
-    assert "Chapter 1 Rhetoric.pdf" in _reads(document, requests["13"], files)
+    assert "Chapter 1 Rhetoric.pdf" in _reads(document, requests["12"], files)
     assert "Chapter 1 Rhetoric.pdf" not in _reads(document, requests["1"], files)
 
 
 def test_filter_false_sends_every_file() -> None:
     document, files = syllabus_course()
-    request = _requests(RSI, document, files=files)["2"]
+    request = _requests(RSI, document, files=files)["4"]
     assert "Chapter 1 Rhetoric.pdf" not in _reads(document, request, files)
     every = dataclasses.replace(request, terms=())
     assert every.documents
@@ -287,14 +314,19 @@ def test_filter_false_sends_every_file() -> None:
     off = dataclasses.replace(
         pack,
         criteria=tuple(
-            dataclasses.replace(c, documents=DocumentTerms(filter=False)) if c.code == "2" else c
+            dataclasses.replace(c, documents=DocumentTerms(filter=False)) if c.code == "4" else c
             for c in pack.criteria
         ),
     )
     rows = project(off, run_detectors(document, files=files, only=CHECKS)).rows
     plan = manifest(rows, documents=off.document_terms())
-    (row_2,) = [r for r in plan.requests if r.criterion == "2"]
-    assert row_2.documents and row_2.terms == ()
+    (row_4,) = [r for r in plan.requests if r.criterion == "4"]
+    assert row_4.documents and row_4.terms == ()
+    assert "Chapter 1 Rhetoric.pdf" in _reads(document, row_4, files)
+    # And as shipped: the rows the pilot measurement switched off read every file.
+    assert "Chapter 1 Rhetoric.pdf" in _reads(
+        document, _requests(RSI, document, files=files)["2"], files
+    )
 
 
 def test_a_file_that_could_not_be_read_is_named_unreadable_whatever_its_name() -> None:
@@ -471,9 +503,9 @@ def sample_calls(repo_root: Path = REPO) -> dict[str, dict[str, int]]:
 #: the same figures. A bundle carries no bytes, so no file is ever read and nothing changes.
 SAMPLE_CALLS = {
     f"{RSI}/bundle": {"before": 165, "after": 165},
-    f"{RSI}/with_files": {"before": 168, "after": 173},
+    f"{RSI}/with_files": {"before": 168, "after": 183},
     f"{REFERENCE}/bundle": {"before": 690, "after": 690},
-    f"{REFERENCE}/with_files": {"before": 696, "after": 716},
+    f"{REFERENCE}/with_files": {"before": 696, "after": 726},
 }
 
 

@@ -788,8 +788,16 @@ body; a course's files are read once for every row.
   an uploaded pack with no `documents` reads no files, unless it is bound to a locating capability,
   which reads every file as before.
 - **Measured on the sample course** (`measurements/95-documents/`, no model): the bundle carries no
-  bytes, so 165 and 690 calls stay 165 and 690; with synthetic text for its three files, 168 → 173
-  (RSI) and 696 → 716 (3.1.3).
+  bytes, so 165 and 690 calls stay 165 and 690; with synthetic text for its three files, 168 → 183
+  (RSI) and 696 → 726 (3.1.3).
+- **Measured on the pilot courses' files** (`measurements/95-documents/pilot.json`, counts only):
+  21 document passages sampled from 16 files of the 8 pilot-set courses by a hash of identifiers,
+  each asked of the 11 routed RSI rows with the filter off (231 calls, `qwen4:35b-a3b-q4_K_M`). The
+  drafted terms sent 162 of the 231 pairs; of 210 verified quotes, **185 were in pairs the terms
+  send and 25 in pairs they skip**, all 25 on RSI 2 (4), 13 (2), 15 (11) and 18 (8). By the
+  decided rule those four rows, and their 3.1.3 copies COAL 5, ENIN 3, ENIN 7 and ASFE 4, ship
+  `filter: false` and read every file; their drafted terms stay beside it. The other seven RSI rows
+  lost no quote on this sample. A sample of 21 passages cannot show that they never will.
 
 ### Escalation
 

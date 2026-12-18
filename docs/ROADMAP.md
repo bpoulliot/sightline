@@ -110,7 +110,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 | 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
 | 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | **DONE** — PR #111. D48 `objectives_stated` (the id D46 was already reserved in SPEC §05) locates stated objectives in bodies and Word/PDF text; RSI 1, COAL 1 and COAL 2 bind it instead of D11; located at the row's level → Sufficiently Present; none → the row pass decides (reading documents), and `settle` prices D48's searched-and-not-found observation only where it quotes none |
-| 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | — |
+| 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | **DONE** — PR #112; the drafted terms approved in advance by the operator 2026-12-17 (review waived). Every routed row reads the Word and PDF files whose name or text matches its terms; a file matching none is listed on the row as *not asked: no term matched*. Pilot files (21 passages × 11 RSI rows): 185 quotes kept, 25 lost, all on RSI 2, 13, 15 and 18, which with their 3.1.3 copies ship `filter: false` |
 | 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | — |
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
@@ -1055,6 +1055,30 @@ synthetic prompt set, and the first pilot-set run with documents records quotes 
 gets terms added or `filter: false`. Other file formats are not in scope.
 *Acceptance:* a `.docx` syllabus reaches the rows that read the syllabus; a file matching no term is listed as not
 asked on the review screen; calls per course before and after on the sample course.
+*Built (PR #112).* **The operator waived the review of the drafted keyword terms on 2026-12-17 and approved them in
+advance**, in place of this entry's "reviewed like 86's and 87's drafts"; the PR lists every drafted term so they can
+be revisited. A routed row's mapping entry carries `documents: {terms, filter}` (`rubric/pack.py` `DocumentTerms`,
+schema, mapping, importer; packs rebuilt); both shipped packs give every routed row terms, and the suite fails when a
+routed row has none. The match rule is `sightline.extract.terms` (whole words, case folded, plural `s`/`es`, `term*`
+as a prefix, phrases in order, non-alphanumeric runs as spaces; no model). `ExtractionRequest.terms`; the corpus sends
+a file only where a term matches its name or text, reads each file once a course (`extract.base.file_text`), and
+records a skipped file on `ExtractorResult.not_asked` with *no term matched*; a file whose text cannot be read is
+named unreadable whatever its name. The row's sentence is `B.files_not_asked` (every variant says *no term matched*),
+on the review screen, PDF and workbook; `settle` notes the files a priced locating row's pass did not read. A row of
+an uploaded pack with no `documents` reads no files unless it binds a locating capability (item 94, unchanged). The
+terms never reach a prompt and stay out of the bindings fingerprint. *Readings taken:* item 100 is not built, so
+every routed row reads files, filtered (the entry's "rows whose scope includes documents" read as every routed row,
+as item 94's entry says 95 widens it); the 3.1.3 rows (no guidance, no checklist) were drafted from their criterion
+text alone, and rows of the same text in both packs carry the same terms. *Evidence:* `tests/test_row_documents.py`
+(16; on origin/main the module does not collect). Sample course (`measurements/95-documents/calls.py`, no model):
+the bundle has no bytes, so 165 and 690 calls are unchanged; with synthetic text for its three files, RSI 168 → 183
+and 3.1.3 696 → 726. The synthetic prompt set passes (CI; the terms change no prompt). *Pilot* (`pilot_documents.py`,
+`pilot.json`, counts only; 2026-12-18, `qwen4:35b-a3b-q4_K_M`, no run active): 21 document passages from 16 files of
+the 8 pilot-set courses (rule `docs-1`, a hash of identifiers), each asked of the 11 RSI rows with the filter off,
+231 calls. The drafted terms send 162 of 231 pairs; **185 quotes kept, 25 lost**: RSI 2 (4 lost, 0 kept), 13 (2),
+15 (11) and 18 (8 lost, 0 kept). By this entry's rule those four rows and their 3.1.3 copies (COAL 5, ENIN 3, ENIN 7,
+ASFE 4) ship `filter: false`, their drafted terms kept beside it; the other seven lost none on 21 passages. 3.1.3's
+other rows were not measured. Review screen QA'd at 1400 and 390 px. Suite 2,663 → 2,680 passed.
 
 **96 · READY (decided 2026-12-17, operator, interactive). One colour for the course, from the reviewer's ratings
 only.** The faculty report (99) carries **red, yellow or green**, computed only from the ratings the reviewer
@@ -4391,6 +4415,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-17 — item 95 built (PR #112).** The operator waived the review of the drafted keyword terms and approved
+them in advance. The pilot measurement switched RSI 2, 13, 15 and 18 (and COAL 5, ENIN 3, ENIN 7, ASFE 4) to
+`filter: false` by the entry's own rule. README's sample-course cost table (12/180 and 47/705) was stale since item 63
+moved RSI 5 to Tier A and is corrected to 11/165 and 46/690.
 
 **2026-12-17 — item 94 built (PR #111).** The detector item 94 names D46 is D48: SPEC §05 already reserved D46 and
 D47. SPEC §07's *Decided* note for item 94 is now *As built*; item 96's note stands.

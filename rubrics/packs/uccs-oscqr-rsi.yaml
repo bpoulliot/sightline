@@ -124,6 +124,7 @@ criteria:
     - align*
     - assessment
     - measure*
+    filter: false
   source_ids:
     row: 11
     join_key: '2'
@@ -401,6 +402,7 @@ criteria:
     - communicat*
     - trust
     - netiquette
+    filter: false
   source_ids:
     row: 34
     join_key: '13'
@@ -462,6 +464,7 @@ criteria:
     - project
     - collaborat*
     - presentation
+    filter: false
   source_ids:
     row: 36
     join_key: '15'
@@ -548,6 +551,7 @@ criteria:
     - ungraded
     - revis*
     - objective
+    filter: false
   source_ids:
     row: 42
     join_key: '18'

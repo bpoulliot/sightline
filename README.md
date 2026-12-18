@@ -864,7 +864,7 @@ course, which is 43 artifacts and 15 passages:
 A routed row also reads the course's Word and PDF files whose name or text matches its terms in the
 pack (roadmap item 95); a file matching none is listed on the row as *not asked: no term matched*.
 The sample bundle carries no file bytes, so it costs the same; with synthetic text for its three
-files the counts are 173 and 716 (`measurements/95-documents/`).
+files the counts are 183 and 726 (`measurements/95-documents/`).
 
 The topic extractors add nothing here: since item 67 the batch runs none of them (they run from
 `python -m sightline.extract`, once per course rather than once per row). Measured on
