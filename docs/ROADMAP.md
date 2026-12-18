@@ -115,7 +115,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
-| 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | — |
+| 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | — |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | — |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
@@ -1156,6 +1156,30 @@ behaviour. **Every statement that nothing was found names the scope searched** (
 15 module overview pages*). Out of scope is never reported as absent. *Acceptance:* calls on the sample course before
 and after, and an estimate from the ENGL 4870 call log (about 1,529 → about 250); the synthetic prompt set passes; a
 planted passage outside a row's scope is not asked, and the row's statement names its scope.
+*Built (PR #113).* **The operator waived the review of the drafted scopes on 2026-12-17 and approved them in
+advance**, in place of this entry's "for the operator's approval in the PR"; the PR lists every drafted value so they
+can be revisited. A routed row's mapping entry carries `scope: {kinds, positions}` (`rubric/pack.py` `Scope`, schema,
+mapping, importer; packs rebuilt); an unknown kind or position is refused at load, by name. `sightline.extract.scope`
+places each item: `course_home` is the front page (and the syllabus where it is the home view); `first_module` every
+item of the lowest-positioned module that points at an item of the course; `module_overview` each module's first such
+item and any whose title reads as an overview by D03's own words; the `syllabus` kind also takes in a Word or PDF file
+named as one. The corpus yields only in-scope passages; an out-of-scope item is not opened, counted or listed, and
+item 95's terms still choose among the files inside the scope. `ExtractorResult.scope` counts what each part held
+(zeros included); the extract statement, the row's evidence sentence, a checklist question with no quote
+(`B.checklist_none_scoped`), a scope that held nothing (`B.quotes_nothing_in_scope`, `C.question_nothing_in_scope`:
+*items outside it were not searched*) and `settle`'s note all name it, and `register.yaml` requires *this row's scope*
+in every variant. An unscoped row prompts byte for byte as before and serializes without the key; the prompt sets carry
+no scope, so the synthetic set is unchanged. SPEC §06 *Each routed row reads its scope*; RUBRIC-PACKS `scope`.
+*Drafts:* the RSI rows as above; 3.1.3's rows of the same text carry the same scope, 28 more drafted from their own
+text, and COAL 4, COAL 6, COAL 7, OREP 1, OREP 2, ENIN 11 and MOB 9 (evidence spread across the course) carry none.
+*Evidence:* `tests/test_row_scope.py` (22; on origin/main the module does not collect). `measurements/100-row-scopes/`
+(no model, counts only, self-test both ways on every course): sample course **RSI 165 → 51, 3.1.3 690 → 284**; the
+pilot's 9 cached courses (read-only, from an image of this branch), RSI, 20,366 → 4,251 passages; the course matching
+this entry's ENGL 4870 composition, bodies only with item 81's sharing, **1,529 → 196** (with the files item 95 now
+sends, 2,999 → 557). Review screen QA'd at 1400 and 390 px. *Not measured, open to the operator:* quotes lost. Item
+95's pilot found 146 of its 210 quotes in Word and PDF files on rows whose drafted scope names no `document` (RSI 2,
+4, 12, 13, 15, 16, 17 and 18), which now read a file only where it is named a syllabus or sits at one of their
+positions; adding `document` to a row's kinds restores them.
 
 **101 · READY (decided 2026-12-17, operator, interactive); after 100. A presence row asks past the point of having
 an answer.** RSI 1 verified 257 quotes in 66 items, and the review screen now shows five examples (97). *Decided:*
