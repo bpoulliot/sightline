@@ -8,6 +8,35 @@
 {% block content %}
 {{ header(page, none) }}
 
+{#- The course colour (roadmap item 96): the one course-level figure, from the reviewer's recorded
+    ratings only. Three lamps, only the lit one carrying its word, so colour is never the only
+    signal; the counts it came from and the criteria left out are printed beside it. Dark, with the
+    reason, while any criterion is unrated. -#}
+{%- set colour = page.colour %}
+{%- if colour %}
+<section class="panel course-colour" id="colour" aria-labelledby="h-colour"{% if colour.colour %} data-colour="{{ colour.colour }}"{% endif %}>
+  <h2 id="h-colour">{{ colour.heading.text }}</h2>
+  <p class="note">{{ say(colour.intro) }}</p>
+  <div class="colour-body">
+    {%- if colour.lamps %}
+    <div class="stoplight" role="group" aria-label="{{ colour.heading.text }}">
+      {%- for lamp in colour.lamps %}
+      <span class="lamp lamp-{{ lamp.colour }}{% if lamp.lit %} lit{% endif %}" data-lamp="{{ lamp.colour }}"{% if not lamp.lit %} aria-hidden="true"{% endif %}>
+        {%- if lamp.word %}{{ say(lamp.word) }}{% endif -%}
+      </span>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    <div class="colour-facts">
+      {%- if colour.counts %}<p class="colour-counts">{{ say(colour.counts) }}</p>{% endif %}
+      {%- if colour.excluded %}<p class="colour-excluded">{{ say(colour.excluded) }}</p>{% endif %}
+      {%- if colour.pending %}<p class="colour-pending">{{ say(colour.pending) }}</p>{% endif %}
+      <p class="hint colour-rule">{{ say(colour.rule) }}</p>
+    </div>
+  </div>
+</section>
+{%- endif %}
+
 <section class="panel" aria-labelledby="h-categories">
   <h2 id="h-categories">{{ page.labels.review_index_heading.text }}</h2>
   <p class="note">{{ say(page.labels.review_index_intro) }}</p>

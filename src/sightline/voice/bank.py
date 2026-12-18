@@ -209,6 +209,16 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "checklist_question": ("question",),
         "checklist_more": ("lines", "code"),
         "howto_source": ("url",),
+        # The course colour (roadmap item 96) and the Not Applicable warning on a row.
+        "colour_intro": ("not_applicable",),
+        "colour_rule": ("major", "moderate", "red_share", "yellow_share"),
+        "colour_counts": ("major_count", "rated", "major", "moderate_count", "moderate"),
+        "colour_excluded": ("not_applicable", "codes"),
+        "colour_excluded_none": ("not_applicable",),
+        "colour_pending": ("unrated", "codes"),
+        "colour_all_excluded": ("not_applicable",),
+        "review_na_proposed": ("not_applicable",),
+        "review_na_recorded": ("not_applicable",),
     }.items()
 }
 
@@ -318,6 +328,10 @@ LABELS: frozenset[str] = frozenset(
         "report_howto_codes",
         "col_how_to_fix",
         "howto_none",
+        "colour_heading",
+        "colour_red",
+        "colour_yellow",
+        "colour_green",
     }
 )
 
@@ -356,6 +370,8 @@ class FixHowTo:
 NOUNS: frozenset[str] = frozenset(
     {
         "artifact",
+        "criterion",
+        "rated_criterion",
         "canvas_item",
         "check",
         "distinct_passage",

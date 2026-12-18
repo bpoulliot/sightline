@@ -62,6 +62,9 @@ nouns:
   module: [module, modules]
   question: [question, questions]
   further_line: [further line, further lines]
+  # The course colour's counts (roadmap item 96).
+  criterion: [criterion, criteria]
+  rated_criterion: [rated criterion, rated criteria]
 
 # What each kind of Canvas artifact is called in a count ("3 pages, 1 syllabus").
 kinds:
@@ -185,6 +188,20 @@ formats:
   # The minutes a review took (roadmap item 88): recorded by the reviewer, one figure per course.
   review_minutes_recorded: {register: A, text: "{minutes}, recorded by {reviewer} on {date}"}
   review_minutes_saved: {register: A, text: "Recorded: {minutes}."}
+  # The course colour (roadmap item 96, decided 2026-12-17): computed from the reviewer's recorded
+  # ratings only, with the counts it came from and the criteria left out as Not Applicable named.
+  # Only colour_rule and the three lamp labels may carry a colour word (register.yaml `colour`).
+  # The two shares in colour_rule are the operator's thresholds (rubric/colour.py), put in as spans.
+  colour_intro: {register: A, text: "Computed from the ratings the reviewer recorded on this screen, and never from a proposal. A criterion the reviewer recorded as {not_applicable} is left out of the count; a proposal of {not_applicable} leaves nothing out."}
+  colour_rule: {register: A, text: "Red at {major} on {red_share} or more of the rated criteria; else yellow at any {major}, or at {moderate} and {major} together on {yellow_share} or more; else green."}
+  colour_counts: {register: A, text: "{major_count} of {rated} at {major}; {moderate_count} at {moderate}."}
+  colour_excluded: {register: A, text: "Recorded by the reviewer as {not_applicable}, and left out of the count: {codes}."}
+  colour_excluded_none: {register: A, text: "No criterion is left out of the count: the reviewer recorded none as {not_applicable}."}
+  colour_pending: {register: A, text: "No colour until the reviewer has recorded a rating on every criterion. Without one: {unrated} ({codes})."}
+  colour_all_excluded: {register: A, text: "No colour: the reviewer recorded every criterion as {not_applicable}, which leaves none to count."}
+  # A row proposed or recorded Not Applicable (roadmap item 96), so an exclusion is never silent.
+  review_na_proposed: {register: A, text: "Proposed {not_applicable}. A proposal leaves nothing out of the course colour; a rating of {not_applicable} recorded by the reviewer leaves this criterion out of its count, so record one only where the criterion does not apply to this course."}
+  review_na_recorded: {register: A, text: "Recorded by the reviewer as {not_applicable}: this criterion is left out of the course colour's count."}
   # A row's checklist (roadmap item 86): the row's own words a check comes from, the capability a
   # computed check reads, and the question a question check put to the row pass. {cites} and {tag}
   # are verbatim; {question} is the pack's plain words, linted. No format says a check is met.
@@ -289,6 +306,10 @@ labels:
   review_minutes_field: {register: A, text: "Minutes"}
   review_minutes_submit: {register: A, text: "Record the minutes"}
   review_minutes_none: {register: A, text: "No minutes are recorded for this review yet."}
+  colour_heading: {register: A, text: "Course colour"}
+  colour_red: {register: A, text: "Red"}
+  colour_yellow: {register: A, text: "Yellow"}
+  colour_green: {register: A, text: "Green"}
   review_sort: {register: A, text: "Sort"}
   review_sort_instrument: {register: A, text: "Instrument order"}
   review_sort_severity: {register: A, text: "Priority, then proposed band"}

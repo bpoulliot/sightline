@@ -942,6 +942,15 @@ as blocked** pending confirmation of ChatGPT Edu API access; the app functions f
 > **Decided 2026-12-17 (operator; roadmap item 96).** The faculty report carries one **course colour** (red,
 > yellow or green), computed only from the reviewer's recorded ratings, in proportion to the rated criteria (96).
 > It is the one course-level figure. No hours are summed, and no colour is drawn from a proposal.
+>
+> *As built (item 96):* `sightline.rubric.colour.course_colour` is the one function, its thresholds the two
+> constants beside it (`RED_MAJOR_SHARE`, `YELLOW_MODERATE_MAJOR_SHARE`), compared as exact fractions. It is
+> handed only the reviewer's latest ratings, so a proposal cannot reach it; a criterion with no recorded rating
+> withholds the colour, and a proposal of Not Applicable is such a criterion. A recorded No Response counts among
+> the rated criteria. The review screen's index shows it as a stoplight (only the lit lamp carries its word) with
+> the counts and the criteria the reviewer left out; every row proposed or recorded Not Applicable carries a
+> warning. The workbook does not carry it; the faculty report prints it in item 99. The register lint's `colour`
+> list allows the colour words only in the colour block's entries.
 
 **As built (item 94): the one exception to item 28's rule, for RSI 1, COAL 1 and COAL 2.** Decided
 2026-12-17 (operator). A Tier B row bound **only** to a locating capability (`objectives_stated`,
@@ -1573,6 +1582,10 @@ The tool can be technically correct and still fail if faculty read it as automat
 guards, all product decisions rather than engineering ones: the vocabulary throughout is *review*
 and *refresh*, never *evaluation* or *score*; there is no aggregate course score anywhere in the
 output; and nothing exports until a designer has opened the review.
+
+> **Decided 2026-12-17 (operator; roadmap item 96).** One exception to "no aggregate course score": the
+> **course colour** (§07), computed only from the reviewer's recorded ratings and printed with the counts it came
+> from. It is the reviewer's figure, not Sightline's; nothing proposed by the review pass enters it.
 
 ### Silent under-detection
 

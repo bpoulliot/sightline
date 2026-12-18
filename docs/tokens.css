@@ -36,6 +36,21 @@
   --rust:          #9E3826;  /* error, critical, tier D, blocked */
   --rust-wash:     #F7E8E4;
 
+  /* ---- the course colour's stoplight (roadmap item 96): only there, never decorative ----
+   * Each lamp has a fill, the ink of the word on the lit lamp (contrast >= 4.5:1 on the fill)
+   * and an edge (>= 3:1 against --surface). tests/test_course_colour.py checks both palettes. */
+  --lamp-red:          #B3261E;
+  --lamp-red-ink:      #FFFFFF;
+  --lamp-red-edge:     #B3261E;
+  --lamp-yellow:       #F2C230;
+  --lamp-yellow-ink:   #141F1D;
+  --lamp-yellow-edge:  #8A6400;
+  --lamp-green:        #1E7B3A;
+  --lamp-green-ink:    #FFFFFF;
+  --lamp-green-edge:   #1E7B3A;
+  --lamp-off:          #E3E8E6;
+  --lamp-housing:      #EEF2F0;
+
   --shadow: 0 1px 2px rgba(20,31,29,.06), 0 8px 24px -16px rgba(20,31,29,.28);
 
   /* ---- type ---- */
@@ -63,6 +78,17 @@
     --amber-wash:  #2E2618;
     --rust:        #E4806B;
     --rust-wash:   #31201C;
+    --lamp-red:         #F28B82;
+    --lamp-red-ink:     #1A0E0D;
+    --lamp-red-edge:    #F28B82;
+    --lamp-yellow:      #F5D06A;
+    --lamp-yellow-ink:  #141F1D;
+    --lamp-yellow-edge: #F5D06A;
+    --lamp-green:       #7FD39A;
+    --lamp-green-ink:   #0E1513;
+    --lamp-green-edge:  #7FD39A;
+    --lamp-off:         #24302D;
+    --lamp-housing:     #1B2725;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
   }
 }
@@ -83,6 +109,17 @@
   --amber-wash:  #2E2618;
   --rust:        #E4806B;
   --rust-wash:   #31201C;
+  --lamp-red:         #F28B82;
+  --lamp-red-ink:     #1A0E0D;
+  --lamp-red-edge:    #F28B82;
+  --lamp-yellow:      #F5D06A;
+  --lamp-yellow-ink:  #141F1D;
+  --lamp-yellow-edge: #F5D06A;
+  --lamp-green:       #7FD39A;
+  --lamp-green-ink:   #0E1513;
+  --lamp-green-edge:  #7FD39A;
+  --lamp-off:         #24302D;
+  --lamp-housing:     #1B2725;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
 }
 

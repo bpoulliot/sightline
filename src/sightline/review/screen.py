@@ -25,8 +25,13 @@ THE DECISIONS THIS IS BUILT TO (roadmap item 16; SPEC §02, §09)
   unchanged — with a note, say — records a confirmation, which item 12a counts as calibration data.
 - **There is no bulk-accept of any kind.** Every rating is recorded by one form for one row.
 - **The reviewer's rating never replaces the proposal.** Both are shown, each labelled.
-- **No aggregate.** Counts by category and reading, never added up; a count of unresolved questions
-  is work remaining. No progress bar, no percentage, no course score, no run count.
+- **No aggregate**, with one exception. Counts by category and reading, never added up; a count of
+  unresolved questions is work remaining. No progress bar, no percentage, no course score, no run
+  count. The exception is the **course colour** (roadmap item 96, decided 2026-12-17, operator):
+  a stoplight on the index, computed by :func:`sightline.rubric.colour.course_colour` from the
+  reviewer's recorded ratings only, printed with the counts it came from and the criteria the
+  reviewer left out as Not Applicable, and shown not at all while a criterion is unrated. Every
+  row proposed or recorded Not Applicable carries a warning saying what that does to the count.
 
 HOW OFTEN HUMAN REVIEWERS AGREE, AND THE NEAR-BOUNDARY MARKER (roadmap item 24)
 -------------------------------------------------------------------------------
@@ -53,7 +58,9 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from dataclasses import replace as _replace
 from datetime import UTC, datetime
+from fractions import Fraction
 from typing import TYPE_CHECKING
 from urllib.parse import quote, urlencode
 
@@ -67,6 +74,13 @@ from ..report.model import (
     blocks_of,
     near_boundary_piece,
     passages_of,
+)
+from ..rubric.colour import (
+    RED_MAJOR_SHARE,
+    YELLOW_MODERATE_MAJOR_SHARE,
+    Colour,
+    CourseColour,
+    course_colour,
 )
 from ..rubric.project import RowResult
 from ..rubric.states import Coverage, Rating
@@ -264,6 +278,8 @@ class ReviewRow:
     near: bool = False
     #: The pack row's checklist with its evidence (item 86). Empty for a row without one.
     checklist: tuple[RenderedCheck, ...] = ()
+    #: Set on a row proposed or recorded Not Applicable (item 96): what that does to the colour.
+    na_warning: Text | None = None
 
     @property
     def question(self) -> bool:
@@ -279,6 +295,49 @@ class CategoryLine:
     href: str
     counts: tuple[str, ...]
     unresolved: int
+
+
+@dataclass(frozen=True, slots=True)
+class Lamp:
+    """One lamp of the stoplight. Only the lit lamp carries its word, so colour is never the only
+    signal (RSI 9's own rule)."""
+
+    colour: str
+    lit: bool
+    word: Text | None
+
+
+@dataclass(frozen=True, slots=True)
+class ColourBlock:
+    """The course colour on the index (item 96): the lamps, the rule, and the counts behind it.
+
+    ``lamps`` is empty and ``colour`` ``None`` while the colour is withheld; ``pending`` then says
+    why. The counts and the exclusions are printed whenever there is a colour to check them by.
+    """
+
+    heading: Text
+    intro: Text
+    rule: Text
+    colour: str | None = None
+    lamps: tuple[Lamp, ...] = ()
+    counts: Text | None = None
+    excluded: Text | None = None
+    pending: Text | None = None
+
+    def texts(self) -> Iterator[tuple[str, Text]]:
+        yield "colour heading", self.heading
+        yield "colour intro", self.intro
+        yield "colour rule", self.rule
+        for lamp in self.lamps:
+            if lamp.word is not None:
+                yield f"colour lamp {lamp.colour}", lamp.word
+        for name, text in (
+            ("counts", self.counts),
+            ("excluded", self.excluded),
+            ("pending", self.pending),
+        ):
+            if text is not None:
+                yield f"colour {name}", text
 
 
 @dataclass(frozen=True, slots=True)
@@ -359,9 +418,13 @@ class ReviewIndex(_Page):
     minutes: Text | None = None
     #: The banner after recording minutes, or ``None``.
     minutes_saved: Text | None = None
+    #: The course colour (roadmap item 96).
+    colour: ColourBlock | None = None
 
     def texts(self) -> Iterator[tuple[str, Text]]:
         yield from self._base_texts()
+        if self.colour is not None:
+            yield from self.colour.texts()
         for index, column in enumerate(self.columns):
             yield f"column {index + 1}", column
         for line in self.categories:
@@ -432,6 +495,8 @@ class ReviewCategory(_Page):
                     yield f"{row.code} note", row.recorded.note
             if row.unresolved is not None:
                 yield f"{row.code} unresolved", row.unresolved
+            if row.na_warning is not None:
+                yield f"{row.code} not applicable", row.na_warning
             for check in row.checklist:
                 for name, register, piece in check.texts():
                     yield f"{check.label} {name}", Text(register, piece)
@@ -596,9 +661,93 @@ class ReviewScreen:
                 if minutes_saved and self.minutes is not None
                 else None
             ),
+            colour=self.colour_block(),
         )
         _check(page)
         return page
+
+    # -- the course colour (roadmap item 96) ---------------------------------------------------
+
+    def reviewer_ratings(self) -> dict[str, Rating]:
+        """The reviewer's latest rating per row code; never a proposal."""
+        return {code: Rating(record.human_rating) for code, record in self.records.items()}
+
+    def course_colour(self) -> CourseColour:
+        return course_colour([row.code for row in self.rows], self.reviewer_ratings())
+
+    def colour_block(self) -> ColourBlock:
+        """The stoplight, the rule it follows and the counts it came from; or why it is dark."""
+        result = self.course_colour()
+        not_applicable = verbatim(self.word(Rating.NOT_APPLICABLE))
+        major = verbatim(self.word(Rating.MAJOR))
+        moderate = verbatim(self.word(Rating.MODERATE))
+        block = ColourBlock(
+            heading=self.label("colour_heading"),
+            intro=self.fragment("colour_intro", not_applicable=not_applicable),
+            # The shares are the operator's thresholds, not Sightline's words: put in as spans, so
+            # the aggregate rule still reads every word around them.
+            rule=self.fragment(
+                "colour_rule",
+                major=major,
+                moderate=moderate,
+                red_share=verbatim(_share(RED_MAJOR_SHARE)),
+                yellow_share=verbatim(_share(YELLOW_MODERATE_MAJOR_SHARE)),
+            ),
+        )
+        if result.unrated:
+            return _replace(
+                block,
+                pending=self.fragment(
+                    "colour_pending",
+                    unrated=self.voice.count(len(result.unrated), "criterion"),
+                    codes=self.voice.codes(result.unrated),
+                ),
+            )
+        if result.colour is None:
+            return _replace(
+                block,
+                pending=self.fragment("colour_all_excluded", not_applicable=not_applicable),
+            )
+        lamps = tuple(
+            Lamp(
+                colour=colour.value,
+                lit=colour is result.colour,
+                word=self.label(f"colour_{colour.value}") if colour is result.colour else None,
+            )
+            for colour in Colour
+        )
+        if result.excluded:
+            excluded = self.fragment(
+                "colour_excluded",
+                not_applicable=not_applicable,
+                codes=self.voice.codes(result.excluded),
+            )
+        else:
+            excluded = self.fragment("colour_excluded_none", not_applicable=not_applicable)
+        return _replace(
+            block,
+            colour=result.colour.value,
+            lamps=lamps,
+            counts=self.fragment(
+                "colour_counts",
+                major_count=plain(str(result.major)),
+                rated=self.voice.count(result.rated, "rated_criterion"),
+                major=major,
+                moderate_count=plain(str(result.moderate)),
+                moderate=moderate,
+            ),
+            excluded=excluded,
+        )
+
+    def na_warning(self, row: RowResult) -> Text | None:
+        """The warning on a row proposed or recorded Not Applicable (item 96), or ``None``."""
+        record = self.records.get(row.code)
+        not_applicable = verbatim(self.word(Rating.NOT_APPLICABLE))
+        if record is not None and Rating(record.human_rating) is Rating.NOT_APPLICABLE:
+            return self.fragment("review_na_recorded", not_applicable=not_applicable)
+        if row.rating is Rating.NOT_APPLICABLE:
+            return self.fragment("review_na_proposed", not_applicable=not_applicable)
+        return None
 
     def _minutes_words(self) -> Piece:
         count = self.minutes.minutes if self.minutes is not None else 0
@@ -772,6 +921,7 @@ class ReviewScreen:
             ),
             near=row.near_boundary is not None,
             checklist=self._checklist(row),
+            na_warning=self.na_warning(row),
         )
 
     def _checklist(self, row: RowResult) -> tuple[RenderedCheck, ...]:
@@ -830,6 +980,11 @@ class ReviewScreen:
         return self.fragment("review_choose_question", code=verbatim(code))
 
 
+def _share(share: Fraction) -> str:
+    """A threshold as the colour block prints it: ``15%``."""
+    return f"{float(share * 100):g}%"
+
+
 def _check(page: _Page) -> None:
     problems = [violation.line() for violation in page.violations()]
     for where, text in page.texts():
@@ -862,8 +1017,10 @@ __all__ = [
     "SORTS",
     "CategoryLine",
     "Choice",
+    "ColourBlock",
     "ExportFile",
     "Header",
+    "Lamp",
     "Nav",
     "Option",
     "Recorded",
