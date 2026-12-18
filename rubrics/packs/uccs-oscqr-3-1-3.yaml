@@ -80,6 +80,12 @@ criteria:
     - by the end of
     - program objective
     - measure*
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - module_overview
   source_ids:
     row: 7
     join_key: 1a
@@ -109,6 +115,12 @@ criteria:
     - will be able to
     - by the end of
     - measure*
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - module_overview
   source_ids:
     row: 8
     join_key: 2b
@@ -135,6 +147,12 @@ criteria:
     - prerequisite
     - level
     - series
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - module_overview
   source_ids:
     row: 9
     join_key: 3c
@@ -181,6 +199,11 @@ criteria:
     - assessment
     - measure*
     filter: false
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 11
     join_key: 5e
@@ -263,6 +286,12 @@ criteria:
     - support
     - help desk
     - privacy
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - first_module
   source_ids:
     row: 16
     join_key: 8a
@@ -310,6 +339,13 @@ criteria:
     - next steps
     - getting started
     - start here
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - course_home
+    - first_module
   source_ids:
     row: 18
     join_key: 10c
@@ -337,6 +373,10 @@ criteria:
     - welcome
     - due date
     - what is due
+  scope:
+    positions:
+    - course_home
+    - module_overview
   source_ids:
     row: 19
     join_key: 11d
@@ -367,6 +407,11 @@ criteria:
     - withdraw*
     - drop
     - tentative
+  scope:
+    kinds:
+    - syllabus
+    - page
+    - document
   source_ids:
     row: 20
     join_key: 12e
@@ -394,6 +439,9 @@ criteria:
     - how to access
     - accessibility
     - contact information
+  scope:
+    kinds:
+    - announcement
   source_ids:
     row: 21
     join_key: 13f
@@ -424,6 +472,10 @@ criteria:
     - hybrid
     - modality
     - format
+  scope:
+    kinds:
+    - syllabus
+    - document
   source_ids:
     row: 22
     join_key: 14g
@@ -455,6 +507,10 @@ criteria:
     - program
     - respond
     - response
+  scope:
+    kinds:
+    - syllabus
+    - document
   source_ids:
     row: 23
     join_key: 15h
@@ -482,6 +538,10 @@ criteria:
     - competenc*
     - will be able to
     - by the end of
+  scope:
+    kinds:
+    - syllabus
+    - document
   source_ids:
     row: 24
     join_key: 16i
@@ -510,6 +570,10 @@ criteria:
     - extension
     - points
     - weight*
+  scope:
+    kinds:
+    - syllabus
+    - document
   source_ids:
     row: 25
     join_key: 17j
@@ -540,6 +604,13 @@ criteria:
     - disabilit*
     - accommodat*
     - wellness
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - course_home
+    - first_module
   source_ids:
     row: 26
     join_key: 18k
@@ -632,6 +703,9 @@ criteria:
     - learning materials
     - this module
     - this week
+  scope:
+    positions:
+    - module_overview
   source_ids:
     row: 32
     join_key: 22c
@@ -656,6 +730,9 @@ criteria:
     - colour
     - heading
     - layout
+  scope:
+    kinds:
+    - page
   source_ids:
     row: 33
     join_key: 23d
@@ -701,6 +778,10 @@ criteria:
     - permission*
     - fair use
     - all rights reserved
+  scope:
+    kinds:
+    - page
+    - document
   source_ids:
     row: 35
     join_key: 25f
@@ -723,6 +804,10 @@ criteria:
     - all rights reserved
     - permission*
     - reprint*
+  scope:
+    kinds:
+    - page
+    - document
   source_ids:
     row: 36
     join_key: 26g
@@ -757,6 +842,11 @@ criteria:
     - purchas*
     - price
     - cost
+  scope:
+    kinds:
+    - syllabus
+    - page
+    - document
   source_ids:
     row: 37
     join_key: 27h
@@ -798,6 +888,11 @@ criteria:
     - author*
     - inclusi*
     - cultur*
+  scope:
+    kinds:
+    - syllabus
+    - page
+    - document
   source_ids:
     row: 39
     join_key: 29j
@@ -1000,6 +1095,12 @@ criteria:
     - proctor*
     - exam
     - quiz
+  scope:
+    kinds:
+    - syllabus
+    - assignment
+    - quiz
+    - document
   source_ids:
     row: 52
     join_key: 40j
@@ -1049,6 +1150,12 @@ criteria:
     - live session
     - personality
     - online presence
+  scope:
+    kinds:
+    - syllabus
+    - announcement
+    positions:
+    - first_module
   source_ids:
     row: 56
     join_key: 42a
@@ -1078,6 +1185,13 @@ criteria:
     - weight*
     - frequency
     - example
+  scope:
+    kinds:
+    - syllabus
+    - discussion
+    - document
+    positions:
+    - first_module
   source_ids:
     row: 57
     join_key: 43b
@@ -1108,6 +1222,11 @@ criteria:
     - trust
     - netiquette
     filter: false
+  scope:
+    kinds:
+    - discussion
+    positions:
+    - first_module
   source_ids:
     row: 58
     join_key: 44c
@@ -1138,6 +1257,12 @@ criteria:
     - communicat*
     - business days
     - help
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - first_module
   source_ids:
     row: 59
     join_key: 45d
@@ -1164,6 +1289,11 @@ criteria:
     - case study
     - argument*
     - critique
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 60
     join_key: 46e
@@ -1192,6 +1322,11 @@ criteria:
     - profession*
     - personal experience
     - case study
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 61
     join_key: 47f
@@ -1221,6 +1356,11 @@ criteria:
     - collaborat*
     - presentation
     filter: false
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 62
     join_key: 48g
@@ -1248,6 +1388,11 @@ criteria:
     - pair
     - team
     - discussion
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 63
     join_key: 49h
@@ -1273,6 +1418,11 @@ criteria:
     - stage
     - difficult*
     - complex*
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 64
     join_key: 50i
@@ -1298,6 +1448,10 @@ criteria:
     - experience
     - source
     - research
+  scope:
+    kinds:
+    - assignment
+    - discussion
   source_ids:
     row: 65
     join_key: 51j
@@ -1351,6 +1505,12 @@ criteria:
     - getting started
     - technical
     - walkthrough
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - first_module
   source_ids:
     row: 67
     join_key: 53l
@@ -1375,6 +1535,11 @@ criteria:
     - will be able to
     - purpose
     - goal
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 70
     join_key: 54a
@@ -1403,6 +1568,11 @@ criteria:
     - requirement
     - grading
     - will be evaluated
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 71
     join_key: 55b
@@ -1430,6 +1600,13 @@ criteria:
     - presentation
     - multiple
     - assessment
+  scope:
+    kinds:
+    - syllabus
+    - assignment
+    - quiz
+    - discussion
+    - document
   source_ids:
     row: 72
     join_key: 56c
@@ -1459,6 +1636,11 @@ criteria:
     - revis*
     - objective
     filter: false
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 73
     join_key: 57d
@@ -1490,6 +1672,11 @@ criteria:
     - feedback
     - revis*
     - checkpoint
+  scope:
+    kinds:
+    - assignment
+    - quiz
+    - discussion
   source_ids:
     row: 74
     join_key: 58e
@@ -1513,6 +1700,12 @@ criteria:
     - grades
     - grading
     - posted
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - first_module
   source_ids:
     row: 75
     join_key: 59f
@@ -1614,6 +1807,12 @@ criteria:
     - app store
     - google play
     - smartphone
+  scope:
+    kinds:
+    - syllabus
+    - document
+    positions:
+    - first_module
   source_ids:
     row: 82
     join_key: M-F

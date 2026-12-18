@@ -47,7 +47,17 @@ from ..extract.base import Evidence
 from ..extract.runner import RowExtraction
 from ..rubric.pack import Check, Criterion, RubricPack
 from .lint import Register, Violation, default_register
-from .render import Piece, Sentence, Voice, _key, evidence_id, finding_id, plain, verbatim
+from .render import (
+    Piece,
+    Sentence,
+    Voice,
+    _key,
+    evidence_id,
+    finding_id,
+    plain,
+    scope_parts,
+    verbatim,
+)
 
 #: The register a check's own wording is read in, by kind.
 COMPUTED_REGISTER = "A"
@@ -263,12 +273,23 @@ def _question(
     unread = result.passages - result.answered
     quotes: list[Evidence] = [item for item in result.evidence if check.id in item.checks]
     if not quotes:
+        # A scoped row (item 100) names the scope its passages came from: none quoted there is
+        # not none in the course.
+        scoped: dict[str, Piece | str | int] = (
+            {"scope": scope_parts(voice, result)} if result.scope else {}
+        )
+        suffix = "_scoped" if result.scope else ""
         if unread:
             yield voice.say(
-                "B.checklist_none_incomplete", key, "evidence", unread=unread, passages=passages
+                f"B.checklist_none_incomplete{suffix}",
+                key,
+                "evidence",
+                unread=unread,
+                passages=passages,
+                **scoped,
             )
         else:
-            yield voice.say("B.checklist_none", key, "evidence", passages=passages)
+            yield voice.say(f"B.checklist_none{suffix}", key, "evidence", passages=passages, **scoped)
         return
     yield voice.say(
         "B.checklist_quotes",

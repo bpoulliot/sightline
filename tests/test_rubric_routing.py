@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 from sightline.detect.base import Tier
-from sightline.rubric.pack import load
+from sightline.rubric.pack import Scope, load
 from sightline.rubric.project import Coverage, TagIndex, project
 from sightline.rubric.routing import (
     EXPECTATIONS,
@@ -130,6 +130,9 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
         # Which of those files reach it (item 95): keyword terms a file must match. A filter on
         # what is read, never a reading.
         "terms",
+        # Which kinds of item and places it reads (item 100). A scope on what is read, never a
+        # reading.
+        "scope",
     }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
@@ -269,12 +272,12 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
     every = {field.name for field in fields(ExtractionRequest)}
     # A request leaves out ``checks`` (item 86), ``guidance`` (item 87), ``documents`` (item 94)
-    # and ``terms`` (item 95) when they are empty or false, so a request recorded before any of
-    # them reads as it did; every other field is present.
+    # ``terms`` (item 95) and ``scope`` (item 100) when they are empty, false or ``None``, so a
+    # request recorded before any of them reads as it did; every other field is present.
     for request in manifest(rows).requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == every - {"checks", "guidance", "documents", "terms"}
+        assert set(payload) == every - {"checks", "guidance", "documents", "terms", "scope"}
     full = manifest(
         rows,
         questions={row.code: (("a", "Does it say so?"),) for row in rows},
@@ -286,9 +289,15 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
         assert ExtractionRequest.from_dict(payload) == request
         assert request.checks == (("a", "Does it say so?"),)
         assert request.guidance == ("A line.",)
-        assert set(payload) == every - {"documents", "terms"}
-        reading = replace(request, documents=True, terms=("syllabus", "assess*"))
+        assert set(payload) == every - {"documents", "terms", "scope"}
+        reading = replace(
+            request,
+            documents=True,
+            terms=("syllabus", "assess*"),
+            scope=Scope(kinds=("syllabus",), positions=("first_module",)),
+        )
         payload = json.loads(json.dumps(reading.to_dict()))
         assert payload["documents"] is True and set(payload) == every
         assert payload["terms"] == ["syllabus", "assess*"]
+        assert payload["scope"] == {"kinds": ["syllabus"], "positions": ["first_module"]}
         assert ExtractionRequest.from_dict(payload) == reading

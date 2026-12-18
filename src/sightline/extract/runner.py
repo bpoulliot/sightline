@@ -59,6 +59,13 @@ no tokens, and the observer is told ``call_shared``. A passage whose first copy 
 itself. Only :func:`answer_request` does this: the router's runs and the topic extractors ask every
 passage.
 
+**A routed row reads only its scope** (roadmap item 100, decided 2026-12-17). A pack row may name
+the kinds of item and the places in the course its evidence lives in; :class:`RowExtractor` hands
+that scope to the corpus, which yields only passages inside it
+(:mod:`sightline.extract.scope`). The prompt for a passage that is asked is byte for byte what it
+was: the scope chooses which passages are asked, never what is asked of them. The result counts
+what each part of the scope held, so a row that found nothing says where it looked.
+
 **A row's question checks are asked in the same call** (roadmap item 86). A pack row may carry a
 checklist; its question checks reach :class:`RowExtractor` through the request, are listed in the
 ask under the criterion, and each finding then names which of them its quote answers
@@ -547,8 +554,16 @@ async def _examine(
     )
 
     examined = corpus.examined
+    # Item 100: for a scoped row, what each part of its scope held. Empty for any other.
+    searched = corpus.searched
     if examined == 0:
-        because = corpus.explained_empty()
+        because = corpus.explained_empty() if not searched else None
+        if searched:
+            # The course's collections say nothing about a scope: name it, and what it held.
+            because = (
+                f"Nothing in the course is in this row's scope ({corpus.describe_scope()}), so "
+                "nothing was asked of the model. Items outside the scope were not searched."
+            )
         if because is None:
             because = (
                 "The course document holds no artifact this extractor reads and no examination "
@@ -565,6 +580,7 @@ async def _examine(
             answered=0,
             not_examined_because=because,
             not_asked=not_asked,
+            scope=searched,
         )
 
     summary = dict(extractor.summarise(evidence))
@@ -584,6 +600,7 @@ async def _examine(
         summary=summary,
         question=question,
         not_asked=not_asked,
+        scope=searched,
     )
     log.info(
         "extractor_finished",
@@ -633,6 +650,8 @@ class RowExtractor(Extractor, register=False):
         self.checks = tuple(key for key, _ in request.checks)
         self.documents = request.documents
         self.terms = request.terms
+        # Item 100: the kinds of item and places the corpus yields. Never reaches the prompt.
+        self.scope = request.scope
         self.ask = (
             "The criterion this course is being read against is:\n"
             f"    “{request.text}”\n\n"

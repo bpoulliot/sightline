@@ -304,6 +304,9 @@ _OVERVIEW = re.compile(
     r"|\bobjectives\b|\bwhat\s+you.{0,3}ll\s+learn\b|\bat\s+a\s+glance\b|\bchecklist\b",
     re.IGNORECASE,
 )
+#: The words by which a module item's title reads as an overview. Also what a routed row's
+#: ``module_overview`` scope reads (roadmap item 100), so the row and D03 agree on what one is.
+OVERVIEW_TITLE = _OVERVIEW
 
 
 class ModuleOverview(Detector):
@@ -1394,6 +1397,7 @@ __all__ = [
     "InstructorPresence",
     "Link",
     "ModuleOverview",
+    "OVERVIEW_TITLE",
     "NavigationPruning",
     "OutcomesDefined",
     "PolicyLinks",

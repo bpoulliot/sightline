@@ -377,6 +377,7 @@ class ReviewPipeline:
             questions=questions_of(self.pack),
             guidance=self.pack.sent_guidance(),
             documents=self.pack.document_terms(),
+            scopes=self.pack.scopes(),
         )
         work.routing = routing
         if not projection.rows:
@@ -647,14 +648,14 @@ def estimated_calls(
 
 
 def passages_per_row(document: CourseDocument, requests: Sequence[Any]) -> int:
-    """How many body passages one routed row is asked about: every row reads the same bodies.
+    """How many body passages one unscoped routed row is asked about: each reads every body.
 
-    A row that also reads documents (items 94 and 95) is asked about more;
-    :func:`passages_by_row` counts each row's own.
+    A row that also reads documents (items 94 and 95) is asked about more, and a row with a scope
+    (item 100) about fewer; :func:`passages_by_row` counts each row's own.
     """
     if not requests:
         return 0
-    probe = RowExtractor(replace(requests[0], documents=False))
+    probe = RowExtractor(replace(requests[0], documents=False, scope=None))
     return len(list(Corpus(document, probe).passages()))
 
 
@@ -664,23 +665,26 @@ def passages_by_row(
     """How many passages each routed row is asked about, in request order.
 
     Bodies are counted once and shared; a row reading documents adds the passages of the Word and
-    PDF files whose text could be read (item 94) and that its keyword terms send it (item 95).
-    Rows with the same terms read the same files, so each set of terms is counted once.
+    PDF files whose text could be read (item 94) and that its keyword terms send it (item 95). A
+    row with a scope (item 100) is counted over its scope alone. Rows that read alike (the same
+    files, terms and scope) read the same passages, so each such reading is counted once.
     """
     if not requests:
         return ()
     bodies = passages_per_row(document, requests)
-    by_terms: dict[tuple[str, ...], int] = {}
+    by_reading: dict[tuple[Any, ...], int] = {}
     counts: list[int] = []
     for request in requests:
-        if not getattr(request, "documents", False):
+        documents = bool(getattr(request, "documents", False))
+        scope = getattr(request, "scope", None)
+        if not documents and scope is None:
             counts.append(bodies)
             continue
-        terms = tuple(getattr(request, "terms", ()))
-        if terms not in by_terms:
+        reading = (documents, tuple(getattr(request, "terms", ())), scope)
+        if reading not in by_reading:
             probe = RowExtractor(request)
-            by_terms[terms] = len(list(Corpus(document, probe, files=files).passages())) - bodies
-        counts.append(bodies + by_terms[terms])
+            by_reading[reading] = len(list(Corpus(document, probe, files=files).passages()))
+        counts.append(by_reading[reading])
     return tuple(counts)
 
 

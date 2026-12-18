@@ -135,6 +135,9 @@ def routed_requests(
                 guidance=lines,
                 # Which files the row reads (item 95). The terms never reach a prompt.
                 documents=criterion.documents,
+                # No scope (item 100), on purpose: a set judges the prompt over its own fixed
+                # passages, and a scope chooses which passages are asked, never what is asked.
+                # A reference recorded before item 100 stays comparable with a run after it.
             )
     return requests
 

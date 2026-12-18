@@ -41,6 +41,11 @@ nouns:
   passage: [passage, passages]
   # A Word or PDF file a row's keyword filter did not send (roadmap item 95).
   file: [file, files]
+  # The parts of a routed row's scope (roadmap item 100) that are not one of the kinds below.
+  document_file: [Word or PDF file, Word or PDF files]
+  course_home: [course home page, course home pages]
+  first_module_item: [item in the first module, items in the first module]
+  module_overview_item: [first or overview item of a module, first or overview items of modules]
   # Passage groups (roadmap item 73): verified quotes that read the same once case, spacing,
   # punctuation and numbers are set aside, counted as one distinct passage in every place it is.
   distinct_passage: [distinct passage, distinct passages]
@@ -79,6 +84,10 @@ formats:
   place_line: {register: A, text: "{title}, line {line}"}
   place_within_line: {register: A, text: "{title}, {within}, line {line}"}
   list_separator: {register: A, text: ", "}
+  # What a routed row with a scope searched (roadmap item 100, decided 2026-12-17): the count of
+  # items, then each part of the scope with what it held. Put where {examined} goes, so every
+  # statement of what was searched, and every one that nothing was found, names the scope.
+  scope_examined: {register: B, text: "{examined} in this row's scope ({parts})"}
   kind_count: {register: C, text: "{quotes} from {artifacts}"}
   strong_item: {register: A, text: "{code} ({examined} examined)"}
   work_group: {register: A, text: "{label}: {codes}"}
@@ -449,6 +458,13 @@ B:
     - "{code}: nothing of the kinds searched for located evidence was available in this course."
     - "{code}: no artifact of the kinds searched for located evidence was available in this course."
     - "For {code}, the course held nothing of the kinds searched for located evidence."
+  # A routed row whose scope (roadmap item 100) held nothing in this course. {scope} names every
+  # part of the scope with its count. Out of scope is never absence: no variant says the course
+  # lacks anything, only that the scope held nothing and that what lies outside it was not searched.
+  quotes_nothing_in_scope:
+    - "{code}: this row's scope held nothing in this course to search for located evidence ({scope}); items outside it were not searched."
+    - "{code}: nothing in this course fell inside this row's scope ({scope}), so no located evidence was searched for there, and items outside the scope were not searched."
+    - "For {code}, this row's scope ({scope}) held nothing in this course to search for located evidence; items outside it were not searched."
   quotes_crashed:
     - "{code}: the search for located evidence stopped with an error and examined nothing. The error is in the log, not here, because it can quote course content."
     - "{code}: located evidence could not be gathered, because the search stopped with an error; the error is in the log rather than here, because it can quote course content."
@@ -490,6 +506,15 @@ B:
     - "{unread} of {passages} could not be read, and no quote was named as answering this question in the rest."
     - "No quote was named as answering this question in what could be read; {unread} of {passages} could not be read."
     - "In what could be read, no quote was named as answering this question, and {unread} of {passages} went unread."
+  # The same two, for a row with a scope (roadmap item 100): each names the scope searched.
+  checklist_none_scoped:
+    - "No quote was named as answering this question in {passages} searched in this row's scope ({scope})."
+    - "In {passages} searched in this row's scope ({scope}), no quote was named as answering this question."
+    - "The row pass named no quote as answering this question in {passages} searched in this row's scope ({scope})."
+  checklist_none_incomplete_scoped:
+    - "{unread} of {passages} in this row's scope ({scope}) could not be read, and no quote was named as answering this question in the rest."
+    - "No quote was named as answering this question in what could be read; {unread} of {passages} in this row's scope ({scope}) could not be read."
+    - "In what could be read, no quote was named as answering this question, and {unread} of {passages} in this row's scope ({scope}) went unread."
   checklist_not_asked:
     - "This question was not asked in this run, so no quote is attributed to it."
     - "The row pass in this run did not ask this question, and no quote is attributed to it."
@@ -530,6 +555,12 @@ C:
     - "{code}: the course held nothing of the kinds searched for context. The criterion is your call."
     - "{code}: nothing of the kinds searched for context was available, so the criterion is for the reviewer to decide unaided."
     - "For {code}, no artifact of the kinds searched for context was available; the criterion is yours to decide."
+  # A routed Tier C row whose scope (roadmap item 100) held nothing in this course; see
+  # B.quotes_nothing_in_scope.
+  question_nothing_in_scope:
+    - "{code}: this row's scope held nothing in this course to search for context ({scope}); items outside it were not searched. The criterion is your call."
+    - "{code}: nothing in this course fell inside this row's scope ({scope}), and items outside it were not searched, so the criterion is for the reviewer to decide unaided."
+    - "For {code}, this row's scope ({scope}) held nothing in this course to search for context, and items outside it were not searched; the criterion is yours to decide."
   question_crashed:
     - "{code}: the search for context stopped with an error and examined nothing, so the criterion is your call without it. The error is in the log, not here, because it can quote course content."
     - "{code}: no context was gathered, because the search stopped with an error; the criterion is for the reviewer to decide unaided. The error is in the log rather than here, because it can quote course content."

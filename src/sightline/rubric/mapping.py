@@ -18,6 +18,7 @@ everything an author knows *beyond the file* lives here:
 * whether a section may be switched off, and whether the PDF prints it in full,
 * a routed row's search guidance and whether its pass sends it (roadmap item 87),
 * which Word and PDF files a routed row's pass reads, by keyword terms (roadmap item 95),
+* which kinds of item and which places in the course a routed row's pass reads (roadmap item 100),
 * the pack's identity, so regenerating it is one command with no arguments to remember.
 
 WHY IT IS NOT JUST HAND-EDITED INTO THE PACK. The workbooks get revised (SPEC §11). If the
@@ -54,7 +55,7 @@ from typing import Any
 import yaml
 
 from ..detect.base import Tier
-from .pack import Check, DocumentTerms, Guidance
+from .pack import Check, DocumentTerms, Guidance, Scope
 
 #: Top-level keys a mapping file may carry. Anything else is a typo and is refused: a misspelled
 #: ``critera:`` block would otherwise import as an unmapped pack and look like a successful run.
@@ -73,7 +74,7 @@ TOP_LEVEL_KEYS = frozenset(
     }
 )
 
-ROW_KEYS = frozenset({"tier", "bindings", "note", "checklist", "guidance", "documents"})
+ROW_KEYS = frozenset({"tier", "bindings", "note", "checklist", "guidance", "documents", "scope"})
 #: The keys one checklist entry may carry (item 86). Exactly one of ``tag`` and ``question``.
 CHECK_KEYS = frozenset({"id", "check", "cites", "tag", "question"})
 SECTION_KEYS = frozenset({"title", "optional", "enabled", "full", "note"})
@@ -140,6 +141,8 @@ class RowMapping:
     checklist: tuple[Check, ...] = ()
     #: Item 95's document filter: which Word and PDF files the row's pass reads.
     documents: DocumentTerms | None = None
+    #: Item 100's scope: which kinds of item and which places the row's pass reads.
+    scope: Scope | None = None
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -294,6 +297,8 @@ def _row_payload(row: RowMapping) -> dict[str, Any]:
         out["checklist"] = [check.to_dict() for check in row.checklist]
     if row.documents is not None:
         out["documents"] = row.documents.to_dict()
+    if row.scope is not None:
+        out["scope"] = row.scope.to_dict()
     return out
 
 
@@ -416,8 +421,34 @@ def _criteria(value: Any, *, origin: str) -> Mapping[str, RowMapping]:
             guidance=_guidance(entry.get("guidance"), label, origin=origin),
             checklist=_checklist(entry.get("checklist"), label, origin=origin),
             documents=_documents(entry.get("documents"), label, origin=origin),
+            scope=_scope(entry.get("scope"), label, origin=origin),
         )
     return out
+
+
+def _scope(value: Any, label: str, *, origin: str) -> Scope | None:
+    """A row's scope (item 100): ``kinds`` of item, ``positions`` in the course, or both.
+
+    An unknown kind or position is refused by name, as a misspelled one would otherwise narrow a
+    row to nothing and read as a search that found nothing.
+    """
+    if value is None:
+        return None
+    where = f"{label}.scope"
+    if not isinstance(value, dict) or not value or not set(value) <= {"kinds", "positions"}:
+        raise MappingError(
+            f"{where} must be a mapping of 'kinds', 'positions' or both", origin=origin
+        )
+    for key in ("kinds", "positions"):
+        listed = value.get(key, [])
+        if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
+            raise MappingError(f"{where}.{key} must be a list of names", origin=origin)
+    try:
+        return Scope(
+            kinds=tuple(value.get("kinds", [])), positions=tuple(value.get("positions", []))
+        )
+    except ValueError as exc:
+        raise MappingError(f"{where}: {exc}", origin=origin) from exc
 
 
 def _documents(value: Any, label: str, *, origin: str) -> DocumentTerms | None:
