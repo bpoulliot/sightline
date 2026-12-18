@@ -378,6 +378,7 @@ class ReviewPipeline:
             guidance=self.pack.sent_guidance(),
             documents=self.pack.document_terms(),
             scopes=self.pack.scopes(),
+            stops=self.pack.stops(),
         )
         work.routing = routing
         if not projection.rows:

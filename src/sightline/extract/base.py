@@ -59,6 +59,11 @@ reads only the passages of the kinds of item and the places its pack names
 instead carries a count for every part of the scope it searched (:attr:`ExtractorResult.scope`),
 so a statement that nothing was found always names where it looked.
 
+And one record of what was not asked because enough was found: a routed row with a **stop**
+(roadmap item 101) asks in a fixed likely-first order and stops once quotes are verified in that
+many places. :attr:`ExtractorResult.stopped` counts the passages it did not ask. It is a statement
+about how much was asked, never about what the rest holds.
+
 EXTRACTORS DECLARE NO CAPABILITY TAG, DELIBERATELY
 --------------------------------------------------
 
@@ -73,7 +78,7 @@ from __future__ import annotations
 
 import enum
 import weakref
-from collections.abc import Iterator, Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
@@ -91,7 +96,7 @@ from ..model import (
 )
 from .passages import WORD_BUDGET, Passage, passages_for, passages_for_lines
 from .schema import RawFinding
-from .scope import Placement, describe
+from .scope import Placement, describe, likely_first
 from .terms import NO_TERM_MATCHED, fold, pattern_for
 from .verify import Match, verify
 
@@ -295,6 +300,48 @@ class AnswerFrom:
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
+class Stopped:
+    """A row that stopped asking once quotes were verified in enough places (roadmap item 101).
+
+    ``places`` is the row's stop; ``not_asked`` the passages left unasked. For a per-module stop,
+    ``modules`` counts the modules that reached it. Nothing here says what the passages not asked
+    hold: they were not read, so nothing about them is claimed.
+    """
+
+    places: int
+    not_asked: int
+    per_module: bool = False
+    modules: int = 0
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {"places": self.places, "not_asked": self.not_asked}
+        if self.per_module:
+            payload["per"] = "module"
+            payload["modules"] = self.modules
+        return payload
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> Stopped:
+        return cls(
+            places=int(payload["places"]),
+            not_asked=int(payload["not_asked"]),
+            per_module=payload.get("per") == "module",
+            modules=int(payload.get("modules", 0)),
+        )
+
+    def note(self) -> str:
+        """The plain count: ``stopped after evidence in 5 places; 40 passage(s) not asked``."""
+        if self.per_module:
+            where = (
+                f"stopped in {self.modules} module(s) after evidence in {self.places} places "
+                "in each"
+            )
+        else:
+            where = f"stopped after evidence in {self.places} places"
+        return f"{where}; {self.not_asked} passage(s) not asked"
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
 class CallRecord:
     """What one model call cost and produced. Latency, tokens and model, per SPEC §06."""
 
@@ -404,6 +451,9 @@ class ExtractorResult:
     #: many items of the course it held that the row searched. Zeros included. Empty for a row
     #: with no scope, which read every passage.
     scope: tuple[tuple[str, int], ...] = ()
+    #: For a row with a stop (item 101) that stopped before its last passage: how many passages it
+    #: did not ask. ``None`` for a row that asked every passage it had.
+    stopped: Stopped | None = None
 
     @property
     def complete(self) -> bool:
@@ -483,6 +533,8 @@ class ExtractorResult:
             )
         if self.not_asked:
             parts.append(f"{len(self.not_asked)} file(s) not asked: {NO_TERM_MATCHED}")
+        if self.stopped is not None:
+            parts.append(self.stopped.note())
         return ", ".join(parts) + "."
 
     def _scope_note(self) -> str:
@@ -520,6 +572,9 @@ class ExtractorResult:
         if self.scope:
             # Only for a scoped row (item 100), so every other result keeps its bytes.
             payload["scope"] = [{"part": part, "examined": count} for part, count in self.scope]
+        if self.stopped is not None:
+            # Only for a row that stopped (item 101), so every other result keeps its bytes.
+            payload["stopped"] = self.stopped.to_dict()
         return payload
 
     @classmethod
@@ -546,6 +601,7 @@ class ExtractorResult:
             scope=tuple(
                 (str(entry["part"]), int(entry["examined"])) for entry in payload.get("scope") or ()
             ),
+            stopped=Stopped.from_dict(payload["stopped"]) if payload.get("stopped") else None,
         )
 
 
@@ -578,6 +634,9 @@ class Corpus:
         self._scope = getattr(extractor, "scope", None)
         self._placement: Placement | None = None
         self._searched: dict[str, set[str]] = {}
+        #: The row's stop (item 101), or ``None``; and the passages a ``skip`` held back.
+        self._stop = getattr(extractor, "stop", None)
+        self.unasked = 0
 
     @property
     def examined(self) -> int:
@@ -604,9 +663,14 @@ class Corpus:
         """
         if self._scope is None:
             return ""
+        return self.placement.part(artifact, self._scope)
+
+    @property
+    def placement(self) -> Placement:
+        """Which items sit at each place in the course, worked out once per corpus."""
         if self._placement is None:
             self._placement = Placement(self._document)
-        return self._placement.part(artifact, self._scope)
+        return self._placement
 
     def _read(self, artifact: Artifact, part: str) -> None:
         """Count ``artifact`` as examined, and under its scope part for a scoped row."""
@@ -614,14 +678,25 @@ class Corpus:
         if part:
             self._searched.setdefault(part, set()).add(artifact.id)
 
-    def passages(self) -> Iterator[Passage]:
+    def passages(self, *, skip: Callable[[Artifact], bool] | None = None) -> Iterator[Passage]:
         """Every passage of every artifact this extractor reads, in the document's own order.
 
         A row with a scope (item 100) reads only the artifacts inside it; the others are not
         opened, not counted as examined and not listed. :attr:`searched` says what the scope held.
+
+        A row with a stop (item 101) reads in the likely-first order instead
+        (:func:`sightline.extract.scope.likely_first`), and ``skip`` is asked before each passage
+        whether its artifact is still wanted. It is asked lazily, after the caller has done with
+        the passage before, so a caller's count of places can end the reading. A passage skipped is
+        counted in :attr:`unasked` and its artifact is not counted as examined unless an earlier
+        passage of it was read.
         """
-        wanted = set(self._extractor.kinds)
         self._searched = {}
+        self.unasked = 0
+        if self._stop is not None or skip is not None:
+            yield from self._likely_first(skip)
+            return
+        wanted = set(self._extractor.kinds)
         for artifact in self._document.bodies():
             if artifact.kind not in wanted:
                 continue
@@ -633,7 +708,43 @@ class Corpus:
         if getattr(self._extractor, "documents", False):
             yield from self._document_passages()
 
+    def _likely_first(self, skip: Callable[[Artifact], bool] | None) -> Iterator[Passage]:
+        """What :meth:`passages` yields, in the likely-first order, asking ``skip`` (item 101)."""
+        wanted = set(self._extractor.kinds)
+        entries: list[tuple[Artifact, str, list[Passage]]] = []
+        for artifact in self._document.bodies():
+            if artifact.kind not in wanted:
+                continue
+            part = self._part(artifact)
+            if part is None:
+                continue
+            entries.append((artifact, part, list(passages_for(artifact, budget=self._budget))))
+        if getattr(self._extractor, "documents", False):
+            entries.extend(self._document_entries())
+        placement = self.placement
+        ranked = sorted(
+            enumerate(entries), key=lambda pair: (likely_first(pair[1][0], placement), pair[0])
+        )
+        for _, (artifact, part, items) in ranked:
+            if not items:
+                # An item with no text: opened, as the course order reads it, unless skipped.
+                if skip is None or not skip(artifact):
+                    self._read(artifact, part)
+                continue
+            for passage in items:
+                if skip is not None and skip(artifact):
+                    self.unasked += 1
+                    continue
+                self._read(artifact, part)
+                yield passage
+
     def _document_passages(self) -> Iterator[Passage]:
+        """Each Word and PDF file's passages in course order; see :meth:`_document_entries`."""
+        for item, part, items in self._document_entries():
+            self._read(item, part)
+            yield from items
+
+    def _document_entries(self) -> Iterator[tuple[CourseFile, str, list[Passage]]]:
         """The text of each Word and PDF file, for a row that reads documents (items 94 and 95).
 
         No bytes at all — a bundle, or a course acquired without its export — reads every such file
@@ -668,9 +779,8 @@ class Corpus:
             ):
                 self.not_asked.append((item, NO_TERM_MATCHED))
                 continue
-            self._read(item, part)
             lines = [(line.text, line.kind == HEADING) for line in text.lines]
-            yield from passages_for_lines(item, lines, budget=self._budget)
+            yield item, part, list(passages_for_lines(item, lines, budget=self._budget))
 
     def location(self, artifact: Artifact, *, within: str | None, line: int | None) -> Location:
         return Location(
@@ -771,6 +881,9 @@ class Extractor:
     #: :class:`~sightline.rubric.pack.Scope`; ``None`` yields every passage, as for every extractor
     #: but a routed row whose pack scopes it.
     scope: Any = None
+    #: When the pass stops asking (item 101), a :class:`~sightline.rubric.pack.Stop`; ``None`` asks
+    #: every passage, as for every extractor but a routed row whose pack gives it a stop.
+    stop: Any = None
 
     def __init_subclass__(cls, *, abstract: bool = False, register: bool = True, **kw: Any) -> None:
         super().__init_subclass__(**kw)
@@ -923,6 +1036,7 @@ __all__ = [
     "Failure",
     "FailureKind",
     "NotAsked",
+    "Stopped",
     "extractors",
     "file_text",
     "prompt_for",

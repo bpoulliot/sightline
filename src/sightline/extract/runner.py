@@ -66,6 +66,14 @@ that scope to the corpus, which yields only passages inside it
 was: the scope chooses which passages are asked, never what is asked of them. The result counts
 what each part of the scope held, so a row that found nothing says where it looked.
 
+**A presence row stops once evidence is verified in enough places** (roadmap item 101, decided
+2026-12-17). A pack row may carry a stop (``stop_after``): its passages are asked in a fixed
+likely-first order (the syllabus, Word and PDF files, the first module, module overview items, then
+course order) and the pass stops asking once quotes are verified in that many distinct items. A
+per-module stop counts each module apart, and an item in no module is always asked. The passages
+not asked are counted on :attr:`ExtractorResult.stopped`, and the row says how many; nothing says
+what they hold. A row without a stop asks in course order, every passage, as before.
+
 **A row's question checks are asked in the same call** (roadmap item 86). A pack row may carry a
 checklist; its question checks reach :class:`RowExtractor` through the request, are listed in the
 ask under the criterion, and each finding then names which of them its quote answers
@@ -101,7 +109,7 @@ from ..llm.errors import (
     ModelThinkingUnsupportedError,
 )
 from ..logging import get_logger
-from ..model import CourseDocument
+from ..model import Artifact, CourseDocument
 from ..redaction import scrub
 from ..rubric.routing import GUIDANCE_LABEL, ExtractionRequest
 from .base import (
@@ -117,6 +125,7 @@ from .base import (
     Failure,
     FailureKind,
     NotAsked,
+    Stopped,
     prompt_for,
 )
 from .base import (
@@ -378,6 +387,22 @@ async def _examine(
     #: Item 81: the first answered passage holding each text, with its parsed answer.
     first_asked: dict[str, tuple[Passage, list[RawFinding], ChatResult]] = {}
 
+    #: Item 101: a row's stop, and the items holding a verified quote, by the group the stop
+    #: counts in (one group for the row; for a per-module stop, each module by id).
+    stop = getattr(extractor, "stop", None)
+    placed: dict[str, set[str]] = {}
+
+    def group(artifact: Artifact) -> str | None:
+        """The group ``artifact`` is counted in; ``None`` for an item in no module (per module)."""
+        if stop is not None and stop.per_module:
+            return corpus.placement.module.get(artifact.id)
+        return ""
+
+    def skip(artifact: Artifact) -> bool:
+        """Whether the stop has been reached where ``artifact`` is counted. Never in no module."""
+        where = group(artifact)
+        return where is not None and len(placed.get(where, ())) >= stop.places
+
     def locate(passage: Passage, returned: Sequence[RawFinding]) -> int:
         """Verify and locate one answer's quotes in ``passage``; how many were accepted."""
         accepted = 0
@@ -404,6 +429,8 @@ async def _examine(
                 )
                 continue
             accepted += 1
+            if stop is not None and (where := group(passage.artifact)) is not None:
+                placed.setdefault(where, set()).add(passage.artifact.id)
             evidence.append(
                 Evidence(
                     extractor=extractor.id,
@@ -422,7 +449,7 @@ async def _examine(
             )
         return accepted
 
-    for passage in corpus.passages():
+    for passage in corpus.passages(skip=skip if stop is not None else None):
         sent += 1
         _tell(observer, "passage_started", sent)
         earlier = first_asked.get(passage.text) if share_text else None
@@ -583,6 +610,20 @@ async def _examine(
             scope=searched,
         )
 
+    stopped = None
+    if stop is not None and corpus.unasked:
+        # Item 101: said only where a passage went unasked; a row that reached its stop on its
+        # last passage asked everything, and says nothing about stopping.
+        stopped = Stopped(
+            places=stop.places,
+            not_asked=corpus.unasked,
+            per_module=stop.per_module,
+            modules=(
+                sum(1 for items in placed.values() if len(items) >= stop.places)
+                if stop.per_module
+                else 0
+            ),
+        )
     summary = dict(extractor.summarise(evidence))
     question = extractor.question_for(evidence, summary) if extractor.tier is Tier.C else None
     result = ExtractorResult(
@@ -601,6 +642,7 @@ async def _examine(
         question=question,
         not_asked=not_asked,
         scope=searched,
+        stopped=stopped,
     )
     log.info(
         "extractor_finished",
@@ -613,6 +655,7 @@ async def _examine(
         discarded=len(result.discarded),
         failures=len(result.failures),
         complete=result.complete,
+        not_asked_after_stop=stopped.not_asked if stopped is not None else 0,
         tokens=result.tokens,
         latency_ms=result.latency_ms,
     )
@@ -652,6 +695,8 @@ class RowExtractor(Extractor, register=False):
         self.terms = request.terms
         # Item 100: the kinds of item and places the corpus yields. Never reaches the prompt.
         self.scope = request.scope
+        # Item 101: when the pass stops asking, and the order it asks in. Never reaches the prompt.
+        self.stop = request.stop
         self.ask = (
             "The criterion this course is being read against is:\n"
             f"    “{request.text}”\n\n"

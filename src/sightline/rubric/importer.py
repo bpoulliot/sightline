@@ -917,6 +917,7 @@ def _apply_mapping(
                 checklist=row.checklist or criterion.checklist,
                 documents=row.documents,
                 scope=row.scope,
+                stop=row.stop,
             )
         )
         try:

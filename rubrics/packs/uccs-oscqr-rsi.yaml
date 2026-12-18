@@ -92,6 +92,7 @@ criteria:
     - document
     positions:
     - module_overview
+  stop_after: 5
   source_ids:
     row: 10
     join_key: '1'
@@ -201,6 +202,7 @@ criteria:
     - document
     positions:
     - first_module
+  stop_after: 5
   source_ids:
     row: 15
     join_key: '3'
@@ -233,6 +235,9 @@ criteria:
     positions:
     - course_home
     - module_overview
+  stop_after:
+    places: 5
+    per: module
   source_ids:
     row: 16
     join_key: '4'
@@ -380,6 +385,7 @@ criteria:
     - announcement
     positions:
     - first_module
+  stop_after: 5
   source_ids:
     row: 33
     join_key: '12'
@@ -473,6 +479,7 @@ criteria:
     - document
     positions:
     - first_module
+  stop_after: 5
   source_ids:
     row: 35
     join_key: '14'

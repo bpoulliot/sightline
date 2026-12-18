@@ -345,6 +345,53 @@ class Scope:
         )
 
 
+#: What a per-module stop is counted by (roadmap item 101). The only value ``per`` may take.
+STOP_PER: tuple[str, ...] = ("module",)
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Stop:
+    """When a presence row's pass stops asking: once quotes are verified in ``places`` places.
+
+    Roadmap item 101 (decided 2026-12-17, operator). A row whose criterion asks whether something
+    is **present**, as distinct from every item having it, asks its passages in a fixed likely-first
+    order (the syllabus, Word and PDF files, the first module, module overview items, then course
+    order) and stops once quotes are verified in ``places`` distinct items. With ``per_module`` the
+    count is kept per module, and a module stops on its own; an item in no module is always asked.
+
+    The stop says how much was asked, never what the rest holds: the passages not asked are counted
+    and the row says so. A row that must check every item carries no stop. The stop never reaches
+    a prompt, is never a rating, and stays out of the bindings fingerprint, as a scope does.
+
+    Written in a map as ``stop_after: 5`` or ``stop_after: {places: 5, per: module}``.
+    """
+
+    places: int
+    per_module: bool = False
+
+    def __post_init__(self) -> None:
+        if isinstance(self.places, bool) or not isinstance(self.places, int) or self.places < 1:
+            raise ValueError("a stop names a whole number of places, at least 1")
+
+    def to_dict(self) -> int | dict[str, Any]:
+        if not self.per_module:
+            return self.places
+        return {"places": self.places, "per": "module"}
+
+    @classmethod
+    def from_dict(cls, payload: Any) -> Stop:
+        """From a map's or a pack's ``stop_after``: a whole number, or ``{places, per}``."""
+        if isinstance(payload, Mapping):
+            unknown = set(payload) - {"places", "per"}
+            if unknown or "places" not in payload:
+                raise ValueError("a stop is a number of places, or a mapping of 'places' and 'per'")
+            per = payload.get("per")
+            if per is not None and per not in STOP_PER:
+                raise ValueError(f"unknown stop 'per' {per!r}; the only one is 'module'")
+            return cls(places=payload["places"], per_module=per == "module")
+        return cls(places=payload)
+
+
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Check:
     """One entry of a row's checklist: an observable fact, and where its evidence comes from.
@@ -418,6 +465,8 @@ class Criterion:
     documents: DocumentTerms | None = None
     #: The kinds of item and the places this row's pass reads (item 100), or ``None`` for all.
     scope: Scope | None = None
+    #: When this row's pass stops asking (item 101), or ``None`` to ask every passage.
+    stop: Stop | None = None
 
     @property
     def bound(self) -> bool:
@@ -454,6 +503,8 @@ class Criterion:
             payload["documents"] = self.documents.to_dict()
         if self.scope is not None:
             payload["scope"] = self.scope.to_dict()
+        if self.stop is not None:
+            payload["stop_after"] = self.stop.to_dict()
         if self.source_ids:
             payload["source_ids"] = dict(self.source_ids)
         return payload
@@ -605,6 +656,14 @@ class RubricPack:
             if criterion.scope is not None
         }
 
+    def stops(self) -> dict[str, Stop]:
+        """Every row whose pass stops once evidence is in enough places (item 101), by code."""
+        return {
+            criterion.code: criterion.stop
+            for criterion in self.criteria
+            if criterion.stop is not None
+        }
+
     # -- ordering ----------------------------------------------------------------------------
 
     def priority_rank(self, priority: str | None) -> int:
@@ -753,6 +812,9 @@ def _build(payload: Mapping[str, Any], *, origin: str) -> RubricPack:
             guidance=_guidance(entry.get("guidance")),
             documents=_documents(entry.get("documents")),
             scope=Scope.from_dict(entry["scope"]) if entry.get("scope") is not None else None,
+            stop=(
+                Stop.from_dict(entry["stop_after"]) if entry.get("stop_after") is not None else None
+            ),
             source_ids=dict(entry.get("source_ids", {})),
             checklist=tuple(
                 Check(
@@ -1029,6 +1091,8 @@ __all__ = [
     "SCOPE_KINDS",
     "SCOPE_POSITIONS",
     "Scope",
+    "STOP_PER",
+    "Stop",
     "GUIDANCE_MAX_CHARS",
     "GUIDANCE_MAX_LINES",
     "Guidance",

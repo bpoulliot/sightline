@@ -700,6 +700,7 @@ def _evidence(
                 f"{head}_none", key, role, code=code, passages=passages, examined=examined
             )
         yield from _shared(row, voice, result)
+        yield from _stopped(row, voice, result)
         yield from _not_asked(row, voice, result)
         return
 
@@ -724,6 +725,7 @@ def _evidence(
         shape = "C.question_incomplete" if tier is Tier.C else "B.quotes_incomplete"
         yield voice.say(shape, _key(row.code, "incomplete"), role, unread=unread, passages=passages)
     yield from _shared(row, voice, result)
+    yield from _stopped(row, voice, result)
     yield from _not_asked(row, voice, result)
     for item in result.evidence:
         yield voice.say(
@@ -751,6 +753,37 @@ def _shared(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[S
         "evidence",
         reusing=result.shared,
         holding=voice.count(result.shared + result.shared_texts, "passage"),
+    )
+
+
+def _stopped(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[Sentence]:
+    """How many passages a row with a stop did not ask (item 101). Nothing when it asked all.
+
+    Role ``evidence`` and register B, as :func:`_shared`: it says how much of the course was read,
+    so it is never counted as a question nor listed as an action line. It never says what the
+    passages not asked hold.
+    """
+    stopped = result.stopped
+    if stopped is None:
+        return
+    places = voice.count(stopped.places, "place")
+    not_asked = voice.count(stopped.not_asked, "passage")
+    if stopped.per_module:
+        yield voice.say(
+            "B.quotes_stopped_per_module",
+            _key(row.code, "stopped"),
+            "evidence",
+            places=places,
+            modules=voice.count(stopped.modules, "module"),
+            not_asked=not_asked,
+        )
+        return
+    yield voice.say(
+        "B.quotes_stopped",
+        _key(row.code, "stopped"),
+        "evidence",
+        places=places,
+        not_asked=not_asked,
     )
 
 

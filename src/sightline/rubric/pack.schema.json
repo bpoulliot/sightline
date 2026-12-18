@@ -251,6 +251,21 @@
               }
             }
           },
+          "stop_after": {
+            "description": "When a presence row's pass stops asking (roadmap item 101): its passages are asked in a fixed likely-first order (the syllabus, Word and PDF files, the first module, module overview items, then course order), and the pass stops once quotes are verified in this many distinct items. {places, per: module} counts per module, and a module stops on its own; an item in no module is always asked. The passages not asked are counted and the row says so; the stop never says what they hold. A row that must check every item carries none. The stop never reaches a prompt and is never a rating.",
+            "oneOf": [
+              {"type": "integer", "minimum": 1},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["places"],
+                "properties": {
+                  "places": {"type": "integer", "minimum": 1},
+                  "per": {"enum": ["module"]}
+                }
+              }
+            ]
+          },
           "documents": {
             "description": "Which Word and PDF files a routed row's pass reads (roadmap item 95). A file reaches the row only if its name or its text matches one of 'terms' (case-insensitive whole words; a term ending in '*' also matches longer words it begins); a file that matches none is recorded as not asked, never as nothing found. 'filter': false sends every file and needs no terms. The terms choose which files are read: they never reach a prompt and are never a rating.",
             "type": "object",

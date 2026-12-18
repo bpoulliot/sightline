@@ -56,6 +56,11 @@ evidence lives in. :attr:`ExtractionRequest.scope` carries it, and the row pass 
 inside it. A row with none reads every passage, and its request serializes without the key. The
 scope never reaches a prompt.
 
+**When a presence row stops asking** (roadmap item 101). A pack row may carry ``stop_after``
+(:class:`~sightline.rubric.pack.Stop`): its pass asks in a fixed likely-first order and stops once
+quotes are verified in that many places. :attr:`ExtractionRequest.stop` carries it; a row with none
+asks every passage, and its request serializes without the key. The stop never reaches a prompt.
+
 **A row's question checks travel with it** (roadmap item 86). A pack row may carry a checklist
 (:class:`sightline.rubric.pack.Check`); its *question* checks are narrow questions the row pass puts
 to each passage beside the criterion, and :attr:`ExtractionRequest.checks` carries them as
@@ -72,7 +77,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..detect.base import Tier
-from .pack import Scope
+from .pack import Scope, Stop
 from .states import Coverage
 
 #: Capabilities whose detector *locates* what a criterion asks for (roadmap item 94). A Tier B row
@@ -228,6 +233,9 @@ class ExtractionRequest:
     #: The kinds of item and the places in the course the row pass reads (item 100). ``None``
     #: reads every passage, as every row did before item 100. Never reaches a prompt.
     scope: Scope | None = None
+    #: When the row pass stops asking (item 101): once quotes are verified in that many places,
+    #: per module where it says so. ``None`` asks every passage. Never reaches a prompt.
+    stop: Stop | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -255,6 +263,9 @@ class ExtractionRequest:
         if self.scope is not None:
             # Only for a scoped row, so an unscoped request keeps its bytes (item 100).
             payload["scope"] = self.scope.to_dict()
+        if self.stop is not None:
+            # Only for a row with a stop, so every other request keeps its bytes (item 101).
+            payload["stop_after"] = self.stop.to_dict()
         return payload
 
     @classmethod
@@ -283,6 +294,11 @@ class ExtractionRequest:
             documents=bool(payload.get("documents", False)),
             terms=tuple(str(term) for term in payload.get("terms") or ()),
             scope=Scope.from_dict(payload["scope"]) if payload.get("scope") else None,
+            stop=(
+                Stop.from_dict(payload["stop_after"])
+                if payload.get("stop_after") is not None
+                else None
+            ),
         )
 
 
@@ -306,6 +322,7 @@ def extraction_request(
     guidance: Sequence[str] = (),
     documents: Any = None,
     scope: Scope | None = None,
+    stop: Stop | None = None,
 ) -> ExtractionRequest:
     """Build the request for one projected row.
 
@@ -316,7 +333,8 @@ def extraction_request(
     :meth:`~sightline.rubric.pack.RubricPack.sent_guidance`; a projected row does not carry it.
     ``documents`` is the row's document filter (item 95), from
     :meth:`~sightline.rubric.pack.RubricPack.document_terms`, or ``None``. ``scope`` is the row's
-    scope (item 100), from :meth:`~sightline.rubric.pack.RubricPack.scopes`, or ``None``.
+    scope (item 100), from :meth:`~sightline.rubric.pack.RubricPack.scopes`, or ``None``. ``stop``
+    is the row's stop (item 101), from :meth:`~sightline.rubric.pack.RubricPack.stops`, or ``None``.
     """
     if not routes_to_extraction(row.tier, row.coverage):
         raise RoutingContractError(
@@ -337,6 +355,7 @@ def extraction_request(
         documents=_reads_files(row, documents, scope),
         terms=tuple(documents.sent) if documents is not None else (),
         scope=scope,
+        stop=stop,
     )
 
 
@@ -347,12 +366,14 @@ def extraction_requests(
     guidance: Mapping[str, Sequence[str]] | None = None,
     documents: Mapping[str, Any] | None = None,
     scopes: Mapping[str, Scope] | None = None,
+    stops: Mapping[str, Stop] | None = None,
 ) -> tuple[ExtractionRequest, ...]:
     """Requests for every row the contract routes, in the order the rows were given."""
     asked = questions or {}
     lines = guidance or {}
     files = documents or {}
     scoped = scopes or {}
+    stopping = stops or {}
     return tuple(
         extraction_request(
             row,
@@ -360,6 +381,7 @@ def extraction_requests(
             guidance=lines.get(row.code, ()),
             documents=files.get(row.code),
             scope=scoped.get(row.code),
+            stop=stopping.get(row.code),
         )
         for row in rows
         if routes_to_extraction(row.tier, row.coverage)
@@ -399,6 +421,7 @@ def manifest(
     guidance: Mapping[str, Sequence[str]] | None = None,
     documents: Mapping[str, Any] | None = None,
     scopes: Mapping[str, Scope] | None = None,
+    stops: Mapping[str, Stop] | None = None,
 ) -> RoutingManifest:
     """Every row split into routed and withheld, each withheld row carrying why.
 
@@ -407,12 +430,14 @@ def manifest(
     code to its switched-on search guidance (item 87); a withheld row's is never read, since
     nothing asks about that row. ``documents`` maps a row code to its document filter (item 95),
     :meth:`~sightline.rubric.pack.RubricPack.document_terms`. ``scopes`` maps a row code to its
-    scope (item 100), :meth:`~sightline.rubric.pack.RubricPack.scopes`.
+    scope (item 100), :meth:`~sightline.rubric.pack.RubricPack.scopes`. ``stops`` maps a row code
+    to its stop (item 101), :meth:`~sightline.rubric.pack.RubricPack.stops`.
     """
     asked = questions or {}
     lines = guidance or {}
     files = documents or {}
     scoped = scopes or {}
+    stopping = stops or {}
     routed: list[ExtractionRequest] = []
     withheld: list[tuple[str, str]] = []
     for row in rows:
@@ -424,6 +449,7 @@ def manifest(
                     guidance=lines.get(row.code, ()),
                     documents=files.get(row.code),
                     scope=scoped.get(row.code),
+                    stop=stopping.get(row.code),
                 )
             )
         elif row.tier is Tier.D:
