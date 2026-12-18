@@ -150,7 +150,9 @@ def test_the_key_sets_numbers_and_the_items_own_title_aside() -> None:
     assert template_key(f"{runs_for(1)} Bring a calculator.", "x") != template_key(
         f"{runs_for(1)} Bring a ruler.", "x"
     )
-    assert template_key(f"Cells. {FORUM}", "Module 1") != template_key(f"Energy. {FORUM}", "Module 2")
+    assert template_key(f"Cells. {FORUM}", "Module 1") != template_key(
+        f"Energy. {FORUM}", "Module 2"
+    )
     # Nothing left to compare is never a key: a page holding only its title, or punctuation.
     assert template_key("Module 3 Overview", "Module 3 Overview") is None
     assert template_key("-- ...", "Week 1") is None
@@ -195,7 +197,9 @@ async def test_a_quote_holding_the_number_verifies_only_where_it_is() -> None:
     assert places(answered.result, FORUM) == [first, second]
     # Module 1's sentence is not on Module 2's page, and it was never recorded there at all,
     # not even as a discard: the first place's answer was not used there.
-    assert not [d for d in answered.result.discarded if d.artifact_id == second and "1" in d.excerpt]
+    assert not [
+        d for d in answered.result.discarded if d.artifact_id == second and "1" in d.excerpt
+    ]
     assert any("Document: Module 2 Overview: Energy" in p for p in prompts(counting))
 
 
