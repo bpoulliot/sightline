@@ -133,7 +133,7 @@ python -m sightline.rubric import --workbook "my-rubric.xlsx" --map my-rubric-ma
 | `imported_at` | Fixed, not read off the clock. This is what makes regeneration byte-identical. |
 | `join_key_column` | The spreadsheet column that identifies a row across sheets and across a re-import. Checked on import: a column that repeats or is blank on any row is refused. |
 | `sections[CODE]` | `title`, `optional`, `enabled`, `full`, `note`. `optional`, `enabled` and `full` must be `true` or `false`. |
-| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`, `guidance`, `documents`, `scope`. A row named with no body keeps its imported defaults. |
+| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`, `guidance`, `documents`, `scope`, `stop_after`. A row named with no body keeps its imported defaults. |
 
 **A mapping naming a row the import did not produce is fatal.** That is the point of keeping the
 bindings in a separate file: when an instrument is revised and a criterion is renumbered or
@@ -392,6 +392,7 @@ as one line. Set it in the mapping file (`sections[CODE].full`) so a regenerated
 | `guidance` | no | Up to three short lines on what counts for a routed row, and `send`, whether its pass sends them (roadmap item 87; SPEC §06). |
 | `documents` | no | Which Word and PDF files a routed row's pass reads: keyword `terms`, or `filter: false`. See below. |
 | `scope` | no | Which kinds of item and which places in the course a routed row's pass reads (roadmap item 100). See below. |
+| `stop_after` | no | When a presence row's pass stops asking: once quotes are verified in that many places (roadmap item 101). See below. |
 
 **Codes, not positions.** The reference instrument's assessment category runs 1, 2, 3, 4, 5, **7** —
 it skips an index. Anything walking positions misaligns criteria silently, which is the quietest
@@ -488,6 +489,25 @@ was searched, part by part with its count: out of scope is never worded as absen
 filter still chooses among the files inside the scope. The scope chooses what is read; it never
 reaches a prompt, is not a binding and stays out of the bindings fingerprint. Set it in the mapping
 file (`criteria[CODE].scope`).
+
+### `stop_after`
+
+A routed row's pass asks every passage of its scope unless the row names a **stop** (roadmap item
+101; SPEC §06). For a criterion that asks whether something is *present*, as distinct from every item
+having it:
+
+```yaml
+    stop_after: 5                          # stop once quotes are verified in 5 items
+    stop_after: {places: 5, per: module}   # 5 items in each module, each module on its own
+```
+
+A row with a stop asks in a fixed likely-first order (the syllabus, Word and PDF files, the first
+module, module overview items, then course order) and stops once quotes are verified in that many
+distinct items; per module, an item in no module is always asked. The row records and says how many
+passages it did not ask, never what they hold. `places` is a whole number, at least 1; `per` may only
+be `module`. A row that must check every item carries none. The stop never reaches a prompt, is not a
+binding and stays out of the bindings fingerprint. Set it in the mapping file
+(`criteria[CODE].stop_after`).
 
 ### `rating_scale`
 

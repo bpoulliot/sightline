@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 from sightline.detect.base import Tier
-from sightline.rubric.pack import Scope, load
+from sightline.rubric.pack import Scope, Stop, load
 from sightline.rubric.project import Coverage, TagIndex, project
 from sightline.rubric.routing import (
     EXPECTATIONS,
@@ -133,6 +133,9 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
         # Which kinds of item and places it reads (item 100). A scope on what is read, never a
         # reading.
         "scope",
+        # When it stops asking (item 101): a number of places with a verified quote. A limit on
+        # how much is read, never a reading.
+        "stop",
     }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
@@ -272,12 +275,13 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
     every = {field.name for field in fields(ExtractionRequest)}
     # A request leaves out ``checks`` (item 86), ``guidance`` (item 87), ``documents`` (item 94)
-    # ``terms`` (item 95) and ``scope`` (item 100) when they are empty, false or ``None``, so a
-    # request recorded before any of them reads as it did; every other field is present.
+    # ``terms`` (item 95), ``scope`` (item 100) and ``stop`` (item 101, written ``stop_after``) when
+    # they are empty, false or ``None``, so a request recorded before any of them reads as it did;
+    # every other field is present.
     for request in manifest(rows).requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == every - {"checks", "guidance", "documents", "terms", "scope"}
+        assert set(payload) == every - {"checks", "guidance", "documents", "terms", "scope", "stop"}
     full = manifest(
         rows,
         questions={row.code: (("a", "Does it say so?"),) for row in rows},
@@ -289,15 +293,18 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
         assert ExtractionRequest.from_dict(payload) == request
         assert request.checks == (("a", "Does it say so?"),)
         assert request.guidance == ("A line.",)
-        assert set(payload) == every - {"documents", "terms", "scope"}
+        assert set(payload) == every - {"documents", "terms", "scope", "stop"}
         reading = replace(
             request,
             documents=True,
             terms=("syllabus", "assess*"),
             scope=Scope(kinds=("syllabus",), positions=("first_module",)),
+            stop=Stop(places=5, per_module=True),
         )
         payload = json.loads(json.dumps(reading.to_dict()))
-        assert payload["documents"] is True and set(payload) == every
+        assert payload["documents"] is True
+        assert set(payload) == every - {"stop"} | {"stop_after"}
+        assert payload["stop_after"] == {"places": 5, "per": "module"}
         assert payload["terms"] == ["syllabus", "assess*"]
         assert payload["scope"] == {"kinds": ["syllabus"], "positions": ["first_module"]}
         assert ExtractionRequest.from_dict(payload) == reading

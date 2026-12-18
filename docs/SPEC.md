@@ -846,6 +846,42 @@ in.** Decided 2026-12-17 (operator). Before item 100 every routed row asked ever
   21 sampled passages). Those rows now read a file only where it is named a syllabus or sits at one
   of their positions. Adding `document` to a row's kinds restores the rest.
 
+### A presence row stops once evidence is in five places, built 2026-12-18 (item 101)
+
+**A row whose criterion asks whether something is present stops asking once quotes are verified in
+five places.** Decided 2026-12-17 (operator). On ENGL 4870, RSI 1 verified 257 quotes in 66 items,
+and a reviewer reads a handful.
+
+- **The stop is pack data.** A routed row's mapping entry may carry `stop_after: 5`, or
+  `stop_after: {places: 5, per: module}` (`rubric/pack.py` `Stop`, the schema, the mapping file;
+  validated at load: a whole number of places, at least 1). The stop never reaches a prompt, is not a
+  binding and stays out of the bindings fingerprint. The prompt sets (item 89) carry none.
+- **A row with a stop asks in a fixed likely-first order:** the syllabus (and a Word or PDF file
+  named as one), Word and PDF files, the first module, module overview items, then everything else,
+  each group in course order (`sightline.extract.scope.likely_first`). An item two groups hold takes
+  the earlier. A row without a stop asks in course order, as before.
+- **It stops once quotes are verified in that many distinct items.** A quote that does not verify is
+  no place. With `per: module` each module is counted apart (by the module that holds the item, the
+  lowest-positioned where several do), a module stops on its own, and an item in no module is always
+  asked. Item 81's sharing still applies to what is asked.
+- **What is not asked is counted, never described.** `ExtractorResult.stopped` (`Stopped`: places,
+  passages not asked, and for a per-module stop the modules that reached it) is recorded only where
+  a passage went unasked. The extract statement adds *stopped after evidence in 5 places; 40
+  passage(s) not asked*, and the row says so on the review screen and in the evidence report
+  (`B.quotes_stopped`, `B.quotes_stopped_per_module`, register B, role `evidence`). `register.yaml`
+  requires *not asked* in every variant and forbids the clean-result wording in them: no line says
+  nothing else exists. Items not reached are not counted as examined. The batch's call estimate is
+  still every passage a row may ask.
+- **The shipped stops** (`rubrics/maps/`; drafted, and the operator waived their review and approved
+  them in advance on 2026-12-17): RSI 1, 3, 12 and 14 at 5 places, RSI 4 at 5 places per module, and
+  the 3.1.3 rows of the same text (COAL 1, GSOV 1, ENIN 1, ENIN 4; GSOV 4 per module). Rows that must
+  check every item carry none (RSI 2, 17, 18; RSI 11 is Tier A and not routed).
+- **Measured** (`measurements/101-stop-after/`, no model, the real loop against a fake host that
+  quotes every passage, so the most a stop saves): sample course, the stopping rows 22 → 21 calls in
+  each pack (only RSI 12 / ENIN 1 hold more than five items there). Pilot, RSI, counts only, 9 cached
+  courses with their files: 3,148 → 1,016; the course matching the entry's ENGL 4870, 445 → 64. RSI 4's
+  per-module stop was reached in no module of any course: a module holds one or two overview items.
+
 ### Escalation
 
 An OpenAI-compatible adapter lets a higher-capability model re-run *only the disagreement set* from
