@@ -81,10 +81,11 @@ at 145 pages. A criterion in full prints its verified quotes as passage groups
 (:func:`sightline.extract.groups.group_passages`, through
 :func:`sightline.voice.render.render_passages`): one count line, then at most
 :data:`PDF_PASSAGE_GROUPS` groups, each with how many places it is in and a link to every one, then
-one line naming how many further groups there are and that the workbook and the review screen list
-every one. A criterion with that many groups or fewer prints them all and no such line. The groups
-sit in the located-evidence block, so the A and C blocks are as they were. Nothing is dropped: the
-workbook and the review screen carry every group, and the Action Plan sheet every place.
+one line naming how many further groups there are and that the workbook lists every one. A
+criterion with that many groups or fewer prints them all and no such line. The groups sit in the
+located-evidence block, so the A and C blocks are as they were. Nothing is dropped: the workbook
+carries every group, and the Action Plan sheet every place. (The review screen also listed every
+group until item 97, which shows the first five as a row's examples.)
 
 WHAT THE COURSE ALREADY DOES, FROM THE REVIEWER'S RECORD (roadmap item 92)
 -------------------------------------------------------------------------
@@ -111,6 +112,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from dataclasses import field as _field
 from datetime import UTC, datetime
 
 from ..detect.base import Location, Tier
@@ -257,6 +259,9 @@ class RowDetail:
     criterion: Text
     fields: tuple[Field, ...]
     blocks: tuple[Block, ...]
+    #: The evidence summary the reviewer saved (roadmap item 97), labelled as theirs; ``None`` when
+    #: nobody saved one. A draft nobody saved is never printed.
+    summary: Text | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -278,6 +283,8 @@ class CompactLine:
     reviewer: Text | None = None
     #: The near-boundary marker on the proposal's effort, labelled; ``None`` when there is none.
     near: Text | None = None
+    #: The evidence summary the reviewer saved (roadmap item 97), labelled; ``None`` when none.
+    summary: Text | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -469,6 +476,8 @@ class ReportModel:
                     if block.passages is not None:
                         for where, text in block.passages.texts():
                             yield f"{detail.code} {where}", text
+                if detail.summary is not None:
+                    yield f"{detail.code} summary", detail.summary
             for line in section.lines:
                 for name in ("criterion", "determinacy", "coverage", "reading", "located"):
                     yield f"{line.code} {name}", getattr(line, name)
@@ -477,6 +486,8 @@ class ReportModel:
                     yield f"{line.code} reviewer", line.reviewer
                 if line.near is not None:
                     yield f"{line.code} near", line.near
+                if line.summary is not None:
+                    yield f"{line.code} summary", line.summary
                 for link in line.links:
                     yield f"{line.code} link", link.label
 
@@ -557,6 +568,7 @@ def build_report(
     *,
     created: datetime,
     overrides: Mapping[str, Rating] | None = None,
+    summaries: Mapping[str, str] | None = None,
     voice: Voice | None = None,
     register: Register | None = None,
 ) -> ReportModel:
@@ -565,7 +577,10 @@ def build_report(
     ``created`` is the one timestamp the document carries — the moment a person opened the review
     (:meth:`sightline.batch.gate.ExportGate.require_open`), never the clock. ``overrides`` is the
     reviewer's latest rating per row code (:func:`sightline.rubric.overrides.reviewer_ratings`);
-    empty or ``None`` prints the report exactly as it was before item 16.
+    empty or ``None`` prints the report exactly as it was before item 16. ``summaries`` is the
+    evidence summary the reviewer saved per row code (:func:`sightline.summary.approved_summaries`,
+    roadmap item 97), printed with the criterion and labelled as the reviewer's; empty or ``None``
+    prints none, so a report nobody saved a summary for is unchanged.
     """
     if not review.base_url:
         raise ReportError(
@@ -587,7 +602,13 @@ def build_report(
         raise ReportError(
             f"a reviewer's rating was given for {unknown}, which this review has no row for"
         )
-    ctx = _Builder(voice=voice, review=review, overrides=reviewed)
+    saved = {code: text for code, text in (summaries or {}).items() if text and text.strip()}
+    stray = sorted(set(saved) - set(by_code))
+    if stray:
+        raise ReportError(
+            f"a saved summary was given for {stray}, which this review has no row for"
+        )
+    ctx = _Builder(voice=voice, review=review, overrides=reviewed, summaries=saved)
 
     titles = {section.code: section.title for section in review.pack.sections}
     order = [section.code for section in review.pack.sections]
@@ -708,6 +729,7 @@ class _Builder:
     voice: Voice
     review: LoadedReview
     overrides: Mapping[str, Rating]
+    summaries: Mapping[str, str] = _field(default_factory=dict)
 
     def label(self, name: str) -> Text:
         register, piece = self.voice.label(name)
@@ -746,6 +768,13 @@ class _Builder:
         return self.fragment(
             "report_reviewer_reading", label=verbatim(_rating_word(self.review, human))
         )
+
+    def saved_summary(self, row: RowResult) -> Text | None:
+        """The summary the reviewer saved for this row, labelled as theirs (item 97), or None."""
+        text = self.summaries.get(row.code)
+        if text is None:
+            return None
+        return self.fragment("report_summary_saved", text=verbatim(" ".join(text.split())))
 
     def near(self, near: NearBoundary) -> Text:
         """Item 12a's persisted marker, as the run recorded it: hours, a distance, a threshold."""
@@ -820,6 +849,7 @@ class _Builder:
                     shown=PDF_PASSAGE_GROUPS,
                 ),
             ),
+            summary=self.saved_summary(row),
         )
 
     def compact(self, row: RowResult, rendered: RenderedRow) -> CompactLine:
@@ -840,6 +870,7 @@ class _Builder:
                 if row.near_boundary is not None
                 else None
             ),
+            summary=self.saved_summary(row),
         )
 
     # -- the action plan, by Canvas item (roadmap item 90) ---------------------------------------
@@ -1128,7 +1159,8 @@ def passages_of(
     """The row's quotes as passage groups, or ``None`` when the row renders no quote.
 
     ``shown`` is how many groups to print, the rest counted in a pointer line (the PDF passes
-    :data:`PDF_PASSAGE_GROUPS`); ``None`` prints every group (the review screen). The groups are
+    :data:`PDF_PASSAGE_GROUPS`, the review screen :data:`sightline.review.screen.EXAMPLES`);
+    ``None`` prints every group. The groups are
     made from the same evidence the renderer quoted, one quote sentence per verified quote, and a
     row whose two disagree is refused rather than printed short.
     """

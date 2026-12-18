@@ -56,6 +56,7 @@ from sightline.paths import DataPaths
 from sightline.report import build_report, parse_review, to_html
 from sightline.rubric.shipped import shipped_pack
 from sightline.store import RunStore
+from sightline.summary.draft import SYSTEM_PROMPT as SUMMARY_PROMPT
 from sightline.voice.lint import default_register
 from test_answer_store import unscoped_pack
 from test_rubric_screens import lint_register
@@ -248,10 +249,25 @@ async def test_a_resumed_course_starts_its_step_again(
         assert RunStatus(summary.status) is RunStatus.SUCCEEDED
         course = store.get_run(run_id).courses[0]  # type: ignore[union-attr]
         assert course.progress is not None
+        # The last step is the summarize stage's (item 97), counting this attempt's summary calls.
+        row_pass = [
+            payload
+            for payload in whole.chat_payloads()
+            if payload["messages"][0]["content"] != SUMMARY_PROMPT
+        ]
+        summaries = len(whole.chat_payloads()) - len(row_pass)
+        assert course.progress["stage"] == "summarize"
+        assert course.progress["calls"] == summaries > 0
+        (extracted,) = [
+            event
+            for event in store.events_in_order(run_id)
+            if event.event == "stage_finished" and event.stage == "extract"
+        ]
         # This attempt's own count, not the killed attempt's added to it.
-        assert course.progress["calls"] == len(whole.chat_payloads())
-        # Both attempts' calls are this run's, so both are in its median.
-        assert course.progress["timed_calls"] == 2 + len(whole.chat_payloads())
+        assert (extracted.data or {})["calls"] == len(row_pass)
+        # Both attempts' row-pass calls are this run's, so both are in its median; a summary call
+        # is not a row-pass call, and is not among them.
+        assert len(store.call_times(run_id, MODEL)) == 2 + len(row_pass)
         # A finished course shows no step: its stage table says what happened.
         progress = progress_of(store, run_id)
         assert progress is not None and progress.courses[0].step is None

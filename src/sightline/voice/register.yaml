@@ -280,6 +280,80 @@ colour:
     - stoplight
     - traffic light
 
+# A summary the model drafts of one criterion's evidence (roadmap item 97, decided 2026-12-17). It is
+# the one place a model writes prose Sightline shows (SPEC §01's exemption), so it is read harder than
+# the bank: register B's lists above (grading vocabulary, whole-course judgement, claims about how
+# right Sightline is, and the colour words), and THESE words, which describe a criterion rather than
+# its evidence. A summary says what was located and where. It never rates, judges, praises, criticises
+# or recommends, and never says what a criterion meets or what should change; that is the reviewer's
+# (and item 98's suggestions, which only the reviewer can approve). Course words a summary quotes or
+# a title it names are masked, as everywhere. `sightline.summary.check` refuses a draft carrying one.
+summary:
+  tokens:
+    - should
+    - should be
+    - must
+    - ought
+    - needs
+    - need to
+    - recommend
+    - recommends
+    - recommended
+    - recommendation
+    - consider
+    - suggest
+    - suggests
+    - suggested
+    - improve
+    - improved
+    - improvement
+    - improvements
+    - meets
+    - met
+    - does not meet
+    - fails
+    - failure
+    - lacks
+    - lacking
+    - insufficient
+    - inadequate
+    - adequate
+    - adequately
+    - sufficient
+    - sufficiently
+    - deficient
+    - poor
+    - poorly
+    - weak
+    - weakness
+    - weaknesses
+    - strong
+    - strength
+    - strengths
+    - good
+    - excellent
+    - outstanding
+    - exemplary
+    - impressive
+    - great
+    - effective
+    - effectively
+    - ineffective
+    - robust
+    - thorough
+    - thoroughly
+    - comprehensive
+    - clear
+    - clearly
+    - unclear
+    - successful
+    - successfully
+    - best practice
+    - best practices
+    - well designed
+    - well organized
+    - well organised
+
 # Wording a shape must carry: every variant of the shape holds at least one of the phrases listed.
 # A band on the shipped cost table is an estimate from a placeholder, and the sentence that shows it
 # says so in every variant (roadmap item 12a). The one clean reading says it examined and found

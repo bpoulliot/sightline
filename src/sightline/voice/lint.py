@@ -41,6 +41,11 @@ The rules, per SPEC §08 and §11:
     The course colour's words (roadmap item 96) are read **everywhere except** the entries named
     in it, which are the colour block's own. A colour word anywhere else in the bank would be a
     second, unexplained course-level figure.
+``summary``
+    Read only in a summary the model drafted of one criterion's evidence (roadmap item 97), by
+    :meth:`Register.lint_summary`, beside register B's lists and the colour words. Its words
+    describe a criterion rather than its evidence: a verdict, praise, a recommendation. A summary
+    says what was located and where, and the reviewer decides the rest.
 
 **What is read, and what is not.** Only the words Sightline wrote. Course text quoted verbatim, an
 artifact's title, a value a detector measured and the instrument's own labels are *spans* the
@@ -70,6 +75,10 @@ REGISTERS: tuple[str, ...] = ("A", "B", "C", "D")
 #: What a masked span is replaced with. A word-break on both sides, so masking never fuses two words
 #: into a token that is on a list.
 MASK = " … "
+
+#: The shape a model-drafted summary is linted as (roadmap item 97). No bank entry has this name,
+#: so every shape-scoped list reads it as an entry outside its own: the colour words apply.
+SUMMARY_SHAPE = "summary"
 
 #: A placeholder in a bank variant. Replaced with :data:`MASK` when a variant is linted raw.
 _PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
@@ -120,6 +129,8 @@ class Register:
     #: The only entries a colour word may stand in (roadmap item 96), and the colour words.
     colour_allowed_in: frozenset[str] = frozenset()
     colour: tuple[tuple[str, re.Pattern[str]], ...] = ()
+    #: The words a model-drafted summary may not carry (roadmap item 97).
+    summary: tuple[tuple[str, re.Pattern[str]], ...] = ()
     required: Mapping[str, tuple[tuple[str, re.Pattern[str]], ...]] = field(default_factory=dict)
 
     def lint(
@@ -189,6 +200,22 @@ class Register:
                         text=text,
                     )
                 )
+        return found
+
+    def lint_summary(
+        self, text: str, *, spans: Sequence[tuple[int, int]] = (), where: str = "summary"
+    ) -> list[Violation]:
+        """Every rule a model-drafted summary sentence breaks (roadmap item 97).
+
+        Read in register B, the register of located evidence, with the colour words, and against
+        the ``summary`` list. ``spans`` are the course words in the sentence (verbatim quotes and
+        titles), masked as everywhere else.
+        """
+        found = self.lint(text, "B", where=where, shape=SUMMARY_SHAPE, sentence=True, spans=spans)
+        read = mask(text, spans)
+        for token, pattern in self.summary:
+            if pattern.search(read):
+                found.append(Violation(rule="summary", token=token, where=where, text=text))
         return found
 
     def lint_template(
@@ -285,6 +312,7 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         colour_in = colour.get("allowed_in")
         if not isinstance(colour_in, list) or not colour_in:
             raise RegisterConfigError("colour.allowed_in must be a non-empty list")
+        summary = payload["summary"]
         required_raw = payload.get("required") or {}
         if not isinstance(required_raw, Mapping):
             raise RegisterConfigError("required must map a shape to a list of phrases")
@@ -313,6 +341,7 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         praise=_tokens(praise, "praise"),
         colour_allowed_in=frozenset(colour_in),
         colour=_tokens(colour, "colour"),
+        summary=_tokens(summary, "summary"),
         required=required,
     )
 
@@ -335,6 +364,7 @@ def default_register() -> Register:
 __all__ = [
     "MASK",
     "REGISTERS",
+    "SUMMARY_SHAPE",
     "Register",
     "RegisterConfigError",
     "Violation",

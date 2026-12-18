@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +37,7 @@ from ..rubric.accepted import BindingsError, resolve_pack
 from ..rubric.pack import RubricPack
 from ..rubric.project import Projection
 from ..store import RunStore
+from ..summary.draft import CriterionSummary, summaries_of
 from ..voice.render import RenderedReview, Voice, render_review
 
 
@@ -58,6 +59,9 @@ class LoadedReview:
     projection: Projection
     report: DetectionReport
     extractions: Mapping[str, RowExtraction]
+    #: Each criterion's evidence summary as the run drafted and checked it (roadmap item 97), keyed
+    #: on the criterion. Empty for a file made before item 97.
+    summaries: Mapping[str, CriterionSummary] = field(default_factory=dict)
 
     def render(self, voice: Voice | None = None) -> RenderedReview:
         return render_review(
@@ -134,6 +138,7 @@ def load_review(
         extractions = {
             entry.criterion: entry for entry in (RowExtraction.from_dict(row) for row in rows)
         }
+        summaries = summaries_of(payload.get("summaries"))
     except (KeyError, TypeError, ValueError) as exc:
         raise ReviewFileError(
             f"the review file does not read back as a review ({type(exc).__name__}: {exc}). "
@@ -148,6 +153,7 @@ def load_review(
         projection=projection,
         report=report,
         extractions=extractions,
+        summaries=summaries,
     )
 
 

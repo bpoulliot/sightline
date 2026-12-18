@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% from "_review.html" import say, sentence, passages, header %}
 {#- One category of a course's review (roadmap item 16). Rows in the chosen view; each row carries
-    its tier chip, its proposal and the evidence behind it in one block per register, the rating a
-    reviewer recorded if any, and ONE form that records a rating for that row and no other. There
-    is no bulk-accept of any kind (SPEC §09). A Tier C row's choices arrive with nothing checked. -#}
+    its tier chip, its proposal, its evidence summary (item 97: the model's checked draft, labelled
+    as such, or the reviewer's saved text), its count lines in one block per register, ONE expander
+    of at most five examples, the rating a reviewer recorded if any, and ONE form that records a
+    rating for that row and no other. There is no bulk-accept of any kind (SPEC §09). A Tier C
+    row's choices arrive with nothing checked. -#}
 {% block title %}{{ page.category.text }} · {{ page.header.title.text }}{% endblock %}
 
 {% block content %}
@@ -17,6 +19,9 @@
 
 {%- if page.saved %}
 <p class="banner banner-ok" role="status">{{ say(page.saved) }}</p>
+{%- endif %}
+{%- if page.summary_saved %}
+<p class="banner banner-ok" role="status">{{ say(page.summary_saved) }}</p>
 {%- endif %}
 {%- if page.refused %}
 <div class="banner banner-bad" role="alert"><p>{{ say(page.refused) }}
@@ -73,6 +78,52 @@
     <div><dt>{{ item.name.text }}</dt><dd>{{ say(item.value) }}</dd></div>
     {%- endfor %}
   </dl>
+  {#- The evidence summary (item 97): the model's draft, checked again before it is shown and
+      labelled as the model's, each sentence with the places it cites; or the reviewer's saved
+      text; or why neither is shown. The reviewer's saved text is what a report prints. #}
+  {%- set summary = row.summary %}
+  {%- if summary %}
+  <section class="summary summary-{{ summary.state }}" data-summary="{{ summary.state }}" aria-label="{{ page.labels.summary_heading.text }} {{ row.code }}">
+    <h3>{{ page.labels.summary_heading.text }}</h3>
+    {%- if summary.drafted %}
+    <p class="summary-label">{{ say(summary.drafted) }}</p>
+    {%- endif %}
+    {%- for s in summary.sentences %}
+    <p class="line summary-line" data-register="{{ s.text.register }}" data-role="summary">{{ s.text.text }}
+      {%- if s.cites %} <span class="cites"><span class="cites-label">{{ page.labels.summary_cites.text }}:</span>
+        {%- for link in s.cites %} {% if link.url %}<a href="{{ link.url }}" rel="noreferrer">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ page.labels.link_search.text }}</span>{% endif %}{% else %}<span class="cite">{{ link.label.text }}</span>{% endif %}{% if not loop.last %};{% endif %}{% endfor %}</span>
+      {%- endif -%}
+    </p>
+    {%- endfor %}
+    {%- if summary.saved %}
+    <p class="summary-text">{{ say(summary.saved) }}</p>
+    <p class="hint">{{ say(summary.saved_by) }}</p>
+    {%- endif %}
+    {%- if summary.note %}
+    <p class="summary-note">{{ say(summary.note) }}</p>
+    {%- endif %}
+    {%- if page.header.reviewer_set %}
+    <details class="summary-edit">
+      <summary>{{ page.labels.summary_edit.text }}</summary>
+      <form method="post" action="/review/{{ page.header.course_id | urlencode }}/summary" class="form">
+        {{ csrf_field() }}
+        <input type="hidden" name="code" value="{{ row.code }}">
+        {%- for name, value in page.view.params().items() %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {%- endfor %}
+        <div class="field">
+          <label for="summary-{{ row.anchor }}" class="visually-hidden">{{ page.labels.summary_edit.text }}</label>
+          <textarea id="summary-{{ row.anchor }}" name="text" rows="4">{{ summary.text }}</textarea>
+        </div>
+        <p class="hint">{{ say(page.labels.summary_edit_hint) }}</p>
+        <div class="actions">
+          <button type="submit" class="button">{{ page.labels.summary_edit_submit.text }}</button>
+        </div>
+      </form>
+    </details>
+    {%- endif %}
+  </section>
+  {%- endif %}
   {%- for block in row.blocks %}
   <section class="block block-{{ block.register | lower }}" data-register="{{ block.register }}">
     <h3>{{ block.heading.text }}</h3>
@@ -84,6 +135,35 @@
     {%- endif %}
   </section>
   {%- endfor %}
+  {#- One expander of at most five examples (item 97): passage groups first, the most repeated
+      first, each with every place's link; then located items and observations. Each example sits
+      in its own register's channel. The full lists are in the workbook, and the page says so. #}
+  {%- if row.examples %}
+  <details class="examples" data-examples="{{ row.examples | length }}">
+    <summary>{{ say(row.examples_heading) }}</summary>
+    {%- for ex in row.examples %}
+    <div class="example block block-{{ ex.register | lower }}" data-register="{{ ex.register }}">
+      {%- if ex.places %}
+      <p class="line passage" data-register="{{ ex.text.register }}" data-role="passage">{{ ex.text.text }}</p>
+      <ul class="places">
+        {%- for place in ex.places %}
+        <li>{% if place.url %}<a href="{{ place.url }}" rel="noreferrer">{{ place.label.text }}</a>{% else %}{{ place.label.text }}{% endif %}
+          {%- if place.url and not place.exact %} <span class="url-note">{{ page.labels.link_search.text }}</span>{% endif -%}
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- else %}
+      <p class="line" data-register="{{ ex.text.register }}">
+        {%- if ex.link %}<a href="{{ ex.link }}" rel="noreferrer">{{ ex.text.text }}</a>
+          {%- if not ex.link_exact %} <span class="url-note">{{ page.labels.link_search.text }}</span>{% endif -%}
+        {%- else %}{{ ex.text.text }}{% endif -%}
+      </p>
+      {%- endif %}
+    </div>
+    {%- endfor %}
+    <p class="hint">{{ say(row.examples_full) }}</p>
+  </details>
+  {%- endif %}
   {#- The row's checklist (item 86): observable facts from the criterion's own words, each with its
       evidence. Structured evidence only; it proposes no rating and the form below is unchanged. #}
   {%- if row.checklist %}

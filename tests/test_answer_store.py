@@ -268,6 +268,16 @@ class StaticSource:
         return self.document, "3 artifact(s) read from a fixture."
 
 
+def stage_detail(store: RunStore, run_id: str, stage: str) -> dict[str, Any]:
+    """The last record of ``stage`` finishing in the run log: its counts and its statement."""
+    (event,) = [
+        event
+        for event in store.events_in_order(run_id)
+        if event.event == "stage_finished" and event.stage == stage
+    ][-1:]
+    return dict(event.data or {})
+
+
 def killed_after(answered: int) -> CountingHost:
     """Answers ``answered`` calls, then is killed mid-call, as a shutdown kills the run's task."""
     host = CountingHost()
@@ -310,14 +320,17 @@ async def test_a_resumed_course_reasks_only_the_calls_it_had_not_finished(
         summary = await run_batch(store, paths, run_id, whole)
         assert RunStatus(summary.status) is RunStatus.SUCCEEDED
 
+        # The course's last step is the summarize stage's (item 97), which made a call per row
+        # with something to summarise; the row pass's step is read from its stage's own record.
         course_row = store.get_run(run_id).courses[0]  # type: ignore[union-attr]
         step = course_row.progress
-        assert step is not None
-        expected = step["calls_expected"]
+        assert step is not None and step["stage"] == "summarize"
+        extracted = stage_detail(store, run_id, "extract")
+        expected = extracted["calls"] + extracted["reused"]
         assert expected > 6
-        # Only the calls the killed attempt never finished went to the host.
-        assert whole.chats == expected - 5
-        assert step["calls"] == expected - 5 and step["reused"] == 5
+        # Only the calls the killed attempt never finished went to the host, then the summaries.
+        assert whole.chats == expected - 5 + step["calls"]
+        assert stage_detail(store, run_id, "summarize")["calls"] == step["calls"] > 0
         # The run's call times are calls the host answered: 5 then the rest, none for the reused.
         assert len(store.call_times(run_id, MODEL)) == 5 + (expected - 5)
 
@@ -358,8 +371,10 @@ async def test_the_pipeline_without_a_store_asks_every_call_as_before(paths: Dat
         store.recover_interrupted()
         whole = CountingHost()
         await run(whole)
-        step = store.get_run(run_id).courses[0].progress  # type: ignore[union-attr]
-        assert whole.chats == step["calls_expected"] and step["reused"] == 0
+        extracted = stage_detail(store, run_id, "extract")
+        summarised = stage_detail(store, run_id, "summarize")
+        assert whole.chats == extracted["calls"] + summarised["calls"]
+        assert extracted["reused"] == 0 and summarised["reused"] == 0
         assert kept(paths) == []
     finally:
         store.dispose()

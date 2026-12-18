@@ -11,8 +11,9 @@
 </p>
 {%- endmacro -%}
 
-{#- A row's quotes as passage groups (roadmap item 73): the count line, then every group with every
-    place it is in listed under it. The PDF prints the first few; this page prints them all. -#}
+{#- A row's quotes as passage groups (roadmap item 73): the count line, then any groups given with
+    every place each is in listed under it, then the pointer to the workbook for the rest. Since
+    item 97 the category page passes no groups here: they are among the row's five examples. -#}
 {%- macro passages(p, page) -%}
 <div class="passages">
   <p class="line passage-count" data-register="{{ p.count.register }}">{{ p.count.text }}</p>
@@ -28,6 +29,9 @@
     </ul>
   </div>
   {%- endfor %}
+  {%- if p.more %}
+  <p class="line passage-more" data-register="{{ p.more.register }}">{{ p.more.text }}</p>
+  {%- endif %}
 </div>
 {%- endmacro -%}
 

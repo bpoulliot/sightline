@@ -33,6 +33,20 @@ pedagogical item costs every alt-text finding in the document.
 > the reviewer saves a rating, which reach a report only after the reviewer accepts them (98). Neither carries a
 > rating; ratings stay the reviewer's, and proposals stay computed. This section is rewritten when 97 and 98 are built.
 
+> **As built (item 97).** The summary is `sightline.summary`, drafted by the *summarize* stage (§04) with one model
+> call per criterion that has something located or counted, from that criterion's evidence digest only: its checks'
+> counts and top items, the row pass's counts and its most repeated passage groups, each place and check under an
+> id the answer must cite. **Code decides whether anyone sees it** (`sightline.summary.check`): two to four
+> sentences, every cited id in the evidence, no Canvas item of the course named that the evidence does not hold, no
+> figure the evidence does not state, no quoted words a verified quote does not hold, no rating word, and the
+> register lint (register B's lists and a `summary` list of verdict, praise and recommendation words). A refused
+> draft is kept in the review file and never shown; the row says why and its count lines stand in. The review screen
+> checks a stored draft again against the evidence rebuilt from the same file before showing it, labelled as the
+> model's draft with each sentence's places as links. The reviewer's saved text, recorded with who saved it, is what
+> the PDF prints; a draft nobody saved is never printed. What the check cannot catch, and the label exists for: a
+> true count attached to the wrong thing, a cited place that holds evidence but not the evidence the sentence
+> describes, a paraphrase that bends a quote.
+
 ### Why redundancy doesn't rescue the subjective items
 
 Majority-voting over N samples works on maths and code because those have a ground-truth attractor:
@@ -240,9 +254,10 @@ and the three coverage states are documented in `docs/RUBRIC-PACKS.md` (roadmap 
 | 3 | Detect | Deterministic parsers. No model. Typed findings with locations and examined counts. |
 | 4 | Project | Map findings onto the selected rubric's rows, and decide which rows need a model. |
 | 5 | Extract | Model-backed extractors. JSON schema, verified quotes only, 3× for routing. |
-| 6 | Score | Effort model turns defect counts into revision tiers. |
-| 7 | Review | Designer confirms, overrides, annotates. |
-| 8 | Emit | XLSX workbook + PDF course report + narrative. |
+| 6 | Summarize | One model call per criterion drafts a short evidence summary, checked in code (item 97). |
+| 7 | Score | Effort model turns defect counts into revision tiers. |
+| 8 | Review | Designer confirms, overrides, annotates. |
+| 9 | Emit | XLSX workbook + PDF course report + narrative. |
 
 **Project precedes Extract, and this table said otherwise until item 17 built the runner.** The
 routing contract (item 04, `sightline.rubric.routing`) decides which rows are handed to a model
@@ -251,7 +266,7 @@ projected onto the pack. Extracting first would mean asking about every row of t
 deciding coverage a second time somewhere else. The correction is recorded rather than quietly
 applied because the old order is cited in earlier items.
 
-The five stages a batch runs unattended are 1–6, with Normalize inside Acquire — acquisition
+The six stages a batch runs unattended are 1–7, with Normalize inside Acquire — acquisition
 returns a normalized document and there is nothing to observe between them. **Review and Emit are
 not stages a run performs**, which is the whole of "nothing exports unattended" below.
 
@@ -1021,6 +1036,18 @@ makes the one exception, for a Tier B row bound only to a locating capability (a
 > described below. The review screen shows each criterion's summary with up to five examples in an expander, and no
 > full list. This section is rewritten when 99 is built.
 
+> **As built (item 97).** The review screen's row: its fields; the evidence summary (§01's *As built*), or the
+> reviewer's saved text labelled as theirs, with a collapsed form to edit and save it; then its blocks, in which each
+> check that recorded observations is one condensed line (its count, how many Canvas items hold it, and the three
+> items holding the most, each with its count: `sightline.rubric.condense`, worded by the bank's
+> `A.check_condensed`), observations and located items are not listed, and quotes are the count line and the pointer
+> to the workbook; then **one expander of at most five examples** — passage groups first, most places first, each
+> with every place's link, then located items and observations, the item holding the most first. A row's checklist
+> (item 86) is still listed in full, because the workbook's Checklist cell names the review screen for lines it cannot
+> hold; it moves when 99 gives them a home. The PDF prints the reviewer's saved summary with each criterion, in full
+> or compact, labelled *as saved by the reviewer*, and nothing for a criterion nobody saved one for (the committed
+> sample is unchanged by it). The PDF's pointer line now names the workbook alone.
+
 - **XLSX workbook** — every criterion on the selected rubric, with proposed rating, evidence column
   filled with quotes and counts, action-plan column filled with the located items (the reviewer
   writes the plan), and a Canvas link per finding. Macro-free, UTF-8, single header row per sheet, no merged cells. Must survive a
@@ -1064,9 +1091,9 @@ makes the one exception, for a Tier B row bound only to a locating capability (a
   differ where they do (*the same wording, numbers aside*). The located-evidence block prints one
   count line (distinct passages, places and Canvas items, for that criterion only), at most
   `PDF_PASSAGE_GROUPS = 5` groups (most places first, then course order), then one line naming how
-  many further groups the workbook and the review screen list; five groups or fewer print without
-  it. The workbook's Evidence cell and the review screen list every group; the Action Plan sheet
-  keeps one line per place. An Evidence cell that would pass Excel's 32,767-character limit keeps
+  many further groups the workbook lists; five groups or fewer print without it. The workbook's
+  Evidence cell lists every group (the review screen did too until item 97, which shows at most
+  five); the Action Plan sheet keeps one line per place. An Evidence cell that would pass Excel's 32,767-character limit keeps
   whole lines under it, then names how many further groups, in how many places, the Action Plan
   sheet lists (item 77); nothing is cut mid-line and nothing is dropped. Grouping is done at render time and nothing is added to the review
   file.

@@ -1045,7 +1045,7 @@ the closing narrative. A pack that marks no section `full` prints every criterio
   every one, and where its members differ it says how (*the same wording, numbers aside*). Groups
   order by places, most first, then course order. A criterion in full prints one count line, the
   first `PDF_PASSAGE_GROUPS` (5) groups, then one line naming how many further groups, in how many
-  places, the workbook and the review screen list. Nothing is dropped, and nothing is stored: the
+  places, the workbook lists. Nothing is dropped, and nothing is stored: the
   grouping is made at render time from the review file as it was saved.
 
 - **Tier A counts and Tier C questions never share a visual channel** (SPEC §02). A criterion in
@@ -1154,8 +1154,17 @@ status RUN` prints — never a Canvas host or course id. It reads the course bac
 - **Tier is on every row**, as the ink-density chip, and the row's sentences sit in one block per
   register, so a Tier A count and a Tier C question never share a channel. The coverage state is in
   the bank's words: a row nothing examined never reads like a clean one.
-- **Every passage group, its places listed under it** (item 73). A row's quotes are grouped as the
-  PDF groups them; the screen lists every group, where the PDF prints the first five.
+- **A summary, the count lines and up to five examples; no full list** (item 97). Each row opens
+  with its evidence summary: two to four sentences the model drafted at run time from that row's
+  verified quotes and computed counts, each citing its places as links, checked in code before
+  it is shown and labelled as the model's draft. A draft that fails the check is not shown, and
+  the row says why. The reviewer can edit and save it; the saved text, with who saved it, is what
+  the PDF prints, and a draft nobody saved is never printed. Each check that recorded observations
+  is one line with its count and its top three Canvas items; quotes are counted, and one expander
+  holds at most five examples, the most repeated passage groups first (item 73's groups), each
+  with every place's link. The workbook lists everything. A row's checklist (item 86) is listed
+  in full still, because the workbook's Checklist cell names the screen for the lines it cannot
+  hold.
 - **A Tier C row opens with nothing selected**, its evidence shown, and is *unresolved* until a
   rating is recorded for it. Submitting it without a choice records nothing; No Response is a
   choice like the others. Tier A, B and D rows open with the proposal selected, so recording it

@@ -125,7 +125,8 @@ formats:
   passage_line: {register: B, text: "{group}: {places}"}
   # The PDF prints the first few groups of a criterion in full; this names how many more there are
   # and where every one of them is listed. Nothing is dropped.
-  passage_more: {register: B, text: "The workbook {workbook} and the review screen also list {passages}, in {places}."}
+  # The review screen prints up to five too since item 97, so the workbook is where every one is.
+  passage_more: {register: B, text: "The workbook {workbook} also lists {passages}, in {places}."}
   # The workbook's Evidence cell keeps whole lines under Excel's cell limit; when a criterion's
   # groups run past it, this names how many more there are and where every place is listed
   # (roadmap item 77). Nothing is cut mid-line and nothing is dropped.
@@ -168,6 +169,9 @@ formats:
   # proposal is then labelled as proposed in the same place, so neither can be read as the other.
   report_proposed_reading: {register: A, text: "Proposed: {label}"}
   report_reviewer_reading: {register: A, text: "Reviewer's rating: {label}"}
+  # The evidence summary a reviewer saved on the review screen (roadmap item 97): their text, never a
+  # draft nobody saved, labelled as theirs. {text} is the reviewer's own words, inserted verbatim.
+  report_summary_saved: {register: A, text: "Summary, as saved by the reviewer: {text}"}
   # The PDF's *what the course already does* section (roadmap item 92, decided 2026-12-16): the
   # criteria the reviewer rated at the instrument's no-revision reading, each with at most two of its
   # verified passage groups. Listed from the reviewer's record only; a proposal nobody confirmed is
@@ -209,6 +213,30 @@ formats:
   checklist_tag: {register: A, text: "Computed: {tag}"}
   checklist_question: {register: B, text: "Asked of each passage: {question}"}
   checklist_more: {register: A, text: "{lines} of the checklist for {code} are on the review screen."}
+  # A criterion's evidence summary on the review screen (roadmap item 97, decided 2026-12-17). The
+  # summary is the model's draft, checked in code against the evidence; these are the words around
+  # it, never in it. The reviewer's saved text is what a report prints, so the screen says whose it is.
+  summary_saved_by: {register: A, text: "The reviewer's text, saved by {reviewer} on {date}. A report prints this text."}
+  summary_saved: {register: A, text: "Summary saved for {code}."}
+  summary_refused: {register: A, text: "The model's draft for {code} is not shown: {reason}. The counts below stand in for it."}
+  summary_failed: {register: A, text: "The model's answer for {code} could not be read as a summary, so none is shown. The counts below stand in for it."}
+  summary_reason_count: {register: A, text: "it held {value} sentences, where a summary holds two to four"}
+  summary_reason_long: {register: A, text: "it ran past {value} characters"}
+  summary_reason_empty: {register: A, text: "sentence {sentence} was empty"}
+  summary_reason_no_source: {register: A, text: "sentence {sentence} cited no place"}
+  summary_reason_unknown_source: {register: A, text: "sentence {sentence} cited {value}, which is not in this criterion's evidence"}
+  summary_reason_id_in_text: {register: A, text: "sentence {sentence} wrote the id {value} into its words"}
+  summary_reason_other_place: {register: A, text: "sentence {sentence} named {value}, a Canvas item not in this criterion's evidence"}
+  summary_reason_number: {register: A, text: "sentence {sentence} stated the figure {value}, which this criterion's evidence does not"}
+  summary_reason_quote: {register: A, text: "sentence {sentence} put words in quotation marks that no verified quote holds"}
+  summary_reason_rating: {register: A, text: "sentence {sentence} used the rating word {value}"}
+  summary_reason_register: {register: A, text: "sentence {sentence} used a word the register lint refuses in a summary"}
+  summary_reason_stale: {register: A, text: "the evidence in this review file reads differently from the evidence it was drafted from"}
+  # One condensed check line's top items (roadmap item 97): a Canvas item's title and its count.
+  condensed_item: {register: A, text: "{title} ({count})"}
+  # The review screen's examples (roadmap item 97): up to five, the rest in the workbook.
+  review_examples: {register: A, text: "Examples: {shown}, the most repeated first"}
+  review_examples_full: {register: A, text: "Every located passage and item, with a Canvas link to each place, is in the workbook {workbook}."}
   # One source a how-to cites (roadmap item 91), as the workbook's How to fix column prints it.
   howto_source: {register: A, text: "Source: {url}"}
 
@@ -329,6 +357,16 @@ labels:
   review_form_rating: {register: A, text: "Your rating"}
   review_form_note: {register: A, text: "Note"}
   review_form_submit: {register: A, text: "Record this rating"}
+  # The evidence summary (roadmap item 97). The draft is the model's, checked in code; the label says
+  # so wherever the draft is shown, and the reviewer's saved text is what a report prints.
+  summary_heading: {register: A, text: "Summary of the evidence"}
+  summary_drafted: {register: A, text: "Drafted by the model from this criterion's verified quotes and computed counts, and checked in code: every place it cites is in the evidence. It proposes no rating. Check it against the places cited, then save it as it stands or edited; a report prints only text a reviewer saved."}
+  summary_not_drafted: {register: A, text: "Nothing was located or counted for this criterion, so no summary was drafted."}
+  summary_none: {register: A, text: "This review file holds no drafted summary: it was made before summaries were drafted, or the run did not reach them."}
+  summary_edit: {register: A, text: "Your summary"}
+  summary_edit_hint: {register: A, text: "Saving records the text as yours, with your name. A report prints the latest text saved here, and never a draft nobody saved."}
+  summary_edit_submit: {register: A, text: "Save the summary"}
+  summary_cites: {register: A, text: "Cited"}
   review_form_hint_question: {register: C, text: "Nothing is selected. Choose a rating, No Response included, to record one; the call is yours to decide."}
   review_form_hint_proposal: {register: A, text: "The proposed rating is selected. Recording it unchanged, with or without a note, records that you confirmed it."}
   review_needs_reviewer: {register: A, text: "No reviewer name is set, so no rating can be recorded yet. Every recorded rating names who made it: set the name under Reviewer on the Settings screen."}
@@ -384,6 +422,17 @@ A:
     - "{title} ({detector}): examined {examined} holding {subjects}; {found} recorded, and {unreadable}."
     - "{detector}, {title}: {examined} examined, holding {subjects}; {found} recorded; {unreadable}."
     - "{title} ({detector}) examined {examined} holding {subjects}, recorded {found}, and {unreadable}."
+  # One check's share of a row on the review screen, condensed (roadmap item 97, decided 2026-12-17):
+  # its count, how many Canvas items hold it, and the three items holding the most, each with its own
+  # count. Every observation keeps its line in the workbook and in the PDF's action plan.
+  check_condensed:
+    - "{title} ({detector}): {found} across {items} of {examined} examined; by item, most first: {top}."
+    - "{detector}, {title}: {found} in {items}, from {examined} examined; by item, most first: {top}."
+    - "{title} ({detector}) recorded {found} across {items} of {examined} examined; by item, most first: {top}."
+  check_condensed_unreadable:
+    - "{title} ({detector}): {found} across {items} of {examined} examined, and {unreadable}; by item, most first: {top}."
+    - "{detector}, {title}: {found} in {items}, from {examined} examined; {unreadable}; by item, most first: {top}."
+    - "{title} ({detector}) recorded {found} across {items} of {examined} examined, and {unreadable}; by item, most first: {top}."
   check_not_examined:
     - "{title} ({detector}) examined nothing: {reason}"
     - "{detector}, {title}, examined nothing: {reason}"
