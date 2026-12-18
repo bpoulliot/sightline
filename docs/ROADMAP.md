@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **100** (94–99 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **104** (94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -110,11 +110,15 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 | 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
 | 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | — |
-| 95 | The row passes read PDF and Word documents, behind a keyword relevance filter that cuts the calls | 1 | **READY** — decided 2026-12-17 (operator): build the keyword filter directly, measure after | — |
+| 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | — |
 | 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | — |
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
+| 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | — |
+| 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | — |
+| 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | — |
+| 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 
 ---
 
@@ -1013,22 +1017,17 @@ proposes SP on RSI 1 and COAL 1; one with an empty Outcomes tool and prose objec
 or in the PDF's plan; one with no objectives anywhere gets the searched-and-not-found finding; the coverage report
 and both packs' tier counts are updated; SPEC §05 (D46), §07 (the item 28 exception) and the packs' maps are amended.
 
-**95 · READY (decided 2026-12-17, operator, interactive): build the keyword filter directly, measure after.** A
-course review already takes about five hours on the shared host (1,529 calls on ENGL 4870: 11 routed rows × 142
-passages, each row asking every passage). Reading documents naively would add about 67 passages × 11 rows on that
-course, roughly an hour. *Decided:* (1) every routed row pass reads the text of **PDF and Word** files, at minimum,
-from the extraction item 26 already does (no model call to read them). Other formats are not in scope. (2) A
-**keyword relevance filter** goes in front of every row pass. A passage is sent to a row only if it matches that
-row's terms, which are drawn from the row's criterion text, its search guidance (item 87) and its checklist questions
-(item 86), stemmed, case-folded and compiled per row in code. Each row's term list is fixed text in the pack map,
-reviewed like 86's and 87's drafts. A passage the filter skips is recorded as *not asked: no term matched*, never
-as *nothing found*. (3) The operator chose to build before measuring, knowing the filter can lose quotes silently.
-The same PR therefore runs the synthetic prompt set (CI), and the first pilot-set run with the filter is recorded:
-quotes kept and lost against the reference, beside calls saved. A row that loses quotes gets terms added or the
-filter switched off for it (a per-row `filter: false`). *Acceptance:* calls per course reported before and after on
-the sample course; the synthetic set passes; a skipped passage is visible in the review file and on the review
-screen; documents reach row passes only through the filter. *Not here:* embedding filters (item 74's models), which
-are a later measurement if keywords lose too much.
+**95 · READY (decided 2026-12-17, operator, interactive; narrowed the same day). The row passes never read PDF
+or Word files.** On ENGL 4870, the syllabus is a Word file and no row read it (94). *Decided:* the text of **PDF and
+Word** files, from the extraction item 26 already does (no model call to read them), becomes a passage source for
+the rows whose scope (100) includes documents. A **keyword filter** chooses which files reach a row: a file is sent
+only if its name or text matches that row's terms. The terms are drawn from the row's criterion text, guidance (87)
+and checklist questions (86), and fixed in the pack map, reviewed like 86's and 87's drafts. A file the filter skips
+is recorded as *not asked: no term matched*, never as *nothing found*. Built directly (operator); the same PR runs the
+synthetic prompt set, and the first pilot-set run with documents records quotes kept and lost. A row that loses quotes
+gets terms added or `filter: false`. Other file formats are not in scope.
+*Acceptance:* a `.docx` syllabus reaches the rows that read the syllabus; a file matching no term is listed as not
+asked on the review screen; calls per course before and after on the sample course.
 
 **96 · READY (decided 2026-12-17, operator, interactive). One colour for the course, from the reviewer's ratings
 only.** The faculty report (99) carries **red, yellow or green**, computed only from the ratings the reviewer
@@ -1086,6 +1085,50 @@ approved summary prints the reviewer's comment alone. *Acceptance:* the sample c
 page budget (proposed: 4 pages for RSI); every word not quoted from the reviewer or approved by them is the bank's
 and linted; the evidence PDF is byte-identical to today's apart from its title block; SPEC §08's *Two artifacts*
 rewritten.
+
+**100 · READY (decided 2026-12-17, operator, interactive). Every routed row asks every item.** On ENGL 4870, 11
+routed RSI rows each asked all 142 items: syllabus, 90 pages, 19 assignments, 5 quizzes and 27 announcements, for
+1,529 calls, about five hours on the shared host. *Decided:* each routed row's pack map entry gains a **scope**: the
+item kinds and module positions its evidence lives in. The row pass asks only passages inside it. *Drafted scopes, for
+the operator's approval in the PR:* RSI 1, the syllabus, documents (95) and each module's overview page. RSI 2 and 18,
+assignments, quizzes and discussions. RSI 3 and 14, the syllabus, documents and the first (start-here) module. RSI 4,
+the course home page and each module's first or overview item. RSI 12, the syllabus, the first module and
+announcements. RSI 13, discussions and the first module. RSI 15, 16 and 17, assignments, quizzes and discussions.
+3.1.3's routed rows are scoped the same way, by the same reading of their text. An unscoped row keeps today's
+behaviour. **Every statement that nothing was found names the scope searched** (*… in the syllabus, 2 documents and
+15 module overview pages*). Out of scope is never reported as absent. *Acceptance:* calls on the sample course before
+and after, and an estimate from the ENGL 4870 call log (about 1,529 → about 250); the synthetic prompt set passes; a
+planted passage outside a row's scope is not asked, and the row's statement names its scope.
+
+**101 · READY (decided 2026-12-17, operator, interactive); after 100. A presence row asks past the point of having
+an answer.** RSI 1 verified 257 quotes in 66 items, and the review screen now shows five examples (97). *Decided:*
+rows whose criterion asks whether something is **present**, as distinct from every assessment having it, carry
+`stop_after: 5` in the pack map. Drafted for RSI 1, 3, 4, 12 and 14, and for 3.1.3's equivalents, for the operator's
+approval in the PR. The row pass asks its scope's passages in a fixed likely-first order (syllabus, documents, the
+first module, module overview pages, then course order). It stops once quotes are verified in five distinct places.
+Where a row is per module (RSI 4), the stop applies per module. The record says *stopped after evidence in 5 places;
+N passages not asked*, and the review screen and evidence report say so. It never says that nothing else exists. Rows
+that must check every item (RSI 2, 11, 17, 18) carry no stop. *Acceptance:* a fake-model test stops at the fifth
+place; a per-module row stops per module; the not-asked count is visible; calls before and after on the sample course.
+
+**102 · READY (decided 2026-12-17, operator, interactive). Item 81 reuses an answer only on identical text.**
+Module overview pages built from one template differ in their numbers and titles and are asked once each. *Decided:*
+passages that match after item 73's normalization (case-folded, whitespace and punctuation collapsed, each run of
+digits replaced by a placeholder), with the item's own title removed, are asked once per row. The answer is
+re-verified against each place's own text, and a quote that does not verify verbatim in a place is not located there.
+That place is then asked on its own, so no quote is ever carried to a page it is not on. The record's `answer_from`
+names the first place, as 81's does. *Acceptance:* two templated pages that differ only in a module number are asked
+once, and a quote holding the number is verified in each place only where it verifies; calls saved on the sample
+course.
+
+**103 · NEEDS MEASUREMENT (decided 2026-12-17, operator, interactive). All of a passage's row questions in one
+call.** After 100, a passage in several rows' scopes is still asked once per row. One call carrying every in-scope
+row's question, with answers keyed by row, could take ENGL 4870 from about 250 calls to about 80. Small local models
+can drop quotes when asked several questions at once. *The measurement:* on both frozen prompt sets (item 89), the
+combined ask against the current per-row reference. Report quotes kept, lost and gained per row, beside the reference
+runs' own disagreement, with calls and wall time. Commit the harness under `measurements/103-one-call-per-passage/`.
+Build only if no row loses more than the two reference runs disagree. Related to 82 (several passages in one call)
+and 84 (the host's prompt cache), which measure different things.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -4315,6 +4358,12 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-17 — items 100–103 filed (operator, interactive); 95 narrowed.** About 1,529 model calls per course
+was judged excessive. Scoping rows to where their evidence lives (100), stopping presence rows at five places (101)
+and asking templated pages once (102) are READY. Asking every row in one call is measured first (103). Counting
+interaction and rubric facts from Canvas settings instead of text was offered and not chosen. 95's keyword filter
+now chooses files only.
 
 **2026-12-17 — items 94–99 filed and decided (operator, interactive), from the first reviewed RSI course.** The
 operator judged the reports and the review screen far too long (that course's PDF: 56 pages, about 22,400 words) and
