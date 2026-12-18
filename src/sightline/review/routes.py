@@ -23,6 +23,12 @@ criterion's evidence summary, appended to the run store with who saved it
 (:meth:`sightline.store.RunStore.record_summary_edit`). The latest saved text is what a report
 prints; a draft nobody saved is never printed.
 
+**Saving a rating queues revision suggestions** (roadmap item 98): a first or changed rating
+queues one draft job (:func:`sightline.suggest.should_queue`), which the suggestion queue makes
+behind any run. **Acting on a suggestion** is one form for one suggestion: accept it as written,
+edit it (which accepts the edited text) or delete it, each appended with who did it. A suggestion
+drafted for a rating since changed is stale and refused. Only accepted text is exported.
+
 **Only the run's starter or an admin reaches a course** (roadmap item 45, :mod:`sightline.access`).
 Every route here asks :func:`_known` first, which answers a course of somebody else's run exactly
 as a course that does not exist — so nobody else can open the review, and opening is what the
@@ -51,6 +57,8 @@ from ..report.pdf import REPORT_FILENAME
 from ..rubric.overrides import MachineProposal, latest_overrides, record_override
 from ..rubric.states import Rating
 from ..store import REVIEW_MINUTES_MAX, RunStore
+from ..suggest import EDIT_MAX as SUGGESTION_EDIT_MAX
+from ..suggest import should_queue, suggestions_by_criterion
 from ..summary import EDIT_MAX
 from ..voice.render import Voice
 from ..workbook import WORKBOOK_FILENAME, WorkbookError
@@ -113,6 +121,7 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
         only: str | None = None,
         saved: str | None = None,
         summary: str | None = None,
+        suggested: str | None = None,
     ) -> Any:
         try:
             screen, _raw = _open(request, course_id)
@@ -127,6 +136,7 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
             view,
             saved=screen.saved(saved) if saved else None,
             summary_saved=screen.summary_saved(summary) if summary else None,
+            suggested=screen.suggestion_saved(suggested) if suggested else None,
         )
 
     @router.post("/review/{course_id}/override", include_in_schema=False)
@@ -200,8 +210,9 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
             return _message(request, templates, refused, course_id=course_id)
 
         proposal = MachineProposal.from_review(raw["projection"], row.code)
-        record_override(
-            _store(request),
+        store = _store(request)
+        override_id = record_override(
+            store,
             course_id=course_id,
             proposal=proposal,
             human=human,
@@ -210,6 +221,20 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
             note=text or None,
         )
         log.info("rating_recorded", course_id=course_id, criterion=row.code)
+        # Revision suggestions (roadmap item 98): a first or changed rating queues a fresh draft,
+        # which the suggestion queue makes behind any run.
+        latest = store.latest_suggestion_jobs(course_id).get(row.code)
+        if should_queue(latest, human):
+            store.queue_suggestion_job(
+                course_id,
+                criterion=row.code,
+                override_id=override_id,
+                rating=human.value,
+                note=text or None,
+            )
+            queue = getattr(request.app.state, "suggestions", None)
+            if queue is not None:
+                queue.wake()
         target = category_href(course_id, section, view)
         joiner = "&" if "?" in target else "?"
         return RedirectResponse(
@@ -285,6 +310,108 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
         joiner = "&" if "?" in target else "?"
         return RedirectResponse(
             f"{target}{joiner}summary={quote(row.code, safe='')}#{anchor_for(row.code)}",
+            status_code=303,
+        )
+
+    @router.post("/review/{course_id}/suggestion", include_in_schema=False)
+    async def act_on_suggestion(
+        request: Request,
+        course_id: str,
+        suggestion: Annotated[str, Form()] = "",
+        action: Annotated[str, Form()] = "",
+        text: Annotated[str, Form()] = "",
+        sort: Annotated[str, Form()] = "",
+        reading: Annotated[str, Form()] = "",
+        tier: Annotated[str, Form()] = "",
+        only: Annotated[str, Form()] = "",
+    ) -> Any:
+        """Accept, edit or delete one revision suggestion (roadmap item 98).
+
+        Refused, recording nothing, before the review is opened, without a reviewer name, for a
+        suggestion this course does not hold, for one drafted for a rating since changed (stale),
+        for an action that is not one of the three, and for an edit that is empty or over
+        :data:`SUGGESTION_EDIT_MAX`. ``accept`` records the model's text as it stands.
+        """
+        view = View.parse(sort=sort, reading=reading, tier=tier, only=only)
+        try:
+            _known(request, course_id)
+            gate = _gate(request)
+            if not gate.is_open(course_id):
+                raise _not_opened(gate, course_id)
+            screen, _raw = _open(request, course_id)
+        except _Refused as refused:
+            return _message(request, templates, refused, course_id=None)
+        store = _store(request)
+        found = (
+            store.get_suggestion(int(suggestion))
+            if suggestion.isascii() and suggestion.isdigit()
+            else None
+        )
+        if found is None or found.course_id != course_id:
+            refused = _Refused(404, "This review holds no such suggestion; nothing was recorded.")
+            return _message(request, templates, refused, course_id=course_id)
+        row = screen.review.projection.row(found.criterion)
+        if row is None:  # pragma: no cover - a suggestion is only drafted for a row of the file
+            refused = _Refused(404, "This review holds no such suggestion; nothing was recorded.")
+            return _message(request, templates, refused, course_id=course_id)
+        reviewer = current_reviewer(request)
+        if reviewer is None:
+            return _category(
+                request,
+                templates,
+                screen,
+                row.section,
+                view,
+                refused=screen.label("review_needs_reviewer"),
+                status=409,
+            )
+        if action not in ("accept", "edit", "delete"):
+            refused = _Refused(
+                400, f"{action[:20]!r} is not accept, edit or delete; nothing was " "recorded."
+            )
+            return _message(request, templates, refused, course_id=course_id)
+        entry = screen.suggestions.get(found.criterion)
+        current = entry is not None and any(item.suggestion.id == found.id for item in entry.shown)
+        if not current:
+            refused = _Refused(
+                409,
+                "This suggestion was drafted for a rating since changed, so it is stale and "
+                "cannot be accepted; nothing was recorded.",
+                "Act on the suggestions drafted for the current rating.",
+            )
+            return _message(request, templates, refused, course_id=course_id)
+        body = None
+        if action == "accept":
+            body = found.text
+        elif action == "edit":
+            body = text.strip()
+            if not body:
+                refused = _Refused(
+                    400,
+                    "The suggestion is empty; nothing was saved.",
+                    "Write the suggestion, or delete it.",
+                )
+                return _message(request, templates, refused, course_id=course_id)
+            if len(body) > SUGGESTION_EDIT_MAX:
+                refused = _Refused(
+                    400,
+                    f"The suggestion is {len(body)} characters; a suggestion holds at most "
+                    f"{SUGGESTION_EDIT_MAX}. Nothing was saved.",
+                    "Shorten the suggestion and save it again.",
+                )
+                return _message(request, templates, refused, course_id=course_id)
+        store.record_suggestion_action(
+            found.id,
+            action=action,
+            text=body,
+            reviewer=reviewer.name,
+            reviewer_subject=reviewer.subject,
+        )
+        log.info("suggestion_acted_on", course_id=course_id, criterion=row.code, action=action)
+        target = category_href(course_id, row.section, view)
+        joiner = "&" if "?" in target else "?"
+        return RedirectResponse(
+            f"{target}{joiner}suggested={quote(row.code, safe='')}#{anchor_for(row.code)}",
             status_code=303,
         )
 
@@ -420,14 +547,17 @@ def _open(request: Request, course_id: str) -> tuple[ReviewScreen, dict[str, Any
         raise _Refused(409, str(exc)) from exc
     raw = json.loads(text)
     opened = _gate(request).open_review(course_id)
+    records = latest_overrides(store, course_id)
+    ratings = {code: Rating(record.human_rating) for code, record in records.items()}
     screen = ReviewScreen(
         course_id=course_id,
         review=loaded,
         opened=opened,
-        records=latest_overrides(store, course_id),
+        records=records,
         reviewer=reviewer_name(request),
         minutes=store.latest_review_minutes(course_id),
         summaries=store.latest_summary_edits(course_id),
+        suggestions=suggestions_by_criterion(store, course_id, ratings),
     )
     return screen, raw
 
@@ -442,11 +572,17 @@ def _category(
     saved: Any = None,
     refused: Any = None,
     summary_saved: Any = None,
+    suggested: Any = None,
     status: int = 200,
 ) -> Any:
     try:
         page = screen.category(
-            section, view, saved=saved, refused=refused, summary_saved=summary_saved
+            section,
+            view,
+            saved=saved,
+            refused=refused,
+            summary_saved=summary_saved,
+            suggested=suggested,
         )
     except KeyError:
         return _message(

@@ -73,7 +73,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING
 from urllib.parse import quote, urlencode
 
-from ..detect.base import Tier
+from ..detect.base import Location, Tier
 from ..report.loader import LoadedReview
 from ..report.model import (
     Block,
@@ -96,6 +96,8 @@ from ..rubric.colour import (
 )
 from ..rubric.project import RowResult
 from ..rubric.states import Coverage, Rating
+from ..suggest import CriterionSuggestions
+from ..suggest import Shown as ShownSuggestion
 from ..summary import Refusal, RefusalNote, Shown, build_digest, rating_words, shown_summary
 from ..summary.digest import PLACE, Source
 from ..voice import agreement
@@ -187,6 +189,16 @@ _LABELS: tuple[str, ...] = (
     "summary_edit_hint",
     "summary_edit_submit",
     "summary_cites",
+    "suggestions_heading",
+    "suggestions_label",
+    "suggestion_optional",
+    "suggestion_concerns",
+    "suggestion_accept",
+    "suggestion_edit",
+    "suggestion_edit_submit",
+    "suggestion_delete",
+    "suggestions_stale_heading",
+    "suggestions_stale_hint",
 )
 
 
@@ -335,6 +347,55 @@ class SummaryPanel:
 
 
 @dataclass(frozen=True, slots=True)
+class SuggestionItem:
+    """One revision suggestion on the screen (roadmap item 98), with what the reviewer did."""
+
+    id: int
+    #: ``draft``, ``accepted``, ``edited`` or ``deleted``.
+    state: str
+    #: The approved text, else the model's; verbatim, as a reviewer's words and a checked draft are.
+    text: Text
+    #: What the edit box opens holding.
+    raw: str
+    concerns: tuple[Link, ...]
+    optional: bool
+    #: Who accepted, edited or deleted it, and when; ``None`` for a draft.
+    status: Text | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SuggestionsPanel:
+    """A row's revision suggestions (roadmap item 98): drafts to act on, or what the job is doing.
+
+    ``state`` is the latest job's status (``pending``, ``running``, ``drafted``, ``refused``,
+    ``failed``), or ``stale`` when the rating has changed since and no fresh job is queued, or
+    ``none`` when none is drafted for the current rating (Not Applicable).
+    """
+
+    state: str
+    items: tuple[SuggestionItem, ...] = ()
+    #: The label on drafts: drafted by the model, nothing exported until accepted.
+    label: Text | None = None
+    #: What the job is doing, why it was refused or failed, or that it drafted none.
+    note: Text | None = None
+    #: Suggestions drafted for an earlier rating: listed, never exported, not acted on.
+    stale: tuple[SuggestionItem, ...] = ()
+
+    def texts(self, code: str) -> Iterator[tuple[str, Text]]:
+        for name in ("label", "note"):
+            value = getattr(self, name)
+            if value is not None:
+                yield f"{code} suggestions {name}", value
+        for group, items in (("", self.items), ("stale ", self.stale)):
+            for item in items:
+                yield f"{code} {group}suggestion {item.id}", item.text
+                if item.status is not None:
+                    yield f"{code} {group}suggestion {item.id} status", item.status
+                for link in item.concerns:
+                    yield f"{code} {group}suggestion {item.id} concerns", link.label
+
+
+@dataclass(frozen=True, slots=True)
 class Example:
     """One of a row's examples (roadmap item 97): a passage group with its places, or a sentence
     naming one located thing, with its link."""
@@ -372,6 +433,8 @@ class ReviewRow:
     na_warning: Text | None = None
     #: The row's evidence summary (item 97).
     summary: SummaryPanel | None = None
+    #: The row's revision suggestions (item 98); ``None`` until a rating has queued a draft.
+    suggestions: SuggestionsPanel | None = None
     #: At most :data:`EXAMPLES`, the most repeated first, under :attr:`examples_heading` (item 97).
     examples: tuple[Example, ...] = ()
     examples_heading: Text | None = None
@@ -556,6 +619,8 @@ class ReviewCategory(_Page):
     refused: Text | None = None
     #: The banner after a summary was saved (item 97).
     summary_saved: Text | None = None
+    #: The banner after a suggestion was accepted, edited or deleted (item 98).
+    suggested: Text | None = None
     #: How often human reviewers choose the same rating: :func:`sightline.voice.agreement.brief`.
     agreement: tuple[Sentence, ...] = ()
     #: The near-boundary marker's explanation, shown on the rows that carry one.
@@ -579,6 +644,7 @@ class ReviewCategory(_Page):
             ("saved", self.saved),
             ("refused", self.refused),
             ("summary saved", self.summary_saved),
+            ("suggested", self.suggested),
         ):
             if banner is not None:
                 yield name, banner
@@ -602,6 +668,8 @@ class ReviewCategory(_Page):
                 yield f"{row.code} not applicable", row.na_warning
             if row.summary is not None:
                 yield from row.summary.texts(row.code)
+            if row.suggestions is not None:
+                yield from row.suggestions.texts(row.code)
             for index, example in enumerate(row.examples, start=1):
                 yield f"{row.code} example {index}", example.text
                 for place in example.places:
@@ -656,6 +724,8 @@ class ReviewScreen:
     minutes: ReviewMinutes | None = None
     #: The latest summary text the reviewer saved per row code (roadmap item 97).
     summaries: Mapping[str, SummaryEdit] = field(default_factory=dict)
+    #: Each row's revision suggestions against the current rating (roadmap item 98).
+    suggestions: Mapping[str, CriterionSuggestions] = field(default_factory=dict)
 
     # -- the shared pieces ---------------------------------------------------------------------
 
@@ -899,6 +969,7 @@ class ReviewScreen:
         saved: Text | None = None,
         refused: Text | None = None,
         summary_saved: Text | None = None,
+        suggested: Text | None = None,
     ) -> ReviewCategory:
         sections = self.sections()
         codes = [code for code, _ in sections]
@@ -953,6 +1024,7 @@ class ReviewScreen:
             saved=saved,
             refused=refused,
             summary_saved=summary_saved,
+            suggested=suggested,
             agreement=agreement.brief(voice=self.voice),
             legend=(
                 agreement.near_boundary_legend(self.review.projection.effort, voice=self.voice)
@@ -1048,6 +1120,7 @@ class ReviewScreen:
             checklist=self._checklist(row),
             na_warning=self.na_warning(row),
             summary=self._summary(row),
+            suggestions=self._suggestions(row),
             examples=examples,
             examples_heading=(
                 self.fragment("review_examples", shown=plain(str(len(examples))))
@@ -1214,6 +1287,101 @@ class ReviewScreen:
             }
             values["value"] = plain(note.value) if safe else verbatim(note.value)
         return self.fragment(name, **values)
+
+    # -- revision suggestions (roadmap item 98) -------------------------------------------------
+
+    def _suggestions(self, row: RowResult) -> SuggestionsPanel | None:
+        """The row's suggestions: drafts to act on, what the job is doing, or none."""
+        entry = self.suggestions.get(row.code)
+        if entry is None or entry.job is None:
+            return None
+        code = verbatim(row.code)
+        stale = tuple(self._suggestion_item(item) for item in entry.stale)
+        job = entry.job
+        if not entry.current:
+            # The rating changed since, to one no suggestion is drafted for (Not Applicable).
+            return SuggestionsPanel(
+                state="none", note=self.fragment("suggestions_not_drafted", code=code), stale=stale
+            )
+        if job.status in ("pending", "running"):
+            name = "suggestions_pending" if job.status == "pending" else "suggestions_running"
+            return SuggestionsPanel(
+                state=job.status, note=self.fragment(name, code=code), stale=stale
+            )
+        if job.status == "refused":
+            refusals = (job.detail or {}).get("refusals") or []
+            reason = str(refusals[0].get("reason")) if refusals else "count"
+            known = {"count", "long", "empty", "no_place", "unknown_place", "unnamed"}
+            known |= {"id_in_text", "number", "quote", "rating", "register"}
+            piece = self.label(
+                f"suggestion_reason_{reason if reason in known else 'count'}"
+            ).piece
+            return SuggestionsPanel(
+                state="refused",
+                note=self.fragment("suggestions_refused", code=code, reason=piece),
+                stale=stale,
+            )
+        if job.status == "failed":
+            detail = str((job.detail or {}).get("summary") or "")
+            return SuggestionsPanel(
+                state="failed",
+                note=self.fragment("suggestions_failed", code=code, detail=verbatim(detail)),
+                stale=stale,
+            )
+        items = tuple(
+            self._suggestion_item(item) for item in entry.shown if item.state != "deleted"
+        )
+        deleted = sum(1 for item in entry.shown if item.state == "deleted")
+        note = None
+        if not entry.shown:
+            note = self.fragment("suggestions_none_drafted", code=code)
+        elif deleted:
+            note = self.fragment(
+                "suggestions_deleted", count=self.voice.count(deleted, "suggestion")
+            )
+        return SuggestionsPanel(
+            state="drafted",
+            items=items,
+            label=self.label("suggestions_label") if items else None,
+            note=note,
+            stale=stale,
+        )
+
+    def _suggestion_item(self, item: ShownSuggestion) -> SuggestionItem:
+        base = self.review.base_url
+        concerns = []
+        for payload in item.suggestion.places or ():
+            location = Location.from_dict(payload)
+            concerns.append(
+                Link(
+                    url=location.deep_link(base) if base else None,
+                    label=Text("A", verbatim(location.title)),
+                    exact=location.link_exact,
+                )
+            )
+        status = None
+        if item.action is not None:
+            when = item.action.created_at.astimezone(UTC) if item.action.created_at else None
+            status = self.fragment(
+                f"suggestion_{item.state}_by",
+                reviewer=verbatim(item.action.reviewer),
+                date=plain(f"{when:%Y-%m-%d %H:%M} UTC" if when else ""),
+            )
+        return SuggestionItem(
+            id=item.suggestion.id,
+            state=item.state,
+            text=Text("A", verbatim(item.text)),
+            raw=item.text,
+            concerns=tuple(concerns),
+            optional=item.suggestion.optional,
+            status=status,
+        )
+
+    def suggestion_saved(self, code: str) -> Text | None:
+        """The banner after a suggestion was acted on, or ``None`` for a code with none."""
+        if code not in self.suggestions:
+            return None
+        return self.fragment("suggestion_saved", code=verbatim(code))
 
     def summary_saved(self, code: str) -> Text | None:
         """The banner after a summary was saved, or ``None`` if none is recorded for ``code``."""

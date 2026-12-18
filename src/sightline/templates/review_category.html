@@ -224,6 +224,90 @@
     <p class="hint">{{ say(page.header.reviewer) }} <a href="/settings#reviewer">{{ page.labels.review_settings_link.text }}</a></p>
     {%- endif %}
   </div>
+  {#- Revision suggestions (item 98): drafted by the model when a rating is saved, behind any run;
+      the reviewer accepts, edits or deletes each one, and only accepted text is exported. Drafts
+      for a rating since changed are listed as stale and cannot be acted on. #}
+  {%- set sg = row.suggestions %}
+  {%- if sg %}
+  <section class="suggestions suggestions-{{ sg.state }}" data-suggestions="{{ sg.state }}" aria-label="{{ page.labels.suggestions_heading.text }} {{ row.code }}">
+    <h3>{{ page.labels.suggestions_heading.text }}</h3>
+    {%- if sg.label %}
+    <p class="summary-label">{{ say(sg.label) }}</p>
+    {%- endif %}
+    {%- if sg.note %}
+    <p class="suggestions-note">{{ say(sg.note) }}</p>
+    {%- endif %}
+    {%- for item in sg.items %}
+    <div class="suggestion suggestion-{{ item.state }}" data-suggestion="{{ item.id }}" data-state="{{ item.state }}"{% if item.optional %} data-optional="yes"{% endif %}>
+      {%- if item.optional %}
+      <p class="suggestion-tag">{{ page.labels.suggestion_optional.text }}</p>
+      {%- endif %}
+      <p class="suggestion-text" data-role="suggestion">{{ say(item.text) }}</p>
+      {%- if item.concerns %}
+      <p class="cites"><span class="cites-label">{{ page.labels.suggestion_concerns.text }}:</span>
+        {%- for link in item.concerns %} {% if link.url %}<a href="{{ link.url }}" rel="noreferrer">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ page.labels.link_search.text }}</span>{% endif %}{% else %}<span class="cite">{{ link.label.text }}</span>{% endif %}{% if not loop.last %};{% endif %}{% endfor %}
+      </p>
+      {%- endif %}
+      {%- if item.status %}
+      <p class="hint">{{ say(item.status) }}</p>
+      {%- endif %}
+      {%- if page.header.reviewer_set %}
+      <div class="suggestion-actions">
+        {%- if item.state == "draft" %}
+        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="inline">
+          {{ csrf_field() }}
+          <input type="hidden" name="suggestion" value="{{ item.id }}">
+          <input type="hidden" name="action" value="accept">
+          {%- for name, value in page.view.params().items() %}
+          <input type="hidden" name="{{ name }}" value="{{ value }}">
+          {%- endfor %}
+          <button type="submit" class="button button-primary">{{ page.labels.suggestion_accept.text }}</button>
+        </form>
+        {%- endif %}
+        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="inline">
+          {{ csrf_field() }}
+          <input type="hidden" name="suggestion" value="{{ item.id }}">
+          <input type="hidden" name="action" value="delete">
+          {%- for name, value in page.view.params().items() %}
+          <input type="hidden" name="{{ name }}" value="{{ value }}">
+          {%- endfor %}
+          <button type="submit" class="button">{{ page.labels.suggestion_delete.text }}</button>
+        </form>
+      </div>
+      <details class="suggestion-edit">
+        <summary>{{ page.labels.suggestion_edit.text }}</summary>
+        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="form">
+          {{ csrf_field() }}
+          <input type="hidden" name="suggestion" value="{{ item.id }}">
+          <input type="hidden" name="action" value="edit">
+          {%- for name, value in page.view.params().items() %}
+          <input type="hidden" name="{{ name }}" value="{{ value }}">
+          {%- endfor %}
+          <div class="field">
+            <label for="suggestion-{{ item.id }}" class="visually-hidden">{{ page.labels.suggestion_edit.text }}</label>
+            <textarea id="suggestion-{{ item.id }}" name="text" rows="3">{{ item.raw }}</textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" class="button">{{ page.labels.suggestion_edit_submit.text }}</button>
+          </div>
+        </form>
+      </details>
+      {%- endif %}
+    </div>
+    {%- endfor %}
+    {%- if sg.stale %}
+    <details class="suggestions-stale" data-stale="{{ sg.stale | length }}">
+      <summary>{{ page.labels.suggestions_stale_heading.text }} ({{ sg.stale | length }})</summary>
+      <p class="hint">{{ say(page.labels.suggestions_stale_hint) }}</p>
+      {%- for item in sg.stale %}
+      <div class="suggestion suggestion-stale" data-suggestion="{{ item.id }}" data-state="stale">
+        <p class="suggestion-text">{{ say(item.text) }}</p>
+      </div>
+      {%- endfor %}
+    </details>
+    {%- endif %}
+  </section>
+  {%- endif %}
   {#- How often human reviewers agree (item 24): beside the decision, collapsed, and outside the
       reviewer's-rating block so it never reads as describing a recorded rating. A row with a
       near-boundary marker also explains the marker here. #}
