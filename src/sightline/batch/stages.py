@@ -1,8 +1,8 @@
 """The six stages a course goes through unattended, and what counts as one failing.
 
-SPEC §04 lists eight pipeline stages. Five of them run without anybody watching and they are named
-here — acquire, detect, project, extract, score — with a sixth that roadmap item 97 added after
-extract: **summarize**, which drafts a short summary of each criterion's evidence with the model
+SPEC §04 lists nine pipeline stages. Six of them run without anybody watching and they are named
+here: acquire, detect, project, extract, score, and the sixth that roadmap item 97 added after
+extract, **summarize**, which drafts a short summary of each criterion's evidence with the model
 and checks it in code (:mod:`sightline.summary`). It settles the rows as score does (item 94,
 idempotent) and runs before score, so the roll-up stays the last word. *Normalize* is folded
 into acquire because :meth:`sightline.acquire.service.CourseAcquisition.acquire` returns a

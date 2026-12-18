@@ -112,7 +112,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | **DONE** — PR #111. D48 `objectives_stated` (the id D46 was already reserved in SPEC §05) locates stated objectives in bodies and Word/PDF text; RSI 1, COAL 1 and COAL 2 bind it instead of D11; located at the row's level → Sufficiently Present; none → the row pass decides (reading documents), and `settle` prices D48's searched-and-not-found observation only where it quotes none |
 | 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | **DONE** — PR #112; the drafted terms approved in advance by the operator 2026-12-17 (review waived). Every routed row reads the Word and PDF files whose name or text matches its terms; a file matching none is listed on the row as *not asked: no term matched*. Pilot files (21 passages × 11 RSI rows): 185 quotes kept, 25 lost, all on RSI 2, 13, 15 and 18, which with their 3.1.3 copies ship `filter: false` |
 | 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | **DONE** — PR #116. `rubric.colour.course_colour` from the reviewer's latest ratings only; a stoplight on the review index with its counts and the reviewer's Not Applicable exclusions named; a warning on every row proposed or recorded Not Applicable; a scoped `colour` list in the register lint. Not in the workbook; the report prints it in 99 |
-| 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
+| 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | **DONE** — PR #117. `sightline.summary` and a *summarize* stage after extract: one call per criterion with evidence, the draft checked in code (cited ids, Canvas items named, figures, quoted words, rating words, the register lint) and refused whole on a failure. The screen shows the checked draft labelled as the model's, or the reviewer's saved text; one condensed line per check with its top three items; one expander of at most five examples. The saved text is what the PDF prints. ENIN 7's row on the sample review: 3,569 → 1,376 px at 1400, 5,501 → 2,149 px at 390. On the model host 9 of 10 drafts passed the check, about 66 s a call |
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
 | 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
@@ -1138,6 +1138,43 @@ anywhere" for this summary** (operator); it is evidence-bound prose, never a rat
 *Acceptance:* the sample review's screen height for one routed row is cut (measured before and after); a planted
 summary sentence naming a place not in the evidence is refused; the condensed computed line matches the counts; desktop
 and mobile screenshots reviewed.
+*Built (PR #117), DONE.* `sightline.summary` (`digest`, `check`, `draft`, `shown`), `sightline.rubric.condense`,
+the *summarize* stage (`batch.stages.Stage.SUMMARIZE`, after extract and before score) with its step on the run page
+(`batch.steps.SummarySteps`), the review file's `summaries` key, `RunStore.record_summary_edit` and the `summary_edits`
+table (append-only, with the display name and the signed-in subject), the `/review/{course}/summary` route, and the
+PDF's `report_summary_saved` line. SPEC §01 and §08 carry *As built (item 97)* notes, and §04's table the stage.
+**The digest** is what the model may use: each check's counts and top items under a `C` id, the row pass's counts and
+its eight most repeated passage groups, located items, and every place under a `P` id. **The check** refuses the whole
+draft when a sentence cites nothing or an id the digest does not hold, names a Canvas item of the course the evidence
+does not hold, states a figure the evidence does not (digits or a number word from two to twenty), puts in quotation
+marks words no verified quote holds (item 10's match), uses one of the instrument's rating words, writes an id into its
+words, or breaks the register lint (register B's lists plus a new `summary` list of verdict, praise and recommendation
+words); or when it is not two to four sentences or runs past 1,200 characters. **The screen checks a stored draft
+again** against the digest rebuilt from the same review file, and does not show one whose evidence now reads
+differently. Kept answers (item 80) apply; a parsed answer is kept, refused or not, since the check is code.
+*Readings taken beyond the words above:* (1) the stage settles the rows first (item 94's `settle`, idempotent), so a
+draft is made from the evidence the review file holds; (2) a criterion with nothing located or counted costs no call
+and says so; (3) the reviewer's saved text is their own words, shown and printed verbatim and not linted, as a rating's
+note is; (4) *per subject* is read as item 44 reads it for ratings: each save records the signed-in subject beside the
+display name, and the latest save for a criterion is the text, whoever saved it; (5) until 99 builds the course
+report, the one PDF prints the saved text with each criterion, in full or compact, labelled *as saved by the
+reviewer*, and nothing where nobody saved one (the committed sample does not move for it); (6) after the passage
+groups, the examples take located items and then observations, the item holding the most first; (7) the edit form sits
+in its own collapsed control beside the summary; (8) **a row's checklist (item 86) is still listed in full**, because
+the workbook's Checklist cell names the review screen for the lines it cannot hold; condensing it waits for 99 to give
+those lines a home; (9) the PDF's pointer line named the review screen as listing every group, which is no longer
+true, so it names the workbook alone, and the sample PDF was re-rendered in the dev image (only that line moved).
+*Evidence* (`measurements/97-evidence-summary/`): the sample review's ENIN 7 row, expanders closed, went from
+**3,569 to 1,376 px at 1400 px and from 5,501 to 2,149 px at 390 px** (61% both; 91 text lines to 25), with
+`scrollWidth <= innerWidth` at both; screenshots reviewed at both widths in the drafted, refused, saved and expanded
+states. On the local model host (`qwen4:35b-a3b-q4_K_M`, thinking on), 10 of the sample review's 55 criteria with
+evidence were drafted: **9 passed the check and 1 was refused** (ids written into a sentence), median 65.9 s a call.
+At that pace the stage adds about a minute per criterion with evidence to a course's run (about 18 minutes on an RSI
+review, about an hour on the sample course through 3.1.3). The tests (`tests/test_evidence_summary.py`) plant a
+place not in the evidence twice (an unknown id; a course title the evidence does not hold) and every other refusal,
+prove each `summary` word fires and a quoted course passage does not, check the condensed line against a naive count
+on a planted 21/10/4/2 check, run the stage through the pipeline with a fake model, persist two saves (the second by a
+signed-in subject) and read the latest in the exported PDF, and cap every row of the sample review at five examples.
 
 **98 · READY (decided 2026-12-17, operator, interactive); after 97. Concrete revision suggestions, drafted when a
 rating is saved.** When the reviewer records a rating (and comment) on a criterion, a job is queued against the model

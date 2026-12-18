@@ -1,0 +1,295 @@
+[
+  {
+    "criterion": "GSOV 4",
+    "state": "refused",
+    "sentences": [
+      {
+        "text": "The computed check examined 4 Canvas items and recorded 3 observations across 3 Canvas items for modules with no item that reads as an overview of the module, with 1 observation each in P1, P2 and P3.",
+        "sources": [
+          "C1",
+          "P1",
+          "P2",
+          "P3"
+        ]
+      },
+      {
+        "text": "The row pass read 15 passages in 15 Canvas items and verified 39 quotes, which are 36 distinct passages in 33 places across 7 Canvas items.",
+        "sources": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5"
+        ]
+      },
+      {
+        "text": "In the Start Here page, the located passages include \"Welcome to the course site. Work through the modules in order.\", \"Assignments shown in red are required. Everything else is optional.\" and \"Office hours are listed on the Modules page and are subject to change.\"",
+        "sources": [
+          "P5"
+        ]
+      },
+      {
+        "text": "In the Course Schedule page, the located passages include \"Course Schedule\" and \"The schedule below lists what happens each week.\"",
+        "sources": [
+          "P4"
+        ]
+      }
+    ],
+    "refusals": [
+      {
+        "reason": "id_in_text",
+        "sentence": 1,
+        "value": "P1"
+      },
+      {
+        "reason": "id_in_text",
+        "sentence": 1,
+        "value": "P2"
+      },
+      {
+        "reason": "id_in_text",
+        "sentence": 1,
+        "value": "P3"
+      }
+    ],
+    "fingerprint": "900cd7ef39c2584759982060326f5feb6c8ca0078b082062a1ea391ac39038a2",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 47848.35,
+      "prompt_tokens": 686,
+      "completion_tokens": 808,
+      "reused": false
+    }
+  },
+  {
+    "criterion": "GSOV 5",
+    "state": "drafted",
+    "sentences": [
+      {
+        "text": "A computed check examined 8 Canvas items for whether the course has a schedule and whether dates are written on it, recording 1 observation across 1 Canvas item, located in the Course Schedule page.",
+        "sources": [
+          "C1",
+          "P1"
+        ]
+      },
+      {
+        "text": "A second computed check examined 6 Canvas items for graded items carrying no due date, recording 1 observation across 1 Canvas item, located in the Final Project assignment.",
+        "sources": [
+          "C2",
+          "P2"
+        ]
+      },
+      {
+        "text": "The Course Schedule page states \"The schedule below lists what happens each week.\" and includes the labels \"Topic\", \"Due\", \"week\", \"Reflection 1\", \"Module 2 Quiz\", and \"Debate post\".",
+        "sources": [
+          "P1"
+        ]
+      },
+      {
+        "text": "The Start Here page directs learners to the schedule with the words \"For the schedule, click here.\"",
+        "sources": [
+          "P3"
+        ]
+      }
+    ],
+    "fingerprint": "390e04f171db0aefe40a8da7ffd6533b46051d71f72cf0f5d87ab54636eaee70",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 73180.04,
+      "prompt_tokens": 629,
+      "completion_tokens": 1059,
+      "reused": false
+    }
+  },
+  {
+    "criterion": "GSOV 7",
+    "state": "drafted",
+    "sentences": [
+      {
+        "text": "The computed check examined 8 Canvas items and recorded 0 observations on whether the course has a syllabus and whether it says anything.",
+        "sources": [
+          "C1"
+        ]
+      },
+      {
+        "text": "The row pass read 15 passages in 15 Canvas items and verified 18 quotes, which are 18 distinct passages in 16 places across 4 Canvas items.",
+        "sources": [
+          "C1"
+        ]
+      },
+      {
+        "text": "The Syllabus item contains \"SYN 1010 \u2014 Introduction to Synthetic Studies\" and \"This course meets fully online. All work is submitted through this Canvas site.\", each quoted once.",
+        "sources": [
+          "P1"
+        ]
+      },
+      {
+        "text": "The Course Schedule page contains \"Course Schedule\", \"The schedule below lists what happens each week.\", \"week\", \"Topic\" and \"Due\", and the Module 1 Overview page contains \"Module 1 Overview\", each quoted once.",
+        "sources": [
+          "P2",
+          "P3"
+        ]
+      }
+    ],
+    "fingerprint": "6db617f3aaaa5ea0e77de8529d6ef6d61298da6914c0beff76d29e38724b4876",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 61566.03,
+      "prompt_tokens": 592,
+      "completion_tokens": 569,
+      "reused": false
+    }
+  },
+  {
+    "criterion": "OREP 2",
+    "state": "drafted",
+    "sentences": [
+      {
+        "text": "The row pass read 15 passages in 15 Canvas items and verified 29 quotes, which are 26 distinct passages in 27 places across 5 Canvas items.",
+        "sources": [
+          "P1",
+          "P2"
+        ]
+      },
+      {
+        "text": "The Course Schedule page carries the headings \"Course Schedule\", \"Topic\", \"Due\" and \"Foundations\", together with the text \"The schedule below lists what happens each week.\" and the word \"week\".",
+        "sources": [
+          "P1"
+        ]
+      },
+      {
+        "text": "The Start Here page contains the sentence \"Work through the modules in order.\".",
+        "sources": [
+          "P2"
+        ]
+      },
+      {
+        "text": "The string \"1\" was quoted exactly in 4 places, one of which is the Course Schedule page.",
+        "sources": [
+          "P1"
+        ]
+      }
+    ],
+    "fingerprint": "0ed5bcc634230328b5d1b27056749824af27e018d8d1802d297aa4e14b82367d",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 64434.09,
+      "prompt_tokens": 513,
+      "completion_tokens": 689,
+      "reused": false
+    }
+  },
+  {
+    "criterion": "ENIN 7",
+    "state": "drafted",
+    "sentences": [
+      {
+        "text": "The row pass read 15 passages in 15 Canvas items, and 42 quotes were verified, which are 42 distinct passages in 33 places across 12 Canvas items.",
+        "sources": [
+          "P1",
+          "P2",
+          "P3"
+        ]
+      },
+      {
+        "text": "In the Syllabus item, the located passages include \"This course meets fully online.\", \"All work is submitted through this Canvas site.\", and \"I will respond to messages as soon as I can.\"",
+        "sources": [
+          "P1"
+        ]
+      },
+      {
+        "text": "In the Start Here page, the located passages include \"Work through the modules in order.\" and \"Post them in the Q&A discussion.\"",
+        "sources": [
+          "P2"
+        ]
+      },
+      {
+        "text": "In the Course Schedule page, the located passages include \"The schedule below lists what happens each week.\", \"week\", and \"Topic\".",
+        "sources": [
+          "P3"
+        ]
+      }
+    ],
+    "fingerprint": "cc7d7183fc33c67eab5c11929b10ca9f494bdb5d760d28dc2f8ef0f39cf23f7b",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 69441.16,
+      "prompt_tokens": 546,
+      "completion_tokens": 863,
+      "reused": false
+    }
+  },
+  {
+    "criterion": "ENIN 8",
+    "state": "drafted",
+    "sentences": [
+      {
+        "text": "The row pass read 15 passages in 15 Canvas items and verified 18 quotes, which are 18 distinct passages in 16 places across 5 Canvas items.",
+        "sources": [
+          "P1",
+          "P2"
+        ]
+      },
+      {
+        "text": "The Start Here page contains the instruction \"Post them in the Q&A discussion.\"",
+        "sources": [
+          "P1"
+        ]
+      },
+      {
+        "text": "The Course Schedule page contains the labels \"week\", \"Topic\", \"Due\", \"Foundations\", \"Reflection 1\", \"Methods\", and \"Module 2 Quiz\".",
+        "sources": [
+          "P2"
+        ]
+      }
+    ],
+    "fingerprint": "de4028c03750fe5845fb2632e7d739625606f30788490057814caa708dd52d84",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 66614.05,
+      "prompt_tokens": 507,
+      "completion_tokens": 765,
+      "reused": false
+    }
+  },
+  {
+    "criterion": "ASFE 3",
+    "state": "drafted",
+    "sentences": [
+      {
+        "text": "The row pass read 15 passages in 15 Canvas items, and 30 quotes were verified, which are 27 distinct passages in 27 places across 7 Canvas items.",
+        "sources": [
+          "P1",
+          "P2",
+          "P3"
+        ]
+      },
+      {
+        "text": "The Course Schedule page holds \"The schedule below lists what happens each week.\" and the single-occurrence passages \"week\", \"Topic\", \"Due\" and \"Foundations\", and it is one of the 4 places where the string \"1\" was quoted.",
+        "sources": [
+          "P1"
+        ]
+      },
+      {
+        "text": "The Syllabus contains \"Grades are posted in the Canvas gradebook. Late work is accepted at the instructor's discretion.\"",
+        "sources": [
+          "P2"
+        ]
+      },
+      {
+        "text": "The Start Here page contains \"Assignments shown in red are required. Everything else is optional.\"",
+        "sources": [
+          "P3"
+        ]
+      }
+    ],
+    "fingerprint": "ca96c9ad011541d2889e15366c4630b6f3029cfba620fca5896d1caf1ceb4a8c",
+    "call": {
+      "model": "qwen4:35b-a3b-q4_K_M",
+      "latency_ms": 66501.0,
+      "prompt_tokens": 552,
+      "completion_tokens": 807,
+      "reused": false
+    }
+  }
+]

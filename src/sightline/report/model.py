@@ -81,10 +81,11 @@ at 145 pages. A criterion in full prints its verified quotes as passage groups
 (:func:`sightline.extract.groups.group_passages`, through
 :func:`sightline.voice.render.render_passages`): one count line, then at most
 :data:`PDF_PASSAGE_GROUPS` groups, each with how many places it is in and a link to every one, then
-one line naming how many further groups there are and that the workbook and the review screen list
-every one. A criterion with that many groups or fewer prints them all and no such line. The groups
-sit in the located-evidence block, so the A and C blocks are as they were. Nothing is dropped: the
-workbook and the review screen carry every group, and the Action Plan sheet every place.
+one line naming how many further groups there are and that the workbook lists every one. A
+criterion with that many groups or fewer prints them all and no such line. The groups sit in the
+located-evidence block, so the A and C blocks are as they were. Nothing is dropped: the workbook
+carries every group, and the Action Plan sheet every place. (The review screen also listed every
+group until item 97, which shows the first five as a row's examples.)
 
 WHAT THE COURSE ALREADY DOES, FROM THE REVIEWER'S RECORD (roadmap item 92)
 -------------------------------------------------------------------------
@@ -1158,7 +1159,8 @@ def passages_of(
     """The row's quotes as passage groups, or ``None`` when the row renders no quote.
 
     ``shown`` is how many groups to print, the rest counted in a pointer line (the PDF passes
-    :data:`PDF_PASSAGE_GROUPS`); ``None`` prints every group (the review screen). The groups are
+    :data:`PDF_PASSAGE_GROUPS`, the review screen :data:`sightline.review.screen.EXAMPLES`);
+    ``None`` prints every group. The groups are
     made from the same evidence the renderer quoted, one quote sentence per verified quote, and a
     row whose two disagree is refused rather than printed short.
     """

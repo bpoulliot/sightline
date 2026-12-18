@@ -370,8 +370,8 @@ its rows. A mandatory block cannot be switched off by a typo, and rows dropped t
 `full` decides how the PDF report prints a section (roadmap item 78). A criterion in a section
 marked `full: true` prints every sentence the voice layer gives it, its verified quotes as passage
 groups: one count line, at most five groups with their places and links, and a line saying how many
-more the workbook and the review screen list. Every other criterion prints as one compact line.
-The workbook and the review screen carry everything either way. The 3.1.3 pack marks `ACD` and
+more the workbook lists. Every other criterion prints as one compact line.
+The workbook carries everything either way. The 3.1.3 pack marks `ACD` and
 `ENIN`; the RSI pack marks `4` and `5`, the same two subjects. A pack that marks nothing — an
 uploaded one, or one written before the key existed — loads unchanged and prints every criterion
 as one line. Set it in the mapping file (`sections[CODE].full`) so a regenerated pack keeps it.

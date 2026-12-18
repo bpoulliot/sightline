@@ -27,7 +27,8 @@ THE DECISIONS THIS IS BUILT TO (roadmap item 16; SPEC §02, §09)
   expander holding at most** :data:`EXAMPLES` **examples**: passage groups first, most places first
   (item 73's order, :func:`sightline.extract.groups.group_passages`), each with every place's link;
   then located items and observations, most repeated item first. Every group, quote and observation
-  is listed in the workbook, and the screen says so.
+  is listed in the workbook, and the screen says so. A row's checklist (item 86) is still listed in
+  full: the workbook's Checklist cell names this screen for the lines it cannot hold.
 - **A Tier C row opens with nothing selected**, its evidence shown, and stays *unresolved* until a
   rating is recorded for it. Tier A, B and D rows open with the proposal selected, so recording one
   unchanged — with a note, say — records a confirmation, which item 12a counts as calibration data.
