@@ -133,7 +133,7 @@ python -m sightline.rubric import --workbook "my-rubric.xlsx" --map my-rubric-ma
 | `imported_at` | Fixed, not read off the clock. This is what makes regeneration byte-identical. |
 | `join_key_column` | The spreadsheet column that identifies a row across sheets and across a re-import. Checked on import: a column that repeats or is blank on any row is refused. |
 | `sections[CODE]` | `title`, `optional`, `enabled`, `full`, `note`. `optional`, `enabled` and `full` must be `true` or `false`. |
-| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`. A row named with no body keeps its imported defaults. |
+| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`, `guidance`, `documents`. A row named with no body keeps its imported defaults. |
 
 **A mapping naming a row the import did not produce is fatal.** That is the point of keeping the
 bindings in a separate file: when an instrument is revised and a criterion is renumbered or
@@ -389,6 +389,8 @@ as one line. Set it in the mapping file (`sections[CODE].full`) so a regenerated
 | `note` | no | A statement carried into the report beside this row. |
 | `source_ids` | no | The source instrument's own identifiers, verbatim. |
 | `checklist` | no | Observable facts the row's evidence is laid out against. See below. |
+| `guidance` | no | Up to three short lines on what counts for a routed row, and `send`, whether its pass sends them (roadmap item 87; SPEC §06). |
+| `documents` | no | Which Word and PDF files a routed row's pass reads: keyword `terms`, or `filter: false`. See below. |
 
 **Codes, not positions.** The reference instrument's assessment category runs 1, 2, 3, 4, 5, **7** —
 it skips an index. Anything walking positions misaligns criteria silently, which is the quietest
@@ -439,6 +441,30 @@ The review screen shows each check's evidence under its row; the workbook adds a
 when the pack carries any checklist. A review made before a row had one says the question was
 *not asked*, never that nothing was found. Set it in the mapping file
 (`criteria[CODE].checklist`) so a regenerated pack keeps it.
+
+### `documents`
+
+A routed row's pass reads the course's bodies and, with this, the text of its Word and PDF files
+(roadmap item 95). **A file reaches the row only if its name or its text matches one of the row's
+terms**:
+
+```yaml
+    documents:
+      terms: [syllabus, objective, outcome, CLO, "competenc*", "will be able to"]
+```
+
+| Field | Required | Notes |
+|---|---|---|
+| `terms` | unless `filter: false` | Words and short phrases from the row's own text, guidance and checklist questions. Whole words, case folded, a plural `s`/`es` allowed; a term ending in `*` also matches longer words it begins; a phrase matches its words in order. At most 40, none repeated. |
+| `filter` | no | `false` sends the row every file, whatever its terms. Defaults to `true`. |
+
+A file no term matches is **not asked**, and the row lists it by name with the reason, *no term
+matched*: never as a place where nothing was found. A file whose text could not be read is named as
+unreadable, whatever its name. The terms choose what is read; they never reach a prompt, are not a
+binding and stay out of the bindings fingerprint. A row with no `documents` reads no files, unless
+it is bound to a locating capability (`objectives_stated`), which reads every file as it did before
+the filter existed. Set it in the mapping file (`criteria[CODE].documents`); both shipped packs give
+every routed row terms, and the suite fails when a routed row has none.
 
 ### `rating_scale`
 

@@ -858,8 +858,13 @@ course, which is 43 artifacts and 15 passages:
 
 | Pack | Rows | Routed | Model calls for the routed rows |
 |---|---|---|---|
-| `uccs-oscqr-rsi` | 18 | 12 | about 180 |
-| `uccs-oscqr-3-1-3` | 68 | 47 | about 705 |
+| `uccs-oscqr-rsi` | 18 | 11 | about 165 |
+| `uccs-oscqr-3-1-3` | 68 | 46 | about 690 |
+
+A routed row also reads the course's Word and PDF files whose name or text matches its terms in the
+pack (roadmap item 95); a file matching none is listed on the row as *not asked: no term matched*.
+The sample bundle carries no file bytes, so it costs the same; with synthetic text for its three
+files the counts are 173 and 716 (`measurements/95-documents/`).
 
 The topic extractors add nothing here: since item 67 the batch runs none of them (they run from
 `python -m sightline.extract`, once per course rather than once per row). Measured on
@@ -871,7 +876,7 @@ passages a course has and how much evidence they hold. The sample's passages ave
 real course's run up to 900, so its per-call cost is higher and its passage count is the
 multiplier.
 
-**Nothing bounds it, on purpose.** Item 33 measured three ways of making fewer calls — several rows
+**Nothing bounds the bodies, on purpose.** Item 33 measured three ways of making fewer calls — several rows
 per call, a word-overlap pre-filter, and embedding similarity — and every one lost verified quotes
 the one-row-per-call run found, well beyond two identical runs' disagreement with each other.
 Several rows per call was also *slower*. The lever is the reviewer's: fewer routed rows (a pack

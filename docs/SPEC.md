@@ -617,7 +617,8 @@ runs returned different spans is marked *needs attention*.
 
 A routed row is answered **one passage per call, one row per call, over every passage of the
 course**, and that stays the design (a passage whose text another passage already holds is not
-asked again; item 81, below). Item 33 measured the three ways of making fewer calls against
+asked again, item 81; a Word or PDF file is read only where the row's terms match it, item 95;
+both below). Item 33 measured the three ways of making fewer calls against
 the current behaviour as ground truth, on one model (`qwen3-coder:30b`) over the synthetic sample
 course, and every one lost verified quotes well beyond two identical runs' disagreement with each
 other:
@@ -753,6 +754,42 @@ pilot prompt test set before it reaches a prompt.
   pilot set with every draft against a reference recorded with `--guidance none`. A row is
   switched on only where its guided run loses no more of the reference's quotes than the second
   reference run loses against the first (item 89's yardstick).
+
+### Word and PDF files, chosen by keyword, built 2026-12-17 (item 95)
+
+**A routed row's pass reads the course's Word and PDF files as well as its bodies, and a keyword
+filter chooses which.** Decided 2026-12-17 (operator), narrowed the same day to files only (item 100
+scopes the bodies). The text comes from the extraction item 26 wires and item 94 reads
+(`sightline.detect.doctext`, the standard library, no model call), split into passages like any
+body; a course's files are read once for every row.
+
+- **The terms are pack data.** Each routed row's mapping entry carries `documents: terms:`, words
+  and short phrases drawn from the row's own criterion text, its guidance (item 87) and its
+  checklist questions (item 86). Both shipped packs give every routed row terms, and the suite fails
+  when a routed row has none. `filter: false` sends a row every file. The terms never reach a
+  prompt, are not a binding and stay out of the bindings fingerprint (item 22). The operator waived
+  the review of the drafted terms on 2026-12-17 and approved them in advance.
+- **The rule is in code, and checkable** (`sightline.extract.terms`). A file reaches a row only if a
+  term matches its name or its text: whole words, case folded, a plural `s`/`es` allowed; a term
+  ending in `*` also matches longer words it begins; a phrase matches its words in order; any run
+  of characters that is not a letter or a digit reads as one space, so a file name's underscores and
+  hyphens separate words. Nothing approximate, nothing asked of a model.
+- **A file the filter skips is not asked, and the row says so.** It is kept on the row's result
+  (`ExtractorResult.not_asked`, each with its place and the reason *no term matched*), counted in
+  the row's statement, and named in one sentence on the review screen, the PDF and the workbook
+  (`B.files_not_asked`, which says *no term matched* in every variant). It is never counted among
+  the passages searched and never worded as a place where nothing was found. This is the narrowing
+  item 33 warned of, and it ships saying on the row what was not read.
+- **A file that cannot be read is named as unreadable, whatever its name** (item 94's record):
+  what its text would have matched is not known, so *no term matched* would claim more than was read.
+- **The locating rows** (item 94: RSI 1, COAL 1, COAL 2) read the files their terms send. Where the
+  row pass quoted nothing and the parser's observation is priced (`settle`), the row's note says how
+  many files the row pass did not read; the parser's own search read every file it could. A row in
+  an uploaded pack with no `documents` reads no files, unless it is bound to a locating capability,
+  which reads every file as before.
+- **Measured on the sample course** (`measurements/95-documents/`, no model): the bundle carries no
+  bytes, so 165 and 690 calls stay 165 and 690; with synthetic text for its three files, 168 → 173
+  (RSI) and 696 → 716 (3.1.3).
 
 ### Escalation
 
