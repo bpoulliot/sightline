@@ -639,6 +639,7 @@ section.suggestions > h3 {
 }
 .suggestion-text { margin: 0 0 .25rem; overflow-wrap: anywhere; white-space: pre-line; }
 .suggestion .cites { margin: 0 0 .25rem; font-size: .85rem; color: var(--ink-mid); overflow-wrap: anywhere; }
+.suggestion .cites a { color: var(--accent-ink); }
 .suggestion .hint { margin: 0 0 .25rem; }
 .suggestion-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .35rem 0 0; }
 .suggestion-form { margin: 0; }
