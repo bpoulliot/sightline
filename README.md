@@ -870,6 +870,14 @@ The sample bundle carries no file bytes, so it costs the same; before the scopes
 text for its three files, the counts were 183 and 726 (`measurements/95-documents/`). The scopes'
 counts on the sample and the pilot courses are in `measurements/100-row-scopes/`.
 
+A row whose criterion asks whether something is present carries a **stop** (roadmap item 101): it
+asks the syllabus, Word and PDF files, the first module and the module overviews first, and stops
+once quotes are verified in five items (in each module, for RSI 4), saying how many passages it did
+not ask. The printed estimate is still every passage such a row may ask, so it is the most a run
+costs. On the sample course a stop saves at most one call per pack; on the pilot's courses the
+stopping RSI rows asked 3,148 calls without it, and with it no fewer than 1,016, the count for a
+model that quotes every passage it is asked (`measurements/101-stop-after/`).
+
 The topic extractors add nothing here: since item 67 the batch runs none of them (they run from
 `python -m sightline.extract`, once per course rather than once per row). Measured on
 the target host with `qwen3-coder:30b` (item 33, 2026-09-28): the 180 calls took 202–220 s and

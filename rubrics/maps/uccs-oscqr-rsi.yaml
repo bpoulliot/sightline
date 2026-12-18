@@ -77,6 +77,18 @@
 # the first module. Rows 2, 13, 15 and 18 read every file by `filter: false` (item 95), but their
 # scopes name no documents: 2, 15 and 18 read none, and 13 only those in the first module.
 #
+# STOPS (roadmap item 101, decided 2026-12-17; drafted, the operator waived review and approved them
+# in advance on 2026-12-17). A row whose criterion asks whether something is PRESENT, as distinct from
+# every item having it, carries `stop_after:`. Its pass asks its scope's passages in a fixed
+# likely-first order (the syllabus, Word and PDF files, the first module, module overview items, then
+# course order) and stops once quotes are verified in that many distinct items. `stop_after: {places:
+# 5, per: module}` counts each module apart, and an item in no module is always asked. The row records
+# and says how many passages it did not ask, and never what they hold. A row with no stop asks every
+# passage in course order, as before; the stop never reaches a prompt and is not a binding.
+# The RSI stops are the ones roadmap item 101's entry drafted: 1, 3, 12 and 14 stop at 5 places, and 4
+# (an overview for the course and for each module) at 5 places in each module. Rows that must check
+# every item carry none: 2, 11 (Tier A, not routed), 17 and 18; nor do 13, 15 and 16.
+#
 # ------------------------------------------------------------------------------------------------
 # CHECKLISTS (roadmap item 86, decided 2026-12-16; DRAFTS for the operator's approval)
 #
@@ -142,6 +154,7 @@ criteria:
     # row pass decides, reading Word and PDF files too. D11 still reaches row 2, as its check c.
     tier: B
     scope: {kinds: [syllabus, document], positions: [module_overview]}
+    stop_after: 5
     bindings: [objectives_stated]
     guidance:
       lines:
@@ -190,6 +203,7 @@ criteria:
     # inventory of the tools is one part of four.
     tier: B
     scope: {kinds: [syllabus, document], positions: [first_module]}
+    stop_after: 5
     bindings: [external_tool_inventory]
     # "Links to privacy policies" is a question, not D13: D13 counts a link naming any campus
     # policy, so a privacy policy is one match among many and a count of them would overstate it.
@@ -235,6 +249,7 @@ criteria:
     # An overview for the course overall and for each module. The capability covers the modules.
     tier: B
     scope: {positions: [course_home, module_overview]}
+    stop_after: {places: 5, per: module}
     bindings: [module_overview]
     guidance:
       lines:
@@ -287,6 +302,7 @@ criteria:
     # Getting to know the instructor, through materials, activities and planned interactions.
     tier: B
     scope: {kinds: [syllabus, announcement], positions: [first_module]}
+    stop_after: 5
     bindings: [instructor_presence]
     checklist:
       - id: a
@@ -360,6 +376,7 @@ criteria:
     # A passage of the course, quoted.
     tier: B
     scope: {kinds: [syllabus, document], positions: [first_module]}
+    stop_after: 5
     guidance:
       lines:
         - "Counts: a stated timeframe or routine for instructor feedback, replies to questions, or additional help."

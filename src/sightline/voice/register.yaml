@@ -193,6 +193,10 @@ clean_wording:
     # A routed row whose scope held nothing (roadmap item 100): nothing was searched.
     - B.quotes_nothing_in_scope
     - C.question_nothing_in_scope
+    # A row that stopped once evidence was in enough places (roadmap item 101): what it did not
+    # ask was not read, and is never worded as clean or absent.
+    - B.quotes_stopped
+    - B.quotes_stopped_per_module
   tokens:
     - found none
     - found no
@@ -272,3 +276,7 @@ required:
   C.question_nothing_in_scope: [this row's scope]
   B.checklist_none_scoped: [this row's scope]
   B.checklist_none_incomplete_scoped: [this row's scope]
+  # A row that stopped says it stopped and counts what it did not ask, in every variant, in the
+  # words roadmap item 101 gave it (decided 2026-12-17).
+  B.quotes_stopped: [not asked]
+  B.quotes_stopped_per_module: [not asked]

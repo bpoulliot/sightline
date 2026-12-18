@@ -19,6 +19,7 @@ everything an author knows *beyond the file* lives here:
 * a routed row's search guidance and whether its pass sends it (roadmap item 87),
 * which Word and PDF files a routed row's pass reads, by keyword terms (roadmap item 95),
 * which kinds of item and which places in the course a routed row's pass reads (roadmap item 100),
+* when a presence row's pass stops asking, once evidence is in enough places (roadmap item 101),
 * the pack's identity, so regenerating it is one command with no arguments to remember.
 
 WHY IT IS NOT JUST HAND-EDITED INTO THE PACK. The workbooks get revised (SPEC §11). If the
@@ -55,7 +56,7 @@ from typing import Any
 import yaml
 
 from ..detect.base import Tier
-from .pack import Check, DocumentTerms, Guidance, Scope
+from .pack import Check, DocumentTerms, Guidance, Scope, Stop
 
 #: Top-level keys a mapping file may carry. Anything else is a typo and is refused: a misspelled
 #: ``critera:`` block would otherwise import as an unmapped pack and look like a successful run.
@@ -74,7 +75,9 @@ TOP_LEVEL_KEYS = frozenset(
     }
 )
 
-ROW_KEYS = frozenset({"tier", "bindings", "note", "checklist", "guidance", "documents", "scope"})
+ROW_KEYS = frozenset(
+    {"tier", "bindings", "note", "checklist", "guidance", "documents", "scope", "stop_after"}
+)
 #: The keys one checklist entry may carry (item 86). Exactly one of ``tag`` and ``question``.
 CHECK_KEYS = frozenset({"id", "check", "cites", "tag", "question"})
 SECTION_KEYS = frozenset({"title", "optional", "enabled", "full", "note"})
@@ -143,6 +146,8 @@ class RowMapping:
     documents: DocumentTerms | None = None
     #: Item 100's scope: which kinds of item and which places the row's pass reads.
     scope: Scope | None = None
+    #: Item 101's stop: when a presence row's pass stops asking.
+    stop: Stop | None = None
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -299,6 +304,8 @@ def _row_payload(row: RowMapping) -> dict[str, Any]:
         out["documents"] = row.documents.to_dict()
     if row.scope is not None:
         out["scope"] = row.scope.to_dict()
+    if row.stop is not None:
+        out["stop_after"] = row.stop.to_dict()
     return out
 
 
@@ -422,6 +429,7 @@ def _criteria(value: Any, *, origin: str) -> Mapping[str, RowMapping]:
             checklist=_checklist(entry.get("checklist"), label, origin=origin),
             documents=_documents(entry.get("documents"), label, origin=origin),
             scope=_scope(entry.get("scope"), label, origin=origin),
+            stop=_stop(entry.get("stop_after"), label, origin=origin),
         )
     return out
 
@@ -449,6 +457,20 @@ def _scope(value: Any, label: str, *, origin: str) -> Scope | None:
         )
     except ValueError as exc:
         raise MappingError(f"{where}: {exc}", origin=origin) from exc
+
+
+def _stop(value: Any, label: str, *, origin: str) -> Stop | None:
+    """A presence row's stop (item 101): ``5``, or ``{places: 5, per: module}``.
+
+    Refused unless it is a whole number of places of at least 1, so a typo can never stop a row
+    after nothing and read as a search that found nothing.
+    """
+    if value is None:
+        return None
+    try:
+        return Stop.from_dict(value)
+    except (TypeError, ValueError) as exc:
+        raise MappingError(f"{label}.stop_after: {exc}", origin=origin) from exc
 
 
 def _documents(value: Any, label: str, *, origin: str) -> DocumentTerms | None:

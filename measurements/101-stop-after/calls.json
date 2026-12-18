@@ -1,0 +1,105 @@
+{
+  "course": "examples/sample-course",
+  "packs": {
+    "uccs-oscqr-3-1-3": {
+      "calls_after": 21,
+      "calls_before": 22,
+      "rows": {
+        "COAL 1": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": 5
+        },
+        "ENIN 1": {
+          "calls_after": 5,
+          "calls_before": 6,
+          "modules_stopped": 0,
+          "not_asked": 1,
+          "passages": 6,
+          "stop_after": 5
+        },
+        "ENIN 4": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": 5
+        },
+        "GSOV 1": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": 5
+        },
+        "GSOV 4": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": {
+            "per": "module",
+            "places": 5
+          }
+        }
+      },
+      "stopping_rows": 5
+    },
+    "uccs-oscqr-rsi": {
+      "calls_after": 21,
+      "calls_before": 22,
+      "rows": {
+        "1": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": 5
+        },
+        "12": {
+          "calls_after": 5,
+          "calls_before": 6,
+          "modules_stopped": 0,
+          "not_asked": 1,
+          "passages": 6,
+          "stop_after": 5
+        },
+        "14": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": 5
+        },
+        "3": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": 5
+        },
+        "4": {
+          "calls_after": 4,
+          "calls_before": 4,
+          "modules_stopped": 0,
+          "not_asked": 0,
+          "passages": 4,
+          "stop_after": {
+            "per": "module",
+            "places": 5
+          }
+        }
+      },
+      "stopping_rows": 5
+    }
+  }
+}

@@ -58,6 +58,8 @@ nouns:
   row: [row, rows]
   unreadable: [item could not be read, items could not be read]
   item: [item, items]
+  # A module a per-module stop was reached in (roadmap item 101).
+  module: [module, modules]
   question: [question, questions]
   further_line: [further line, further lines]
 
@@ -478,6 +480,18 @@ B:
     - "Text found in more than one passage was asked once, at its first place: {reusing} of {holding} took that answer, each checked against its own place."
     - "Asked once per text for {holding} that share their text with another passage; {reusing} of them took the answer given at the first place, each checked against its own place."
     - "{holding} share their text with another passage, and each text was asked once, at its first place; {reusing} of them took that answer, each checked against its own place."
+  # A row with a stop (roadmap item 101, decided 2026-12-17) that stopped asking once quotes were
+  # verified in {places} distinct items; {not_asked} counts the passages it did not ask. A statement
+  # of how much was asked, never of what the rest holds: no variant says nothing else exists.
+  quotes_stopped:
+    - "The search stopped after evidence in {places}; {not_asked} not asked, so what they hold was not read."
+    - "Evidence was verified in {places}, and the search stopped there: {not_asked} not asked, and what they hold was not read."
+    - "{not_asked} not asked: the search stopped after evidence in {places}, and what they hold was not read."
+  # The same, for a per-module stop: {modules} counts the modules the stop was reached in.
+  quotes_stopped_per_module:
+    - "The search stopped in {modules} after evidence in {places} in each; {not_asked} not asked, so what they hold was not read."
+    - "In {modules}, evidence was verified in {places} each, and the search stopped there: {not_asked} not asked, and what they hold was not read."
+    - "{not_asked} not asked: the search stopped in {modules} after evidence in {places} in each, and what they hold was not read."
   # Word and PDF files the row's keyword filter did not send (roadmap item 95, decided 2026-12-17).
   # {files} counts them and {names} lists each by its own name. A file not asked is a statement about
   # what was sent, never about what the file holds, so no variant says anything of its content.

@@ -100,8 +100,12 @@ class Placement:
             home.add(document.syllabus.id)
         first: set[str] = set()
         overview: set[str] = set()
+        #: Item 101: the module each item sits in, the first by position where several hold it.
+        self.module: dict[str, str] = {}
         for position, module in enumerate(_ordered(document.modules)):
             targets = _targets(module.items, known)
+            for _, target in targets:
+                self.module.setdefault(target, module.id)
             if position == 0:
                 first.update(target for _, target in targets)
             if targets:
@@ -134,6 +138,29 @@ class Placement:
         return None
 
 
+#: The likely-first order a row with a stop asks in (roadmap item 101): the syllabus, Word and PDF
+#: files, the first module, module overview items, then everything else. Course order within each.
+LIKELY_FIRST: tuple[str, ...] = ("syllabus", "document", "first_module", "module_overview")
+
+
+def likely_first(artifact: Artifact, placement: Placement) -> int:
+    """Where ``artifact`` falls in :data:`LIKELY_FIRST`; ``len(LIKELY_FIRST)`` for the rest.
+
+    An item two places hold takes the earlier: a syllabus posted in the first module is the
+    syllabus. A Word or PDF file named as a syllabus is the syllabus, as a scope reads it.
+    """
+    kind = kind_of(artifact)
+    if kind == "syllabus" or named_syllabus(artifact):
+        return 0
+    if kind == "document":
+        return 1
+    if artifact.id in placement.positions["first_module"]:
+        return 2
+    if artifact.id in placement.positions["module_overview"]:
+        return 3
+    return len(LIKELY_FIRST)
+
+
 def describe(searched: Iterable[tuple[str, int]]) -> str:
     """A plain statement of what a scope held: ``1 syllabus, 0 Word or PDF files and 4 ...``."""
     parts = [f"{count} {PART_NOUNS[part][0 if count == 1 else 1]}" for part, count in searched]
@@ -142,4 +169,12 @@ def describe(searched: Iterable[tuple[str, int]]) -> str:
     return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
-__all__ = ["PART_NOUNS", "Placement", "describe", "kind_of", "named_syllabus"]
+__all__ = [
+    "LIKELY_FIRST",
+    "PART_NOUNS",
+    "Placement",
+    "describe",
+    "kind_of",
+    "likely_first",
+    "named_syllabus",
+]

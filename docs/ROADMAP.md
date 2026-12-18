@@ -116,7 +116,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
 | 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
-| 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | — |
+| 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | — |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
@@ -1191,6 +1191,30 @@ Where a row is per module (RSI 4), the stop applies per module. The record says 
 N passages not asked*, and the review screen and evidence report say so. It never says that nothing else exists. Rows
 that must check every item (RSI 2, 11, 17, 18) carry no stop. *Acceptance:* a fake-model test stops at the fifth
 place; a per-module row stops per module; the not-asked count is visible; calls before and after on the sample course.
+*Built (PR #114).* **The operator waived the review of the drafted stops on 2026-12-17 and approved them in
+advance**, in place of this entry's "for the operator's approval in the PR"; the PR lists every drafted value so they
+can be revisited. A routed row's mapping entry carries `stop_after: N` or `{places: N, per: module}` (`rubric/pack.py`
+`Stop`, schema, mapping, importer; packs rebuilt); anything but a whole number of places of at least 1, or a `per`
+other than `module`, is refused at load. `ExtractionRequest.stop` carries it (serialized only when set); it never
+reaches a prompt and the prompt sets carry none. A row with a stop asks in the likely-first order
+(`extract.scope.likely_first`: the syllabus or a file named as one, Word and PDF files, the first module, module
+overview items, then course order) and stops once quotes are verified in that many distinct items; a discarded quote is
+no place; per module, each module counts apart and an item in no module is always asked. `ExtractorResult.stopped`
+(`Stopped`) records the passages not asked, only where one was; items not reached are not counted as examined. The
+extract statement says *stopped after evidence in 5 places; N passage(s) not asked*, and the review screen and the
+evidence report say so in `B.quotes_stopped` / `B.quotes_stopped_per_module` (register B, role `evidence`;
+`register.yaml` requires *not asked* in every variant and forbids the clean-result words). A row without a stop asks
+in course order as before. SPEC §06 *A presence row stops once evidence is in five places*; RUBRIC-PACKS `stop_after`.
+*Drafts:* RSI 1, 3, 12 and 14 at 5, RSI 4 at 5 per module; COAL 1, GSOV 1, ENIN 1 and ENIN 4 at 5 and GSOV 4 at 5 per
+module (the entry's "3.1.3's equivalents"). GSOV 3, GSOV 11, ENIN 12 and ASFE 7 also read as presence rows and carry
+none; adding one is a map line. *Evidence:* `tests/test_row_stop.py` (22; on origin/main the module does not collect).
+`measurements/101-stop-after/` (no model: the real loop against a fake host quoting every passage, the most a stop
+saves; self-tested both ways; *before* equals item 100's distinct-text counts on every pilot row): sample course,
+stopping rows **22 → 21** calls in each pack (RSI 51 → 50, 3.1.3 284 → 283 in all); pilot, RSI, 9 cached courses with
+their files, read-only from an image of this branch, **3,148 → 1,016**, the course matching ENGL 4870 **445 → 64**.
+*Open to the operator:* RSI 4's per-module stop was reached in no module of any course (one or two overview items a
+module), so it saves nothing as drafted; and a long Word or PDF file asked early counts as one place, which held the
+stop back on one course (RSI 1, 3, 14: 187 → 168). The real saving with a model lies between the two counts.
 
 **102 · READY (decided 2026-12-17, operator, interactive). Item 81 reuses an answer only on identical text.**
 Module overview pages built from one template differ in their numbers and titles and are asked once each. *Decided:*
