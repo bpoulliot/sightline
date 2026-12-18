@@ -20,6 +20,7 @@ synthetic courses.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -42,6 +43,7 @@ from sightline.llm.errors import ModelHostServerError, ModelHostTimeoutError
 from sightline.model import CourseDocument
 from sightline.models import RunStatus
 from sightline.paths import DataPaths
+from sightline.rubric.pack import RubricPack
 from sightline.rubric.routing import ExtractionRequest
 from sightline.rubric.shipped import shipped_pack
 from sightline.rubric.states import Coverage
@@ -60,6 +62,15 @@ WEEK_THREE = "Post one question to the discussion board each week."
 SYLLABUS = f"<h2>Course policies</h2><p>{LATE}</p><p>{EMAIL}</p>"
 #: Every sentence a passage can hold, so the host can quote what its passage carries.
 SENTENCES = (LATE, EMAIL, WEEK_TWO, WEEK_THREE)
+
+
+def unscoped_pack(pack_id: str = PACK) -> RubricPack:
+    """A shipped pack with every row's scope removed (item 100): every routed row reads every
+    passage, as before, so a fixture course costs a known number of calls per row."""
+    pack = shipped_pack(pack_id)
+    return dataclasses.replace(
+        pack, criteria=tuple(dataclasses.replace(c, scope=None) for c in pack.criteria)
+    )
 
 
 def course() -> CourseDocument:
@@ -274,7 +285,7 @@ async def run_batch(store: RunStore, paths: DataPaths, run_id: str, host: Counti
     async with OllamaClient(recordings.EXAMPLE_ENDPOINT, transport=host.transport()) as client:
         pipeline = ReviewPipeline(
             source=StaticSource(course()),
-            pack=shipped_pack(PACK),
+            pack=unscoped_pack(),
             client=client,
             model=MODEL,
             answers=AnswerStore(paths),
@@ -336,7 +347,7 @@ async def test_the_pipeline_without_a_store_asks_every_call_as_before(paths: Dat
             ) as client:
                 pipeline = ReviewPipeline(
                     source=StaticSource(course()),
-                    pack=shipped_pack(PACK),
+                    pack=unscoped_pack(),
                     client=client,
                     model=MODEL,
                 )
