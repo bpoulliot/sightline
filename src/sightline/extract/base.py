@@ -486,8 +486,8 @@ class ExtractorResult:
         return ", ".join(parts) + "."
 
     def _scope_note(self) -> str:
-        """`` in its scope (1 syllabus and 4 ...)`` for a scoped row (item 100); empty otherwise."""
-        return f" in its scope ({describe(self.scope)})" if self.scope else ""
+        """`` in this row's scope (1 syllabus and 4 ...)`` for a scoped row (item 100); else empty."""
+        return f" in this row's scope ({describe(self.scope)})" if self.scope else ""
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
