@@ -617,7 +617,8 @@ runs returned different spans is marked *needs attention*.
 
 A routed row is answered **one passage per call, one row per call, over every passage of the
 course**, and that stays the design (a passage whose text another passage already holds is not
-asked again, item 81; a Word or PDF file is read only where the row's terms match it, item 95; a
+asked again, item 81, nor one reading the same as an answered one with numbers and titles aside
+where every quote verifies alike, item 102; a Word or PDF file is read only where the row's terms match it, item 95; a
 row with a scope reads only the kinds of item and places it names, item 100; all below). Item 33
 measured the three ways of making fewer calls against the current behaviour as ground truth, on
 one model (`qwen3-coder:30b`) over the synthetic sample course, and every one lost verified quotes
@@ -677,7 +678,8 @@ of them. Decided 2026-12-16 (operator): reuse on identical text although the hea
 
 - **Identical means identical.** Two passages share an answer only when their `text`, the passage
   exactly as it is sent and checked, is the same string. No normalization: a passage differing by
-  one character is asked itself.
+  one character is asked itself, unless item 102's templated sharing (below) takes it, under its
+  own check.
 - **Asked under the first place's header, in course order.** For each routed row, the first passage
   in course order holding a text is asked; every later passage holding it is not sent. If the first
   copy could not be read (a host error, an answer that fails the schema), the next copy is asked
@@ -696,6 +698,42 @@ of them. Decided 2026-12-16 (operator): reuse on identical text although the hea
 - **Measured on the pilot's 8 cached courses** (read in place, counts only,
   `scripts/measure_same_text.py`): 79 of 816 passages repeat an earlier passage's text, 0 to 49 a
   course; at 11 routed rows that is 869 of 8,976 calls a pass, 539 of 3,091 on the largest course.
+
+### Templated pages, asked once per routed row, built 2026-12-18 (item 102)
+
+**Within one course, a routed row asks once about passages that read the same with their numbers
+and their own titles set aside.** Module overview pages built from one template differ in their
+numbers and titles, so item 81 asks each. Decided 2026-12-17 (operator).
+
+- **The key.** Item 73's normalization (`extract.groups.passage_key`: case-folded, every run of
+  whitespace and punctuation one separator, every run of digits one placeholder), with every
+  whole-word occurrence of the passage's own item title, normalized the same way, removed
+  (`extract.groups.template_key`). A passage left with nothing to compare (its title only, or
+  punctuation) has no key and is never matched this way.
+- **Exact text first.** A passage whose text an answered passage holds exactly takes that answer
+  as item 81 says, unchanged. Only a passage with no exact copy answered is matched by the key.
+- **Every quote is checked in each place, both ways.** The first answered passage holding a key
+  supplies its answer to a later one only where every quote in it verifies verbatim in the later
+  passage exactly as it did at the first place: verified at both, or at neither. A quote that
+  verified there and does not here (*Module 3 runs for two weeks* on Module 4's page), or one that
+  verifies only here, means the answer does not carry: that place is **asked on its own**, and
+  nothing from the first answer is recorded there. So no quote is ever located on a page it is not
+  on, and the evidence is what asking every passage would give, place for place.
+- **The record.** A place that took the answer has `answer_from` naming the first place (its label
+  and artifact id), with `template: true`; an item 81 record serializes as before, without the key.
+  No latency, no tokens. An exact copy of a place that took a templated answer takes the same
+  answer and names the same first place, recorded as templated: that is where the answer was given.
+  The row says it in the bank's words (`B.quotes_shared_template`: every
+  variant says *numbers and titles aside*, linted at load), counted apart from item 81's
+  `B.quotes_shared`; the extract statement and the stage detail (`templated`) count it apart too.
+  The run page's step counts both as passages *not asked again, reading the same as another*.
+- **Only a routed row does this**, as item 81: the router's runs and the topic extractors ask every
+  passage. The prompt sets (item 89) share within a document as the row pass does.
+- **Measured** (`measurements/102-templated-once/`, no model, the real loop against a fake host,
+  before = item 81 alone): the sample course has no templated pages and saves no call
+  (RSI 51 → 51, 3.1.3 284 → 284); the pilot's 9 cached courses, RSI pack, read-only, save at most
+  52 calls a pass (3,808 → 3,756), 37 (1,676 → 1,639) against a host quoting each passage's first
+  line.
 
 ### The frozen prompt test sets, built 2026-12-16 (item 89)
 

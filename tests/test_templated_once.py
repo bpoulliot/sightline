@@ -386,3 +386,20 @@ def test_the_bank_refuses_a_template_variant_that_does_not_say_what_was_set_asid
     with pytest.raises(PhraseBankError) as caught:
         parse_bank(planted)
     assert any("required" in problem for problem in caught.value.problems)
+
+
+async def test_an_exact_copy_of_a_templated_place_names_the_first_place() -> None:
+    """Module 2's page took Module 1's answer; an exact copy of Module 2's page takes it too, and
+    says so: the answer it uses was given at Module 1's page, so that is the place it names."""
+    copy = dataclasses.replace(overview(2, "Energy"), id=fx.artifact_id_for_page("copy"))
+    document = course(extra=[copy])
+    counting = host(quoting(FORUM))
+    (answered,) = await extract(counting, [row()], document)
+    assert counting.chats == 2
+    first = document.pages[0].id
+    for artifact_id in (document.pages[1].id, copy.id):
+        (call,) = calls_at(answered.result, artifact_id)
+        assert call.answer_from == AnswerFrom(
+            passage="Module 1 Overview: Cells", artifact_id=first, template=True
+        )
+    assert places(answered.result, FORUM) == [first, document.pages[1].id, copy.id]
