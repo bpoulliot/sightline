@@ -24,8 +24,9 @@
 # the hole would be worse than the hole. 19 of the 68 rows are unbound and that is normal and
 # permanent — they route to the extraction layer for a quoted passage with a location.
 #
-# MOST OF THESE BINDINGS HAVE NO DETECTOR YET, AND THAT IS THE POINT. 39 rows bind a capability
-# nothing implements in this build. They read NOT_YET_IMPLEMENTED, which is a development-phase
+# SOME OF THESE BINDINGS HAVE NO DETECTOR YET, AND THAT IS THE POINT. 7 rows bind a capability
+# nothing implements in this build (`python -m sightline.rubric coverage` counts them; 39 did when
+# this file was written). They read NOT_YET_IMPLEMENTED, which is a development-phase
 # state distinct from "no binding" and very distinct from "a detector ran and found nothing". The
 # binding is the specification roadmap items 07 and 08 build against.
 #
@@ -111,13 +112,15 @@ criteria:
   # -- COAL · Course Alignment ---------------------------------------------------------------
   # Five of the seven are reached only by E01/E02, the alignment extractors. Unbound, as intended.
 
-  COAL 1:  # D11 outcomes; E01 objectives. "Clearly articulated / a single discrete behavior" is a
-           # reading of the wording, which recorded outcomes do not establish.
+  COAL 1:  # D48 stated objectives; E01 objectives. Bound to the objectives the course states, not
+           # to the Outcomes tool (D11; roadmap item 94). Located objectives read Sufficiently
+           # Present on this Tier B row by the operator's decision of 2026-12-17; "clearly
+           # articulated / a single discrete behavior" stays the reviewer's reading of the wording.
     tier: B
-    bindings: [outcomes_defined]
-  COAL 2:  # D11; E01. Same reading, at module level.
+    bindings: [objectives_stated]
+  COAL 2:  # D48; E01. The same, at module level.
     tier: B
-    bindings: [outcomes_defined]
+    bindings: [objectives_stated]
   COAL 3:  # E01 only.
     tier: B
   COAL 4:  # E02 only.

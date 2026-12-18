@@ -41,7 +41,7 @@ that could not be written never fails a course or reads a row as crashed.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from statistics import median
 from typing import Any, Protocol
@@ -111,11 +111,15 @@ class ExtractSteps:
     pace so far rather than nothing. Never seeded from anywhere else.
     """
 
-    def __init__(self, recorder: StepRecorder, *, model: str, rows: int, passages: int) -> None:
+    def __init__(
+        self, recorder: StepRecorder, *, model: str, rows: int, passages: int | Sequence[int]
+    ) -> None:
         self._recorder = recorder
         self._model = model
         self._rows = rows
-        self._passages = passages
+        # One count for every row, or each row's own: a row that reads documents (item 94) is
+        # asked about more passages than one that reads bodies alone.
+        self._per_row = [passages] * rows if isinstance(passages, int) else list(passages)
         self._times = list(recorder.call_times(model))
         self._row = 0
         self._passage = 0
@@ -165,6 +169,13 @@ class ExtractSteps:
         self._shared += 1
         self._write()
 
+    @property
+    def _passages(self) -> int:
+        """The passages of the row now being asked about, or of the first before any has started."""
+        if not self._per_row:
+            return 0
+        return self._per_row[min(max(self._row, 1), len(self._per_row)) - 1]
+
     def _write(self) -> None:
         self._recorder.step(
             {
@@ -177,7 +188,7 @@ class ExtractSteps:
                 "calls": self._calls,
                 "reused": self._reused,
                 "shared": self._shared,
-                "calls_expected": self._rows * self._passages,
+                "calls_expected": sum(self._per_row),
                 "median_call_ms": round(median(self._times), 1) if self._times else None,
                 "timed_calls": len(self._times),
                 "retry": self._retry,

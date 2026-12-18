@@ -296,6 +296,11 @@ class DetectorResult:
     #: crashed detector is a detector that could not run, told apart so a summary never files it
     #: with one whose course merely held nothing to read.
     crashed: str | None = None
+    #: What a locating detector found *present*: each one place in the course and the words there,
+    #: in a finding's shape. **Never an observation**: nothing here is priced, counted against
+    #: ``clean``, or listed in an action plan. Only D48 records any (roadmap item 94); every other
+    #: detector's result has none, and its file shape does not change.
+    located: tuple[Finding, ...] = ()
 
     @property
     def clean(self) -> bool:
@@ -343,6 +348,8 @@ class DetectorResult:
             payload["not_examined_because"] = self.not_examined_because
         if self.crashed is not None:
             payload["crashed"] = self.crashed
+        if self.located:
+            payload["located"] = [entry.to_dict() for entry in self.located]
         return payload
 
     @classmethod
@@ -365,6 +372,7 @@ class DetectorResult:
             ),
             not_examined_because=payload.get("not_examined_because"),
             crashed=payload.get("crashed"),
+            located=tuple(Finding.from_dict(entry) for entry in payload.get("located", ())),
         )
 
 
@@ -453,6 +461,7 @@ class Survey:
         self._examined: set[str] = set()
         self._subjects = 0
         self._undetermined: list[Undetermined] = []
+        self._located: list[Finding] = []
         self._files_by_key: dict[str, CourseFile] | None = None
 
     # -- what was examined -------------------------------------------------------------------
@@ -730,6 +739,18 @@ class Survey:
     def undetermined_records(self) -> tuple[Undetermined, ...]:
         return tuple(self._undetermined)
 
+    def located(self, entry: Finding) -> None:
+        """Record something the course states, found where a criterion looks for it (item 94).
+
+        Built with :meth:`finding` for its shape, and kept apart from the findings: what is located
+        is evidence that a thing is present, not an observation of something to change.
+        """
+        self._located.append(entry)
+
+    @property
+    def located_records(self) -> tuple[Finding, ...]:
+        return tuple(self._located)
+
     # -- acquisition's own record ------------------------------------------------------------
 
     def examinations(self) -> tuple[Examination, ...]:
@@ -874,6 +895,7 @@ class Detector:
             )
 
         stamped = tuple(replace(finding, examined=examined) for finding in findings)
+        located = tuple(replace(entry, examined=examined) for entry in survey.located_records)
         return DetectorResult(
             detector=self.id,
             title=self.title,
@@ -885,6 +907,7 @@ class Detector:
             findings=stamped,
             undetermined=survey.undetermined_records,
             unreadable=unreadable,
+            located=located,
         )
 
     def _explained_empty(self, survey: Survey) -> str | None:

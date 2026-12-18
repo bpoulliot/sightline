@@ -103,9 +103,13 @@ criteria:
 
   "1":
     # "Course objectives are clearly articulated, describe a single discrete behavior..." —
-    # recorded outcomes do not establish how they are worded.
+    # bound to the objectives the course STATES (D48), not to the Outcomes tool (D11), which a
+    # course that states its objectives in its syllabus and modules may never open (roadmap item
+    # 94). Located objectives read Sufficiently Present on this Tier B row by the operator's
+    # decision of 2026-12-17; how each is worded stays the reviewer's reading. None located: the
+    # row pass decides, reading Word and PDF files too. D11 still reaches row 2, as its check c.
     tier: B
-    bindings: [outcomes_defined]
+    bindings: [objectives_stated]
     guidance:
       lines:
         - "Counts: a stated course or module objective, or a passage saying how success on an objective is measured."

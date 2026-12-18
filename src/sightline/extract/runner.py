@@ -79,6 +79,7 @@ from typing import Any, Protocol
 
 from ..detect.base import ResultState, Tier
 from ..detect.runner import raised_at
+from ..detect.sources import FileSource
 from ..llm.answers import ModelAnswers
 from ..llm.client import ChatResult, ModelCard, OllamaClient, RetryNotice, Thinking
 from ..llm.errors import (
@@ -310,6 +311,7 @@ async def run_extractor(
     observer: ExtractObserver | None = None,
     answers: ModelAnswers | None = None,
     share_text: bool = False,
+    files: FileSource | None = None,
 ) -> ExtractorResult:
     """One extractor over one course, a crash in it reported rather than raised.
 
@@ -329,6 +331,7 @@ async def run_extractor(
             observer=observer,
             answers=answers,
             share_text=share_text,
+            files=files,
         )
     except ModelHostError:
         # FATAL among them: a condition of the run, which ends it. Never a crash of one extractor.
@@ -350,12 +353,13 @@ async def _examine(
     observer: ExtractObserver | None = None,
     answers: ModelAnswers | None = None,
     share_text: bool = False,
+    files: FileSource | None = None,
 ) -> ExtractorResult:
     """The loop the module docstring describes. It raises whatever it meets.
 
     ``share_text`` asks each passage text once (item 81); only a routed row sets it.
     """
-    corpus = Corpus(document, extractor, budget=budget)
+    corpus = Corpus(document, extractor, budget=budget, files=files)
     evidence: list[Evidence] = []
     discarded: list[Discarded] = []
     failures: list[Failure] = []
@@ -519,6 +523,18 @@ async def _examine(
         )
         _tell_call(observer, latency_ms)
 
+    for item, reason in corpus.unreadable:
+        # A Word or PDF file the row reads and could not (item 94): named, never "nothing found".
+        failures.append(
+            Failure(
+                extractor=extractor.id,
+                passage=item.title,
+                artifact_id=item.id,
+                kind=FailureKind.UNREADABLE,
+                reason=reason,
+            )
+        )
+
     examined = corpus.examined
     if examined == 0:
         because = corpus.explained_empty()
@@ -602,6 +618,7 @@ class RowExtractor(Extractor, register=False):
         self.tier = request.tier
         self.title = f"Passages bearing on {request.criterion}"
         self.checks = tuple(key for key, _ in request.checks)
+        self.documents = request.documents
         self.ask = (
             "The criterion this course is being read against is:\n"
             f"    “{request.text}”\n\n"
@@ -674,8 +691,12 @@ async def answer_request(
     require_usable: bool = True,
     observer: ExtractObserver | None = None,
     answers: ModelAnswers | None = None,
+    files: FileSource | None = None,
 ) -> RowExtraction:
     """Serve one row routed by :mod:`sightline.rubric.routing`.
+
+    ``files`` is the course's document bytes. Only a request with ``documents`` set reads them
+    (item 94); every other row's passages are its bodies, as before.
 
     **It costs one call per distinct passage text of the course, per row** (item 81: a text
     held in several places is asked once, at the first). That is the honest price of a rubric
@@ -699,6 +720,7 @@ async def answer_request(
         # Identical passage text is asked once per row (item 81). The router calls
         # run_extractor directly and never sets it: its runs make their own requests.
         share_text=True,
+        files=files,
     )
     return RowExtraction(
         criterion=request.criterion,

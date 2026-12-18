@@ -48,7 +48,8 @@ from sightline.rubric.coverage import PackCoverage, pack_coverage
 from sightline.rubric.importer import import_workbook
 from sightline.rubric.mapping import load as load_mapping
 from sightline.rubric.pack import RubricPack
-from sightline.rubric.project import Projection, RowResult, TagIndex, project
+from sightline.rubric.project import PENDING_ROW_PASS, Projection, RowResult, TagIndex, project
+from sightline.rubric.routing import locates
 from sightline.rubric.shipped import pack_paths, packs_dir, shipped_pack, shipped_packs
 from sightline.rubric.states import Coverage, Rating
 
@@ -720,11 +721,18 @@ def test_a_row_its_bindings_do_not_settle_cannot_read_clean_and_one_they_do_stil
     """
     fed_b: dict[str, list[str]] = {}
     partly_a: list[tuple[str, str]] = []
+    located_rows: list[tuple[str, str]] = []
     for pack in both():
         clean = project(pack, _clean_run_of_every_bound_capability(pack))
         found = project(pack, _run_with_findings_on_every_bound_capability(pack))
         for row in clean.rows:
             if row.coverage is not Coverage.DETERMINISTIC:
+                continue
+            if locates(row.tier, row.bindings):
+                # Item 94's rows: nothing located and no absence recorded settles nothing.
+                located_rows.append((pack.id, row.code))
+                assert (row.rating, row.hours) == (Rating.NO_RESPONSE, None), row.code
+                assert PENDING_ROW_PASS not in row.notes, row.code
                 continue
             if row.tier is Tier.A and not row.pending_tags:
                 assert row.rating is Rating.SUFFICIENTLY_PRESENT, f"{pack.id} {row.code}"
@@ -742,6 +750,12 @@ def test_a_row_its_bindings_do_not_settle_cannot_read_clean_and_one_they_do_stil
                 assert any("without settling it" in note for note in row.notes), row.code
                 assert any("recorded no qualifying observations" in n for n in row.notes), row.code
         for row in found.rows:
+            if locates(row.tier, row.bindings):
+                # Its "none found" is held back until the row pass has answered (settle).
+                assert (row.rating, row.hours) == (Rating.NO_RESPONSE, None), row.code
+                assert not row.findings and any(entry.withheld for entry in row.contributions)
+                assert PENDING_ROW_PASS in row.notes, row.code
+                continue
             if row.coverage is Coverage.DETERMINISTIC and row.tier is Tier.B:
                 assert row.rating.is_band, f"{pack.id} {row.code} read {row.rating.value}"
                 assert any("without settling all of it" in note for note in row.notes), row.code
@@ -752,6 +766,12 @@ def test_a_row_its_bindings_do_not_settle_cannot_read_clean_and_one_they_do_stil
     # and binds the tool inventory beside them. The inventory alone, run clean, is not the answer.
     assert (REFERENCE_ID, "ACD 1") in partly_a
     assert fed_b.get(RSI_ID)
+    # Item 94's three rows, and only those, are bound to a locating capability.
+    assert sorted(located_rows) == [
+        (REFERENCE_ID, "COAL 1"),
+        (REFERENCE_ID, "COAL 2"),
+        (RSI_ID, "1"),
+    ]
     gsov7 = only(project(reference(), _clean_run_of_every_bound_capability(reference())), "GSOV 7")
     assert gsov7.bindings == ("syllabus_presence",)
     assert (gsov7.rating, gsov7.clean) == (Rating.NO_RESPONSE, False)

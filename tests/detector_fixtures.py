@@ -548,6 +548,30 @@ def docx(
     return _zip({"word/document.xml": document, "word/styles.xml": styles})
 
 
+def docx_paragraphs(paragraphs: Sequence[tuple[str, str | None]]) -> bytes:
+    """A Word document of the paragraphs given, each ``(text, kind)`` (roadmap item 94).
+
+    ``kind`` is ``"heading"`` (a built-in heading style), ``"numbered"`` (list numbering, as Word
+    writes a numbered list), ``"list"`` (a list paragraph style) or ``None`` (body text).
+    """
+    out = []
+    for text, kind in paragraphs:
+        if kind == "heading":
+            properties = '<w:pPr><w:pStyle w:val="Heading2"/></w:pPr>'
+        elif kind == "numbered":
+            properties = '<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>'
+        elif kind == "list":
+            properties = '<w:pPr><w:pStyle w:val="ListParagraph"/></w:pPr>'
+        else:
+            properties = ""
+        out.append(f'<w:p>{properties}<w:r><w:t xml:space="preserve">{text}</w:t></w:r></w:p>')
+    document = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        f'<w:document xmlns:w="{_W}"><w:body>{"".join(out)}</w:body></w:document>'
+    )
+    return _zip({"word/document.xml": document})
+
+
 def pptx(slides: Sequence[Mapping[str, object]]) -> bytes:
     """A deck of slides, each described by ``title``, ``auto_advance`` and ``placeholders``."""
     entries: dict[str, str] = {

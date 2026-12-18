@@ -938,8 +938,8 @@ def test_a_state_over_a_pack_this_build_no_longer_ships_is_not_applied(
     shutil.copytree(packs_dir(), changed)
     target = changed / f"{PACK}.yaml"
     text = target.read_text(encoding="utf-8")
-    assert "outcomes_defined" in text
-    target.write_text(text.replace("- outcomes_defined", "- syllabus_presence", 1))
+    assert "objectives_stated" in text
+    target.write_text(text.replace("- objectives_stated", "- syllabus_presence", 1))
     monkeypatch.setenv(PACKS_DIR_ENV, str(changed))
     resolved = resolve_pack(PACK, paths)
     assert resolved.digest is None and resolved.stale == ran_with

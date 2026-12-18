@@ -48,6 +48,7 @@ from ..extract.runner import RowExtraction
 from ..model import ArtifactKind
 from ..rubric.effort import EffortModel
 from ..rubric.project import Contribution, Projection, RowResult
+from ..rubric.routing import locates
 from ..rubric.states import Coverage, Rating
 from .bank import PhraseBank, default_bank, placeholders, register_of
 from .lint import Register, Violation, default_register
@@ -436,6 +437,7 @@ def _row_sentences(
     if row.contributions:
         yield from _headline(row, ctx)
         yield from _check_lines(row, ctx)
+        yield from _located_lines(row, ctx)
         yield from _finding_lines(row, ctx)
         yield from _reading(row, ctx)
     else:
@@ -446,6 +448,14 @@ def _row_sentences(
 
 
 def _may_read_clean(row: RowResult) -> bool:
+    if locates(row.tier, row.bindings):
+        # Item 94: a Tier B row bound only to a locating check reads clean on what it located.
+        return (
+            row.coverage is Coverage.DETERMINISTIC
+            and bool(row.contributions)
+            and all(entry.state is ResultState.EXAMINED for entry in row.contributions)
+            and any(entry.located for entry in row.contributions)
+        )
     return (
         row.tier is Tier.A
         and row.coverage is Coverage.DETERMINISTIC
@@ -469,6 +479,20 @@ def _headline(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
     findings = row.findings
 
     not_run = [entry for entry in row.contributions if entry.state is not ResultState.EXAMINED]
+    if row.rating is Rating.SUFFICIENTLY_PRESENT and row.tier is Tier.B:
+        # Item 94: what was located is the evidence, listed below; the wording is the reviewer's.
+        located = row.located
+        yield voice.say(
+            "B.located",
+            key,
+            "headline",
+            code=code,
+            checks=checks,
+            examined=examined,
+            located=voice.count(len(located), "objective"),
+            places=voice.count(len({entry.location.artifact_id for entry in located}), "place"),
+        )
+        return
     if row.rating is Rating.SUFFICIENTLY_PRESENT:
         yield voice.say("A.clean", key, "headline", code=code, checks=checks, examined=examined)
         return
@@ -489,6 +513,18 @@ def _headline(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
             yield voice.say("A.findings_partial", key, "headline", tags=voice.codes(unexamined))
         return
     # No Response on a Tier A or B row with checks behind it: say which reason.
+    if not not_run and any(entry.withheld for entry in row.contributions):
+        # Item 94: the locating check found none, and that alone is not an absence.
+        yield voice.say(
+            "B.not_located",
+            key,
+            "headline",
+            code=code,
+            checks=checks,
+            examined=examined,
+            label=label,
+        )
+        return
     if not_run:
         yield voice.say(
             "A.not_examined",
@@ -556,6 +592,23 @@ def _check_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
             yield voice.say("A.check_unreadable", key, "check", **values)
         else:
             yield voice.say("A.check", key, "check", **values)
+
+
+def _located_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
+    """Each thing a locating check found present (item 94), with its place, as written."""
+    voice = ctx.voice
+    for entry in row.located:
+        level = str(entry.context.get("level") or "")
+        yield voice.say(
+            "B.located_item",
+            _key(row.code, f"located|{finding_id(entry)}"),
+            "located",
+            location=entry.location,
+            base_url=ctx.base_url,
+            place=voice.place(entry.location),
+            level=plain(f"{level} level" if level else "level not named"),
+            quote=verbatim(entry.evidence or ""),
+        )
 
 
 def _finding_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:

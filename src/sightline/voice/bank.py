@@ -74,6 +74,10 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "A.reading_clean": ("label",),
         "B.findings": ("code", "checks", "examined", "found", "artifacts"),
         "B.clean_checks": ("code", "checks", "examined", "label"),
+        # A row whose detector locates what the criterion asks for (roadmap item 94).
+        "B.located": ("code", "checks", "examined", "located", "places"),
+        "B.located_item": ("place", "level", "quote"),
+        "B.not_located": ("code", "checks", "examined", "label"),
         "B.quotes": ("code", "passages", "examined", "quotes"),
         "B.quote": ("place", "quote"),
         "B.quotes_none": ("code", "passages", "examined"),

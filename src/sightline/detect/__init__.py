@@ -55,6 +55,7 @@ from .mobile import (
     RequiredAppAvailability,
     TextFloatedBesideImages,
 )
+from .objectives import ObjectivesStated
 from .runner import DetectionReport, run_detectors, tier_counts
 from .sources import ExportFileSource, FileSource, MappingFileSource, NoFileSource
 from .structure import (
@@ -122,6 +123,7 @@ __all__ = [
     "NoFileSource",
     "NoLinkResolver",
     "NothingExamined",
+    "ObjectivesStated",
     "OutcomesDefined",
     "PolicyLinks",
     "RequiredAppAvailability",

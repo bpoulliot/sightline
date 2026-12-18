@@ -57,7 +57,7 @@ run of them is not a clean row. Only Tier A — "rating pre-selected" — reache
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ..capabilities import Vocabulary, vocabulary
@@ -65,7 +65,7 @@ from ..detect.base import Detector, DetectorResult, Finding, ResultState, Tier, 
 from ..detect.runner import DetectionReport
 from .effort import EffortModel, Margins, NearBoundary, default_effort_model
 from .pack import Criterion, RatingScale, RubricPack
-from .routing import routes_to_extraction
+from .routing import LOCATING_CAPABILITIES, located_level, locates, routes_to_extraction
 from .states import Coverage, Rating, coverage_of
 
 # ---------------------------------------------------------------------------------------------
@@ -175,6 +175,13 @@ class Contribution:
     #: The cost table has no entry for this detector, so its findings were priced at the table's
     #: default. Never free — see :mod:`sightline.rubric.effort`.
     unpriced: bool = False
+    #: What a locating detector found present (item 94): evidence, never observations, never
+    #: priced. Empty for every other detector.
+    located: tuple[Finding, ...] = ()
+    #: Observations held back from this row until the row pass has answered (item 94): a locating
+    #: detector's "none found" stands on the row only where the row pass found none either. Their
+    #: count; the observations themselves stay in the detection report.
+    withheld: int = 0
 
     @property
     def clean(self) -> bool:
@@ -183,6 +190,8 @@ class Contribution:
             and self.examined > 0
             and not self.findings
             and not self.undetermined
+            # A held-back "none found" (item 94) is a pending observation, never a clean check.
+            and not self.withheld
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -196,6 +205,9 @@ class Contribution:
             "undetermined": self.undetermined,
             "unpriced": self.unpriced,
             "clean": self.clean,
+            # Only when there are any, so every other contribution keeps its bytes.
+            **({"located": [entry.to_dict() for entry in self.located]} if self.located else {}),
+            **({"withheld": self.withheld} if self.withheld else {}),
         }
 
     @classmethod
@@ -210,6 +222,8 @@ class Contribution:
             state=ResultState(payload["state"]),
             undetermined=int(payload.get("undetermined", 0)),
             unpriced=bool(payload.get("unpriced", False)),
+            located=tuple(Finding.from_dict(entry) for entry in payload.get("located", ())),
+            withheld=int(payload.get("withheld", 0)),
         )
 
 
@@ -253,8 +267,14 @@ class RowResult:
         )
 
     @property
+    def located(self) -> tuple[Finding, ...]:
+        """What the row's locating checks found present (item 94), in contribution order."""
+        return tuple(entry for contribution in self.contributions for entry in contribution.located)
+
+    @property
     def clean(self) -> bool:
-        """True only for ``SUFFICIENTLY_PRESENT``, which only a deterministic Tier A row reaches."""
+        """True only for ``SUFFICIENTLY_PRESENT``: a deterministic Tier A row, or a Tier B row whose
+        locating check located what it asks for (item 94)."""
         return self.rating is Rating.SUFFICIENTLY_PRESENT
 
     def statement(self) -> str:
@@ -595,17 +615,30 @@ def _row(
             )
             continue
         resolved.append(tag)
+        held = locates(criterion.tier, criterion.bindings) and tag in LOCATING_CAPABILITIES
+        level = located_level(criterion.text) if held else None
         for result in results:
+            # A locating row's evidence is what was located at the level its criterion names.
+            located = (
+                tuple(entry for entry in result.located if entry.context.get("level") == level)
+                if held
+                else result.located
+            )
+            # Item 94: on a locating row, a "none found" waits for the row pass (see settle).
+            withhold = held and not result.located and bool(result.findings)
+            findings = () if withhold else result.findings
             contributions.append(
                 Contribution(
                     detector=result.detector,
                     capability_tag=tag,
-                    findings=result.findings,
-                    hours=model.total(result.findings),
+                    findings=findings,
+                    hours=model.total(findings),
                     examined=result.examined,
                     state=result.state,
                     undetermined=len(result.undetermined),
                     unpriced=not model.priced(result.detector),
+                    located=located,
+                    withheld=len(result.findings) if withhold else 0,
                 )
             )
 
@@ -719,6 +752,9 @@ def _rate(
         )
         return Rating.NO_RESPONSE, None, notes
 
+    if locates(criterion.tier, criterion.bindings):
+        return _rate_located(criterion, contributions, notes)
+
     unreadable = [entry for entry in contributions if entry.undetermined]
     findings = [finding for entry in contributions for finding in entry.findings]
 
@@ -795,6 +831,131 @@ def _rate(
     return Rating(band.rating), hours, notes
 
 
+#: The note on a locating row whose detector located nothing, until the row pass has answered.
+PENDING_ROW_PASS = (
+    "No stated objective was located by a heading, a list under one, a label or an opener. The "
+    "row pass decides: where it quotes objectives, the row stays at the instrument's default with "
+    "its quotes; where it quotes none either, the search result is recorded and priced."
+)
+
+
+def _rate_located(
+    criterion: Criterion, contributions: Sequence[Contribution], notes: list[str]
+) -> tuple[Rating, float | None, list[str]]:
+    """Item 94's rule for RSI 1, COAL 1 and COAL 2: located objectives read Sufficiently Present.
+
+    Tier B, and still read clean: the operator's decision of 2026-12-17 overrides item 28 for rows
+    bound only to a locating capability. What was located is the evidence and the wording is the
+    reviewer's to judge. Nothing located leaves the row at No Response until :func:`settle` has
+    the row pass's answer.
+    """
+    level = located_level(criterion.text)
+    located = [entry for contribution in contributions for entry in contribution.located]
+    if located:
+        places = len({entry.location.artifact_id for entry in located})
+        names = ", ".join(sorted({contribution.detector for contribution in contributions}))
+        notes.append(
+            f"{names} located {len(located)} stated {level}-level objective(s) in {places} "
+            "place(s). Whether each describes a single discrete, measurable behaviour is the "
+            "reviewer's reading. Located objectives read Sufficiently Present on this Tier B row "
+            "by the operator's decision of 2026-12-17 (roadmap item 94)."
+        )
+        return Rating.SUFFICIENTLY_PRESENT, 0.0, notes
+    if any(contribution.withheld for contribution in contributions):
+        notes.append(PENDING_ROW_PASS)
+    else:
+        notes.append(
+            f"No stated objective at the {level} level this criterion names was located, so "
+            "nothing computed settles it; the passages located for it are its evidence."
+        )
+    return Rating.NO_RESPONSE, None, notes
+
+
+def settle(
+    projection: Projection, report: DetectionReport, extractions: Iterable[Any]
+) -> Projection:
+    """Settle the locating rows once the row pass has answered (roadmap item 94).
+
+    A row whose detector located no objective was left at No Response by :func:`project`, its
+    detector's "none found" held back. Now: where the row pass **quoted** something, the row stays
+    at No Response and the quotes are its evidence; where it read every passage and quoted
+    **nothing**, the held observation is put on the row and priced like any other, and the row is
+    banded. A row pass that did not run, crashed, or left a passage unread settles nothing.
+
+    Pure and idempotent: a settled row is left as it is, so settling twice is settling once.
+    ``extractions`` are :class:`~sightline.extract.runner.RowExtraction`, read structurally.
+    """
+    answered = {extraction.criterion: extraction for extraction in extractions}
+    results = {result.detector: result for result in report.results}
+    rows: list[RowResult] = []
+    for row in projection.rows:
+        rows.append(_settled(row, answered.get(row.code), results, projection))
+    return replace(projection, rows=tuple(rows))
+
+
+def _settled(
+    row: RowResult,
+    extraction: Any,
+    results: Mapping[str, DetectorResult],
+    projection: Projection,
+) -> RowResult:
+    held = [entry for entry in row.contributions if entry.withheld]
+    if not held or row.rating is not Rating.NO_RESPONSE or extraction is None:
+        return row
+    result = extraction.result
+    if result.evidence:
+        note = (
+            f"The row pass quoted {len(result.evidence)} passage(s) for this row, so it stays at "
+            "the instrument's default with those quotes as its evidence."
+        )
+        notes = tuple(entry for entry in row.notes if entry != PENDING_ROW_PASS) + (note,)
+        return replace(row, notes=notes)
+    if not result.found_nothing:
+        # Not run, crashed, nothing to read, or a passage left unread: nothing is established.
+        return row
+
+    model = projection.effort
+    contributions = []
+    for entry in row.contributions:
+        if not entry.withheld:
+            contributions.append(entry)
+            continue
+        findings = results[entry.detector].findings if entry.detector in results else ()
+        contributions.append(
+            replace(entry, findings=findings, hours=model.total(findings), withheld=0)
+        )
+    findings = [finding for entry in contributions for finding in entry.findings]
+    hours = model.total(findings)
+    scale = projection.rating_scale
+    if scale is None or not findings or hours <= 0:
+        return row
+    band = scale.band_for(hours)
+    rating = Rating(band.rating)
+    notes = [entry for entry in row.notes if entry != PENDING_ROW_PASS]
+    notes.append(
+        f"Neither the parser nor the row pass located a stated objective: the row pass read "
+        f"{result.passages} passage(s) and quoted none. The search result is the observation "
+        "below, priced like any other."
+    )
+    if any(entry.undetermined for entry in contributions):
+        notes.append(
+            "Some files could not be read, so the rolled-up effort is a floor rather than a total."
+        )
+    if not model.calibrated:
+        notes.append(model.note)
+    return replace(
+        row,
+        rating=rating,
+        label=_label(rating, scale),
+        hours=hours,
+        contributions=tuple(contributions),
+        notes=tuple(notes),
+        near_boundary=model.near_boundary(
+            hours, [(entry.rating, entry.up_to_hours) for entry in scale.bands]
+        ),
+    )
+
+
 def _label(rating: Rating, scale: RatingScale) -> str:
     """The instrument's own word for a rating."""
     if rating is Rating.SUFFICIENTLY_PRESENT:
@@ -829,6 +990,7 @@ __all__ = [
     "RowResult",
     "TagIndex",
     "project",
+    "settle",
     "severity_rank",
     "tag_descriptions",
 ]

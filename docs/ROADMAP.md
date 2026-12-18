@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **104** (94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **105** (104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -109,7 +109,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | **DONE** — PR #106; the drafted text approved as written by the operator 2026-12-17. 20 entries in the bank's `fixes`; the PDF prints each once at the end of its plan, the workbook in a *How to fix in Canvas* column |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 | 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
-| 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | — |
+| 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | **DONE** — PR #111. D48 `objectives_stated` (the id D46 was already reserved in SPEC §05) locates stated objectives in bodies and Word/PDF text; RSI 1, COAL 1 and COAL 2 bind it instead of D11; located at the row's level → Sufficiently Present; none → the row pass decides (reading documents), and `settle` prices D48's searched-and-not-found observation only where it quotes none |
 | 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | — |
 | 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | — |
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
@@ -119,6 +119,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | — |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | — |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
+| 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
 
 ---
 
@@ -1016,6 +1017,32 @@ row stays at No Response with the quotes, as today. *Acceptance:* a synthetic co
 proposes SP on RSI 1 and COAL 1; one with an empty Outcomes tool and prose objectives carries no D11 fix under RSI 1
 or in the PDF's plan; one with no objectives anywhere gets the searched-and-not-found finding; the coverage report
 and both packs' tier counts are updated; SPEC §05 (D46), §07 (the item 28 exception) and the packs' maps are amended.
+*Built (PR #111).* **The id is D48**: SPEC §05 already reserves D46 and D47 (stale content, module naming), so
+the new detector took the next free id rather than renumbering those. `sightline.detect.doctext` reads Word
+(paragraphs, heading and list styles) and PDF (content streams through each font's `ToUnicode` map, object
+streams included) with the standard library; an unreadable file is named, never read as empty. D48
+(`detect/objectives.py`, Tier A) locates lists under objective headings or short labels, labelled objectives
+(*CLO #3:*) and openers; each item must open with a Bloom-table task verb, which keeps a topic list out. Located
+objectives are a separate `located` record (never priced); none located gives one observation naming what was
+searched. *Reading taken:* each row counts objectives at the level its own text names (COAL 2 "Module
+objectives", RSI 1 and COAL 1 "Course objectives"), from the acceptance's "SP on RSI 1 and COAL 1". Parser none →
+No Response with D48's observation held back (`Contribution.withheld`); the row pass reads Word and PDF text for
+these rows (`ExtractionRequest.documents`); `rubric.project.settle`, in the score stage, leaves No Response where it
+quoted and prices the observation (0.1 h, uncalibrated) where it read everything and quoted nothing. D11 stays
+bound to GSOV 9 and as RSI 2's check *c*; its how-to text is unchanged (it describes D11's own fix, and the
+misleading part was the binding). Coverage report and tier counts re-measured: unchanged (RSI 14/18 deterministic,
+A7/B9/C2/D0; 3.1.3 42/7/19, A23/B35/C9/D1), because the rows moved between implemented tags. SPEC §05 (D48) and
+§07 (*As built*) amended. *Evidence:* `tests/test_objectives_stated.py` (22; on origin/main the module does not
+collect, and by hand an empty-Outcomes course with prose CLOs read Minor Revision on RSI 1 and COAL 1 from D11).
+Suite 2,641 → 2,664 passed. Review screen QA'd at 1400 and 390 px.
+
+**104 · NEEDS DECISION (filed 2026-12-17 by item 94's session). GSOV 9 still binds `outcomes_defined`.** GSOV 9
+reads "Syllabus features measurable, student-focused course objectives prominently" and binds `syllabus_presence`
+and `outcomes_defined`, so a course with an empty Outcomes tool gets D11's `no_outcomes_recorded` on it, and its
+how-to (create Outcomes), however its syllabus states its objectives. That is item 94's defect on one more 3.1.3
+row, which item 94 did not name. *Decision needed:* whether GSOV 9 binds `objectives_stated` (course level, located
+in the syllabus) in place of, or beside, `outcomes_defined`, and whether item 94's Sufficiently Present exception
+extends to it. Not queued.
 
 **95 · READY (decided 2026-12-17, operator, interactive; narrowed the same day). The row passes never read PDF
 or Word files.** On ENGL 4870, the syllabus is a Word file and no row read it (94). *Decided:* the text of **PDF and
@@ -4364,6 +4391,9 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-17 — item 94 built (PR #111).** The detector item 94 names D46 is D48: SPEC §05 already reserved D46 and
+D47. SPEC §07's *Decided* note for item 94 is now *As built*; item 96's note stands.
 
 **2026-12-17 — 96's stoplight and Not Applicable rule; AGENTS.md exception (operator, interactive).** The
 colour is shown as a stoplight; Not Applicable is excluded from it only where the reviewer recorded it, with a

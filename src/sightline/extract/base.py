@@ -67,8 +67,17 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 from ..detect.base import Location, ResultState, Tier
-from ..model import Artifact, ArtifactKind, CourseDocument, Examination, ExaminationState
-from .passages import WORD_BUDGET, Passage, passages_for
+from ..detect.doctext import HEADING, TEXT_EXTENSIONS, document_text
+from ..detect.sources import FileSource
+from ..model import (
+    Artifact,
+    ArtifactKind,
+    CourseDocument,
+    CourseFile,
+    Examination,
+    ExaminationState,
+)
+from .passages import WORD_BUDGET, Passage, passages_for, passages_for_lines
 from .schema import RawFinding
 from .verify import Match, verify
 
@@ -107,6 +116,8 @@ class FailureKind(enum.StrEnum):
     SCHEMA = "schema"
     #: The host did not answer, or answered with an error.
     HOST = "host"
+    #: A Word or PDF file whose text could not be read, so nothing in it was sent (item 94).
+    UNREADABLE = "unreadable"
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -494,11 +505,15 @@ class Corpus:
         extractor: Extractor,
         *,
         budget: int = WORD_BUDGET,
+        files: FileSource | None = None,
     ) -> None:
         self._document = document
         self._extractor = extractor
         self._budget = budget
+        self._files = files
         self._examined: set[str] = set()
+        #: Word and PDF files whose text could not be read, with why (item 94).
+        self.unreadable: list[tuple[CourseFile, str]] = []
 
     @property
     def examined(self) -> int:
@@ -512,6 +527,27 @@ class Corpus:
                 continue
             self._examined.add(artifact.id)
             yield from passages_for(artifact, budget=self._budget)
+        if getattr(self._extractor, "documents", False):
+            yield from self._document_passages()
+
+    def _document_passages(self) -> Iterator[Passage]:
+        """The text of each Word and PDF file, for a row that reads documents (item 94).
+
+        No bytes at all — a bundle, or a course acquired without its export — reads every such file
+        as not acquired, each named, which is a different fact from a file that held nothing.
+        """
+        self.unreadable = []
+        for item in self._document.files:
+            if item.extension not in TEXT_EXTENSIONS:
+                continue
+            self._examined.add(item.id)
+            data = self._files.read(item) if self._files is not None else None
+            text = document_text(data, item.extension)
+            if not text.readable:
+                self.unreadable.append((item, text.reason or "its text could not be read"))
+                continue
+            lines = [(line.text, line.kind == HEADING) for line in text.lines]
+            yield from passages_for_lines(item, lines, budget=self._budget)
 
     def location(self, artifact: Artifact, *, within: str | None, line: int | None) -> Location:
         return Location(
@@ -581,6 +617,9 @@ class Extractor:
     #: extractor but a :class:`~sightline.extract.runner.RowExtractor` whose row has some; it
     #: decides the response schema sent and enforced.
     checks: tuple[str, ...] = ()
+    #: Whether the corpus also yields the text of Word and PDF files (item 94). False for every
+    #: extractor but a routed row whose request says so.
+    documents: bool = False
 
     def __init_subclass__(cls, *, abstract: bool = False, register: bool = True, **kw: Any) -> None:
         super().__init_subclass__(**kw)

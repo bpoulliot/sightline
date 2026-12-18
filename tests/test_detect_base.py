@@ -567,13 +567,15 @@ def test_an_export_source_stops_at_its_read_cap(tmp_path: Path) -> None:
 
 def test_the_shipped_clusters_are_registered_and_declare_what_they_read() -> None:
     """The accessibility cluster (item 06), the Canvas structure cluster (item 07), the mobile
-    cluster (item 08) and D33 of the content cluster (item 63).
+    cluster (item 08), D33 of the content cluster (item 63) and D48, stated objectives (item 94).
 
     Written as the explicit list rather than as a count, because the gap is the point: SPEC §05
     assigns D31-D38 and D46-D47 to the content cluster, of which only D33 is built, and a range
     check would read a missing detector as an off-by-one somebody adjusts."""
     shipped = {detector.id: detector for detector in detectors() if detector.id.startswith("D")}
-    assert sorted(shipped) == [f"D{number:02d}" for number in (*range(1, 31), 33, *range(39, 46))]
+    assert sorted(shipped) == [
+        f"D{number:02d}" for number in (*range(1, 31), 33, *range(39, 46), 48)
+    ]
     for detector in shipped.values():
         assert detector.title and not detector.title.endswith(".")
         assert detector.collections

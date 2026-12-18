@@ -67,7 +67,7 @@ criteria:
   tier: B
   priority: Essential
   bindings:
-  - outcomes_defined
+  - objectives_stated
   source_ids:
     row: 7
     join_key: 1a
@@ -84,7 +84,7 @@ criteria:
   tier: B
   priority: Important
   bindings:
-  - outcomes_defined
+  - objectives_stated
   source_ids:
     row: 8
     join_key: 2b

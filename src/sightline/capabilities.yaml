@@ -102,6 +102,10 @@ tags:
     group: structure
     summary: Learning outcomes are recorded at the course level and against modules.
 
+  - tag: objectives_stated
+    group: structure
+    summary: Objectives are stated in the course's own text, at the course level and in modules.
+
   # -- materials ------------------------------------------------------------------------------
   - tag: material_type_variety
     group: materials

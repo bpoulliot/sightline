@@ -15,7 +15,7 @@ The two assertions worth reading twice:
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
 import pytest
@@ -125,6 +125,8 @@ def test_a_request_carries_no_rating_no_band_and_no_score() -> None:
         "expects",
         "guidance",
         "checks",
+        # Whether the row pass reads Word and PDF text too (item 94): a source, not a reading.
+        "documents",
     }
     for forbidden in ("rating", "band", "score", "hours", "confidence", "verdict", "severity"):
         assert forbidden not in names
@@ -263,12 +265,13 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
     """
     rows = project(load(UNBOUND), _no_findings(), tags=TagIndex.build([])).rows
     every = {field.name for field in fields(ExtractionRequest)}
-    # A request leaves out ``checks`` (item 86) and ``guidance`` (item 87) when they are empty, so
-    # a request recorded before either reads as it did; every other field is present.
+    # A request leaves out ``checks`` (item 86), ``guidance`` (item 87) and ``documents`` (item 94)
+    # when they are empty or false, so a request recorded before any of them reads as it did; every
+    # other field is present.
     for request in manifest(rows).requests:
         payload = json.loads(json.dumps(request.to_dict()))
         assert ExtractionRequest.from_dict(payload) == request
-        assert set(payload) == every - {"checks", "guidance"}
+        assert set(payload) == every - {"checks", "guidance", "documents"}
     full = manifest(
         rows,
         questions={row.code: (("a", "Does it say so?"),) for row in rows},
@@ -280,4 +283,8 @@ def test_a_request_round_trips_through_its_own_serialization() -> None:
         assert ExtractionRequest.from_dict(payload) == request
         assert request.checks == (("a", "Does it say so?"),)
         assert request.guidance == ("A line.",)
-        assert set(payload) == every
+        assert set(payload) == every - {"documents"}
+        reading = replace(request, documents=True)
+        payload = json.loads(json.dumps(reading.to_dict()))
+        assert payload["documents"] is True and set(payload) == every
+        assert ExtractionRequest.from_dict(payload) == reading

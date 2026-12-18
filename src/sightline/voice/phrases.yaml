@@ -46,6 +46,8 @@ nouns:
   place: [place, places]
   canvas_item: [Canvas item, Canvas items]
   quote: [quote, quotes]
+  # Objectives a check located as stated in the course (roadmap item 94).
+  objective: [stated objective, stated objectives]
   row: [row, rows]
   unreadable: [item could not be read, items could not be read]
   item: [item, items]
@@ -396,6 +398,23 @@ B:
     - "{code}: {checks} examined {examined} and recorded nothing. What was checked bears on this criterion without settling it, so it stays at {label} and the located passages are its evidence."
     - "{code} stays at {label}: {checks} examined {examined} and recorded nothing, which does not settle a criterion the checking only bears on."
     - "For {code}, {checks} examined {examined} with nothing recorded; that leaves the criterion open, and it stays at {label}."
+
+  # A row whose check locates what the criterion asks for (roadmap item 94, decided 2026-12-17):
+  # RSI 1, COAL 1 and COAL 2, and D48's stated objectives. Located objectives are proposed
+  # Sufficiently Present, each listed with its place, and the wording is handed to the reviewer.
+  # None located is not an absence on its own: the located passages decide.
+  located:
+    - "{code}: {checks} examined {examined} and located {located} in {places}, each listed below as written. Whether each describes a single discrete, measurable behaviour is the reviewer's reading."
+    - "{code}: {located} located in {places} by {checks}, from {examined} examined, each listed below as written. Whether each describes a single discrete, measurable behaviour is for the reviewer to read."
+    - "For {code}, {checks} examined {examined} and located {located} in {places}; each is listed below as written, and whether it describes a single discrete, measurable behaviour is the reviewer's reading."
+  located_item:
+    - "{place}, {level}: “{quote}”"
+    - "{place} ({level}) states: “{quote}”"
+    - "In {place}, {level}: “{quote}”"
+  not_located:
+    - "{code}: {checks} examined {examined} and located no stated objective by a heading, a list under one, a label or an opener. That alone does not establish an absence, so the row stays at {label} and the located passages are its evidence."
+    - "{code} stays at {label}: {checks} examined {examined} and located no stated objective by a heading, a list under one, a label or an opener, which alone does not establish an absence. The located passages are its evidence."
+    - "For {code}, {checks} examined {examined} with no stated objective located by a heading, a list under one, a label or an opener; that alone establishes no absence, and the row stays at {label} with the located passages as its evidence."
 
   # Located evidence: what was searched, and how many quotes were checked against the source.
   quotes:

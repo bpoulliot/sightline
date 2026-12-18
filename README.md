@@ -257,6 +257,14 @@ These read what the API knows about a course's *shape* rather than the markup in
 | D19 | an assessment carrying over a quarter of the graded points with no draft, proposal or milestone beside it — tier B |
 | D20 | no survey, feedback discussion or course-evaluation link: nowhere a learner can say how it is going |
 
+**D48 locates the objectives a course states**, in its syllabus, pages, assignment and quiz bodies
+and the text of its Word and PDF files: a list under a heading naming objectives or learning
+outcomes, a labelled objective such as *CLO 3:*, or a sentence opening *students will be able to*,
+each item opening with a task verb. Each is recorded with its place and its level, course or
+module, as evidence rather than as an observation; when none is found, one observation names what
+was searched. RSI 1, COAL 1 and COAL 2 bind it rather than D11, because a course can state its
+objectives in its syllabus and never open the Outcomes tool (roadmap item 94, SPEC §05 and §07).
+
 **Some of these answer with an absence, and an absence still has to open somewhere.** A finding
 about the course as a whole is located on the course itself, which `by_id` resolves and
 `artifacts()` does not yield — the course is the container, not one of its contents. Building that
@@ -355,20 +363,20 @@ command prints what it measured rather than a word like *ok*:
 `-s` is not decoration. Without it the entire output is one line saying how many tests passed,
 which is the opaque green this check exists because of — on this network a 31-suite JS test set
 gated nothing for months because the obvious one-line runner pointed at a directory, printed one
-error and exited 0. With `-s` the command prints what it measured, which with the D01–D30 and
-D39–D45 detectors in the registry reads:
+error and exited 0. With `-s` the command prints what it measured, which with the D01–D30, D33,
+D39–D45 and D48 detectors in the registry reads:
 
 ```
-37 detector(s) registered; 37 covered by 238 fixture test(s); 0 uncovered.
-Observed by calling 436 test function(s) across 17 module(s): …
-  1 registry sweep(s) credited to no detector: …
-  D21: 5 test(s)
+39 detector(s) registered; 39 covered by 297 fixture test(s); 0 uncovered.
+Observed by calling 640 test function(s) across 43 module(s): …
+  2 registry sweep(s) credited to no detector: …
+  D21: 6 test(s)
   …
-The zero-examined invariant holds for 37 of 37 registered detector(s).
-37 detector(s) declare 36 capability tag(s); 0 declaration(s) will not resolve; 10 vocabulary tag(s) have no detector yet.
+The zero-examined invariant holds for 39 of 39 registered detector(s).
+39 detector(s) declare 38 capability tag(s); 0 declaration(s) will not resolve; 9 vocabulary tag(s) have no detector yet.
 ```
 
-Thirty-seven detectors declare **thirty-six** tags rather than thirty-seven: D24 and D40 share one
+Thirty-nine detectors declare **thirty-eight** tags rather than thirty-nine: D24 and D40 share one
 deliberately, which is the many-to-one direction the projection is built for.
 
 Four guards, and each one is demonstrated failing in the same file, on purpose:
