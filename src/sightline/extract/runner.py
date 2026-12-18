@@ -109,6 +109,7 @@ from .base import (
     ExtractorResult,
     Failure,
     FailureKind,
+    NotAsked,
     prompt_for,
 )
 from .base import (
@@ -535,6 +536,16 @@ async def _examine(
             )
         )
 
+    # Item 95: the files the row's keyword filter did not send, each named with why. Not failures
+    # and not passages: nothing was asked about them, so nothing about them is claimed.
+    not_asked = tuple(
+        NotAsked(
+            location=corpus.location(item, within=None, line=None),
+            reason=reason,
+        )
+        for item, reason in corpus.not_asked
+    )
+
     examined = corpus.examined
     if examined == 0:
         because = corpus.explained_empty()
@@ -553,6 +564,7 @@ async def _examine(
             passages=0,
             answered=0,
             not_examined_because=because,
+            not_asked=not_asked,
         )
 
     summary = dict(extractor.summarise(evidence))
@@ -571,6 +583,7 @@ async def _examine(
         calls=tuple(calls),
         summary=summary,
         question=question,
+        not_asked=not_asked,
     )
     log.info(
         "extractor_finished",
@@ -619,6 +632,7 @@ class RowExtractor(Extractor, register=False):
         self.title = f"Passages bearing on {request.criterion}"
         self.checks = tuple(key for key, _ in request.checks)
         self.documents = request.documents
+        self.terms = request.terms
         self.ask = (
             "The criterion this course is being read against is:\n"
             f"    “{request.text}”\n\n"

@@ -94,6 +94,7 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "B.checklist_not_read": (),
         "B.quotes_crashed": ("code",),
         "B.quotes_shared": ("reusing", "holding"),
+        "B.files_not_asked": ("files", "names"),
         "C.question": ("code", "quotes", "artifacts", "distribution"),
         "C.question_none": ("code", "passages", "examined"),
         "C.question_none_incomplete": ("code", "unread", "passages", "examined"),

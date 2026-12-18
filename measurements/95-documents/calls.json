@@ -1,0 +1,1090 @@
+{
+  "course": "examples/sample-course",
+  "packs": {
+    "uccs-oscqr-3-1-3": {
+      "bundle": {
+        "calls_after": 690,
+        "calls_before": 690,
+        "routed_rows": 46,
+        "rows": {
+          "ACD 10": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 1": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 2": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 3": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 4": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 5": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 7": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 1": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 2": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 3": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 4": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 5": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 6": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "COAL 7": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 1": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 10": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 11": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 12": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 2": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 3": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 4": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 5": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 6": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 7": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 8": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 9": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 1": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 10": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 11": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 3": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 4": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 5": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 6": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 7": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 8": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 9": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "MOB 6": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "MOB 9": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 1": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 10": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 2": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 3": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 4": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 6": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 7": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 8": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          }
+        }
+      },
+      "with_files": {
+        "calls_after": 726,
+        "calls_before": 696,
+        "routed_rows": 46,
+        "rows": {
+          "ACD 10": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 1": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "ASFE 2": {
+            "files_not_asked": [
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 17,
+            "passages_before": 15
+          },
+          "ASFE 3": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 4": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "ASFE 5": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ASFE 7": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "COAL 1": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 18
+          },
+          "COAL 2": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 18
+          },
+          "COAL 3": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "COAL 4": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "COAL 5": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "COAL 6": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "COAL 7": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "ENIN 1": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "ENIN 10": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 11": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 12": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 2": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "ENIN 3": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "ENIN 4": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "ENIN 5": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 6": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 7": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "ENIN 8": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "ENIN 9": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 1": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 10": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 11": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 3": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 4": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 5": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 6": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "GSOV 7": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 8": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "GSOV 9": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "MOB 6": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "MOB 9": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 1": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 10": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 2": {
+            "files_not_asked": [
+              "syllabus.pdf"
+            ],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 17,
+            "passages_before": 15
+          },
+          "OREP 3": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "OREP 4": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 6": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 7": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "OREP 8": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          }
+        }
+      }
+    },
+    "uccs-oscqr-rsi": {
+      "bundle": {
+        "calls_after": 165,
+        "calls_before": 165,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "12": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "13": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "14": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "15": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "16": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "17": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "18": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "2": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "3": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "4": {
+            "files_not_asked": [],
+            "files_read": [],
+            "files_unreadable": 3,
+            "passages_after": 15,
+            "passages_before": 15
+          }
+        }
+      },
+      "with_files": {
+        "calls_after": 183,
+        "calls_before": 168,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 18
+          },
+          "12": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "13": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "14": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "15": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "16": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          },
+          "17": {
+            "files_not_asked": [
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 17,
+            "passages_before": 15
+          },
+          "18": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "2": {
+            "files_not_asked": [],
+            "files_read": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 18,
+            "passages_before": 15
+          },
+          "3": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "week2-reading.docx"
+            ],
+            "files_read": [
+              "syllabus.pdf"
+            ],
+            "files_unreadable": 0,
+            "passages_after": 16,
+            "passages_before": 15
+          },
+          "4": {
+            "files_not_asked": [
+              "orphaned-rubric.docx",
+              "syllabus.pdf",
+              "week2-reading.docx"
+            ],
+            "files_read": [],
+            "files_unreadable": 0,
+            "passages_after": 15,
+            "passages_before": 15
+          }
+        }
+      }
+    }
+  }
+}

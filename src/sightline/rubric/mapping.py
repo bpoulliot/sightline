@@ -17,6 +17,7 @@ everything an author knows *beyond the file* lives here:
 * what determinacy tier each row is (SPEC §02), which the workbook cannot say either,
 * whether a section may be switched off, and whether the PDF prints it in full,
 * a routed row's search guidance and whether its pass sends it (roadmap item 87),
+* which Word and PDF files a routed row's pass reads, by keyword terms (roadmap item 95),
 * the pack's identity, so regenerating it is one command with no arguments to remember.
 
 WHY IT IS NOT JUST HAND-EDITED INTO THE PACK. The workbooks get revised (SPEC §11). If the
@@ -53,7 +54,7 @@ from typing import Any
 import yaml
 
 from ..detect.base import Tier
-from .pack import Check, Guidance
+from .pack import Check, DocumentTerms, Guidance
 
 #: Top-level keys a mapping file may carry. Anything else is a typo and is refused: a misspelled
 #: ``critera:`` block would otherwise import as an unmapped pack and look like a successful run.
@@ -72,7 +73,7 @@ TOP_LEVEL_KEYS = frozenset(
     }
 )
 
-ROW_KEYS = frozenset({"tier", "bindings", "note", "checklist", "guidance"})
+ROW_KEYS = frozenset({"tier", "bindings", "note", "checklist", "guidance", "documents"})
 #: The keys one checklist entry may carry (item 86). Exactly one of ``tag`` and ``question``.
 CHECK_KEYS = frozenset({"id", "check", "cites", "tag", "question"})
 SECTION_KEYS = frozenset({"title", "optional", "enabled", "full", "note"})
@@ -137,6 +138,8 @@ class RowMapping:
     #: The row's checklist (item 86), as authored. Its citations are checked against the row's
     #: text when the import applies it, because this file does not hold the text.
     checklist: tuple[Check, ...] = ()
+    #: Item 95's document filter: which Word and PDF files the row's pass reads.
+    documents: DocumentTerms | None = None
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -289,6 +292,8 @@ def _row_payload(row: RowMapping) -> dict[str, Any]:
         out["guidance"] = row.guidance.to_dict()
     if row.checklist:
         out["checklist"] = [check.to_dict() for check in row.checklist]
+    if row.documents is not None:
+        out["documents"] = row.documents.to_dict()
     return out
 
 
@@ -410,8 +415,37 @@ def _criteria(value: Any, *, origin: str) -> Mapping[str, RowMapping]:
             note=_text(entry.get("note"), f"{label}.note", origin=origin),
             guidance=_guidance(entry.get("guidance"), label, origin=origin),
             checklist=_checklist(entry.get("checklist"), label, origin=origin),
+            documents=_documents(entry.get("documents"), label, origin=origin),
         )
     return out
+
+
+def _documents(value: Any, label: str, *, origin: str) -> DocumentTerms | None:
+    """A row's document filter (item 95): ``terms`` (words and short phrases) and ``filter``.
+
+    ``filter`` defaults to true, and a filter that is on needs terms. ``filter: false`` sends every
+    Word and PDF file to the row. A term is written once: a repeated term is refused, because a
+    reviewer reading the list should not have to wonder whether the copy means something.
+    """
+    if value is None:
+        return None
+    where = f"{label}.documents"
+    if not isinstance(value, dict) or not set(value) <= {"terms", "filter"} or not value:
+        raise MappingError(f"{where} must be a mapping of 'terms', 'filter' or both", origin=origin)
+    terms = value.get("terms", [])
+    send_all = value.get("filter", True)
+    if not isinstance(send_all, bool):
+        raise MappingError(f"{where}.filter must be true or false, not {send_all!r}", origin=origin)
+    if not isinstance(terms, list) or not all(isinstance(term, str) for term in terms):
+        raise MappingError(f"{where}.terms must be a list of words or phrases", origin=origin)
+    cleaned = tuple(term.strip() for term in terms)
+    repeated = sorted({term for term in cleaned if cleaned.count(term) > 1})
+    if repeated:
+        raise MappingError(f"{where}.terms repeats {', '.join(repeated)}", origin=origin)
+    try:
+        return DocumentTerms(terms=cleaned, filter=send_all)
+    except ValueError as exc:
+        raise MappingError(f"{where}: {exc}", origin=origin) from exc
 
 
 def _guidance(value: Any, label: str, *, origin: str) -> Guidance | None:

@@ -215,6 +215,58 @@ class Guidance:
         return {"lines": list(self.lines), "send": self.send}
 
 
+#: The most terms a row's document filter may carry, and the longest a term may be.
+DOCUMENT_TERMS_MAX = 40
+DOCUMENT_TERM_MAX_CHARS = 60
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class DocumentTerms:
+    """Which Word and PDF files a routed row's pass reads (roadmap item 95).
+
+    ``terms`` are words and short phrases drawn from the row's own criterion text, guidance and
+    checklist questions. A file reaches the row only if its name or its text matches one of them
+    (:func:`sightline.extract.terms.matches`); a file that matches none is recorded on the row as
+    *not asked: no term matched*, never as *nothing found*. ``filter: false`` sends every file
+    and needs no terms.
+
+    The terms choose *which files are read*; they never reach a prompt, are never a rating, and
+    change no verification. They stay out of the bindings fingerprint, as guidance does.
+    """
+
+    terms: tuple[str, ...] = ()
+    filter: bool = True
+
+    def __post_init__(self) -> None:
+        if self.filter and not self.terms:
+            raise ValueError("a document filter that is on carries at least one term")
+        if len(self.terms) > DOCUMENT_TERMS_MAX:
+            raise ValueError(f"a document filter carries at most {DOCUMENT_TERMS_MAX} terms")
+        for term in self.terms:
+            if (
+                not term.strip()
+                or len(term) > DOCUMENT_TERM_MAX_CHARS
+                or "\n" in term
+                or "\r" in term
+            ):
+                raise ValueError(
+                    f"a document term is one line of 1 to {DOCUMENT_TERM_MAX_CHARS} characters"
+                )
+
+    @property
+    def sent(self) -> tuple[str, ...]:
+        """The terms a row pass filters on: none (every file) when the filter is off."""
+        return self.terms if self.filter else ()
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {}
+        if self.terms:
+            payload["terms"] = list(self.terms)
+        if not self.filter:
+            payload["filter"] = False
+        return payload
+
+
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Check:
     """One entry of a row's checklist: an observable fact, and where its evidence comes from.
@@ -284,6 +336,8 @@ class Criterion:
     source_ids: Mapping[str, str | float | int | None] = field(default_factory=dict)
     #: Observable facts the row's evidence is laid out against (item 86). Empty is normal.
     checklist: tuple[Check, ...] = ()
+    #: Which Word and PDF files this row's pass reads (item 95), or ``None`` for none.
+    documents: DocumentTerms | None = None
 
     @property
     def bound(self) -> bool:
@@ -316,6 +370,8 @@ class Criterion:
             payload["guidance"] = self.guidance.to_dict()
         if self.checklist:
             payload["checklist"] = [check.to_dict() for check in self.checklist]
+        if self.documents is not None:
+            payload["documents"] = self.documents.to_dict()
         if self.source_ids:
             payload["source_ids"] = dict(self.source_ids)
         return payload
@@ -449,6 +505,14 @@ class RubricPack:
             criterion.code: criterion.sent_guidance
             for criterion in self.criteria
             if criterion.sent_guidance
+        }
+
+    def document_terms(self) -> dict[str, DocumentTerms]:
+        """Every row that reads Word and PDF files (item 95), by code, with its filter."""
+        return {
+            criterion.code: criterion.documents
+            for criterion in self.criteria
+            if criterion.documents is not None
         }
 
     # -- ordering ----------------------------------------------------------------------------
@@ -597,6 +661,7 @@ def _build(payload: Mapping[str, Any], *, origin: str) -> RubricPack:
             bindings=tuple(str(tag) for tag in entry.get("bindings", ())),
             note=_text_or_none(entry.get("note")),
             guidance=_guidance(entry.get("guidance")),
+            documents=_documents(entry.get("documents")),
             source_ids=dict(entry.get("source_ids", {})),
             checklist=tuple(
                 Check(
@@ -838,6 +903,16 @@ def _guidance(payload: Any) -> Guidance | None:
     return Guidance(lines=tuple(str(line) for line in payload["lines"]), send=bool(payload["send"]))
 
 
+def _documents(payload: Any) -> DocumentTerms | None:
+    """A row's document filter from schema-valid data; the schema has already bounded it."""
+    if payload is None:
+        return None
+    return DocumentTerms(
+        terms=tuple(str(term) for term in payload.get("terms") or ()),
+        filter=bool(payload.get("filter", True)),
+    )
+
+
 def _text_or_none(value: Any) -> str | None:
     if value is None:
         return None
@@ -857,6 +932,9 @@ __all__ = [
     "Band",
     "Check",
     "Criterion",
+    "DOCUMENT_TERMS_MAX",
+    "DOCUMENT_TERM_MAX_CHARS",
+    "DocumentTerms",
     "GUIDANCE_MAX_CHARS",
     "GUIDANCE_MAX_LINES",
     "Guidance",

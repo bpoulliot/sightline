@@ -48,6 +48,11 @@ Four outcomes, and a report that blurs any two of them is worse than one that re
     A call failed or a response violated the schema. **Never** rendered as "no evidence found",
     which is the specific lie this item guards against: a failure that reads as a clean result.
 
+Beside them, one record that is not an outcome of a call at all: a Word or PDF file a routed row's
+keyword filter did not send (roadmap item 95) is **not asked**, kept on
+:attr:`ExtractorResult.not_asked` with its reason, *no term matched*. It is never counted among the
+passages searched, and never worded as a place where nothing was found.
+
 EXTRACTORS DECLARE NO CAPABILITY TAG, DELIBERATELY
 --------------------------------------------------
 
@@ -61,13 +66,14 @@ left unbound, and :func:`sightline.extract.runner.answer_request` is how it is s
 from __future__ import annotations
 
 import enum
-from collections.abc import Iterator, Mapping, Sequence
+import weakref
+from collections.abc import Iterator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 from ..detect.base import Location, ResultState, Tier
-from ..detect.doctext import HEADING, TEXT_EXTENSIONS, document_text
+from ..detect.doctext import HEADING, TEXT_EXTENSIONS, DocumentText, document_text
 from ..detect.sources import FileSource
 from ..model import (
     Artifact,
@@ -79,6 +85,7 @@ from ..model import (
 )
 from .passages import WORD_BUDGET, Passage, passages_for, passages_for_lines
 from .schema import RawFinding
+from .terms import NO_TERM_MATCHED, fold, pattern_for
 from .verify import Match, verify
 
 #: Artifact kinds that carry a body worth sending. Declared once so an extractor narrows this
@@ -242,6 +249,26 @@ class Failure:
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
+class NotAsked:
+    """A Word or PDF file a routed row's keyword filter did not send (roadmap item 95).
+
+    Not an outcome of a call: nothing was asked about the file, so nothing about its content is
+    claimed. ``location`` is the file, linked as any place is; ``reason`` is why it was not sent,
+    in the words the row records it with (:data:`sightline.extract.terms.NO_TERM_MATCHED`).
+    """
+
+    location: Location
+    reason: str = NO_TERM_MATCHED
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"location": self.location.to_dict(), "reason": self.reason}
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> NotAsked:
+        return cls(location=Location.from_dict(payload["location"]), reason=str(payload["reason"]))
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
 class AnswerFrom:
     """The place whose answer a passage with the same text used (roadmap item 81).
 
@@ -363,6 +390,9 @@ class ExtractorResult:
     #: set with ``NOT_EXAMINED``, so a crash can never read as "no evidence found"; it names the
     #: type alone, because the message can quote course content and stays in the log.
     crashed: str | None = None
+    #: Word and PDF files the row's keyword filter did not send (item 95), each with why. Never
+    #: counted in ``examined`` or ``passages``: nothing was asked about them.
+    not_asked: tuple[NotAsked, ...] = ()
 
     @property
     def complete(self) -> bool:
@@ -440,6 +470,8 @@ class ExtractorResult:
                 f"asked once for {self.shared + self.shared_texts} passage(s) with the same text "
                 f"as another ({self.shared} not asked again)"
             )
+        if self.not_asked:
+            parts.append(f"{len(self.not_asked)} file(s) not asked: {NO_TERM_MATCHED}")
         return ", ".join(parts) + "."
 
     def to_dict(self) -> dict[str, Any]:
@@ -466,6 +498,10 @@ class ExtractorResult:
             payload["not_examined_because"] = self.not_examined_because
         if self.crashed is not None:
             payload["crashed"] = self.crashed
+        if self.not_asked:
+            # Only when a filter held a file back, so every result written before item 95, and
+            # every row that reads no files, serializes as it did.
+            payload["not_asked"] = [item.to_dict() for item in self.not_asked]
         return payload
 
     @classmethod
@@ -488,6 +524,7 @@ class ExtractorResult:
             not_examined_because=payload.get("not_examined_because"),
             # Absent from every result stored before item 56, which loads as "did not crash".
             crashed=payload.get("crashed"),
+            not_asked=tuple(NotAsked.from_dict(item) for item in payload.get("not_asked") or ()),
         )
 
 
@@ -514,6 +551,8 @@ class Corpus:
         self._examined: set[str] = set()
         #: Word and PDF files whose text could not be read, with why (item 94).
         self.unreadable: list[tuple[CourseFile, str]] = []
+        #: Word and PDF files the row's keyword filter did not send, with why (item 95).
+        self.not_asked: list[tuple[CourseFile, str]] = []
 
     @property
     def examined(self) -> int:
@@ -531,21 +570,34 @@ class Corpus:
             yield from self._document_passages()
 
     def _document_passages(self) -> Iterator[Passage]:
-        """The text of each Word and PDF file, for a row that reads documents (item 94).
+        """The text of each Word and PDF file, for a row that reads documents (items 94 and 95).
 
         No bytes at all — a bundle, or a course acquired without its export — reads every such file
         as not acquired, each named, which is a different fact from a file that held nothing.
+
+        A row with terms (item 95) is sent a file only if its name or its text matches one of them
+        (:mod:`sightline.extract.terms`); any other readable file is recorded as not asked. A file
+        whose text could not be read is recorded as unreadable whatever its name: what its text
+        would have matched is not known, so "no term matched" would claim more than was read.
         """
         self.unreadable = []
+        self.not_asked = []
+        pattern = pattern_for(tuple(getattr(self._extractor, "terms", ())))
         for item in self._document.files:
             if item.extension not in TEXT_EXTENSIONS:
                 continue
-            self._examined.add(item.id)
-            data = self._files.read(item) if self._files is not None else None
-            text = document_text(data, item.extension)
+            text = file_text(self._files, item)
             if not text.readable:
+                self._examined.add(item.id)
                 self.unreadable.append((item, text.reason or "its text could not be read"))
                 continue
+            if pattern is not None and not (
+                pattern.search(fold(f"{item.title} {item.filename}"))
+                or pattern.search(fold("\n".join(line.text for line in text.lines)))
+            ):
+                self.not_asked.append((item, NO_TERM_MATCHED))
+                continue
+            self._examined.add(item.id)
             lines = [(line.text, line.kind == HEADING) for line in text.lines]
             yield from passages_for_lines(item, lines, budget=self._budget)
 
@@ -591,6 +643,27 @@ class Corpus:
         return f"The course holds nothing in {names}, so there was nothing to examine."
 
 
+#: Each file source's documents already read, by file id: a course's files are read once however
+#: many routed rows read them (item 95). Weakly keyed, so it lives exactly as long as the source.
+_TEXTS: weakref.WeakKeyDictionary[Any, MutableMapping[str, DocumentText]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def file_text(files: FileSource | None, item: CourseFile) -> DocumentText:
+    """The text of one Word or PDF file from ``files``, read once per source and kept with it."""
+    if files is None:
+        return document_text(None, item.extension)
+    try:
+        cache = _TEXTS.setdefault(files, {})
+    except TypeError:  # a source that cannot be weakly referenced is read every time
+        return document_text(files.read(item), item.extension)
+    text = cache.get(item.id)
+    if text is None:
+        text = cache[item.id] = document_text(files.read(item), item.extension)
+    return text
+
+
 class Extractor:
     """Base class for the model-backed extractors. A subclass declares; it does not orchestrate.
 
@@ -620,6 +693,9 @@ class Extractor:
     #: Whether the corpus also yields the text of Word and PDF files (item 94). False for every
     #: extractor but a routed row whose request says so.
     documents: bool = False
+    #: The keyword terms a file's name or text must match to be sent (item 95). Empty sends every
+    #: Word and PDF file, when :attr:`documents` is set at all.
+    terms: tuple[str, ...] = ()
 
     def __init_subclass__(cls, *, abstract: bool = False, register: bool = True, **kw: Any) -> None:
         super().__init_subclass__(**kw)
@@ -771,7 +847,9 @@ __all__ = [
     "ExtractorResult",
     "Failure",
     "FailureKind",
+    "NotAsked",
     "extractors",
+    "file_text",
     "prompt_for",
     "registry",
     "registry_snapshot",

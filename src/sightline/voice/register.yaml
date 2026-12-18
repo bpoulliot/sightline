@@ -261,3 +261,5 @@ required:
   # A routed row that asked a text once for every passage holding it says so in every variant, in
   # the words roadmap item 81 gave it (decided 2026-12-16).
   B.quotes_shared: [asked once]
+  # A file a row's keyword filter did not send is recorded in the words roadmap item 95 gave it.
+  B.files_not_asked: [no term matched]

@@ -915,6 +915,7 @@ def _apply_mapping(
                 note=row.note if row.note is not None else criterion.note,
                 guidance=row.guidance,
                 checklist=row.checklist or criterion.checklist,
+                documents=row.documents,
             )
         )
         try:
