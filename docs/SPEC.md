@@ -27,6 +27,12 @@ pedagogical item costs every alt-text finding in the document.
 > evidence was found. A reviewer can falsify any of those in seconds. A rating cannot be falsified
 > without redoing the review, which is why a wrong one is so expensive.
 
+> **Decided 2026-12-17 (operator; roadmap items 97 and 98).** Two outputs are exempt from "never prose": a
+> per-criterion **evidence summary** the model drafts at run time from verified quotes and computed counts, with
+> every place it names checked in code against the evidence (97), and **revision suggestions** the model drafts when
+> the reviewer saves a rating, which reach a report only after the reviewer accepts them (98). Neither carries a
+> rating; ratings stay the reviewer's, and proposals stay computed. This section is rewritten when 97 and 98 are built.
+
 ### Why redundancy doesn't rescue the subjective items
 
 Majority-voting over N samples works on maths and code because those have a ground-truth attractor:
@@ -741,6 +747,12 @@ as blocked** pending confirmation of ChatGPT Edu API access; the app functions f
 | Not Applicable | — | Tier D, or the feature is absent by design |
 | No Response | — | **Every Tier C criterion.** Never pre-selected. Also a Tier B criterion whose detectors found nothing |
 
+> **Decided 2026-12-17 (operator; roadmap items 94 and 96).** (1) RSI 1, COAL 1 and COAL 2 read Sufficiently Present
+> when D46 locates stated objectives, though they are Tier B: an exception to item 28 below (94). (2) The faculty
+> report carries one **course colour** (red, yellow or green), computed only from the reviewer's recorded ratings, in
+> proportion to the rated criteria (96). It is the one course-level figure. No hours are summed, and no colour is
+> drawn from a proposal.
+
 Action-plan ordering is two-axis: the `Essential`/`Important` flag crossed with the computed band.
 Essential + Major sorts to the top. MOB criteria have no priority flag, so ordering must tolerate a
 null.
@@ -784,6 +796,12 @@ build, or absent from the run), the others finding nothing leaves it at No Respo
 ## §08 Outputs and voice
 
 ### Two artifacts
+
+> **Decided 2026-12-17 (operator; roadmap items 97 and 99).** The PDF splits in two: a short **course report**
+> addressed to the faculty member (the colour, and per criterion the proposal, the reviewer's rating, comment and
+> approved summary, then a summary of revisions and the strengths), and an **evidence report**, which is the PDF
+> described below. The review screen shows each criterion's summary with up to five examples in an expander, and no
+> full list. This section is rewritten when 99 is built.
 
 - **XLSX workbook** — every criterion on the selected rubric, with proposed rating, evidence column
   filled with quotes and counts, action-plan column filled with the located items (the reviewer

@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **93** (79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **104** (94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -109,6 +109,16 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 91 | A short how-to for each computed check's fix, from WCAG and Canvas documentation | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves | **DONE** — PR #106; the drafted text approved as written by the operator 2026-12-17. 20 entries in the bank's `fixes`; the PDF prints each once at the end of its plan, the workbook in a *How to fix in Canvas* column |
 | 92 | *What the course already does*: reviewer-confirmed Sufficiently Present rows in the PDF | 2 | **READY** — decided 2026-12-16 (operator): in the PDF, after the summary | **DONE** — PR #105. After the summary, each criterion the reviewer rated Sufficiently Present with at most two verified passage groups and their links; no section when there are none; a scoped `praise` list in the register lint. Sample PDF unchanged (it records no ratings) |
 | 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
+| 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | — |
+| 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | — |
+| 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | — |
+| 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
+| 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
+| 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
+| 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | — |
+| 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | — |
+| 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | — |
+| 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 
 ---
 
@@ -979,6 +989,152 @@ file passed alone (125 passed) and the full suite passed on a rerun (2,584 passe
 parametrized, so CI meets it more than once a run. *Fix:* make the wrong token differ by construction (replace
 the first character with a different one, chosen from the token itself), and assert it differs before it is
 sent. Test-only; nothing in `csrf.py` changes. Shares the cause: none — one test's own arithmetic.
+
+**94 · READY (filed and decided 2026-12-17, operator, interactive). An empty Outcomes tool reads as "no
+objectives", and the syllabus file is never read.** On the first reviewed RSI course (ENGL 4870, run `3366ef63…`),
+RSI 1 was proposed *Minor Revision* from one computed observation, D11's *the course records 0 learning outcomes
+across 15 module(s)*. It was the first line of the PDF's plan, with item 91's how-to telling the instructor to create
+Outcomes. The course states its objectives in prose: the row pass verified 257 quotes in 66 items (*"CLO #3: Evaluate
+choices made in rhetorical analysis and writing processes"* in 14 module overviews), and the reviewer rated it
+Sufficiently Present. The syllabus is a Word file (`… Syllabus Spring 2026.docx`; the Syllabus tool's body is empty),
+and **no row pass reads files**: every routed row asked the syllabus body, 90 pages, 19 assignments, 5 quizzes and 27
+announcements, and none of the 67 files. *Decided:* (1) D11 (`outcomes_defined`) is unbound from **RSI 1, COAL 1 and
+COAL 2**. It stays as RSI 2's computed check `c` (item 86), which adds no effort and moves no band. (2) A new parser
+detector, **D46 `objectives_stated`**, Tier A, with no model, looks for stated objectives in the syllabus body, pages,
+assignment and quiz bodies, and the text of PDF and Word files (the bytes item 26 already wires). It looks for headings
+(*objectives*, *learning outcomes*, *CLO*, *SLO*, *competencies*), the numbered or bulleted lists under them, and
+openers such as *students will be able to* and *by the end of this (course|module)*. It records each located
+objective with its place, at course level (the syllabus, or a page or file named as the syllabus) and at module level.
+D46 is bound to RSI 1, COAL 1 and COAL 2. (3) **Found → the row is proposed Sufficiently Present**, with the located
+objectives as its evidence and a note that whether each describes a single discrete, measurable behaviour is the
+reviewer's reading. This deliberately overrides item 28's "only Tier A reads Sufficiently Present" for these three
+rows. (4) Parser finds none → the row pass decides, and it now reads PDF and Word text for these rows (item 95 widens
+that to every row). (5) **Both find none →** a finding that says what was searched (*No stated objectives were found
+in the syllabus, N pages, N assignments and N documents*), priced like any finding. It is a search result, not a
+verdict. *Confirmed by the operator 2026-12-17:* where the parser finds none but the row pass quotes objectives, the
+row stays at No Response with the quotes, as today. *Acceptance:* a synthetic course with objectives only in a `.docx` syllabus
+proposes SP on RSI 1 and COAL 1; one with an empty Outcomes tool and prose objectives carries no D11 fix under RSI 1
+or in the PDF's plan; one with no objectives anywhere gets the searched-and-not-found finding; the coverage report
+and both packs' tier counts are updated; SPEC §05 (D46), §07 (the item 28 exception) and the packs' maps are amended.
+
+**95 · READY (decided 2026-12-17, operator, interactive; narrowed the same day). The row passes never read PDF
+or Word files.** On ENGL 4870, the syllabus is a Word file and no row read it (94). *Decided:* the text of **PDF and
+Word** files, from the extraction item 26 already does (no model call to read them), becomes a passage source for
+the rows whose scope (100) includes documents. A **keyword filter** chooses which files reach a row: a file is sent
+only if its name or text matches that row's terms. The terms are drawn from the row's criterion text, guidance (87)
+and checklist questions (86), and fixed in the pack map, reviewed like 86's and 87's drafts. A file the filter skips
+is recorded as *not asked: no term matched*, never as *nothing found*. Built directly (operator); the same PR runs the
+synthetic prompt set, and the first pilot-set run with documents records quotes kept and lost. A row that loses quotes
+gets terms added or `filter: false`. Other file formats are not in scope.
+*Acceptance:* a `.docx` syllabus reaches the rows that read the syllabus; a file matching no term is listed as not
+asked on the review screen; calls per course before and after on the sample course.
+
+**96 · READY (decided 2026-12-17, operator, interactive). One colour for the course, from the reviewer's ratings
+only.** The faculty report (99) carries **red, yellow or green**, computed only from the ratings the reviewer
+recorded (Q2), never from the proposals or the effort estimates. *Rule (proportional, so it serves 18-row RSI and
+68-row 3.1.3 alike):* the denominator is the rated criteria. A criterion is excluded only where **the reviewer
+recorded** Not Applicable (decided 2026-12-17, operator); a proposal of Not Applicable the reviewer has not rated
+excludes nothing. **Red** if Major Revision is
+≥ 15 % of them; else **yellow** if any is Major Revision or Moderate Revision and Major together are ≥ 20 %; else
+**green**. The thresholds are constants in one place, and the report prints the counts the colour came from beside
+it (*3 of 17 rated criteria at Major Revision*), so the colour can be checked by hand. Not computed while any
+criterion is unrated; export is refused then (99). **Not Applicable carries a warning:** the review screen flags every
+row proposed or rated Not Applicable, and the report's colour block names each criterion the reviewer excluded as
+Not Applicable, so an exclusion is never silent. **Shown as a stoplight** (decided 2026-12-17, operator): three lamps,
+the lit one carrying its word (*Red*, *Yellow*, *Green*) so the colour is never the only signal (RSI 9's own rule);
+in print and on screen, light and dark palettes, checked for contrast. **This overrides SPEC §07's and §11's rule that no course-level
+figure is computed, for this one figure only** (operator). No hours are summed, and no colour is drawn from a
+proposal. *Acceptance:* unit tests at each boundary for 18 and 68 rows; N/A excluded; the colour is absent from the
+workbook and from any proposal-only surface; the register lint allows the colour words only in the report's colour
+block.
+
+**97 · READY (decided 2026-12-17, operator, interactive). The review screen is "a Charles Dickens novel".** Each
+criterion lists every verified passage group and every observation, hundreds on a real course. *Decided:* (1) **At
+run time, one model call per criterion** (about 18 for RSI, 68 for 3.1.3) drafts a **thorough but concise summary of
+what was located**: two to four sentences, written from that criterion's verified quotes and computed counts, and
+only from them. Every claim must name the place it comes from. The summary is checked in code: every place it names
+exists in the evidence, and a sentence with no matching evidence is refused, and the row then shows the templated
+count line instead. (2) **Computed findings are condensed without a model:** one line per check, with its count and
+the top three items by count (*38 images without alt text across 12 pages; Module 3 holds 21*). (3) **Review screen
+layout:** the summary and the count lines are visible, and **one expander holds up to five examples** (the
+most-repeated passage groups first, each with its links). The screen holds no full list; the full evidence lives in
+the workbook and in the evidence PDF (99). (4) The summary is labelled as drafted by the model, and the reviewer can
+edit it; the edited text is what the faculty report prints. **This overrides SPEC §01's "the model writes no prose
+anywhere" for this summary** (operator); it is evidence-bound prose, never a rating, and the register lint reads it.
+*Acceptance:* the sample review's screen height for one routed row is cut (measured before and after); a planted
+summary sentence naming a place not in the evidence is refused; the condensed computed line matches the counts; desktop
+and mobile screenshots reviewed.
+
+**98 · READY (decided 2026-12-17, operator, interactive); after 97. Concrete revision suggestions, drafted when a
+rating is saved.** When the reviewer records a rating (and comment) on a criterion, a job is queued against the model
+host. It drafts **one to three concrete, actionable suggestions** from that criterion's summary (97), its evidence,
+the reviewer's rating and the comment. For a criterion rated Sufficiently Present, it drafts **at most one optional
+enhancement**, labelled optional. Suggestions name the Canvas items they concern. They appear on the review screen as
+drafts the reviewer accepts, edits or deletes, and **only accepted text reaches the faculty report**. A rating
+changed later marks its drafts stale and queues a fresh draft. The queue runs behind an active batch, never beside
+it, and a draft that is still pending says so. **This overrides SPEC §01's rule that no machine-written line says how
+to fix a course**, for approved suggestions only (operator). Item 91's fixed how-tos stay as they are, in the
+evidence report. *Acceptance:* a saved rating produces a draft (fake model in tests); edit, accept and delete
+persist per subject; a stale draft is never exported; a criterion with no accepted suggestion prints none.
+
+**99 · READY (decided 2026-12-17, operator, interactive); after 96, 97 and 98. The report is 56 pages and about 22,400
+words.** That is ENGL 4870's PDF; its action plan alone runs about 1,570 extracted lines. *Decided:* export produces
+**two PDFs**. (1) **The course report**, short and addressed to the **faculty member**. It holds the course, the
+rubric and the colour (96) with its counts. For each criterion, one compact entry: the automated proposal, the
+reviewer's rating, the reviewer's comment and the approved summary (97). Then **a summary of revisions**: the
+accepted suggestions (98), in the instrument's priority and then the reviewer's band. Then the criteria rated
+Sufficiently Present as strengths, with any accepted optional enhancement. It carries no methodology preamble, no
+tier, coverage, near-boundary or effort-hours vocabulary, and no quote lists. (2) **The evidence report**, which is
+today's PDF for the designer, unchanged apart from its title. The workbook does not change. **Export is refused
+until every criterion has the reviewer's rating**, and the refusal lists the unrated ones. A criterion with no
+approved summary prints the reviewer's comment alone. *Acceptance:* the sample course's course report fits **4 pages
+for RSI** (confirmed by the operator 2026-12-17); every word not quoted from the reviewer or approved by them is the bank's
+and linted; the evidence PDF is byte-identical to today's apart from its title block; SPEC §08's *Two artifacts*
+rewritten.
+
+**100 · READY (decided 2026-12-17, operator, interactive). Every routed row asks every item.** On ENGL 4870, 11
+routed RSI rows each asked all 142 items: syllabus, 90 pages, 19 assignments, 5 quizzes and 27 announcements, for
+1,529 calls, about five hours on the shared host. *Decided:* each routed row's pack map entry gains a **scope**: the
+item kinds and module positions its evidence lives in. The row pass asks only passages inside it. *Drafted scopes, for
+the operator's approval in the PR:* RSI 1, the syllabus, documents (95) and each module's overview page. RSI 2 and 18,
+assignments, quizzes and discussions. RSI 3 and 14, the syllabus, documents and the first (start-here) module. RSI 4,
+the course home page and each module's first or overview item. RSI 12, the syllabus, the first module and
+announcements. RSI 13, discussions and the first module. RSI 15, 16 and 17, assignments, quizzes and discussions.
+3.1.3's routed rows are scoped the same way, by the same reading of their text. An unscoped row keeps today's
+behaviour. **Every statement that nothing was found names the scope searched** (*… in the syllabus, 2 documents and
+15 module overview pages*). Out of scope is never reported as absent. *Acceptance:* calls on the sample course before
+and after, and an estimate from the ENGL 4870 call log (about 1,529 → about 250); the synthetic prompt set passes; a
+planted passage outside a row's scope is not asked, and the row's statement names its scope.
+
+**101 · READY (decided 2026-12-17, operator, interactive); after 100. A presence row asks past the point of having
+an answer.** RSI 1 verified 257 quotes in 66 items, and the review screen now shows five examples (97). *Decided:*
+rows whose criterion asks whether something is **present**, as distinct from every assessment having it, carry
+`stop_after: 5` in the pack map. Drafted for RSI 1, 3, 4, 12 and 14, and for 3.1.3's equivalents, for the operator's
+approval in the PR. The row pass asks its scope's passages in a fixed likely-first order (syllabus, documents, the
+first module, module overview pages, then course order). It stops once quotes are verified in five distinct places.
+Where a row is per module (RSI 4), the stop applies per module. The record says *stopped after evidence in 5 places;
+N passages not asked*, and the review screen and evidence report say so. It never says that nothing else exists. Rows
+that must check every item (RSI 2, 11, 17, 18) carry no stop. *Acceptance:* a fake-model test stops at the fifth
+place; a per-module row stops per module; the not-asked count is visible; calls before and after on the sample course.
+
+**102 · READY (decided 2026-12-17, operator, interactive). Item 81 reuses an answer only on identical text.**
+Module overview pages built from one template differ in their numbers and titles and are asked once each. *Decided:*
+passages that match after item 73's normalization (case-folded, whitespace and punctuation collapsed, each run of
+digits replaced by a placeholder), with the item's own title removed, are asked once per row. The answer is
+re-verified against each place's own text, and a quote that does not verify verbatim in a place is not located there.
+That place is then asked on its own, so no quote is ever carried to a page it is not on. The record's `answer_from`
+names the first place, as 81's does. *Acceptance:* two templated pages that differ only in a module number are asked
+once, and a quote holding the number is verified in each place only where it verifies; calls saved on the sample
+course.
+
+**103 · NEEDS MEASUREMENT (decided 2026-12-17, operator, interactive). All of a passage's row questions in one
+call.** After 100, a passage in several rows' scopes is still asked once per row. One call carrying every in-scope
+row's question, with answers keyed by row, could take ENGL 4870 from about 250 calls to about 80. Small local models
+can drop quotes when asked several questions at once. *The measurement:* on both frozen prompt sets (item 89), the
+combined ask against the current per-row reference. Report quotes kept, lost and gained per row, beside the reference
+runs' own disagreement, with calls and wall time. Commit the harness under `measurements/103-one-call-per-passage/`.
+Build only if no row loses more than the two reference runs disagree. Related to 82 (several passages in one call)
+and 84 (the host's prompt cache), which measure different things.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -4208,6 +4364,27 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-17 — 96's stoplight and Not Applicable rule; AGENTS.md exception (operator, interactive).** The
+colour is shown as a stoplight; Not Applicable is excluded from it only where the reviewer recorded it, with a
+warning wherever it appears. AGENTS.md's "no grades" rule gains its one exception, this colour. 94's model-only
+reading and 99's four-page budget confirmed.
+
+**2026-12-17 — items 100–103 filed (operator, interactive); 95 narrowed.** About 1,529 model calls per course
+was judged excessive. Scoping rows to where their evidence lives (100), stopping presence rows at five places (101)
+and asking templated pages once (102) are READY. Asking every row in one call is measured first (103). Counting
+interaction and rubric facts from Canvas settings instead of text was offered and not chosen. 95's keyword filter
+now chooses files only.
+
+**2026-12-17 — items 94–99 filed and decided (operator, interactive), from the first reviewed RSI course.** The
+operator judged the reports and the review screen far too long (that course's PDF: 56 pages, about 22,400 words) and
+found that RSI 1 read as "no objectives" when the course states them throughout. Three standing rules are overridden
+by the operator, each for one named output only: SPEC §01's "the model writes no prose" (97's evidence summary and
+98's approved suggestions), §01 and item 35's "the reviewer writes the plan" (98: the model drafts, the reviewer
+approves), and §07 and §11's "no course-level figure" (96's colour, from the reviewer's ratings only). Item 28's
+"only Tier A reads Sufficiently Present" is overridden for RSI 1, COAL 1 and COAL 2 when D46 locates stated
+objectives (94). The four determinacy tiers stand, and no rating or colour is drawn from a model's proposal. SPEC
+carries a *Decided 2026-12-17* note at each overridden rule until the build items amend the text.
 
 **2026-12-17 — `v0.2.0` (PR for this bump); 86, 87 and 91 approved and merged (operator, interactive).** The operator
 approved the drafted text of 91 (PR #106), the RSI checklists of 86 (PR #107) and the guidance drafts, measurement
