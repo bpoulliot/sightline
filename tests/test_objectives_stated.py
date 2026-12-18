@@ -279,6 +279,10 @@ def test_d48_locates_objectives_stated_only_in_a_word_syllabus_at_course_level()
     ]
     assert {entry.context["level"] for entry in result.located} == {"course"}
     assert {entry.location.title for entry in result.located} == {"ENGL 1000 Syllabus Spring.docx"}
+    assert [entry.location.within for entry in result.located] == [
+        "under “Course Learning Objectives”, paragraph 3",
+        "under “Course Learning Objectives”, paragraph 4",
+    ]
     assert result.subjects == 2 and result.clean
     # Round-trips through a review file.
     assert type(result).from_dict(json.loads(json.dumps(result.to_dict()))) == result

@@ -423,9 +423,9 @@ class ObjectivesStated(Detector):
             within = f"under “{verbatim(entry.under, 80)}”" if entry.under else None
             line = entry.number if not isinstance(artifact, CourseFile) else None
             if isinstance(artifact, CourseFile) and entry.number is not None:
-                within = ", ".join(
-                    part for part in (within, f"paragraph or line {entry.number}") if part
-                )
+                # A Word file is read by paragraph, a PDF by text line (sightline.detect.doctext).
+                unit = "paragraph" if artifact.extension == ".docx" else "line"
+                within = ", ".join(part for part in (within, f"{unit} {entry.number}") if part)
             survey.located(
                 survey.finding(
                     code="objective_stated",
