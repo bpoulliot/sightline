@@ -937,6 +937,14 @@ def _settled(
         f"{result.passages} passage(s) and quoted none. The search result is the observation "
         "below, priced like any other."
     )
+    skipped = len(getattr(result, "not_asked", ()) or ())
+    if skipped:
+        # Item 95: the row pass's keyword filter held files back; the parser read them all. Said,
+        # so that "read N passages" is never taken for "read the whole course".
+        notes.append(
+            f"The row pass did not read {skipped} file(s) because no term matched them; the "
+            "parser's search below read every file it could."
+        )
     if any(entry.undetermined for entry in contributions):
         notes.append(
             "Some files could not be read, so the rolled-up effort is a floor rather than a total."

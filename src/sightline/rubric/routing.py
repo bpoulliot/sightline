@@ -42,6 +42,14 @@ only when the pack switches them on. The row pass appends them to its ask under
 :data:`GUIDANCE_LABEL`. A request with none carries an empty tuple, serializes without the key, and
 prompts exactly as a request did before guidance existed.
 
+**Which Word and PDF files a row reads** (roadmap item 95). A pack row may carry a document filter
+(:class:`~sightline.rubric.pack.DocumentTerms`): keyword terms a file's name or text must match for
+the file to reach the row's pass, or ``filter: false`` for every file.
+:attr:`ExtractionRequest.documents` says whether the row reads files at all and
+:attr:`ExtractionRequest.terms` which terms choose them (none: every file). The terms never reach a
+prompt. A row bound to a locating capability (item 94) with no filter of its own reads every file,
+as it did before item 95; any other row with none reads no files.
+
 **A row's question checks travel with it** (roadmap item 86). A pack row may carry a checklist
 (:class:`sightline.rubric.pack.Check`); its *question* checks are narrow questions the row pass puts
 to each passage beside the criterion, and :attr:`ExtractionRequest.checks` carries them as
@@ -62,8 +70,8 @@ from .states import Coverage
 
 #: Capabilities whose detector *locates* what a criterion asks for (roadmap item 94). A Tier B row
 #: bound only to these reads Sufficiently Present when its detector locates something, and its row
-#: pass also reads the text of the course's Word and PDF files. Item 95 widens the second half to
-#: every row; until it does, only these rows read documents.
+#: pass also reads the text of the course's Word and PDF files. Item 95 lets every row read them,
+#: through a document filter in its pack; a locating row with none reads every file.
 LOCATING_CAPABILITIES: frozenset[str] = frozenset({"objectives_stated"})
 
 
@@ -88,8 +96,14 @@ def located_level(text: str) -> str:
     return "module" if _MODULE_LEVEL.match(text or "") else "course"
 
 
-def reads_documents(row: Any) -> bool:
-    """Whether a routed row's pass reads Word and PDF text as well as bodies (item 94)."""
+def reads_documents(row: Any, documents: Any = None) -> bool:
+    """Whether a routed row's pass reads Word and PDF text as well as bodies (items 94 and 95).
+
+    ``documents`` is the row's :class:`~sightline.rubric.pack.DocumentTerms`, or ``None``. A row
+    with one reads files; a row with none reads them only when bound to a locating capability.
+    """
+    if documents is not None:
+        return True
     return any(tag in LOCATING_CAPABILITIES for tag in getattr(row, "bindings", ()))
 
 
@@ -189,6 +203,9 @@ class ExtractionRequest:
     checks: tuple[tuple[str, str], ...] = ()
     #: Whether the row pass reads the text of Word and PDF files as passages too (item 94).
     documents: bool = False
+    #: The keyword terms that choose which of those files the row reads (item 95): a file is sent
+    #: only if its name or text matches one. Empty sends every file. Never reaches a prompt.
+    terms: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -211,6 +228,8 @@ class ExtractionRequest:
         if self.documents:
             # Only when true, for the same reason: every other request keeps its bytes.
             payload["documents"] = True
+        if self.terms:
+            payload["terms"] = list(self.terms)
         return payload
 
     @classmethod
@@ -237,6 +256,7 @@ class ExtractionRequest:
             ),
             guidance=tuple(str(line) for line in payload.get("guidance") or ()),
             documents=bool(payload.get("documents", False)),
+            terms=tuple(str(term) for term in payload.get("terms") or ()),
         )
 
 
@@ -254,7 +274,11 @@ def questions_of(pack: Any) -> dict[str, tuple[tuple[str, str], ...]]:
 
 
 def extraction_request(
-    row: Any, *, checks: Sequence[tuple[str, str]] = (), guidance: Sequence[str] = ()
+    row: Any,
+    *,
+    checks: Sequence[tuple[str, str]] = (),
+    guidance: Sequence[str] = (),
+    documents: Any = None,
 ) -> ExtractionRequest:
     """Build the request for one projected row.
 
@@ -263,6 +287,8 @@ def extraction_request(
     round. ``checks`` is the row's question checks (:func:`questions_of`). ``guidance`` is the
     row's switched-on search guidance, from
     :meth:`~sightline.rubric.pack.RubricPack.sent_guidance`; a projected row does not carry it.
+    ``documents`` is the row's document filter (item 95), from
+    :meth:`~sightline.rubric.pack.RubricPack.document_terms`, or ``None``.
     """
     if not routes_to_extraction(row.tier, row.coverage):
         raise RoutingContractError(
@@ -280,7 +306,8 @@ def extraction_request(
         expects=EXPECTATIONS[row.tier],
         guidance=tuple(guidance),
         checks=tuple((str(key), str(text)) for key, text in checks),
-        documents=reads_documents(row),
+        documents=reads_documents(row, documents),
+        terms=tuple(documents.sent) if documents is not None else (),
     )
 
 
@@ -289,12 +316,19 @@ def extraction_requests(
     *,
     questions: Mapping[str, Sequence[tuple[str, str]]] | None = None,
     guidance: Mapping[str, Sequence[str]] | None = None,
+    documents: Mapping[str, Any] | None = None,
 ) -> tuple[ExtractionRequest, ...]:
     """Requests for every row the contract routes, in the order the rows were given."""
     asked = questions or {}
     lines = guidance or {}
+    files = documents or {}
     return tuple(
-        extraction_request(row, checks=asked.get(row.code, ()), guidance=lines.get(row.code, ()))
+        extraction_request(
+            row,
+            checks=asked.get(row.code, ()),
+            guidance=lines.get(row.code, ()),
+            documents=files.get(row.code),
+        )
         for row in rows
         if routes_to_extraction(row.tier, row.coverage)
     )
@@ -331,23 +365,29 @@ def manifest(
     *,
     questions: Mapping[str, Sequence[tuple[str, str]]] | None = None,
     guidance: Mapping[str, Sequence[str]] | None = None,
+    documents: Mapping[str, Any] | None = None,
 ) -> RoutingManifest:
     """Every row split into routed and withheld, each withheld row carrying why.
 
     ``questions`` is :func:`questions_of` the pack: each routed row's question checks go into its
     request. A withheld row's are not asked, and its checklist says so. ``guidance`` maps a row
     code to its switched-on search guidance (item 87); a withheld row's is never read, since
-    nothing asks about that row.
+    nothing asks about that row. ``documents`` maps a row code to its document filter (item 95),
+    :meth:`~sightline.rubric.pack.RubricPack.document_terms`.
     """
     asked = questions or {}
     lines = guidance or {}
+    files = documents or {}
     routed: list[ExtractionRequest] = []
     withheld: list[tuple[str, str]] = []
     for row in rows:
         if routes_to_extraction(row.tier, row.coverage):
             routed.append(
                 extraction_request(
-                    row, checks=asked.get(row.code, ()), guidance=lines.get(row.code, ())
+                    row,
+                    checks=asked.get(row.code, ()),
+                    guidance=lines.get(row.code, ()),
+                    documents=files.get(row.code),
                 )
             )
         elif row.tier is Tier.D:

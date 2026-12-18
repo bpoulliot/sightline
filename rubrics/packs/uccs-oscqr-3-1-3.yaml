@@ -68,6 +68,18 @@ criteria:
   priority: Essential
   bindings:
   - objectives_stated
+  documents:
+    terms:
+    - syllabus
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - competenc*
+    - will be able to
+    - by the end of
+    - program objective
+    - measure*
   source_ids:
     row: 7
     join_key: 1a
@@ -85,6 +97,18 @@ criteria:
   priority: Important
   bindings:
   - objectives_stated
+  documents:
+    terms:
+    - syllabus
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - MLO
+    - competenc*
+    - will be able to
+    - by the end of
+    - measure*
   source_ids:
     row: 8
     join_key: 2b
@@ -100,6 +124,17 @@ criteria:
     with the course series (if applicable).
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - syllabus
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - competenc*
+    - prerequisite
+    - level
+    - series
   source_ids:
     row: 9
     join_key: 3c
@@ -114,6 +149,14 @@ criteria:
   text: Learning materials and activities demonstrably support the achievement of module and course objectives.
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - align*
+    - support*
   source_ids:
     row: 10
     join_key: 4d
@@ -128,6 +171,15 @@ criteria:
   text: Assessments measure progress towards and/or achievement of module and course objectives.
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - align*
+    - assessment
+    - measure*
   source_ids:
     row: 11
     join_key: 5e
@@ -143,6 +195,15 @@ criteria:
     clearly and explicitly stated to learners.
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - align*
+    - map*
+    - relationship
   source_ids:
     row: 12
     join_key: 6f
@@ -161,6 +222,16 @@ criteria:
   note: Whether a technology tool supports achievement and elevates engagement is a pedagogical judgement
     about the course, not a property of its artifacts. Context is assembled for a reviewer; no rating
     is proposed.
+  documents:
+    terms:
+    - technology
+    - tool
+    - software
+    - app
+    - platform
+    - website
+    - objective
+    - engage*
   source_ids:
     row: 13
     join_key: 7g
@@ -178,6 +249,19 @@ criteria:
   priority: Important
   bindings:
   - external_tool_inventory
+  documents:
+    terms:
+    - syllabus
+    - technology
+    - technical
+    - software
+    - hardware
+    - website
+    - browser
+    - skill
+    - support
+    - help desk
+    - privacy
   source_ids:
     row: 16
     join_key: 8a
@@ -212,6 +296,19 @@ criteria:
   priority: Important
   note: No capability is bound to this row, so nothing computed bears on it; its evidence is located and
     quoted instead.
+  documents:
+    terms:
+    - syllabus
+    - navigat*
+    - textbook
+    - course materials
+    - required materials
+    - purchas*
+    - bookstore
+    - ISBN
+    - next steps
+    - getting started
+    - start here
   source_ids:
     row: 18
     join_key: 10c
@@ -229,6 +326,16 @@ criteria:
   priority: Essential
   bindings:
   - module_overview
+  documents:
+    terms:
+    - overview
+    - introduction
+    - start here
+    - getting started
+    - navigat*
+    - welcome
+    - due date
+    - what is due
   source_ids:
     row: 19
     join_key: 11d
@@ -247,6 +354,18 @@ criteria:
   bindings:
   - course_schedule
   - due_date_coverage
+  documents:
+    terms:
+    - syllabus
+    - schedule
+    - calendar
+    - due date
+    - deadline
+    - spring break
+    - fall break
+    - withdraw*
+    - drop
+    - tentative
   source_ids:
     row: 20
     join_key: 12e
@@ -265,6 +384,15 @@ criteria:
   priority: Important
   bindings:
   - welcome_announcement
+  documents:
+    terms:
+    - welcome
+    - getting started
+    - start here
+    - technical requirement
+    - how to access
+    - accessibility
+    - contact information
   source_ids:
     row: 21
     join_key: 13f
@@ -282,6 +410,19 @@ criteria:
   priority: Essential
   bindings:
   - syllabus_presence
+  documents:
+    terms:
+    - syllabus
+    - course description
+    - purpose
+    - structure
+    - duration
+    - deliver*
+    - asynchronous
+    - synchronous
+    - hybrid
+    - modality
+    - format
   source_ids:
     row: 22
     join_key: 14g
@@ -299,6 +440,20 @@ criteria:
   priority: Important
   bindings:
   - syllabus_presence
+  documents:
+    terms:
+    - syllabus
+    - contact
+    - email
+    - e mail
+    - office hours
+    - phone
+    - communicat*
+    - interaction
+    - department
+    - program
+    - respond
+    - response
   source_ids:
     row: 23
     join_key: 15h
@@ -316,6 +471,16 @@ criteria:
   bindings:
   - syllabus_presence
   - outcomes_defined
+  documents:
+    terms:
+    - syllabus
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - competenc*
+    - will be able to
+    - by the end of
   source_ids:
     row: 24
     join_key: 16i
@@ -333,6 +498,17 @@ criteria:
   priority: Essential
   bindings:
   - syllabus_presence
+  documents:
+    terms:
+    - syllabus
+    - grading
+    - grade
+    - late
+    - penalt*
+    - make up
+    - extension
+    - points
+    - weight*
   source_ids:
     row: 25
     join_key: 17j
@@ -350,6 +526,19 @@ criteria:
   priority: Important
   bindings:
   - support_resource_links
+  documents:
+    terms:
+    - syllabus
+    - resource
+    - support
+    - tutor*
+    - writing center
+    - success
+    - library
+    - counseling
+    - disabilit*
+    - accommodat*
+    - wellness
   source_ids:
     row: 26
     join_key: 18k
@@ -384,6 +573,13 @@ criteria:
   priority: Essential
   bindings:
   - stale_content
+  documents:
+    terms:
+    - navigat*
+    - access*
+    - privacy
+    - semester
+    - previous
   source_ids:
     row: 30
     join_key: 20a
@@ -401,6 +597,14 @@ criteria:
   priority: Important
   bindings:
   - module_naming_consistency
+  documents:
+    terms:
+    - module
+    - week
+    - unit
+    - topic
+    - organiz*
+    - schedule
   source_ids:
     row: 31
     join_key: 21b
@@ -418,6 +622,15 @@ criteria:
   priority: Important
   bindings:
   - module_overview
+  documents:
+    terms:
+    - overview
+    - introduction
+    - objective
+    - outcome
+    - learning materials
+    - this module
+    - this week
   source_ids:
     row: 32
     join_key: 22c
@@ -435,6 +648,13 @@ criteria:
   priority: Important
   bindings:
   - page_titles
+  documents:
+    terms:
+    - icon*
+    - color
+    - colour
+    - heading
+    - layout
   source_ids:
     row: 33
     join_key: 23d
@@ -470,6 +690,16 @@ criteria:
   priority: Essential
   bindings:
   - attribution_and_licence
+  documents:
+    terms:
+    - copyright
+    - licens*
+    - creative commons
+    - cc by
+    - attribution
+    - permission*
+    - fair use
+    - all rights reserved
   source_ids:
     row: 35
     join_key: 25f
@@ -486,6 +716,12 @@ criteria:
   priority: Important
   bindings:
   - html_primary_delivery
+  documents:
+    terms:
+    - copyright
+    - all rights reserved
+    - permission*
+    - reprint*
   source_ids:
     row: 36
     join_key: 26g
@@ -502,6 +738,24 @@ criteria:
   priority: Important
   bindings:
   - oer_signals
+  documents:
+    terms:
+    - OER
+    - open educational
+    - open access
+    - open textbook
+    - openstax
+    - free
+    - no cost
+    - low cost
+    - zero cost
+    - creative commons
+    - library
+    - textbook
+    - ISBN
+    - purchas*
+    - price
+    - cost
   source_ids:
     row: 37
     join_key: 27h
@@ -535,6 +789,14 @@ criteria:
   priority: Essential
   note: Whether diverse sources and voices are represented is a judgement about the materials. Context
     is assembled for a reviewer; no rating is proposed.
+  documents:
+    terms:
+    - divers*
+    - perspective*
+    - voice*
+    - author*
+    - inclusi*
+    - cultur*
   source_ids:
     row: 39
     join_key: 29j
@@ -725,6 +987,18 @@ criteria:
   priority: Important
   bindings:
   - timed_assessment_disclosure
+  documents:
+    terms:
+    - timed
+    - time limit
+    - minutes
+    - accommodat*
+    - extra time
+    - extended time
+    - disabilit*
+    - proctor*
+    - exam
+    - quiz
   source_ids:
     row: 52
     join_key: 40j
@@ -760,6 +1034,20 @@ criteria:
   priority: Important
   bindings:
   - instructor_presence
+  documents:
+    terms:
+    - syllabus
+    - instructor
+    - professor
+    - about me
+    - meet your
+    - meet the
+    - biograph*
+    - introduc*
+    - office hours
+    - live session
+    - personality
+    - online presence
   source_ids:
     row: 56
     join_key: 42a
@@ -775,6 +1063,20 @@ criteria:
     and timing and frequency of contributions).
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - syllabus
+    - netiquette
+    - etiquette
+    - discussion
+    - participat*
+    - contribut*
+    - post
+    - reply
+    - replies
+    - weight*
+    - frequency
+    - example
   source_ids:
     row: 57
     join_key: 43b
@@ -792,6 +1094,18 @@ criteria:
   priority: Important
   bindings:
   - discussion_inventory
+  documents:
+    terms:
+    - community
+    - introduc*
+    - icebreaker
+    - forum
+    - course questions
+    - questions discussion
+    - q a
+    - communicat*
+    - trust
+    - netiquette
   source_ids:
     row: 58
     join_key: 44c
@@ -807,6 +1121,21 @@ criteria:
     additional help, questions, mode preference).
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - syllabus
+    - respond
+    - response
+    - reply
+    - replies
+    - email
+    - e mail
+    - contact
+    - office hours
+    - feedback
+    - communicat*
+    - business days
+    - help
   source_ids:
     row: 59
     join_key: 45d
@@ -822,6 +1151,17 @@ criteria:
     reflection and analysis.
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - analy*
+    - critical
+    - reflect*
+    - problem solving
+    - evaluat*
+    - synthes*
+    - case study
+    - argument*
+    - critique
   source_ids:
     row: 60
     join_key: 46e
@@ -837,6 +1177,19 @@ criteria:
     the learning experience with personal context.
   tier: C
   priority: Important
+  documents:
+    terms:
+    - real world
+    - real life
+    - authentic
+    - application
+    - apply
+    - applied
+    - career
+    - workplace
+    - profession*
+    - personal experience
+    - case study
   source_ids:
     row: 61
     join_key: 47f
@@ -852,6 +1205,19 @@ criteria:
     their peers, and the content.
   tier: C
   priority: Important
+  documents:
+    terms:
+    - activit*
+    - option
+    - choice
+    - choose
+    - engage*
+    - discussion
+    - group
+    - peer
+    - project
+    - collaborat*
+    - presentation
   source_ids:
     row: 62
     join_key: 48g
@@ -867,6 +1233,18 @@ criteria:
     small group, whole class).
   tier: C
   priority: Important
+  documents:
+    terms:
+    - reflect*
+    - one on one
+    - small group
+    - whole class
+    - group
+    - peer
+    - partner
+    - pair
+    - team
+    - discussion
   source_ids:
     row: 63
     join_key: 49h
@@ -881,6 +1259,17 @@ criteria:
   text: Levels of difficulty and complexity in learning activities are scaffolded throughout the course.
   tier: C
   priority: Essential
+  documents:
+    terms:
+    - scaffold*
+    - builds on
+    - build on
+    - progress*
+    - step by step
+    - draft
+    - stage
+    - difficult*
+    - complex*
   source_ids:
     row: 64
     join_key: 50i
@@ -896,6 +1285,16 @@ criteria:
     and their personal experiences, and further the discussion in their course interactions.
   tier: C
   priority: Important
+  documents:
+    terms:
+    - outside
+    - share
+    - sharing
+    - resource
+    - personal experience
+    - experience
+    - source
+    - research
   source_ids:
     row: 65
     join_key: 51j
@@ -913,6 +1312,16 @@ criteria:
   priority: Essential
   bindings:
   - course_feedback_mechanism
+  documents:
+    terms:
+    - survey
+    - course evaluation
+    - feedback
+    - questionnaire
+    - anonymous
+    - suggestion
+    - mid semester
+    - midterm
   source_ids:
     row: 66
     join_key: 52k
@@ -928,6 +1337,17 @@ criteria:
     orientation and learner-driven practice.
   tier: B
   priority: Essential
+  documents:
+    terms:
+    - orientation
+    - tutorial
+    - practice
+    - training
+    - how to
+    - guide
+    - getting started
+    - technical
+    - walkthrough
   source_ids:
     row: 67
     join_key: 53l
@@ -942,6 +1362,16 @@ criteria:
   text: Course objectives associated with assessments are clearly stated within assessment information.
   tier: B
   priority: Important
+  documents:
+    terms:
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - competenc*
+    - will be able to
+    - purpose
+    - goal
   source_ids:
     row: 70
     join_key: 54a
@@ -958,6 +1388,18 @@ criteria:
   priority: Essential
   bindings:
   - assignment_rubric_attached
+  documents:
+    terms:
+    - rubric
+    - exemplar
+    - example
+    - sample
+    - criteria
+    - criterion
+    - expectation
+    - requirement
+    - grading
+    - will be evaluated
   source_ids:
     row: 71
     join_key: 55b
@@ -974,6 +1416,17 @@ criteria:
     assessments.
   tier: C
   priority: Essential
+  documents:
+    terms:
+    - option
+    - choice
+    - choose
+    - alternative
+    - project
+    - portfolio
+    - presentation
+    - multiple
+    - assessment
   source_ids:
     row: 72
     join_key: 56c
@@ -990,6 +1443,18 @@ criteria:
   priority: Essential
   bindings:
   - formative_opportunities
+  documents:
+    terms:
+    - feedback
+    - formative
+    - practice
+    - draft
+    - low stakes
+    - peer review
+    - self check
+    - ungraded
+    - revis*
+    - objective
   source_ids:
     row: 73
     join_key: 57d
@@ -1007,6 +1472,20 @@ criteria:
   priority: Essential
   bindings:
   - assessment_scaffolding
+  documents:
+    terms:
+    - draft
+    - peer review
+    - milestone
+    - proposal
+    - outline
+    - rough draft
+    - final project
+    - term paper
+    - scaffold*
+    - feedback
+    - revis*
+    - checkpoint
   source_ids:
     row: 74
     join_key: 58e
@@ -1023,6 +1502,13 @@ criteria:
   priority: Important
   bindings:
   - gradebook_structure
+  documents:
+    terms:
+    - gradebook
+    - grade book
+    - grades
+    - grading
+    - posted
   source_ids:
     row: 75
     join_key: 59f
@@ -1113,6 +1599,17 @@ criteria:
   tier: C
   bindings:
   - mobile_app_availability
+  documents:
+    terms:
+    - app
+    - android
+    - iOS
+    - iphone
+    - ipad
+    - mobile
+    - app store
+    - google play
+    - smartphone
   source_ids:
     row: 82
     join_key: M-F
@@ -1159,6 +1656,12 @@ criteria:
   tier: A
   bindings:
   - content_chunking
+  documents:
+    terms:
+    - chunk*
+    - segment*
+    - short
+    - bite sized
   source_ids:
     row: 85
     join_key: M-I

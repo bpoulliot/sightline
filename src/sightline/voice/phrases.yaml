@@ -39,6 +39,8 @@ nouns:
   item_of_interest: [item of interest, items of interest]
   observation: [observation, observations]
   passage: [passage, passages]
+  # A Word or PDF file a row's keyword filter did not send (roadmap item 95).
+  file: [file, files]
   # Passage groups (roadmap item 73): verified quotes that read the same once case, spacing,
   # punctuation and numbers are set aside, counted as one distinct passage in every place it is.
   distinct_passage: [distinct passage, distinct passages]
@@ -460,6 +462,13 @@ B:
     - "Text found in more than one passage was asked once, at its first place: {reusing} of {holding} took that answer, each checked against its own place."
     - "Asked once per text for {holding} that share their text with another passage; {reusing} of them took the answer given at the first place, each checked against its own place."
     - "{holding} share their text with another passage, and each text was asked once, at its first place; {reusing} of them took that answer, each checked against its own place."
+  # Word and PDF files the row's keyword filter did not send (roadmap item 95, decided 2026-12-17).
+  # {files} counts them and {names} lists each by its own name. A file not asked is a statement about
+  # what was sent, never about what the file holds, so no variant says anything of its content.
+  files_not_asked:
+    - "Not asked for this row, because no term matched its name or text: {files}, {names}."
+    - "{files} not asked: no term matched the name or text ({names})."
+    - "This row's search did not read {files}, because no term matched the name or text: {names}."
   quotes_not_run:
     - "{code}: located evidence for this row was not gathered in this run."
     - "{code}: this run did not gather located evidence for this row."

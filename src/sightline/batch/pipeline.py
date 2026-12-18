@@ -376,6 +376,7 @@ class ReviewPipeline:
             projection.rows,
             questions=questions_of(self.pack),
             guidance=self.pack.sent_guidance(),
+            documents=self.pack.document_terms(),
         )
         work.routing = routing
         if not projection.rows:
@@ -415,7 +416,8 @@ class ReviewPipeline:
         # screen and no export: the review and the report read ``extraction.rows`` alone. On the
         # pilot's first course they were the first 148 calls and roughly an hour of a shared model
         # host, for nothing a reviewer saw. They still run from ``python -m sightline.extract``.
-        # A row that reads documents (item 94) reads them from the same bytes the detectors did.
+        # A row that reads documents (items 94 and 95) reads them from the same bytes the
+        # detectors did, each file read once for every row (``extract.base.file_text``).
         files = self._files_for(document)
         observer = None
         if work.steps is not None and routing.requests:
@@ -647,8 +649,8 @@ def estimated_calls(
 def passages_per_row(document: CourseDocument, requests: Sequence[Any]) -> int:
     """How many body passages one routed row is asked about: every row reads the same bodies.
 
-    A row that also reads documents (item 94) is asked about more; :func:`passages_by_row` counts
-    each row's own.
+    A row that also reads documents (items 94 and 95) is asked about more;
+    :func:`passages_by_row` counts each row's own.
     """
     if not requests:
         return 0
@@ -662,21 +664,23 @@ def passages_by_row(
     """How many passages each routed row is asked about, in request order.
 
     Bodies are counted once and shared; a row reading documents adds the passages of the Word and
-    PDF files whose text could be read (item 94).
+    PDF files whose text could be read (item 94) and that its keyword terms send it (item 95).
+    Rows with the same terms read the same files, so each set of terms is counted once.
     """
     if not requests:
         return ()
     bodies = passages_per_row(document, requests)
-    documents: int | None = None
+    by_terms: dict[tuple[str, ...], int] = {}
     counts: list[int] = []
     for request in requests:
         if not getattr(request, "documents", False):
             counts.append(bodies)
             continue
-        if documents is None:
+        terms = tuple(getattr(request, "terms", ()))
+        if terms not in by_terms:
             probe = RowExtractor(request)
-            documents = len(list(Corpus(document, probe, files=files).passages())) - bodies
-        counts.append(bodies + documents)
+            by_terms[terms] = len(list(Corpus(document, probe, files=files).passages())) - bodies
+        counts.append(bodies + by_terms[terms])
     return tuple(counts)
 
 

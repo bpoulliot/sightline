@@ -664,10 +664,14 @@ def _evidence(
         return
     if result.state is ResultState.NOT_EXAMINED:
         yield voice.say(f"{head}_nothing_examined", key, role, code=code)
+        # A file the filter held back is named here too (item 95): "nothing of the kinds
+        # searched" must not hide a file that was not searched.
+        yield from _not_asked(row, voice, result)
         return
     examined = voice.count(result.examined, "artifact")
     if result.passages == 0:
         yield voice.say(f"{head}_no_text", key, role, code=code, examined=examined)
+        yield from _not_asked(row, voice, result)
         return
     passages = voice.count(result.passages, "passage")
     unread = result.passages - result.answered
@@ -688,6 +692,7 @@ def _evidence(
                 f"{head}_none", key, role, code=code, passages=passages, examined=examined
             )
         yield from _shared(row, voice, result)
+        yield from _not_asked(row, voice, result)
         return
 
     quotes = voice.count(len(result.evidence), "quote")
@@ -711,6 +716,7 @@ def _evidence(
         shape = "C.question_incomplete" if tier is Tier.C else "B.quotes_incomplete"
         yield voice.say(shape, _key(row.code, "incomplete"), role, unread=unread, passages=passages)
     yield from _shared(row, voice, result)
+    yield from _not_asked(row, voice, result)
     for item in result.evidence:
         yield voice.say(
             "B.quote",
@@ -737,6 +743,24 @@ def _shared(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[S
         "evidence",
         reusing=result.shared,
         holding=voice.count(result.shared + result.shared_texts, "passage"),
+    )
+
+
+def _not_asked(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[Sentence]:
+    """The Word and PDF files the row's keyword filter did not send (item 95). Nothing when none.
+
+    One sentence naming every file, so a reviewer can see what the search did not read and open
+    any of them. Role ``evidence``, register B, as :func:`_shared`: it states how the course was
+    read and proposes nothing, and it never says what a file holds.
+    """
+    if not result.not_asked:
+        return
+    yield voice.say(
+        "B.files_not_asked",
+        _key(row.code, "not_asked"),
+        "evidence",
+        files=voice.count(len(result.not_asked), "file"),
+        names=voice.listing([verbatim(item.location.title) for item in result.not_asked]),
     )
 
 

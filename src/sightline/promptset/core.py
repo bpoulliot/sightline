@@ -130,7 +130,11 @@ def routed_requests(
             else:
                 lines = ()
             requests[row_key(pack_id, criterion.code)] = extraction_request(
-                row, checks=questions.get(criterion.code, ()), guidance=lines
+                row,
+                checks=questions.get(criterion.code, ()),
+                guidance=lines,
+                # Which files the row reads (item 95). The terms never reach a prompt.
+                documents=criterion.documents,
             )
     return requests
 

@@ -56,6 +56,17 @@
 #
 # ------------------------------------------------------------------------------------------------
 
+# DOCUMENT TERMS (roadmap item 95, decided 2026-12-17; drafted, the operator waived review and
+# approved them in advance on 2026-12-17). Every routed row carries `documents: terms:`, the words
+# and short phrases a Word or PDF file's name or text must contain for the file to reach that row's
+# pass. Drawn from the row's own criterion text, its guidance and its checklist questions where it
+# has them, never from another instrument. A term matches whole words, case folded, with a plural
+# `s`/`es` allowed; a term ending in `*` matches longer words it begins (`assess*`); a phrase
+# matches its words in order (src/sightline/extract/terms.py states the rule once). A file no term
+# matches is recorded on the row as "not asked: no term matched", and never as nothing found.
+# `filter: false` sends a row every file. The terms never reach a prompt and are not a binding.
+# A row that loses quotes on the prompt test set gets terms added, or `filter: false`.
+
 pack: uccs-oscqr-3-1-3
 name: UCCS OSCQR 3.1.3
 version: "3.1.3"
@@ -118,29 +129,48 @@ criteria:
            # articulated / a single discrete behavior" stays the reviewer's reading of the wording.
     tier: B
     bindings: [objectives_stated]
+    documents:
+      terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", "will be able to",
+        "by the end of", "program objective", "measure*"]
   COAL 2:  # D48; E01. The same, at module level.
     tier: B
     bindings: [objectives_stated]
+    documents:
+      terms: [syllabus, objective, outcome, CLO, SLO, MLO, "competenc*", "will be able to",
+        "by the end of", "measure*"]
   COAL 3:  # E01 only.
     tier: B
+    documents:
+      terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", prerequisite, level, series]
   COAL 4:  # E02 only.
     tier: B
+    documents:
+      terms: [objective, outcome, CLO, SLO, "align*", "support*"]
   COAL 5:  # E02 only.
     tier: B
+    documents:
+      terms: [objective, outcome, CLO, SLO, "align*", assessment, "measure*"]
   COAL 6:  # E02 only.
     tier: B
+    documents:
+      terms: [objective, outcome, CLO, SLO, "align*", "map*", relationship]
   COAL 7:  # SPEC §05 lists this under "human-only, no detector".
     tier: C
     note: >-
       Whether a technology tool supports achievement and elevates engagement is a pedagogical
       judgement about the course, not a property of its artifacts. Context is assembled for a
       reviewer; no rating is proposed.
+    documents:
+      terms: [technology, tool, software, app, platform, website, objective, "engage*"]
 
   # -- GSOV · Getting Started and Overviews --------------------------------------------------
 
   GSOV 1:  # D12 tool inventory. The row also asks for requisite skills, support and privacy links.
     tier: B
     bindings: [external_tool_inventory]
+    documents:
+      terms: [syllabus, technology, technical, software, hardware, website, browser, skill,
+        support, "help desk", privacy]
   GSOV 2:  # D13. The row asks exactly what the capability measures.
     tier: A
     bindings: [policy_links]
@@ -149,30 +179,56 @@ criteria:
     note: >-
       No capability is bound to this row, so nothing computed bears on it; its evidence is located
       and quoted instead.
+    documents:
+      terms: [syllabus, "navigat*", textbook, "course materials", "required materials", "purchas*",
+        bookstore, ISBN, "next steps", "getting started", "start here"]
   GSOV 4:  # D03. The row also asks about the course overall and about navigation.
     tier: B
     bindings: [module_overview]
+    documents:
+      terms: [overview, introduction, "start here", "getting started", "navigat*", welcome,
+        "due date", "what is due"]
   GSOV 5:  # D04 schedule; D10 due dates. Academic-calendar information is not measured.
     tier: B
     bindings: [course_schedule, due_date_coverage]
+    documents:
+      terms: [syllabus, schedule, calendar, "due date", deadline, "spring break", "fall break",
+        "withdraw*", drop, tentative]
   GSOV 6:  # D05. The row lists six things the announcement must contain.
     tier: B
     bindings: [welcome_announcement]
+    documents:
+      terms: [welcome, "getting started", "start here", "technical requirement", "how to access",
+        accessibility, "contact information"]
   GSOV 7:  # D01. Presence is not what the row asks about.
     tier: B
     bindings: [syllabus_presence]
+    documents:
+      terms: [syllabus, "course description", purpose, structure, duration, "deliver*",
+        asynchronous, synchronous, hybrid, modality, format]
   GSOV 8:  # D01. As above.
     tier: B
     bindings: [syllabus_presence]
+    documents:
+      terms: [syllabus, contact, email, "e mail", "office hours", phone, "communicat*",
+        interaction, department, program, respond, response]
   GSOV 9:  # D01; D11.
     tier: B
     bindings: [syllabus_presence, outcomes_defined]
+    documents:
+      terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", "will be able to",
+        "by the end of"]
   GSOV 10:  # D01; E09 grading policy.
     tier: B
     bindings: [syllabus_presence]
+    documents:
+      terms: [syllabus, grading, grade, late, "penalt*", "make up", extension, points, "weight*"]
   GSOV 11:  # D14. "Course-specific strategies" are not links.
     tier: B
     bindings: [support_resource_links]
+    documents:
+      terms: [syllabus, resource, support, "tutor*", "writing center", success, library,
+        counseling, "disabilit*", "accommodat*", wellness]
   GSOV 12:  # D02. Printable, and keeps its heading structure — exactly the capability.
     tier: A
     bindings: [syllabus_printability]
@@ -182,27 +238,45 @@ criteria:
   OREP 1:  # D46 stale content. "Easy to access and navigate" is the other half and is not measured.
     tier: B
     bindings: [stale_content]
+    documents:
+      terms: ["navigat*", "access*", privacy, semester, previous]
   OREP 2:  # D47. Consistency is measured; "logical" is not.
     tier: B
     bindings: [module_naming_consistency]
+    documents:
+      terms: [module, week, unit, topic, "organiz*", schedule]
   OREP 3:  # D03. The row lists five things each overview must contain.
     tier: B
     bindings: [module_overview]
+    documents:
+      terms: [overview, introduction, objective, outcome, "learning materials", "this module",
+        "this week"]
   OREP 4:  # D37. Iconography and colour are not measured.
     tier: B
     bindings: [page_titles]
+    documents:
+      terms: ["icon*", color, colour, heading, layout]
   OREP 5:  # D22 headings; D35 chunking. Together they are the row.
     tier: A
     bindings: [heading_structure, content_chunking]
   OREP 6:  # D31. "Model proper attribution" and stated permissions go beyond finding the text.
     tier: B
     bindings: [attribution_and_licence]
+    documents:
+      terms: [copyright, "licens*", "creative commons", "cc by", attribution, "permission*",
+        "fair use", "all rights reserved"]
   OREP 7:  # D34.
     tier: A
     bindings: [html_primary_delivery]
+    documents:
+      terms: [copyright, "all rights reserved", "permission*", "reprint*"]
   OREP 8:  # D32. "Prominently" is not a count.
     tier: B
     bindings: [oer_signals]
+    documents:
+      terms: [OER, "open educational", "open access", "open textbook", openstax, free, "no cost",
+        "low cost", "zero cost", "creative commons", library, textbook, ISBN, "purchas*", price,
+        cost]
   OREP 9:  # D33.
     tier: A
     bindings: [material_type_variety]
@@ -211,6 +285,8 @@ criteria:
     note: >-
       Whether diverse sources and voices are represented is a judgement about the materials.
       Context is assembled for a reviewer; no rating is proposed.
+    documents:
+      terms: ["divers*", "perspective*", "voice*", "author*", "inclusi*", "cultur*"]
   OREP 11:  # D06.
     tier: A
     bindings: [navigation_pruning]
@@ -248,6 +324,9 @@ criteria:
   ACD 10:  # D15. Disclosure is measured; adequate lead time is not.
     tier: B
     bindings: [timed_assessment_disclosure]
+    documents:
+      terms: [timed, "time limit", minutes, "accommodat*", "extra time", "extended time",
+        "disabilit*", "proctor*", exam, quiz]
   ACD 11:  # D09 instructions; D10 due dates.
     tier: A
     bindings: [activity_instructions, due_date_coverage]
@@ -258,30 +337,66 @@ criteria:
   ENIN 1:  # D18 instructor presence.
     tier: B
     bindings: [instructor_presence]
+    documents:
+      terms: [syllabus, instructor, professor, "about me", "meet your", "meet the", "biograph*",
+        "introduc*", "office hours", "live session", personality, "online presence"]
   ENIN 2:  # E03 only.
     tier: B
+    documents:
+      terms: [syllabus, netiquette, etiquette, discussion, "participat*", "contribut*", post,
+        reply, replies, "weight*", frequency, example]
   ENIN 3:  # D17 discussion inventory; E04 community activities. An inventory is not the intent.
     tier: B
     bindings: [discussion_inventory]
+    documents:
+      terms: [community, "introduc*", icebreaker, forum, "course questions",
+        "questions discussion", "q a", "communicat*", trust, netiquette]
   ENIN 4:  # E03 only.
     tier: B
+    documents:
+      terms: [syllabus, respond, response, reply, replies, email, "e mail", contact,
+        "office hours", feedback, "communicat*", "business days", help]
   ENIN 5:  # E01 only.
     tier: B
+    documents:
+      terms: ["analy*", critical, "reflect*", "problem solving", "evaluat*", "synthes*",
+        "case study", "argument*", critique]
   ENIN 6:  # E05, judgement.
     tier: C
+    documents:
+      terms: ["real world", "real life", authentic, application, apply, applied, career, workplace,
+        "profession*", "personal experience", "case study"]
   ENIN 7:  # E12, judgement.
     tier: C
+    documents:
+      terms: ["activit*", option, choice, choose, "engage*", discussion, group, peer, project,
+        "collaborat*", presentation]
   ENIN 8:  # E12, judgement.
     tier: C
+    documents:
+      terms: ["reflect*", "one on one", "small group", "whole class", group, peer, partner, pair,
+        team, discussion]
   ENIN 9:  # E06, judgement.
     tier: C
+    documents:
+      terms: ["scaffold*", "builds on", "build on", "progress*", "step by step", draft, stage,
+        "difficult*", "complex*"]
   ENIN 10:  # E13, judgement.
     tier: C
+    documents:
+      terms: [outside, share, sharing, resource, "personal experience", experience, source,
+        research]
   ENIN 11:  # D20. "Multiple opportunities" across four aspects is more than a mechanism existing.
     tier: B
     bindings: [course_feedback_mechanism]
+    documents:
+      terms: [survey, "course evaluation", feedback, questionnaire, anonymous, suggestion,
+        "mid semester", midterm]
   ENIN 12:  # E10 only.
     tier: B
+    documents:
+      terms: [orientation, tutorial, practice, training, "how to", guide, "getting started",
+        technical, walkthrough]
 
   # -- ASFE · Assessment and Feedback --------------------------------------------------------
   # THIS BLOCK SKIPS AN INDEX. It runs 1, 2, 3, 4, 5, 7 — there is no ASFE 6 on the instrument.
@@ -289,20 +404,36 @@ criteria:
 
   ASFE 1:  # E11 only.
     tier: B
+    documents:
+      terms: [objective, outcome, CLO, SLO, "competenc*", "will be able to", purpose, goal]
   ASFE 2:  # D08 attached rubric; E08 evaluation criteria. A rubric is one way of stating criteria.
     tier: B
     bindings: [assignment_rubric_attached]
+    documents:
+      terms: [rubric, exemplar, example, sample, criteria, criterion, expectation, requirement,
+        grading, "will be evaluated"]
   ASFE 3:  # E14, judgement.
     tier: C
+    documents:
+      terms: [option, choice, choose, alternative, project, portfolio, presentation, multiple,
+        assessment]
   ASFE 4:  # D16 formative opportunities. The row is about formative feedback, which is more.
     tier: B
     bindings: [formative_opportunities]
+    documents:
+      terms: [feedback, formative, practice, draft, "low stakes", "peer review", "self check",
+        ungraded, "revis*", objective]
   ASFE 5:  # D19. Scaffolding is measured; the feedback opportunity is not.
     tier: B
     bindings: [assessment_scaffolding]
+    documents:
+      terms: [draft, "peer review", milestone, proposal, outline, "rough draft", "final project",
+        "term paper", "scaffold*", feedback, "revis*", checkpoint]
   ASFE 7:  # D07. "Logical and frequently-updated" is more than structure.
     tier: B
     bindings: [gradebook_structure]
+    documents:
+      terms: [gradebook, "grade book", grades, grading, posted]
 
   # -- MOB · Mobile Standards ----------------------------------------------------------------
   # NINE ROWS WITH NO PRIORITY FLAG. The instrument gives them none; nothing here fills one in, and
@@ -328,6 +459,8 @@ criteria:
   MOB 6:  # D45, which §05 classes as judgement: app availability is established outside the course.
     tier: C
     bindings: [mobile_app_availability]
+    documents:
+      terms: [app, android, iOS, iphone, ipad, mobile, "app store", "google play", smartphone]
   MOB 7:  # D43.
     tier: A
     bindings: [legacy_embeds]
@@ -337,3 +470,5 @@ criteria:
   MOB 9:  # D35 chunking, the same capability OREP 5 binds.
     tier: A
     bindings: [content_chunking]
+    documents:
+      terms: ["chunk*", "segment*", short, "bite sized"]

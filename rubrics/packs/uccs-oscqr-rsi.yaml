@@ -74,6 +74,18 @@ criteria:
     - 'Counts: a passage linking course objectives to program objectives.'
     - 'Does not count: a topic list or a schedule that states no objective.'
     send: true
+  documents:
+    terms:
+    - syllabus
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - competenc*
+    - will be able to
+    - by the end of
+    - program objective
+    - measure*
   source_ids:
     row: 10
     join_key: '1'
@@ -103,6 +115,15 @@ criteria:
     check: Learning outcomes the course records in Canvas, and any recorded with no description.
     cites: course objectives
     tag: outcomes_defined
+  documents:
+    terms:
+    - objective
+    - outcome
+    - CLO
+    - SLO
+    - align*
+    - assessment
+    - measure*
   source_ids:
     row: 11
     join_key: '2'
@@ -149,6 +170,19 @@ criteria:
     check: A passage links to or names a privacy policy.
     cites: links to privacy policies
     question: Does the passage link to or name a privacy policy?
+  documents:
+    terms:
+    - syllabus
+    - technology
+    - technical
+    - software
+    - hardware
+    - website
+    - browser
+    - skill
+    - support
+    - help desk
+    - privacy
   source_ids:
     row: 15
     join_key: '3'
@@ -167,6 +201,16 @@ criteria:
       what tasks are due.'
     - 'Does not count: the lesson content itself, or a due date given only inside one task''s own instructions.'
     send: false
+  documents:
+    terms:
+    - overview
+    - introduction
+    - start here
+    - getting started
+    - navigat*
+    - welcome
+    - due date
+    - what is due
   source_ids:
     row: 16
     join_key: '4'
@@ -294,6 +338,20 @@ criteria:
     cites: planned learner-instructor interactions
     question: Does the passage describe a planned interaction between learners and the instructor, such
       as a live session or a meeting?
+  documents:
+    terms:
+    - syllabus
+    - instructor
+    - professor
+    - about me
+    - meet your
+    - meet the
+    - biograph*
+    - introduc*
+    - office hours
+    - live session
+    - personality
+    - online presence
   source_ids:
     row: 33
     join_key: '12'
@@ -331,6 +389,18 @@ criteria:
     check: A passage sets out how members of the class communicate with one another.
     cites: support open communication
     question: Does the passage say how members of the class are to communicate with one another?
+  documents:
+    terms:
+    - community
+    - introduc*
+    - icebreaker
+    - forum
+    - course questions
+    - questions discussion
+    - q a
+    - communicat*
+    - trust
+    - netiquette
   source_ids:
     row: 34
     join_key: '13'
@@ -348,6 +418,21 @@ criteria:
     - 'Counts: how the instructor prefers to be contacted.'
     - 'Does not count: expectations for learners'' interaction with each other rather than with the instructor.'
     send: false
+  documents:
+    terms:
+    - syllabus
+    - respond
+    - response
+    - reply
+    - replies
+    - email
+    - e mail
+    - contact
+    - office hours
+    - feedback
+    - communicat*
+    - business days
+    - help
   source_ids:
     row: 35
     join_key: '14'
@@ -364,6 +449,19 @@ criteria:
       instructor, peers or the content.'
     - 'Does not count: a passage that describes no activity or option for learners to engage.'
     send: true
+  documents:
+    terms:
+    - activit*
+    - option
+    - choice
+    - choose
+    - engage*
+    - discussion
+    - group
+    - peer
+    - project
+    - collaborat*
+    - presentation
   source_ids:
     row: 36
     join_key: '15'
@@ -380,6 +478,18 @@ criteria:
       small group or whole class.'
     - 'Does not count: an activity whose instructions do not say who learners interact with.'
     send: false
+  documents:
+    terms:
+    - reflect*
+    - one on one
+    - small group
+    - whole class
+    - group
+    - peer
+    - partner
+    - pair
+    - team
+    - discussion
   source_ids:
     row: 37
     join_key: '16'
@@ -397,6 +507,18 @@ criteria:
     - 'Counts: a passage stating what an activity expects of the submitted work.'
     - 'Does not count: a due date, or where to submit, given alone.'
     send: false
+  documents:
+    terms:
+    - rubric
+    - exemplar
+    - example
+    - sample
+    - criteria
+    - criterion
+    - expectation
+    - requirement
+    - grading
+    - will be evaluated
   source_ids:
     row: 41
     join_key: '17'
@@ -414,6 +536,18 @@ criteria:
     - 'Counts: a passage saying when or how feedback is given while learners work toward an objective.'
     - 'Does not count: an activity with no feedback mentioned.'
     send: false
+  documents:
+    terms:
+    - feedback
+    - formative
+    - practice
+    - draft
+    - low stakes
+    - peer review
+    - self check
+    - ungraded
+    - revis*
+    - objective
   source_ids:
     row: 42
     join_key: '18'
