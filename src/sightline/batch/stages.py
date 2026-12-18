@@ -1,7 +1,9 @@
-"""The five stages a course goes through unattended, and what counts as one failing.
+"""The six stages a course goes through unattended, and what counts as one failing.
 
-SPEC §04 lists eight pipeline stages. Five of them run without anybody watching and they are the
-ones named here: acquire, detect, project, extract, score. *Normalize* is folded into acquire
+SPEC §04 lists eight pipeline stages. Five of them run without anybody watching and they are named
+here — acquire, detect, project, extract, score — with a sixth roadmap item 97 added after extract:
+**summarize**, which drafts a short summary of each criterion's evidence with the model and checks
+it in code (:mod:`sightline.summary`). It runs before score so the roll-up stays the last word. *Normalize* is folded into acquire
 because :meth:`sightline.acquire.service.CourseAcquisition.acquire` returns a normalized document
 and splitting the name off would invent a stage nothing can observe separately. *Review* and
 *emit* are deliberately **not** here: a batch that emitted a report would be the unattended export
@@ -16,7 +18,8 @@ which rows a model is asked about from each row's *coverage*, and coverage only 
 detection report has been projected onto the pack. Extracting first would mean either asking a
 model about all 68 rows of the reference instrument — every passage of the course, per row — or
 deciding coverage twice from two different places. Neither is acceptable, so the order here is
-acquire, detect, **project**, **extract**, score, and `docs/SPEC.md` is corrected to match.
+acquire, detect, **project**, **extract**, (summarize,) score, and `docs/SPEC.md` is corrected to
+match.
 
 THE INVARIANT: A STAGE THAT EXAMINED NOTHING IS A FAILURE
 ---------------------------------------------------------
@@ -54,6 +57,7 @@ class Stage(StrEnum):
     DETECT = "detect"
     PROJECT = "project"
     EXTRACT = "extract"
+    SUMMARIZE = "summarize"
     SCORE = "score"
 
     @property
@@ -72,6 +76,7 @@ ORDER: tuple[Stage, ...] = (
     Stage.DETECT,
     Stage.PROJECT,
     Stage.EXTRACT,
+    Stage.SUMMARIZE,
     Stage.SCORE,
 )
 
@@ -80,6 +85,7 @@ _TITLES: Mapping[Stage, str] = {
     Stage.DETECT: "Run the deterministic detectors",
     Stage.PROJECT: "Project the findings onto the rubric",
     Stage.EXTRACT: "Locate and quote the passages a model is asked for",
+    Stage.SUMMARIZE: "Draft and check a short summary of each criterion's evidence",
     Stage.SCORE: "Roll up effort and order the action plan",
 }
 
@@ -88,6 +94,7 @@ _EXAMINES: Mapping[Stage, str] = {
     Stage.DETECT: "artifacts opened by the detectors",
     Stage.PROJECT: "rubric rows projected",
     Stage.EXTRACT: "artifacts opened by the extractors",
+    Stage.SUMMARIZE: "rubric rows read for a summary",
     Stage.SCORE: "rubric rows rolled up",
 }
 

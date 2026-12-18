@@ -11,6 +11,10 @@ enough to watch records its **step** in the run store as it goes, as counts:
   while a call the host dropped or answered with a 5xx is waiting to be sent again, which retry
   of how many and how long the wait is (item 83); and the calls answered from item 80's answer
   store, counted apart from the calls made.
+- **summarize** (item 97): the criterion of how many, the summaries drafted and refused so far,
+  the answers that could not be read, the criteria with nothing to summarise, and the model calls
+  made and reused; and a retry, as in extract. No bar and no estimate: its calls are not the row
+  pass's, so they are never added to the run's call times either.
 
 Detect, project and score run without yielding to anything, so no page request could be served
 while they are part-way through; they show as the stage running and then its statement, which is
@@ -197,6 +201,72 @@ class ExtractSteps:
         )
 
 
+class SummarySteps:
+    """The summarize stage's :class:`~sightline.summary.draft.SummaryObserver`, written through.
+
+    Its calls are counted here and never recorded as the run's call times: a summary call is not a
+    row-pass call, and item 70's estimate is the row pass's pace.
+    """
+
+    def __init__(self, recorder: StepRecorder, *, model: str, rows: int) -> None:
+        self._recorder = recorder
+        self._model = model
+        self._rows = rows
+        self._row = 0
+        self._calls = 0
+        self._reused = 0
+        self._states: dict[str, int] = {}
+        self._retry: dict[str, Any] | None = None
+
+    def row_started(self, index: int) -> None:
+        self._row = index
+        self._retry = None
+        self._write()
+
+    def call_made(self, latency_ms: float) -> None:
+        self._retry = None
+        self._calls += 1
+        self._write()
+
+    def call_reused(self) -> None:
+        self._retry = None
+        self._reused += 1
+        self._write()
+
+    def retry(self, notice: RetryNotice) -> None:
+        self._retry = {
+            "phase": notice.phase,
+            "attempt": notice.attempt,
+            "retries": notice.retries,
+            "wait_seconds": notice.wait_seconds,
+            "what": notice.what,
+            "error_type": notice.error_type,
+        }
+        self._write()
+
+    def finished(self, state: Any) -> None:
+        key = str(getattr(state, "value", state))
+        self._states[key] = self._states.get(key, 0) + 1
+        self._write()
+
+    def _write(self) -> None:
+        self._recorder.step(
+            {
+                "stage": Stage.SUMMARIZE.value,
+                "model": self._model,
+                "row": self._row,
+                "rows": self._rows,
+                "drafted": self._states.get("drafted", 0),
+                "refused": self._states.get("refused", 0),
+                "failed": self._states.get("failed", 0),
+                "not_drafted": self._states.get("not_drafted", 0),
+                "calls": self._calls,
+                "reused": self._reused,
+                "retry": self._retry,
+            }
+        )
+
+
 # ---------------------------------------------------------------------------------------------
 # Reading a step back
 # ---------------------------------------------------------------------------------------------
@@ -290,6 +360,22 @@ class CourseStep:
                 line = f"{where}{calls:,} of about {expected:,} model call(s) made."
             retry = self.retry_text()
             return f"{line} {retry}" if retry else line
+        if self.stage == Stage.SUMMARIZE.value:
+            line = (
+                f"Criterion {self._int('row')} of {self._int('rows')}: "
+                f"{self._int('drafted'):,} summar{'y' if self._int('drafted') == 1 else 'ies'} "
+                f"drafted and passed by the check, {self._int('refused'):,} refused by it"
+            )
+            if self._int("failed"):
+                line += f", {self._int('failed'):,} could not be read"
+            if self._int("not_drafted"):
+                line += f", {self._int('not_drafted'):,} with nothing to summarise"
+            line += f"; {self._int('calls'):,} model call(s) made"
+            if self._int("reused"):
+                line += f", {self._int('reused'):,} reused from identical earlier calls"
+            line += "."
+            retry = self.retry_text()
+            return f"{line} {retry}" if retry else line
         if self.stage == Stage.ACQUIRE.value:
             if self.payload.get("step") == "export":
                 return (
@@ -380,6 +466,7 @@ __all__ = [
     "CourseStep",
     "Estimate",
     "ExtractSteps",
+    "SummarySteps",
     "StepRecorder",
     "StoreSteps",
     "acquire_step",

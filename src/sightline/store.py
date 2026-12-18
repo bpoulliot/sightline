@@ -30,6 +30,7 @@ from .models import (
     RunCourse,
     RunEvent,
     RunStatus,
+    SummaryEdit,
     as_utc,
     utcnow,
 )
@@ -515,6 +516,70 @@ class RunStore:
             if record is not None:
                 record.created_at = as_utc(record.created_at)  # type: ignore[assignment]
             return record
+
+    # -- evidence summaries the reviewer saved (roadmap item 97) -------------------------------
+    #
+    # Append-only, as the overrides and the minutes are: a write and a read, no update and no delete.
+
+    def record_summary_edit(
+        self,
+        course_id: str,
+        *,
+        criterion: str,
+        text: str,
+        reviewer: str,
+        reviewer_subject: str | None = None,
+    ) -> int:
+        """Append the reviewer's summary text for one criterion. Returns the record's id.
+
+        Empty text and an empty reviewer are refused rather than stored: a record names who saved
+        it, and a report prints the text.
+        """
+        if not criterion or not criterion.strip():
+            raise ValueError("a summary edit names its criterion; criterion is empty")
+        if not text or not text.strip():
+            raise ValueError("a summary edit holds text; text is empty")
+        if not reviewer or not reviewer.strip():
+            raise ValueError("a summary edit names who saved it; reviewer is empty")
+        with self.session() as session:
+            course = session.get(RunCourse, course_id)
+            if course is None:
+                raise KeyError(course_id)
+            record = SummaryEdit(
+                run_id=course.run_id,
+                course_id=course_id,
+                criterion=criterion.strip(),
+                text=text.strip(),
+                reviewer=reviewer.strip(),
+                reviewer_subject=(reviewer_subject or "").strip() or None,
+            )
+            session.add(record)
+            session.add(
+                RunEvent(
+                    run_id=course.run_id,
+                    course_id=course_id,
+                    event="summary_edited",
+                    data=scrub_object({"criterion": criterion.strip()}),
+                )
+            )
+            session.flush()
+            return record.id
+
+    def latest_summary_edits(self, course_id: str) -> dict[str, SummaryEdit]:
+        """The latest saved summary per criterion for one course (by id, never the clock)."""
+        with self.session() as session:
+            records = list(
+                session.scalars(
+                    select(SummaryEdit)
+                    .where(SummaryEdit.course_id == course_id)
+                    .order_by(SummaryEdit.id)
+                )
+            )
+        latest: dict[str, SummaryEdit] = {}
+        for record in records:
+            record.created_at = as_utc(record.created_at)  # type: ignore[assignment]
+            latest[record.criterion] = record
+        return latest
 
     # -- reads -------------------------------------------------------------------------------
 

@@ -334,6 +334,33 @@ class RatingOverride(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class SummaryEdit(Base):
+    """A reviewer's text for one criterion's evidence summary (roadmap item 97).
+
+    The run drafts each criterion's summary with the model; the reviewer may rewrite it on the
+    review screen, and **the reviewer's text is what a report prints**. Saving the drafted text
+    unchanged records it as the reviewer's too: an approval. **Append-only, like**
+    :class:`RatingOverride`: saving again is a second record and the latest (by id) is the text; the
+    earlier stays, because a summary rewritten is itself information. Recorded with who saved it,
+    the display name and, in sign-in mode, the subject's stable id. A criterion nobody saved text
+    for has no record, which reads as *the model's draft, not approved*.
+    """
+
+    __tablename__ = "summary_edits"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[str] = mapped_column(
+        ForeignKey("run_courses.id", ondelete="CASCADE"), index=True
+    )
+    #: The row, keyed on its code.
+    criterion: Mapped[str] = mapped_column(String(64))
+    text: Mapped[str] = mapped_column(Text)
+    reviewer: Mapped[str] = mapped_column(String(128))
+    reviewer_subject: Mapped[str | None] = mapped_column(String(255), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class ReviewMinutes(Base):
     """The minutes a reviewer spent reviewing one course, as they recorded them (roadmap item 88).
 
