@@ -298,9 +298,9 @@ def check_draft(
         for title in others:
             if re.search(rf"(?<!\w){re.escape(title)}(?!\w)", own, re.IGNORECASE):
                 notes.append(RefusalNote(Refusal.OTHER_PLACE, number, title))
-        for figure in _figures(own):
+        for figure, written in _figures(own):
             if figure not in numbers:
-                notes.append(RefusalNote(Refusal.NUMBER, number, str(figure)))
+                notes.append(RefusalNote(Refusal.NUMBER, number, written))
         for word in words:
             if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", own, re.IGNORECASE):
                 notes.append(RefusalNote(Refusal.RATING, number, word))
@@ -309,17 +309,18 @@ def check_draft(
     return tuple(notes)
 
 
-def _figures(text: str) -> list[int]:
-    """Whole numbers stated in ``text``: digit runs (thousands commas allowed) and number words.
+def _figures(text: str) -> list[tuple[int, str]]:
+    """Whole numbers stated in ``text``, each with the figure as written: digit runs (thousands
+    commas allowed) and number words.
 
-    A decimal is read whole so it can never match a count; that refuses it.
+    A decimal reads as -1, which is no count, so it is refused.
     """
-    out: list[int] = []
+    out: list[tuple[int, str]] = []
     for match in _FIGURE.finditer(text):
         raw = match.group(0).replace(",", "")
-        out.append(int(raw) if raw.isdigit() else -1)
+        out.append((int(raw) if raw.isdigit() else -1, match.group(0)))
     for match in _NUMBER_WORD.finditer(text):
-        out.append(NUMBER_WORDS[match.group(1).lower()])
+        out.append((NUMBER_WORDS[match.group(1).lower()], match.group(1)))
     return out
 
 

@@ -16,10 +16,18 @@ THE DECISIONS THIS IS BUILT TO (roadmap item 16; SPEC §02, §09)
 - **Tier is visible on every row**, as the ink-density chip from ``docs/tokens.css``. A row's
   sentences are set in one block per register (:func:`sightline.report.model.blocks_of`), so a Tier
   A count and a Tier C question never share a channel.
-- **Every passage group, each with its places listed under it** (roadmap item 73). A row's verified
-  quotes are grouped as the PDF and the workbook group them
-  (:func:`sightline.extract.groups.group_passages`); the screen prints every group, where the PDF
-  prints the first few, so it is one of the two places the PDF's pointer line names.
+- **A summary, the count lines, and up to five examples; no full list** (roadmap item 97, decided
+  2026-12-17: the screen had become "a Charles Dickens novel"). Each row opens with its evidence
+  summary: the model's draft, checked again here against the evidence before it is shown
+  (:func:`sightline.summary.shown_summary`) and labelled as the model's, or the text the reviewer
+  saved, labelled as theirs; a draft that fails the check is not shown and the row says why. The
+  reviewer can edit it, and the saved text is what a report prints. Then the row's count lines: each
+  check condensed to one line with its count and its top three Canvas items
+  (:func:`sightline.voice.render.condensed_check_lines`), and the located-evidence count. Then **one
+  expander holding at most** :data:`EXAMPLES` **examples**: passage groups first, most places first
+  (item 73's order, :func:`sightline.extract.groups.group_passages`), each with every place's link;
+  then located items and observations, most repeated item first. Every group, quote and observation
+  is listed in the workbook, and the screen says so.
 - **A Tier C row opens with nothing selected**, its evidence shown, and stays *unresolved* until a
   rating is recorded for it. Tier A, B and D rows open with the proposal selected, so recording one
   unchanged — with a note, say — records a confirmation, which item 12a counts as calibration data.
@@ -69,6 +77,9 @@ from ..report.loader import LoadedReview
 from ..report.model import (
     Block,
     Field,
+    Link,
+    PassageEntry,
+    Passages,
     Text,
     anchor_for,
     blocks_of,
@@ -84,13 +95,24 @@ from ..rubric.colour import (
 )
 from ..rubric.project import RowResult
 from ..rubric.states import Coverage, Rating
+from ..summary import Refusal, RefusalNote, Shown, build_digest, rating_words, shown_summary
+from ..summary.digest import PLACE, Source
 from ..voice import agreement
 from ..voice.checklist import RenderedCheck, render_checklist
 from ..voice.lint import Register, Violation, default_register
-from ..voice.render import Piece, RenderedRow, Sentence, Voice, plain, verbatim
+from ..voice.render import (
+    Piece,
+    RenderedRow,
+    Sentence,
+    Voice,
+    condensed_check_lines,
+    plain,
+    verbatim,
+)
+from ..workbook import WORKBOOK_FILENAME
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from ..models import RatingOverride, ReviewMinutes
+    from ..models import RatingOverride, ReviewMinutes, SummaryEdit
 
 #: The two sorts inside a category: the instrument's own order, and SPEC §07's action-plan order
 #: (priority crossed with band; a null priority sorts after every labelled one, never dropped).
@@ -106,6 +128,14 @@ ANY = "any"
 #: The longest note stored with a recorded rating. A note is the reviewer's own words; this bounds
 #: a pasted document, not a sentence.
 NOTE_MAX = 4000
+
+#: The most examples a row's expander holds (roadmap item 97, decided 2026-12-17: "up to five").
+EXAMPLES = 5
+
+#: The roles of a rendered sentence that list one located thing each — an observation, a located
+#: objective, a quote. The screen lists none of them in full (item 97): they are counted in the
+#: row's count lines, and the most repeated are its examples.
+LISTED_ROLES = frozenset({"finding", "located", "quote"})
 
 _TIER_LABEL = {Tier.A: "tier_A", Tier.B: "tier_B", Tier.C: "tier_C", Tier.D: "tier_D"}
 _COVERAGE_LABEL = {
@@ -151,6 +181,11 @@ _LABELS: tuple[str, ...] = (
     "agreement_heading",
     "checklist_heading",
     "checklist_intro",
+    "summary_heading",
+    "summary_edit",
+    "summary_edit_hint",
+    "summary_edit_submit",
+    "summary_cites",
 )
 
 
@@ -258,6 +293,60 @@ class Recorded:
 
 
 @dataclass(frozen=True, slots=True)
+class SummarySentence:
+    """One sentence of a drafted summary: the model's words, and the places it cites as links."""
+
+    #: Read in register B, with the course words in it (titles, quoted passages) as spans.
+    text: Text
+    cites: tuple[Link, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SummaryPanel:
+    """A row's evidence summary (roadmap item 97): the model's checked draft, the reviewer's saved
+    text, or the reason neither is shown.
+
+    ``state`` is :class:`sightline.summary.Shown`'s value, or ``saved`` for the reviewer's text.
+    """
+
+    state: str
+    #: The model's draft, checked again here; empty unless ``state`` is ``drafted``.
+    sentences: tuple[SummarySentence, ...] = ()
+    #: The label on a draft: drafted by the model, checked, proposes no rating, edit it.
+    drafted: Text | None = None
+    #: The reviewer's saved text, verbatim, and who saved it and when.
+    saved: Text | None = None
+    saved_by: Text | None = None
+    #: Why no summary is shown: refused, unreadable, nothing to summarise, or none in the file.
+    note: Text | None = None
+    #: What the edit box opens holding: the saved text, else the draft, else nothing.
+    text: str = ""
+
+    def texts(self, code: str) -> Iterator[tuple[str, Text]]:
+        for index, sentence in enumerate(self.sentences, start=1):
+            yield f"{code} summary sentence {index}", sentence.text
+            for link in sentence.cites:
+                yield f"{code} summary cite", link.label
+        for name in ("drafted", "saved", "saved_by", "note"):
+            value = getattr(self, name)
+            if value is not None:
+                yield f"{code} summary {name}", value
+
+
+@dataclass(frozen=True, slots=True)
+class Example:
+    """One of a row's examples (roadmap item 97): a passage group with its places, or a sentence
+    naming one located thing, with its link."""
+
+    register: str
+    text: Text
+    #: Every place of a passage group, as links. Empty for a sentence, which carries ``link``.
+    places: tuple[Link, ...] = ()
+    link: str | None = None
+    link_exact: bool = True
+
+
+@dataclass(frozen=True, slots=True)
 class ReviewRow:
     """One criterion on a category page."""
 
@@ -280,6 +369,13 @@ class ReviewRow:
     checklist: tuple[RenderedCheck, ...] = ()
     #: Set on a row proposed or recorded Not Applicable (item 96): what that does to the colour.
     na_warning: Text | None = None
+    #: The row's evidence summary (item 97).
+    summary: SummaryPanel | None = None
+    #: At most :data:`EXAMPLES`, the most repeated first, under :attr:`examples_heading` (item 97).
+    examples: tuple[Example, ...] = ()
+    examples_heading: Text | None = None
+    #: Where every located thing is listed in full: the workbook.
+    examples_full: Text | None = None
 
     @property
     def question(self) -> bool:
@@ -457,6 +553,8 @@ class ReviewCategory(_Page):
     #: The banner after a rating was recorded, or the reason one was not.
     saved: Text | None = None
     refused: Text | None = None
+    #: The banner after a summary was saved (item 97).
+    summary_saved: Text | None = None
     #: How often human reviewers choose the same rating: :func:`sightline.voice.agreement.brief`.
     agreement: tuple[Sentence, ...] = ()
     #: The near-boundary marker's explanation, shown on the rows that carry one.
@@ -476,7 +574,11 @@ class ReviewCategory(_Page):
         for nav in (self.back, self.previous, self.next):
             if nav is not None:
                 yield f"nav {nav.href}", nav.label
-        for name, banner in (("saved", self.saved), ("refused", self.refused)):
+        for name, banner in (
+            ("saved", self.saved),
+            ("refused", self.refused),
+            ("summary saved", self.summary_saved),
+        ):
             if banner is not None:
                 yield name, banner
         for row in self.rows:
@@ -497,6 +599,18 @@ class ReviewCategory(_Page):
                 yield f"{row.code} unresolved", row.unresolved
             if row.na_warning is not None:
                 yield f"{row.code} not applicable", row.na_warning
+            if row.summary is not None:
+                yield from row.summary.texts(row.code)
+            for index, example in enumerate(row.examples, start=1):
+                yield f"{row.code} example {index}", example.text
+                for place in example.places:
+                    yield f"{row.code} example {index} place", place.label
+            for name, value in (
+                ("examples heading", row.examples_heading),
+                ("examples full", row.examples_full),
+            ):
+                if value is not None:
+                    yield f"{row.code} {name}", value
             for check in row.checklist:
                 for name, register, piece in check.texts():
                     yield f"{check.label} {name}", Text(register, piece)
@@ -539,6 +653,8 @@ class ReviewScreen:
     voice: Voice = field(default_factory=Voice)
     #: The latest minutes record for this course's review (roadmap item 88), or ``None``.
     minutes: ReviewMinutes | None = None
+    #: The latest summary text the reviewer saved per row code (roadmap item 97).
+    summaries: Mapping[str, SummaryEdit] = field(default_factory=dict)
 
     # -- the shared pieces ---------------------------------------------------------------------
 
@@ -781,6 +897,7 @@ class ReviewScreen:
         *,
         saved: Text | None = None,
         refused: Text | None = None,
+        summary_saved: Text | None = None,
     ) -> ReviewCategory:
         sections = self.sections()
         codes = [code for code, _ in sections]
@@ -834,6 +951,7 @@ class ReviewScreen:
             next=nav(1, "review_next"),
             saved=saved,
             refused=refused,
+            summary_saved=summary_saved,
             agreement=agreement.brief(voice=self.voice),
             legend=(
                 agreement.near_boundary_legend(self.review.projection.effort, voice=self.voice)
@@ -893,6 +1011,15 @@ class ReviewScreen:
             selected = recorded.rating.value
         else:
             selected = row.rating.value
+        visible, listed = self._condensed(row, rendered)
+        passages = passages_of(
+            rendered,
+            self.review.extractions.get(row.code),
+            self.voice,
+            base_url=self.review.base_url,
+            shown=EXAMPLES,
+        )
+        examples = self._examples(passages, listed)
         return ReviewRow(
             code=row.code,
             anchor=anchor_for(row.code),
@@ -900,15 +1027,12 @@ class ReviewScreen:
             coverage=row.coverage.value,
             criterion=Text("A", verbatim(row.text)),
             fields=tuple(fields),
+            # The located-evidence block keeps its count line and the pointer to the workbook; the
+            # groups themselves are the examples, below.
             blocks=blocks_of(
-                rendered.sentences,
+                visible,
                 self.voice,
-                passages_of(
-                    rendered,
-                    self.review.extractions.get(row.code),
-                    self.voice,
-                    base_url=self.review.base_url,
-                ),
+                None if passages is None else _replace(passages, groups=()),
             ),
             recorded=recorded,
             unresolved=self.label("review_unresolved") if self.unresolved(row) else None,
@@ -922,7 +1046,179 @@ class ReviewScreen:
             near=row.near_boundary is not None,
             checklist=self._checklist(row),
             na_warning=self.na_warning(row),
+            summary=self._summary(row),
+            examples=examples,
+            examples_heading=(
+                self.fragment("review_examples", shown=plain(str(len(examples))))
+                if examples
+                else None
+            ),
+            examples_full=(
+                self.fragment("review_examples_full", workbook=verbatim(WORKBOOK_FILENAME))
+                if examples
+                else None
+            ),
         )
+
+    # -- the condensed row (roadmap item 97) ---------------------------------------------------
+
+    def _condensed(
+        self, row: RowResult, rendered: RenderedRow
+    ) -> tuple[list[Sentence], list[Sentence]]:
+        """The row's sentences as the screen shows them, and the ones it lists only as examples.
+
+        Each check's line is its condensed line (one per check, in the same place); a sentence
+        naming one located thing — an observation, a located objective, a quote — is not shown in
+        the row. Quotes are shown as passage groups (:func:`passages_of`); the others come back
+        as the second list, from which the examples are drawn.
+        """
+        condensed = condensed_check_lines(row, voice=self.voice, report=self.review.report)
+        checks = [sentence for sentence in rendered.sentences if sentence.role == "check"]
+        if len(checks) != len(condensed):
+            raise ReviewScreenError(
+                f"{row.code}: the renderer wrote {len(checks)} check line(s) and the condensed "
+                f"lines number {len(condensed)}; one would not stand for the other"
+            )
+        visible: list[Sentence] = []
+        listed: list[Sentence] = []
+        placed = False
+        for sentence in rendered.sentences:
+            if sentence.role == "check":
+                if not placed:
+                    visible.extend(condensed)
+                    placed = True
+                continue
+            if sentence.role in LISTED_ROLES:
+                if sentence.role != "quote":
+                    listed.append(sentence)
+                continue
+            visible.append(sentence)
+        return visible, listed
+
+    def _examples(
+        self, passages: Passages | None, listed: Sequence[Sentence]
+    ) -> tuple[Example, ...]:
+        """At most :data:`EXAMPLES`: passage groups first (most places first), then located items
+        and observations, the item holding the most first, in reading order within a count."""
+        out: list[Example] = []
+        groups: Sequence[PassageEntry] = passages.groups if passages is not None else ()
+        for entry in groups[:EXAMPLES]:
+            out.append(Example(register=entry.text.register, text=entry.text, places=entry.places))
+        if len(out) < EXAMPLES and listed:
+            counts: dict[str, int] = {}
+            for sentence in listed:
+                key = _item_key(sentence)
+                counts[key] = counts.get(key, 0) + 1
+            ranked = sorted(
+                enumerate(listed),
+                key=lambda pair: (
+                    pair[1].role != "located",
+                    -counts[_item_key(pair[1])],
+                    pair[0],
+                ),
+            )
+            for _, sentence in ranked[: EXAMPLES - len(out)]:
+                out.append(
+                    Example(
+                        register=sentence.register,
+                        text=Text(sentence.register, Piece(sentence.text, sentence.spans)),
+                        link=sentence.link,
+                        link_exact=sentence.link_exact,
+                    )
+                )
+        return tuple(out)
+
+    # -- the evidence summary (roadmap item 97) ------------------------------------------------
+
+    def summary_words(self) -> tuple[str, ...]:
+        """The instrument's rating words: a summary carrying one is refused (item 97)."""
+        return rating_words(self.review.projection.rating_scale or self.review.pack.rating_scale)
+
+    def _summary(self, row: RowResult) -> SummaryPanel:
+        """The row's summary: the reviewer's saved text, else the model's draft if it passes the
+        check again here, else why neither is shown."""
+        edit = self.summaries.get(row.code)
+        record = self.review.summaries.get(row.code)
+        digest = build_digest(
+            row, report=self.review.report, extraction=self.review.extractions.get(row.code)
+        )
+        shown = shown_summary(record, digest, words=self.summary_words())
+        if edit is not None:
+            when = edit.created_at.astimezone(UTC) if edit.created_at else None
+            return SummaryPanel(
+                state="saved",
+                saved=Text("A", verbatim(edit.text)),
+                saved_by=self.fragment(
+                    "summary_saved_by",
+                    reviewer=verbatim(edit.reviewer),
+                    date=plain(f"{when:%Y-%m-%d %H:%M} UTC" if when else ""),
+                ),
+                text=edit.text,
+            )
+        code = verbatim(row.code)
+        if shown.state is Shown.DRAFTED:
+            sentences = tuple(
+                SummarySentence(
+                    text=Text("B", Piece(sentence.text, sentence.spans)),
+                    cites=tuple(self._cite(source) for source in sentence.sources),
+                )
+                for sentence in shown.sentences
+            )
+            return SummaryPanel(
+                state=shown.state.value,
+                sentences=sentences,
+                drafted=self.label("summary_drafted"),
+                text=" ".join(sentence.text for sentence in shown.sentences),
+            )
+        if shown.state is Shown.REFUSED:
+            note = self.fragment(
+                "summary_refused", code=code, reason=self._reason(shown.refusal).piece
+            )
+        elif shown.state is Shown.FAILED:
+            note = self.fragment("summary_failed", code=code)
+        elif shown.state is Shown.NOT_DRAFTED:
+            note = self.label("summary_not_drafted")
+        else:
+            note = self.label("summary_none")
+        return SummaryPanel(state=shown.state.value, note=note)
+
+    def _cite(self, source: Source) -> Link:
+        """One source a summary sentence cites: a Canvas item as its link, a check by its name."""
+        if source.kind == PLACE and source.location is not None:
+            base = self.review.base_url
+            return Link(
+                url=source.location.deep_link(base) if base else None,
+                label=Text("A", verbatim(source.title)),
+                exact=source.location.link_exact,
+            )
+        return Link(url=None, label=Text("A", verbatim(f"{source.title} ({source.detector})")))
+
+    def _reason(self, note: RefusalNote | None) -> Text:
+        """Why a draft is not shown, in the bank's words."""
+        if note is None:
+            return self.fragment("summary_reason_count", value=plain("0"))
+        name = f"summary_reason_{note.reason.value}"
+        values: dict[str, Piece | str | int] = {}
+        fields = self.voice.bank.fmt(name)[1]
+        if "{sentence}" in fields:
+            values["sentence"] = plain(str(note.sentence or 0))
+        if "{value}" in fields:
+            # A source id, a figure, a title or a rating word: never the model's own words.
+            safe = note.reason in {
+                Refusal.COUNT,
+                Refusal.LONG,
+                Refusal.UNKNOWN_SOURCE,
+                Refusal.ID_IN_TEXT,
+                Refusal.NUMBER,
+            }
+            values["value"] = plain(note.value) if safe else verbatim(note.value)
+        return self.fragment(name, **values)
+
+    def summary_saved(self, code: str) -> Text | None:
+        """The banner after a summary was saved, or ``None`` if none is recorded for ``code``."""
+        if code not in self.summaries:
+            return None
+        return self.fragment("summary_saved", code=verbatim(code))
 
     def _checklist(self, row: RowResult) -> tuple[RenderedCheck, ...]:
         """The pack row's checklist and its evidence (item 86), from the file the run saved."""
@@ -980,6 +1276,13 @@ class ReviewScreen:
         return self.fragment("review_choose_question", code=verbatim(code))
 
 
+def _item_key(sentence: Sentence) -> str:
+    """The Canvas item a sentence names one located thing in: its link, else the place it names."""
+    if sentence.link:
+        return sentence.link
+    return sentence.verbatim[0] if sentence.verbatim else sentence.text
+
+
 def _share(share: Fraction) -> str:
     """A threshold as the colour block prints it: ``15%``."""
     return f"{float(share * 100):g}%"
@@ -1012,12 +1315,15 @@ def _check(page: _Page) -> None:
 
 __all__ = [
     "ANY",
+    "EXAMPLES",
+    "LISTED_ROLES",
     "NOTE_MAX",
     "QUESTION",
     "SORTS",
     "CategoryLine",
     "Choice",
     "ColourBlock",
+    "Example",
     "ExportFile",
     "Header",
     "Lamp",
@@ -1029,6 +1335,8 @@ __all__ = [
     "ReviewRow",
     "ReviewScreen",
     "ReviewScreenError",
+    "SummaryPanel",
+    "SummarySentence",
     "View",
     "category_href",
     "index_href",

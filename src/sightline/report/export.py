@@ -16,6 +16,7 @@ from ..batch.gate import ExportGate
 from ..paths import DataPaths
 from ..rubric.overrides import reviewer_ratings
 from ..store import RunStore
+from ..summary import approved_summaries
 from ..workbook import build_workbook, export_workbook, to_xlsx
 from .loader import read_review
 from .model import build_report
@@ -35,7 +36,10 @@ def export_course(store: RunStore, paths: DataPaths, course_id: str) -> list[Pat
     opened = gate.require_open(course_id)
     review = read_review(paths, store, course_id)
     overrides = reviewer_ratings(store, course_id)
-    pdf = to_pdf(build_report(review, created=opened, overrides=overrides))
+    # The summary text a reviewer saved per criterion (roadmap item 97); a draft nobody saved is
+    # not printed.
+    summaries = approved_summaries(store, course_id)
+    pdf = to_pdf(build_report(review, created=opened, overrides=overrides, summaries=summaries))
     workbook = to_xlsx(
         build_workbook(
             review.projection,

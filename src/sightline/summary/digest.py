@@ -1,4 +1,4 @@
-"""One criterion's evidence, as the model that drafts its summary sees it, with an id for each source.
+"""One criterion's evidence as the model drafting its summary sees it, with an id for each source.
 
 A summary may say only what this digest holds, and every sentence must cite the ids of the sources
 it comes from (roadmap item 97). The digest is built from the review's own records — the projected
@@ -191,7 +191,7 @@ class EvidenceDigest:
         return "\n".join(out).rstrip() + "\n"
 
     def fingerprint(self) -> str:
-        """A digest of the digest: a summary is shown only against the evidence it was drafted from."""
+        """A hash of the digest: a summary is shown only against the evidence it came from."""
         canonical = f"{DIGEST_VERSION}\x1f{self.prompt()}\x1f" + "\x1e".join(self.quotes)
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -308,8 +308,10 @@ def _check_text(line: CheckLine) -> str:
     head = f"{line.id}. {line.title} ({count.detector}): "
     if count.state.value != "examined":
         return head + "examined nothing in this review."
-    text = head + f"examined {count.examined} Canvas items; recorded {count.observations} " + (
-        "observation" if count.observations == 1 else "observations"
+    text = (
+        head
+        + f"examined {count.examined} Canvas items; recorded {count.observations} "
+        + ("observation" if count.observations == 1 else "observations")
     )
     if count.observations:
         text += f" across {count.items} Canvas " + ("item" if count.items == 1 else "items")

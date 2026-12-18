@@ -18,6 +18,11 @@ signed-in identity, recorded by subject id with the display name beside it (item
 to item 12a's append-only record. There is no route that records more than one row, by design
 (SPEC §09: no bulk-accept).
 
+**Saving a summary** (roadmap item 97) is one form for one row too: the reviewer's text for that
+criterion's evidence summary, appended to the run store with who saved it
+(:meth:`sightline.store.RunStore.record_summary_edit`). The latest saved text is what a report
+prints; a draft nobody saved is never printed.
+
 **Only the run's starter or an admin reaches a course** (roadmap item 45, :mod:`sightline.access`).
 Every route here asks :func:`_known` first, which answers a course of somebody else's run exactly
 as a course that does not exist — so nobody else can open the review, and opening is what the
@@ -46,6 +51,7 @@ from ..report.pdf import REPORT_FILENAME
 from ..rubric.overrides import MachineProposal, latest_overrides, record_override
 from ..rubric.states import Rating
 from ..store import REVIEW_MINUTES_MAX, RunStore
+from ..summary import EDIT_MAX
 from ..voice.render import Voice
 from ..workbook import WORKBOOK_FILENAME, WorkbookError
 from .identity import current_reviewer, reviewer_name
@@ -106,6 +112,7 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
         tier: str | None = None,
         only: str | None = None,
         saved: str | None = None,
+        summary: str | None = None,
     ) -> Any:
         try:
             screen, _raw = _open(request, course_id)
@@ -119,6 +126,7 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
             section,
             view,
             saved=screen.saved(saved) if saved else None,
+            summary_saved=screen.summary_saved(summary) if summary else None,
         )
 
     @router.post("/review/{course_id}/override", include_in_schema=False)
@@ -206,6 +214,77 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
         joiner = "&" if "?" in target else "?"
         return RedirectResponse(
             f"{target}{joiner}saved={quote(row.code, safe="")}#{anchor_for(row.code)}",
+            status_code=303,
+        )
+
+    @router.post("/review/{course_id}/summary", include_in_schema=False)
+    async def save_summary(
+        request: Request,
+        course_id: str,
+        code: Annotated[str, Form()] = "",
+        text: Annotated[str, Form()] = "",
+        sort: Annotated[str, Form()] = "",
+        reading: Annotated[str, Form()] = "",
+        tier: Annotated[str, Form()] = "",
+        only: Annotated[str, Form()] = "",
+    ) -> Any:
+        """Save the reviewer's text for one criterion's evidence summary (roadmap item 97).
+
+        Refused, saving nothing, before the review is opened, without a reviewer name, for a
+        criterion the review has no row for, and for empty text or text over :data:`EDIT_MAX`.
+        """
+        view = View.parse(sort=sort, reading=reading, tier=tier, only=only)
+        try:
+            _known(request, course_id)
+            gate = _gate(request)
+            if not gate.is_open(course_id):
+                raise _not_opened(gate, course_id)
+            screen, _raw = _open(request, course_id)
+        except _Refused as refused:
+            return _message(request, templates, refused, course_id=None)
+        row = screen.review.projection.row(code)
+        if row is None:
+            refused = _Refused(400, f"This review has no criterion {code!r}; nothing was saved.")
+            return _message(request, templates, refused, course_id=course_id)
+        reviewer = current_reviewer(request)
+        if reviewer is None:
+            return _category(
+                request,
+                templates,
+                screen,
+                row.section,
+                view,
+                refused=screen.label("review_needs_reviewer"),
+                status=409,
+            )
+        body = text.strip()
+        if not body:
+            refused = _Refused(
+                400,
+                "The summary is empty; nothing was saved.",
+                "Write the summary, or save the draft as it stands.",
+            )
+            return _message(request, templates, refused, course_id=course_id)
+        if len(body) > EDIT_MAX:
+            refused = _Refused(
+                400,
+                f"The summary is {len(body)} characters; a summary holds at most {EDIT_MAX}. "
+                "Nothing was saved.",
+                "Shorten the summary and save it again.",
+            )
+            return _message(request, templates, refused, course_id=course_id)
+        _store(request).record_summary_edit(
+            course_id,
+            criterion=row.code,
+            text=body,
+            reviewer=reviewer.name,
+            reviewer_subject=reviewer.subject,
+        )
+        log.info("summary_saved", course_id=course_id, criterion=row.code)
+        target = category_href(course_id, row.section, view)
+        joiner = "&" if "?" in target else "?"
+        return RedirectResponse(
+            f"{target}{joiner}summary={quote(row.code, safe='')}#{anchor_for(row.code)}",
             status_code=303,
         )
 
@@ -348,6 +427,7 @@ def _open(request: Request, course_id: str) -> tuple[ReviewScreen, dict[str, Any
         records=latest_overrides(store, course_id),
         reviewer=reviewer_name(request),
         minutes=store.latest_review_minutes(course_id),
+        summaries=store.latest_summary_edits(course_id),
     )
     return screen, raw
 
@@ -361,10 +441,13 @@ def _category(
     *,
     saved: Any = None,
     refused: Any = None,
+    summary_saved: Any = None,
     status: int = 200,
 ) -> Any:
     try:
-        page = screen.category(section, view, saved=saved, refused=refused)
+        page = screen.category(
+            section, view, saved=saved, refused=refused, summary_saved=summary_saved
+        )
     except KeyError:
         return _message(
             request,

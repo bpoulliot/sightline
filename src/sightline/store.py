@@ -519,7 +519,7 @@ class RunStore:
 
     # -- evidence summaries the reviewer saved (roadmap item 97) -------------------------------
     #
-    # Append-only, as the overrides and the minutes are: a write and a read, no update and no delete.
+    # Append-only, as the overrides and the minutes are: a write and a read, no update, no delete.
 
     def record_summary_edit(
         self,

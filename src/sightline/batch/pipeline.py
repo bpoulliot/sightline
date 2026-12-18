@@ -61,8 +61,9 @@ from ..rubric.pack import RubricPack
 from ..rubric.project import Projection, project, settle
 from ..rubric.routing import RoutingManifest, manifest, questions_of
 from ..rubric.states import Coverage, Rating
+from ..summary.draft import CriterionSummary, SummaryState, draft_summaries, rating_words
 from .stages import BatchAborted, NothingExamined, Stage, StageError, StageOutcome
-from .steps import ExtractSteps, StepRecorder, acquire_step
+from .steps import ExtractSteps, StepRecorder, SummarySteps, acquire_step
 
 log = get_logger("sightline.batch")
 
@@ -110,6 +111,8 @@ class CourseWork:
     projection: Projection | None = None
     routing: RoutingManifest | None = None
     rows: tuple[RowExtraction, ...] = ()
+    #: Each criterion's evidence summary (roadmap item 97), in the projection's row order.
+    summaries: tuple[CriterionSummary, ...] = ()
     rollup: Rollup | None = None
     outcomes: dict[Stage, StageOutcome] = field(default_factory=dict)
     #: Where the stages record their step as they go (roadmap item 70). The batch runner sets it
@@ -229,7 +232,7 @@ class BundleSource:
 
 
 class CoursePipeline(Protocol):
-    """What the batch runner drives: five stages, then the artifact a reviewer opens."""
+    """What the batch runner drives: six stages, then the artifact a reviewer opens."""
 
     async def run(self, stage: Stage, work: CourseWork) -> StageOutcome: ...
 
@@ -239,7 +242,7 @@ class CoursePipeline(Protocol):
 
 
 class ReviewPipeline:
-    """The real pipeline: acquire, detect, project, extract, score.
+    """The real pipeline: acquire, detect, project, extract, summarize, score.
 
     Everything it needs is injected. There is no configuration read inside a stage, because a
     stage that reads a setting is a stage whose behaviour a test cannot pin.
@@ -296,6 +299,8 @@ class ReviewPipeline:
                 return work.record(self._project(work))
             case Stage.EXTRACT:
                 return work.record(await self._extract(work))
+            case Stage.SUMMARIZE:
+                return work.record(await self._summarize(work))
             case Stage.SCORE:
                 return work.record(self._score(work))
         raise StageError(stage, f"no implementation for stage {stage.value}")  # pragma: no cover
@@ -560,13 +565,78 @@ class ReviewPipeline:
                 ) from exc
         return self._card
 
-    # -- 5. score -----------------------------------------------------------------------------
+    # -- 5. summarize (roadmap item 97) ---------------------------------------------------------
+
+    async def _summarize(self, work: CourseWork) -> StageOutcome:
+        """One model call per criterion with something to summarise, each draft checked in code.
+
+        The rows are settled first (item 94), as the score stage settles them, so a summary is
+        drafted from the evidence the review file will hold: the review screen rebuilds the same
+        digest from that file and shows a draft only against it. Settling is idempotent, so the
+        score stage settling again changes nothing.
+        """
+        projection = _require(work.projection, Stage.SUMMARIZE, "nothing was projected")
+        if work.detection is not None:
+            projection = settle(projection, work.detection, work.rows)
+            work.projection = projection
+        card = await self._model_card()
+        document = work.document
+        titles = tuple(artifact.title for artifact in document.artifacts()) if document else ()
+        observer = None
+        if work.steps is not None:
+            observer = SummarySteps(work.steps, model=card.name, rows=len(projection.rows))
+        answers = await self._answers_for(card)
+        try:
+            summaries = await draft_summaries(
+                projection.rows,
+                report=work.detection,
+                extractions={row.criterion: row for row in work.rows},
+                client=self.client,
+                card=card,
+                words=rating_words(projection.rating_scale or self.pack.rating_scale),
+                course_titles=titles,
+                answers=answers,
+                observer=observer,
+            )
+        except ModelHostError as exc:
+            # As in extract: every later call would fail the same way, so the batch ends here.
+            raise BatchAborted(
+                abort_summary(exc),
+                remedy=getattr(exc, "remedy", None),
+                stage=Stage.SUMMARIZE,
+            ) from exc
+        work.summaries = summaries
+        states = {state.value: 0 for state in SummaryState}
+        for summary in summaries:
+            states[summary.state.value] += 1
+        calls = sum(1 for s in summaries if s.call is not None and not s.call.reused)
+        reused = sum(1 for s in summaries if s.call is not None and s.call.reused)
+        statement = (
+            f"{calls} model call(s) on {card.name}"
+            + (f"; {reused} answer(s) reused from identical earlier calls" if reused else "")
+            + f"; {states['drafted']} summary draft(s) passed the check and "
+            f"{states['refused']} were refused by it"
+        )
+        if states["failed"]:
+            statement += f"; {states['failed']} answer(s) could not be read as a summary"
+        statement += (
+            f"; {states['not_drafted']} row(s) had nothing located or counted to summarise."
+        )
+        return StageOutcome(
+            stage=Stage.SUMMARIZE,
+            examined=len(projection.rows),
+            statement=statement,
+            detail={"model": card.name, "calls": calls, "reused": reused, **states},
+        )
+
+    # -- 6. score -----------------------------------------------------------------------------
 
     def _score(self, work: CourseWork) -> StageOutcome:
         projection = _require(work.projection, Stage.SCORE, "nothing was projected")
         if work.detection is not None:
             # Item 94: a locating row whose detector found nothing is settled by the row pass's
-            # answer, which exists only now. Idempotent, so a resumed course settles the same.
+            # answer, which exists only now. Idempotent, so a resumed course settles the same, and
+            # the summarize stage has settled it already (item 97).
             projection = settle(projection, work.detection, work.rows)
             work.projection = projection
         by_rating = {rating.value: len(projection.by_rating(rating)) for rating in Rating}
@@ -594,7 +664,7 @@ class ReviewPipeline:
     # -- what a reviewer opens ----------------------------------------------------------------
 
     def review(self, work: CourseWork) -> dict[str, Any]:
-        """The reviewable artifact: everything the five stages produced, nothing they concluded.
+        """The reviewable artifact: everything the six stages produced, nothing they concluded.
 
         Projected rows and located evidence sit **side by side, keyed on the criterion code**,
         rather than the evidence being folded into the row. A row's rating is arithmetic over
@@ -628,6 +698,9 @@ class ReviewPipeline:
                 "topics": None,
                 "rows": [row.to_dict() for row in work.rows],
             },
+            # Each criterion's evidence summary as drafted and checked (item 97). A file made
+            # before item 97 has no key, and every surface reads that as no summary.
+            "summaries": [summary.to_dict() for summary in work.summaries],
             "rollup": work.rollup.to_dict() if work.rollup else None,
         }
 

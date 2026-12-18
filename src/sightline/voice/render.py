@@ -558,13 +558,57 @@ def _headline(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
     )
 
 
-def _check_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
+def condensed_check_lines(
+    row: RowResult, *, voice: Voice | None = None, report: DetectionReport | None = None
+) -> tuple[Sentence, ...]:
+    """One line per check behind ``row``, condensed for the review screen (roadmap item 97).
+
+    A check that recorded observations is one line: its count, how many Canvas items hold them,
+    and the :data:`~sightline.rubric.condense.TOP_ITEMS` items holding the most, each with its own
+    count (:mod:`sightline.rubric.condense`). Any other check reads as its ordinary check line.
+    The observations themselves are not listed: the workbook and the PDF's action plan list each.
+    """
+    from ..rubric.effort import default_effort_model
+
+    context = _Context(
+        voice=voice or Voice(), effort=default_effort_model(), report=report, base_url=None
+    )
+    return tuple(_check_lines(row, context, condensed=True))
+
+
+def _check_lines(row: RowResult, ctx: _Context, *, condensed: bool = False) -> Iterable[Sentence]:
+    from ..rubric.condense import check_count
+
     voice = ctx.voice
     for entry in row.contributions:
         key = _key(row.code, f"check|{entry.detector}")
         result = ctx.result(entry.detector)
         title = verbatim(ctx.title(entry.detector))
         detector = verbatim(entry.detector)
+        if condensed and entry.state is ResultState.EXAMINED and entry.findings:
+            count = check_count(entry)
+            top = voice.listing(
+                [
+                    voice.fragment(
+                        "condensed_item", title=verbatim(item.location.title), count=item.count
+                    )
+                    for item in count.top
+                ]
+            )
+            values: dict[str, Piece | str | int] = {
+                "title": title,
+                "detector": detector,
+                "examined": voice.count(entry.examined, "artifact"),
+                "found": voice.count(count.observations, "observation"),
+                "items": voice.count(count.items, "canvas_item"),
+                "top": top,
+            }
+            if entry.undetermined:
+                values["unreadable"] = voice.count(entry.undetermined, "unreadable")
+                yield voice.say("A.check_condensed_unreadable", key, "check", **values)
+            else:
+                yield voice.say("A.check_condensed", key, "check", **values)
+            continue
         if result is not None and result.crashed is not None:
             yield voice.say("A.check_crashed", key, "check", title=title, detector=detector)
             continue
@@ -580,7 +624,7 @@ def _check_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
             )
             continue
         subjects = voice.count(result.subjects if result else 0, "item_of_interest")
-        values: dict[str, Piece | str | int] = {
+        values = {
             "title": title,
             "detector": detector,
             "examined": voice.count(entry.examined, "artifact"),
@@ -1076,6 +1120,7 @@ __all__ = [
     "RenderedRow",
     "Sentence",
     "Voice",
+    "condensed_check_lines",
     "evidence_id",
     "examined_phrase",
     "fill",

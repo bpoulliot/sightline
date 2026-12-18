@@ -181,6 +181,9 @@
       <div class="field"><dt>{{ field.name.text }}</dt><dd>{{ say(field.value) }}</dd></div>
       {%- endfor %}
     </dl>
+    {%- if detail.summary %}
+    <p class="summary">{{ say(detail.summary) }}</p>
+    {%- endif %}
     {%- for block in detail.blocks %}
     <section class="block block-{{ block.register | lower }}" data-register="{{ block.register }}">
       <h4>{{ block.heading.text }}</h4>
@@ -218,6 +221,9 @@
         <span class="fact">{{ say(line.coverage) }}</span>
         <span class="fact">{{ say(line.located) }}</span>
       </p>
+      {%- if line.summary %}
+      <p class="summary">{{ say(line.summary) }}</p>
+      {%- endif %}
       <p class="where">
         {%- if line.links %}
         {%- for link in line.links %}<a href="{{ link.url }}">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ model.labels.link_search.text }}</span>{% endif %}{% if not loop.last %}<span class="sep"> </span>{% endif %}{% endfor %}
