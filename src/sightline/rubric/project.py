@@ -932,10 +932,16 @@ def _settled(
     band = scale.band_for(hours)
     rating = Rating(band.rating)
     notes = [entry for entry in row.notes if entry != PENDING_ROW_PASS]
+    # Item 100: a scoped row pass names the scope it read, so "quoted none" is never taken for
+    # "none in the course".
+    from ..extract.scope import describe as describe_scope  # the extract layer imports this one
+
+    scope = getattr(result, "scope", ()) or ()
+    within = f" in its scope ({describe_scope(scope)})" if scope else ""
     notes.append(
         f"Neither the parser nor the row pass located a stated objective: the row pass read "
-        f"{result.passages} passage(s) and quoted none. The search result is the observation "
-        "below, priced like any other."
+        f"{result.passages} passage(s){within} and quoted none. The search result is the "
+        "observation below, priced like any other."
     )
     skipped = len(getattr(result, "not_asked", ()) or ())
     if skipped:

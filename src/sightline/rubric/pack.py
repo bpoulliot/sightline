@@ -267,6 +267,84 @@ class DocumentTerms:
         return payload
 
 
+#: The kinds of item a row's scope may name (roadmap item 100), in the order a scope is stated
+#: and counted. ``document`` is a Word or PDF file, read only where the row reads files at all
+#: (item 95).
+SCOPE_KINDS: tuple[str, ...] = (
+    "syllabus",
+    "page",
+    "assignment",
+    "quiz",
+    "discussion",
+    "announcement",
+    "document",
+)
+#: The places in the course a row's scope may name, whatever an item's kind (roadmap item 100):
+#: the course's home page, every item of the first module, and each module's first or overview
+#: item. :mod:`sightline.extract.scope` says exactly what each one holds.
+SCOPE_POSITIONS: tuple[str, ...] = ("course_home", "first_module", "module_overview")
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Scope:
+    """Where a routed row's evidence lives: the kinds of item and the places its pass reads.
+
+    Roadmap item 100 (decided 2026-12-17, operator). A passage reaches the row's pass only if its
+    item is one of ``kinds`` or sits at one of ``positions``; every other passage is outside the
+    row's scope and is not asked. A row with no scope reads every passage, as before item 100.
+
+    Out of scope is never absence: every statement that nothing was found names the scope that was
+    searched, with a count for each part of it. The scope chooses what is read; it never reaches a
+    prompt, is never a rating, and stays out of the bindings fingerprint, as guidance does.
+
+    Both lists are kept in the canonical order of :data:`SCOPE_KINDS` and :data:`SCOPE_POSITIONS`,
+    whatever order they were written in, so a statement names the parts in one order everywhere.
+    """
+
+    kinds: tuple[str, ...] = ()
+    positions: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.kinds and not self.positions:
+            raise ValueError("a scope names at least one kind of item or one position")
+        for name, values, known in (
+            ("kind", self.kinds, SCOPE_KINDS),
+            ("position", self.positions, SCOPE_POSITIONS),
+        ):
+            unknown = [value for value in values if value not in known]
+            if unknown:
+                raise ValueError(
+                    f"unknown scope {name} {', '.join(map(repr, unknown))}; "
+                    f"the {name}s are {', '.join(known)}"
+                )
+            if len(set(values)) != len(values):
+                raise ValueError(f"a scope names each {name} once")
+        object.__setattr__(self, "kinds", tuple(k for k in SCOPE_KINDS if k in self.kinds))
+        object.__setattr__(
+            self, "positions", tuple(p for p in SCOPE_POSITIONS if p in self.positions)
+        )
+
+    @property
+    def parts(self) -> tuple[str, ...]:
+        """Every part of the scope, kinds then positions, in the order it is stated and counted."""
+        return self.kinds + self.positions
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {}
+        if self.kinds:
+            payload["kinds"] = list(self.kinds)
+        if self.positions:
+            payload["positions"] = list(self.positions)
+        return payload
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> Scope:
+        return cls(
+            kinds=tuple(str(kind) for kind in payload.get("kinds") or ()),
+            positions=tuple(str(position) for position in payload.get("positions") or ()),
+        )
+
+
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Check:
     """One entry of a row's checklist: an observable fact, and where its evidence comes from.
@@ -338,6 +416,8 @@ class Criterion:
     checklist: tuple[Check, ...] = ()
     #: Which Word and PDF files this row's pass reads (item 95), or ``None`` for none.
     documents: DocumentTerms | None = None
+    #: The kinds of item and the places this row's pass reads (item 100), or ``None`` for all.
+    scope: Scope | None = None
 
     @property
     def bound(self) -> bool:
@@ -372,6 +452,8 @@ class Criterion:
             payload["checklist"] = [check.to_dict() for check in self.checklist]
         if self.documents is not None:
             payload["documents"] = self.documents.to_dict()
+        if self.scope is not None:
+            payload["scope"] = self.scope.to_dict()
         if self.source_ids:
             payload["source_ids"] = dict(self.source_ids)
         return payload
@@ -513,6 +595,14 @@ class RubricPack:
             criterion.code: criterion.documents
             for criterion in self.criteria
             if criterion.documents is not None
+        }
+
+    def scopes(self) -> dict[str, Scope]:
+        """Every row whose pass reads only part of the course (item 100), by code, with scope."""
+        return {
+            criterion.code: criterion.scope
+            for criterion in self.criteria
+            if criterion.scope is not None
         }
 
     # -- ordering ----------------------------------------------------------------------------
@@ -662,6 +752,7 @@ def _build(payload: Mapping[str, Any], *, origin: str) -> RubricPack:
             note=_text_or_none(entry.get("note")),
             guidance=_guidance(entry.get("guidance")),
             documents=_documents(entry.get("documents")),
+            scope=Scope.from_dict(entry["scope"]) if entry.get("scope") is not None else None,
             source_ids=dict(entry.get("source_ids", {})),
             checklist=tuple(
                 Check(
@@ -935,6 +1026,9 @@ __all__ = [
     "DOCUMENT_TERMS_MAX",
     "DOCUMENT_TERM_MAX_CHARS",
     "DocumentTerms",
+    "SCOPE_KINDS",
+    "SCOPE_POSITIONS",
+    "Scope",
     "GUIDANCE_MAX_CHARS",
     "GUIDANCE_MAX_LINES",
     "Guidance",

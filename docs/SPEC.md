@@ -617,11 +617,11 @@ runs returned different spans is marked *needs attention*.
 
 A routed row is answered **one passage per call, one row per call, over every passage of the
 course**, and that stays the design (a passage whose text another passage already holds is not
-asked again, item 81; a Word or PDF file is read only where the row's terms match it, item 95;
-both below). Item 33 measured the three ways of making fewer calls against
-the current behaviour as ground truth, on one model (`qwen3-coder:30b`) over the synthetic sample
-course, and every one lost verified quotes well beyond two identical runs' disagreement with each
-other:
+asked again, item 81; a Word or PDF file is read only where the row's terms match it, item 95; a
+row with a scope reads only the kinds of item and places it names, item 100; all below). Item 33
+measured the three ways of making fewer calls against the current behaviour as ground truth, on
+one model (`qwen3-coder:30b`) over the synthetic sample course, and every one lost verified quotes
+well beyond two identical runs' disagreement with each other:
 
 - **Several rows per call** loses a third or more of the evidence at two rows per call and
   attaches quotes to rows they do not bear on (an instructor-response sentence filed under
@@ -798,6 +798,53 @@ body; a course's files are read once for every row.
   decided rule those four rows, and their 3.1.3 copies COAL 5, ENIN 3, ENIN 7 and ASFE 4, ship
   `filter: false` and read every file; their drafted terms stay beside it. The other seven RSI rows
   lost no quote on this sample. A sample of 21 passages cannot show that they never will.
+
+### Each routed row reads its scope, built 2026-12-18 (item 100)
+
+**A routed row's pass reads only the kinds of item and the places in the course its evidence lives
+in.** Decided 2026-12-17 (operator). Before item 100 every routed row asked every item: on ENGL
+4870, 11 RSI rows × 139 body passages, 1,529 calls.
+
+- **The scope is pack data.** A routed row's mapping entry may carry `scope: {kinds, positions}`
+  (`rubric/pack.py` `Scope`, the schema, the mapping file; validated at load, an unknown name refused
+  by name). *Kinds:* `syllabus` (the course's syllabus, and a Word or PDF file whose name says
+  *syllabus*), `page`, `assignment`, `quiz`, `discussion`, `announcement`, `document` (a Word or PDF
+  file). *Positions*, whatever an item's kind: `course_home` (the front page, and the syllabus where
+  it is the course's home view), `first_module` (every item of the module with the lowest position
+  that points at an item of the course), `module_overview` (each module's first such item, and any
+  of its items whose title reads as an overview by D03's own words). `sightline.extract.scope` says
+  exactly what each holds. Nothing there calls a model: whether an item is in scope is a fact
+  anyone can check by opening the course.
+- **The scope chooses which passages are asked, never what is asked.** A passage inside the scope is
+  prompted byte for byte as before; one outside it is not opened, not counted as examined and not
+  listed. Item 95's terms still choose among the files inside the scope; a scope naming `document`
+  or `syllabus` reads files even where the row has no terms. The scope never reaches a prompt, is
+  not a binding, and stays out of the bindings fingerprint. The prompt sets (item 89) ask their own
+  fixed passages and carry no scope.
+- **Out of scope is never reported as absent.** The row's result counts what each part of its scope
+  held (`ExtractorResult.scope`, zeros included, each item under the first part that holds it), and
+  every statement that nothing was found names it: the extract stage's statement (*examined 4
+  artifact(s) in this row's scope (1 syllabus, 1 announcement and 2 items in the first module)*), the
+  row's evidence sentence, a checklist question with no quote (`B.checklist_none_scoped`), a scope
+  that held nothing (`B.quotes_nothing_in_scope`, `C.question_nothing_in_scope`, which add that items
+  outside it were not searched), and `settle`'s note. `register.yaml` requires *this row's scope* in
+  every variant.
+- **A row with no scope reads every passage**, as before; its request and result serialize as before.
+- **The shipped scopes** (`rubrics/maps/`; drafted, and the operator waived their review and approved
+  them in advance on 2026-12-17): RSI 1, the syllabus, documents and module overviews; RSI 2, 15, 16,
+  17 and 18, assignments, quizzes and discussions; RSI 3 and 14, the syllabus, documents and the
+  first module; RSI 4, the course home and module overviews; RSI 12, the syllabus, announcements and
+  the first module; RSI 13, discussions and the first module. 3.1.3's rows of the same text carry the
+  same scope; 39 of its 46 routed rows carry one, by the same reading of their text, and COAL 4,
+  COAL 6, COAL 7, OREP 1, OREP 2, ENIN 11 and MOB 9 (evidence spread across the course) carry none.
+- **Measured** (`measurements/100-row-scopes/`, no model): sample course 165 → 51 calls (RSI) and
+  690 → 284 (3.1.3). Pilot, RSI, counts only, 9 cached courses: 20,366 → 4,251 passages asked; the
+  course matching the entry's ENGL 4870 composition, bodies only with item 81's sharing, 1,529 → 196
+  (with its Word and PDF files, 2,999 → 557).
+- **What a scope gives up.** Item 95's pilot found verified quotes in Word and PDF files on rows whose
+  shipped scope names no `document` (RSI 2, 4, 12, 13, 15, 16, 17, 18: 146 of the 210 quotes on its
+  21 sampled passages). Those rows now read a file only where it is named a syllabus or sits at one
+  of their positions. Adding `document` to a row's kinds restores the rest.
 
 ### Escalation
 

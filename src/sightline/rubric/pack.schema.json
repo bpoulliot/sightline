@@ -225,6 +225,32 @@
               }
             }
           },
+          "scope": {
+            "description": "Where a routed row's evidence lives (roadmap item 100): the kinds of item and the places in the course its pass reads. A passage reaches the row only if its item is one of 'kinds' or sits at one of 'positions'; every other passage is out of scope and is not asked. Out of scope is never reported as absent: every statement that nothing was found names the scope searched. A row with no scope reads every passage. The scope chooses what is read: it never reaches a prompt and is never a rating.",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "kinds": {
+                "description": "Kinds of item: syllabus (the course's syllabus, and a Word or PDF file named as one), page, assignment, quiz, discussion, announcement, or document (a Word or PDF file).",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": ["syllabus", "page", "assignment", "quiz", "discussion", "announcement", "document"]
+                }
+              },
+              "positions": {
+                "description": "Places in the course, whatever an item's kind: course_home (the course's front page, and the syllabus where it is the course's home view), first_module (every item of the course's first module), module_overview (each module's first item, and any of its items named as an overview).",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": ["course_home", "first_module", "module_overview"]
+                }
+              }
+            }
+          },
           "documents": {
             "description": "Which Word and PDF files a routed row's pass reads (roadmap item 95). A file reaches the row only if its name or its text matches one of 'terms' (case-insensitive whole words; a term ending in '*' also matches longer words it begins); a file that matches none is recorded as not asked, never as nothing found. 'filter': false sends every file and needs no terms. The terms choose which files are read: they never reach a prompt and are never a rating.",
             "type": "object",

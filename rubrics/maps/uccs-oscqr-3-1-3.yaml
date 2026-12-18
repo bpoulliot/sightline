@@ -69,6 +69,26 @@
 # files (measurements/95-documents/pilot.json): RSI 2, 13, 15 and 18 lost quotes with their terms, so
 # they and their 3.1.3 copies (COAL 5, ENIN 3, ENIN 7, ASFE 4) read every file; their drafted terms
 # stay beside `filter: false` for a later revision.
+#
+# SCOPES (roadmap item 100, decided 2026-12-17; drafted, the operator waived review and approved them
+# in advance on 2026-12-17). A routed row's `scope:` names the kinds of item (`kinds`: syllabus,
+# page, assignment, quiz, discussion, announcement, document = a Word or PDF file) and the places in
+# the course (`positions`: course_home, first_module, module_overview = each module's first or
+# overview item) its evidence lives in. The row pass asks only passages inside it
+# (src/sightline/extract/scope.py states what each one holds). Every statement that nothing was found
+# names the scope searched, part by part with its count; out of scope is never reported as absent.
+# A row with no scope reads every passage, as before. The scope never reaches a prompt and is not a
+# binding. `syllabus` also takes in a Word or PDF file named as a syllabus. A scope without
+# `document` reads no other file unless it sits at one of the scope's positions (a Word file in the
+# first module, say); the row's `documents` terms still choose among the files in its scope.
+# The 3.1.3 scopes follow the same reading of each row's own text: where the row says its evidence
+# is (the syllabus, an announcement, a module overview, the course's pages) or where the RSI row of
+# the same text has its scope (COAL 1 = RSI 1, COAL 5 = 2, GSOV 1 = 3, GSOV 4 = 4, ENIN 1 = 12,
+# ENIN 3 = 13, ENIN 4 = 14, ENIN 7 = 15, ENIN 8 = 16, ASFE 2 = 17, ASFE 4 = 18, carried over
+# unchanged). Rows whose evidence the text spreads across the whole course carry NO scope and read
+# every passage: COAL 4, COAL 6 and COAL 7 (content, activities and tools against the objectives),
+# OREP 1 and OREP 2 (access and organisation throughout), ENIN 11 (feedback opportunities of any
+# kind) and MOB 9 (all content in chunks).
 
 pack: uccs-oscqr-3-1-3
 name: UCCS OSCQR 3.1.3
@@ -131,18 +151,21 @@ criteria:
            # Present on this Tier B row by the operator's decision of 2026-12-17; "clearly
            # articulated / a single discrete behavior" stays the reviewer's reading of the wording.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [module_overview]}
     bindings: [objectives_stated]
     documents:
       terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", "will be able to",
         "by the end of", "program objective", "measure*"]
   COAL 2:  # D48; E01. The same, at module level.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [module_overview]}
     bindings: [objectives_stated]
     documents:
       terms: [syllabus, objective, outcome, CLO, SLO, MLO, "competenc*", "will be able to",
         "by the end of", "measure*"]
   COAL 3:  # E01 only.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [module_overview]}
     documents:
       terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", prerequisite, level, series]
   COAL 4:  # E02 only.
@@ -151,6 +174,7 @@ criteria:
       terms: [objective, outcome, CLO, SLO, "align*", "support*"]
   COAL 5:  # E02 only.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       # The pilot measurement lost quotes with the terms below (item 95): every file is read.
       filter: false
@@ -172,6 +196,7 @@ criteria:
 
   GSOV 1:  # D12 tool inventory. The row also asks for requisite skills, support and privacy links.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     bindings: [external_tool_inventory]
     documents:
       terms: [syllabus, technology, technical, software, hardware, website, browser, skill,
@@ -181,6 +206,7 @@ criteria:
     bindings: [policy_links]
   GSOV 3:  # SPEC §05 maps neither a detector nor an extractor to this row.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [course_home, first_module]}
     note: >-
       No capability is bound to this row, so nothing computed bears on it; its evidence is located
       and quoted instead.
@@ -189,47 +215,55 @@ criteria:
         bookstore, ISBN, "next steps", "getting started", "start here"]
   GSOV 4:  # D03. The row also asks about the course overall and about navigation.
     tier: B
+    scope: {positions: [course_home, module_overview]}
     bindings: [module_overview]
     documents:
       terms: [overview, introduction, "start here", "getting started", "navigat*", welcome,
         "due date", "what is due"]
   GSOV 5:  # D04 schedule; D10 due dates. Academic-calendar information is not measured.
     tier: B
+    scope: {kinds: [syllabus, page, document]}
     bindings: [course_schedule, due_date_coverage]
     documents:
       terms: [syllabus, schedule, calendar, "due date", deadline, "spring break", "fall break",
         "withdraw*", drop, tentative]
   GSOV 6:  # D05. The row lists six things the announcement must contain.
     tier: B
+    scope: {kinds: [announcement]}
     bindings: [welcome_announcement]
     documents:
       terms: [welcome, "getting started", "start here", "technical requirement", "how to access",
         accessibility, "contact information"]
   GSOV 7:  # D01. Presence is not what the row asks about.
     tier: B
+    scope: {kinds: [syllabus, document]}
     bindings: [syllabus_presence]
     documents:
       terms: [syllabus, "course description", purpose, structure, duration, "deliver*",
         asynchronous, synchronous, hybrid, modality, format]
   GSOV 8:  # D01. As above.
     tier: B
+    scope: {kinds: [syllabus, document]}
     bindings: [syllabus_presence]
     documents:
       terms: [syllabus, contact, email, "e mail", "office hours", phone, "communicat*",
         interaction, department, program, respond, response]
   GSOV 9:  # D01; D11.
     tier: B
+    scope: {kinds: [syllabus, document]}
     bindings: [syllabus_presence, outcomes_defined]
     documents:
       terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", "will be able to",
         "by the end of"]
   GSOV 10:  # D01; E09 grading policy.
     tier: B
+    scope: {kinds: [syllabus, document]}
     bindings: [syllabus_presence]
     documents:
       terms: [syllabus, grading, grade, late, "penalt*", "make up", extension, points, "weight*"]
   GSOV 11:  # D14. "Course-specific strategies" are not links.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [course_home, first_module]}
     bindings: [support_resource_links]
     documents:
       terms: [syllabus, resource, support, "tutor*", "writing center", success, library,
@@ -252,12 +286,14 @@ criteria:
       terms: [module, week, unit, topic, "organiz*", schedule]
   OREP 3:  # D03. The row lists five things each overview must contain.
     tier: B
+    scope: {positions: [module_overview]}
     bindings: [module_overview]
     documents:
       terms: [overview, introduction, objective, outcome, "learning materials", "this module",
         "this week"]
   OREP 4:  # D37. Iconography and colour are not measured.
     tier: B
+    scope: {kinds: [page]}
     bindings: [page_titles]
     documents:
       terms: ["icon*", color, colour, heading, layout]
@@ -266,17 +302,20 @@ criteria:
     bindings: [heading_structure, content_chunking]
   OREP 6:  # D31. "Model proper attribution" and stated permissions go beyond finding the text.
     tier: B
+    scope: {kinds: [page, document]}
     bindings: [attribution_and_licence]
     documents:
       terms: [copyright, "licens*", "creative commons", "cc by", attribution, "permission*",
         "fair use", "all rights reserved"]
   OREP 7:  # D34.
     tier: A
+    scope: {kinds: [page, document]}
     bindings: [html_primary_delivery]
     documents:
       terms: [copyright, "all rights reserved", "permission*", "reprint*"]
   OREP 8:  # D32. "Prominently" is not a count.
     tier: B
+    scope: {kinds: [syllabus, page, document]}
     bindings: [oer_signals]
     documents:
       terms: [OER, "open educational", "open access", "open textbook", openstax, free, "no cost",
@@ -287,6 +326,7 @@ criteria:
     bindings: [material_type_variety]
   OREP 10:  # E07 only, and §05 classes it a judgement.
     tier: C
+    scope: {kinds: [syllabus, page, document]}
     note: >-
       Whether diverse sources and voices are represented is a judgement about the materials.
       Context is assembled for a reviewer; no rating is proposed.
@@ -328,6 +368,7 @@ criteria:
     bindings: [captions_and_transcripts]
   ACD 10:  # D15. Disclosure is measured; adequate lead time is not.
     tier: B
+    scope: {kinds: [syllabus, assignment, quiz, document]}
     bindings: [timed_assessment_disclosure]
     documents:
       terms: [timed, "time limit", minutes, "accommodat*", "extra time", "extended time",
@@ -341,17 +382,20 @@ criteria:
 
   ENIN 1:  # D18 instructor presence.
     tier: B
+    scope: {kinds: [syllabus, announcement], positions: [first_module]}
     bindings: [instructor_presence]
     documents:
       terms: [syllabus, instructor, professor, "about me", "meet your", "meet the", "biograph*",
         "introduc*", "office hours", "live session", personality, "online presence"]
   ENIN 2:  # E03 only.
     tier: B
+    scope: {kinds: [syllabus, discussion, document], positions: [first_module]}
     documents:
       terms: [syllabus, netiquette, etiquette, discussion, "participat*", "contribut*", post,
         reply, replies, "weight*", frequency, example]
   ENIN 3:  # D17 discussion inventory; E04 community activities. An inventory is not the intent.
     tier: B
+    scope: {kinds: [discussion], positions: [first_module]}
     bindings: [discussion_inventory]
     documents:
       # The pilot measurement lost quotes with the terms below (item 95): every file is read.
@@ -360,21 +404,25 @@ criteria:
         "questions discussion", "q a", "communicat*", trust, netiquette]
   ENIN 4:  # E03 only.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     documents:
       terms: [syllabus, respond, response, reply, replies, email, "e mail", contact,
         "office hours", feedback, "communicat*", "business days", help]
   ENIN 5:  # E01 only.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       terms: ["analy*", critical, "reflect*", "problem solving", "evaluat*", "synthes*",
         "case study", "argument*", critique]
   ENIN 6:  # E05, judgement.
     tier: C
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       terms: ["real world", "real life", authentic, application, apply, applied, career, workplace,
         "profession*", "personal experience", "case study"]
   ENIN 7:  # E12, judgement.
     tier: C
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       # The pilot measurement lost quotes with the terms below (item 95): every file is read.
       filter: false
@@ -382,16 +430,19 @@ criteria:
         "collaborat*", presentation]
   ENIN 8:  # E12, judgement.
     tier: C
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       terms: ["reflect*", "one on one", "small group", "whole class", group, peer, partner, pair,
         team, discussion]
   ENIN 9:  # E06, judgement.
     tier: C
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       terms: ["scaffold*", "builds on", "build on", "progress*", "step by step", draft, stage,
         "difficult*", "complex*"]
   ENIN 10:  # E13, judgement.
     tier: C
+    scope: {kinds: [assignment, discussion]}
     documents:
       terms: [outside, share, sharing, resource, "personal experience", experience, source,
         research]
@@ -403,6 +454,7 @@ criteria:
         "mid semester", midterm]
   ENIN 12:  # E10 only.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     documents:
       terms: [orientation, tutorial, practice, training, "how to", guide, "getting started",
         technical, walkthrough]
@@ -413,21 +465,25 @@ criteria:
 
   ASFE 1:  # E11 only.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     documents:
       terms: [objective, outcome, CLO, SLO, "competenc*", "will be able to", purpose, goal]
   ASFE 2:  # D08 attached rubric; E08 evaluation criteria. A rubric is one way of stating criteria.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     bindings: [assignment_rubric_attached]
     documents:
       terms: [rubric, exemplar, example, sample, criteria, criterion, expectation, requirement,
         grading, "will be evaluated"]
   ASFE 3:  # E14, judgement.
     tier: C
+    scope: {kinds: [syllabus, assignment, quiz, discussion, document]}
     documents:
       terms: [option, choice, choose, alternative, project, portfolio, presentation, multiple,
         assessment]
   ASFE 4:  # D16 formative opportunities. The row is about formative feedback, which is more.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     bindings: [formative_opportunities]
     documents:
       # The pilot measurement lost quotes with the terms below (item 95): every file is read.
@@ -436,12 +492,14 @@ criteria:
         ungraded, "revis*", objective]
   ASFE 5:  # D19. Scaffolding is measured; the feedback opportunity is not.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     bindings: [assessment_scaffolding]
     documents:
       terms: [draft, "peer review", milestone, proposal, outline, "rough draft", "final project",
         "term paper", "scaffold*", feedback, "revis*", checkpoint]
   ASFE 7:  # D07. "Logical and frequently-updated" is more than structure.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     bindings: [gradebook_structure]
     documents:
       terms: [gradebook, "grade book", grades, grading, posted]
@@ -469,6 +527,7 @@ criteria:
       artifacts. Left Not Applicable for a reviewer to set.
   MOB 6:  # D45, which §05 classes as judgement: app availability is established outside the course.
     tier: C
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     bindings: [mobile_app_availability]
     documents:
       terms: [app, android, iOS, iphone, ipad, mobile, "app store", "google play", smartphone]

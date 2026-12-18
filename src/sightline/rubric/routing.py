@@ -50,6 +50,12 @@ the file to reach the row's pass, or ``filter: false`` for every file.
 prompt. A row bound to a locating capability (item 94) with no filter of its own reads every file,
 as it did before item 95; any other row with none reads no files.
 
+**Which kinds of item and which places a row reads** (roadmap item 100). A pack row may carry a
+scope (:class:`~sightline.rubric.pack.Scope`): the kinds of item and the module positions its
+evidence lives in. :attr:`ExtractionRequest.scope` carries it, and the row pass asks only passages
+inside it. A row with none reads every passage, and its request serializes without the key. The
+scope never reaches a prompt.
+
 **A row's question checks travel with it** (roadmap item 86). A pack row may carry a checklist
 (:class:`sightline.rubric.pack.Check`); its *question* checks are narrow questions the row pass puts
 to each passage beside the criterion, and :attr:`ExtractionRequest.checks` carries them as
@@ -66,6 +72,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..detect.base import Tier
+from .pack import Scope
 from .states import Coverage
 
 #: Capabilities whose detector *locates* what a criterion asks for (roadmap item 94). A Tier B row
@@ -105,6 +112,18 @@ def reads_documents(row: Any, documents: Any = None) -> bool:
     if documents is not None:
         return True
     return any(tag in LOCATING_CAPABILITIES for tag in getattr(row, "bindings", ()))
+
+
+def _reads_files(row: Any, documents: Any, scope: Scope | None) -> bool:
+    """Whether a row reads files: as :func:`reads_documents`, or its scope names them (item 100).
+
+    A scope naming ``document`` is a statement that the row's evidence lives in files, and one
+    naming ``syllabus`` takes in a syllabus posted as a file, so either reads the files in its scope
+    when the row has no terms of its own.
+    """
+    if reads_documents(row, documents):
+        return True
+    return scope is not None and bool({"document", "syllabus"} & set(scope.kinds))
 
 
 #: What an extractor is asked for, per tier, in the words that reach a prompt. There is no entry
@@ -206,6 +225,9 @@ class ExtractionRequest:
     #: The keyword terms that choose which of those files the row reads (item 95): a file is sent
     #: only if its name or text matches one. Empty sends every file. Never reaches a prompt.
     terms: tuple[str, ...] = ()
+    #: The kinds of item and the places in the course the row pass reads (item 100). ``None``
+    #: reads every passage, as every row did before item 100. Never reaches a prompt.
+    scope: Scope | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -230,6 +252,9 @@ class ExtractionRequest:
             payload["documents"] = True
         if self.terms:
             payload["terms"] = list(self.terms)
+        if self.scope is not None:
+            # Only for a scoped row, so an unscoped request keeps its bytes (item 100).
+            payload["scope"] = self.scope.to_dict()
         return payload
 
     @classmethod
@@ -257,6 +282,7 @@ class ExtractionRequest:
             guidance=tuple(str(line) for line in payload.get("guidance") or ()),
             documents=bool(payload.get("documents", False)),
             terms=tuple(str(term) for term in payload.get("terms") or ()),
+            scope=Scope.from_dict(payload["scope"]) if payload.get("scope") else None,
         )
 
 
@@ -279,6 +305,7 @@ def extraction_request(
     checks: Sequence[tuple[str, str]] = (),
     guidance: Sequence[str] = (),
     documents: Any = None,
+    scope: Scope | None = None,
 ) -> ExtractionRequest:
     """Build the request for one projected row.
 
@@ -288,7 +315,8 @@ def extraction_request(
     row's switched-on search guidance, from
     :meth:`~sightline.rubric.pack.RubricPack.sent_guidance`; a projected row does not carry it.
     ``documents`` is the row's document filter (item 95), from
-    :meth:`~sightline.rubric.pack.RubricPack.document_terms`, or ``None``.
+    :meth:`~sightline.rubric.pack.RubricPack.document_terms`, or ``None``. ``scope`` is the row's
+    scope (item 100), from :meth:`~sightline.rubric.pack.RubricPack.scopes`, or ``None``.
     """
     if not routes_to_extraction(row.tier, row.coverage):
         raise RoutingContractError(
@@ -306,8 +334,9 @@ def extraction_request(
         expects=EXPECTATIONS[row.tier],
         guidance=tuple(guidance),
         checks=tuple((str(key), str(text)) for key, text in checks),
-        documents=reads_documents(row, documents),
+        documents=_reads_files(row, documents, scope),
         terms=tuple(documents.sent) if documents is not None else (),
+        scope=scope,
     )
 
 
@@ -317,17 +346,20 @@ def extraction_requests(
     questions: Mapping[str, Sequence[tuple[str, str]]] | None = None,
     guidance: Mapping[str, Sequence[str]] | None = None,
     documents: Mapping[str, Any] | None = None,
+    scopes: Mapping[str, Scope] | None = None,
 ) -> tuple[ExtractionRequest, ...]:
     """Requests for every row the contract routes, in the order the rows were given."""
     asked = questions or {}
     lines = guidance or {}
     files = documents or {}
+    scoped = scopes or {}
     return tuple(
         extraction_request(
             row,
             checks=asked.get(row.code, ()),
             guidance=lines.get(row.code, ()),
             documents=files.get(row.code),
+            scope=scoped.get(row.code),
         )
         for row in rows
         if routes_to_extraction(row.tier, row.coverage)
@@ -366,6 +398,7 @@ def manifest(
     questions: Mapping[str, Sequence[tuple[str, str]]] | None = None,
     guidance: Mapping[str, Sequence[str]] | None = None,
     documents: Mapping[str, Any] | None = None,
+    scopes: Mapping[str, Scope] | None = None,
 ) -> RoutingManifest:
     """Every row split into routed and withheld, each withheld row carrying why.
 
@@ -373,11 +406,13 @@ def manifest(
     request. A withheld row's are not asked, and its checklist says so. ``guidance`` maps a row
     code to its switched-on search guidance (item 87); a withheld row's is never read, since
     nothing asks about that row. ``documents`` maps a row code to its document filter (item 95),
-    :meth:`~sightline.rubric.pack.RubricPack.document_terms`.
+    :meth:`~sightline.rubric.pack.RubricPack.document_terms`. ``scopes`` maps a row code to its
+    scope (item 100), :meth:`~sightline.rubric.pack.RubricPack.scopes`.
     """
     asked = questions or {}
     lines = guidance or {}
     files = documents or {}
+    scoped = scopes or {}
     routed: list[ExtractionRequest] = []
     withheld: list[tuple[str, str]] = []
     for row in rows:
@@ -388,6 +423,7 @@ def manifest(
                     checks=asked.get(row.code, ()),
                     guidance=lines.get(row.code, ()),
                     documents=files.get(row.code),
+                    scope=scoped.get(row.code),
                 )
             )
         elif row.tier is Tier.D:

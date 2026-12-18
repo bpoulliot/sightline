@@ -133,7 +133,7 @@ python -m sightline.rubric import --workbook "my-rubric.xlsx" --map my-rubric-ma
 | `imported_at` | Fixed, not read off the clock. This is what makes regeneration byte-identical. |
 | `join_key_column` | The spreadsheet column that identifies a row across sheets and across a re-import. Checked on import: a column that repeats or is blank on any row is refused. |
 | `sections[CODE]` | `title`, `optional`, `enabled`, `full`, `note`. `optional`, `enabled` and `full` must be `true` or `false`. |
-| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`, `guidance`, `documents`. A row named with no body keeps its imported defaults. |
+| `criteria[CODE]` | `tier`, `bindings`, `note`, `checklist`, `guidance`, `documents`, `scope`. A row named with no body keeps its imported defaults. |
 
 **A mapping naming a row the import did not produce is fatal.** That is the point of keeping the
 bindings in a separate file: when an instrument is revised and a criterion is renumbered or
@@ -391,6 +391,7 @@ as one line. Set it in the mapping file (`sections[CODE].full`) so a regenerated
 | `checklist` | no | Observable facts the row's evidence is laid out against. See below. |
 | `guidance` | no | Up to three short lines on what counts for a routed row, and `send`, whether its pass sends them (roadmap item 87; SPEC §06). |
 | `documents` | no | Which Word and PDF files a routed row's pass reads: keyword `terms`, or `filter: false`. See below. |
+| `scope` | no | Which kinds of item and which places in the course a routed row's pass reads (roadmap item 100). See below. |
 
 **Codes, not positions.** The reference instrument's assessment category runs 1, 2, 3, 4, 5, **7** —
 it skips an index. Anything walking positions misaligns criteria silently, which is the quietest
@@ -465,6 +466,28 @@ binding and stay out of the bindings fingerprint. A row with no `documents` read
 it is bound to a locating capability (`objectives_stated`), which reads every file as it did before
 the filter existed. Set it in the mapping file (`criteria[CODE].documents`); both shipped packs give
 every routed row terms, and the suite fails when a routed row has none.
+
+### `scope`
+
+A routed row's pass reads every passage of the course unless the row names a **scope**: the kinds
+of item and the places in the course its evidence lives in (roadmap item 100; SPEC §06). A passage
+reaches the row only if its item is one of `kinds` or sits at one of `positions`:
+
+```yaml
+    scope: {kinds: [syllabus, announcement], positions: [first_module]}
+```
+
+| Field | Values |
+|---|---|
+| `kinds` | `syllabus` (the course's syllabus, and a Word or PDF file whose name says *syllabus*), `page`, `assignment`, `quiz`, `discussion`, `announcement`, `document` (a Word or PDF file). |
+| `positions` | `course_home` (the front page, and the syllabus where it is the course's home view), `first_module` (every item of the first module), `module_overview` (each module's first item, and any item whose title reads as an overview). |
+
+At least one of the two, each name once; an unknown name is refused at load. What lies outside the
+scope is not asked and not listed, and every statement that nothing was found names the scope that
+was searched, part by part with its count: out of scope is never worded as absent. A `documents`
+filter still chooses among the files inside the scope. The scope chooses what is read; it never
+reaches a prompt, is not a binding and stays out of the bindings fingerprint. Set it in the mapping
+file (`criteria[CODE].scope`).
 
 ### `rating_scale`
 

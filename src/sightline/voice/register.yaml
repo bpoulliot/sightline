@@ -190,6 +190,9 @@ clean_wording:
     - D.checklist_unknown_tag
     - B.checklist_not_asked
     - B.checklist_not_read
+    # A routed row whose scope held nothing (roadmap item 100): nothing was searched.
+    - B.quotes_nothing_in_scope
+    - C.question_nothing_in_scope
   tokens:
     - found none
     - found no
@@ -263,3 +266,9 @@ required:
   B.quotes_shared: [asked once]
   # A file a row's keyword filter did not send is recorded in the words roadmap item 95 gave it.
   B.files_not_asked: [no term matched]
+  # A statement about a scoped row's search names the scope in every variant (roadmap item 100):
+  # out of scope is never worded as absent.
+  B.quotes_nothing_in_scope: [this row's scope]
+  C.question_nothing_in_scope: [this row's scope]
+  B.checklist_none_scoped: [this row's scope]
+  B.checklist_none_incomplete_scoped: [this row's scope]

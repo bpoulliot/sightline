@@ -59,6 +59,24 @@
 # they and their 3.1.3 copies (COAL 5, ENIN 3, ENIN 7, ASFE 4) read every file; their drafted terms
 # stay beside `filter: false` for a later revision.
 #
+# SCOPES (roadmap item 100, decided 2026-12-17; drafted, the operator waived review and approved them
+# in advance on 2026-12-17). A routed row's `scope:` names the kinds of item (`kinds`: syllabus,
+# page, assignment, quiz, discussion, announcement, document = a Word or PDF file) and the places in
+# the course (`positions`: course_home, first_module, module_overview = each module's first or
+# overview item) its evidence lives in. The row pass asks only passages inside it
+# (src/sightline/extract/scope.py states what each one holds). Every statement that nothing was found
+# names the scope searched, part by part with its count; out of scope is never reported as absent.
+# A row with no scope reads every passage, as before. The scope never reaches a prompt and is not a
+# binding. `syllabus` also takes in a Word or PDF file named as a syllabus. A scope without
+# `document` reads no other file unless it sits at one of the scope's positions (a Word file in the
+# first module, say); the row's `documents` terms still choose among the files in its scope.
+# The RSI scopes are the ones roadmap item 100's entry drafted: 1, the syllabus, documents and each
+# module's overview; 2, 15, 16, 17 and 18, assignments, quizzes and discussions; 3 and 14, the
+# syllabus, documents and the first (start-here) module; 4, the course home page and each module's
+# first or overview item; 12, the syllabus, the first module and announcements; 13, discussions and
+# the first module. Rows 2, 13, 15 and 18 read every file by `filter: false` (item 95), but their
+# scopes name no documents: 2, 15 and 18 read none, and 13 only those in the first module.
+#
 # ------------------------------------------------------------------------------------------------
 # CHECKLISTS (roadmap item 86, decided 2026-12-16; DRAFTS for the operator's approval)
 #
@@ -123,6 +141,7 @@ criteria:
     # decision of 2026-12-17; how each is worded stays the reviewer's reading. None located: the
     # row pass decides, reading Word and PDF files too. D11 still reaches row 2, as its check c.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [module_overview]}
     bindings: [objectives_stated]
     guidance:
       lines:
@@ -137,6 +156,7 @@ criteria:
     # "Assessments measure progress towards and/or achievement of module and course objectives."
     # Alignment between two things the course states; settled by reading them, not by a count.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     checklist:
       - id: a
         check: An assessment names the module or course objective it measures.
@@ -169,6 +189,7 @@ criteria:
     # Required technology tools, requisite skills, support resources, privacy policy links. An
     # inventory of the tools is one part of four.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     bindings: [external_tool_inventory]
     # "Links to privacy policies" is a question, not D13: D13 counts a link naming any campus
     # policy, so a privacy policy is one match among many and a count of them would overstate it.
@@ -213,6 +234,7 @@ criteria:
   "4":
     # An overview for the course overall and for each module. The capability covers the modules.
     tier: B
+    scope: {positions: [course_home, module_overview]}
     bindings: [module_overview]
     guidance:
       lines:
@@ -264,6 +286,7 @@ criteria:
   "12":
     # Getting to know the instructor, through materials, activities and planned interactions.
     tier: B
+    scope: {kinds: [syllabus, announcement], positions: [first_module]}
     bindings: [instructor_presence]
     checklist:
       - id: a
@@ -301,6 +324,7 @@ criteria:
     # Activities intended to build community and establish trust. An inventory of discussions
     # locates candidates; the intent is read from them.
     tier: B
+    scope: {kinds: [discussion], positions: [first_module]}
     bindings: [discussion_inventory]
     checklist:
       - id: a
@@ -335,6 +359,7 @@ criteria:
     # "Expectations for timely and regular interaction with the instructor are clearly stated."
     # A passage of the course, quoted.
     tier: B
+    scope: {kinds: [syllabus, document], positions: [first_module]}
     guidance:
       lines:
         - "Counts: a stated timeframe or routine for instructor feedback, replies to questions, or additional help."
@@ -348,6 +373,7 @@ criteria:
     # "Varied types of activities and options for learners to engage..." — a judgement about the
     # range on offer.
     tier: C
+    scope: {kinds: [assignment, quiz, discussion]}
     guidance:
       lines:
         - "Counts: a passage describing an activity, or an option between activities, for engaging with the instructor, peers or the content."
@@ -362,6 +388,7 @@ criteria:
     # "Varied learner interactions (self-reflection, one-on-one, small group, whole class)" — the
     # same judgement at the level of one activity.
     tier: C
+    scope: {kinds: [assignment, quiz, discussion]}
     guidance:
       lines:
         - "Counts: a learning activity whose instructions say how learners interact: self-reflection, one-on-one, small group or whole class."
@@ -377,6 +404,7 @@ criteria:
     # Evaluation criteria and articulated expectations. An attached rubric is one way of carrying
     # them, and not the only one.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     bindings: [assignment_rubric_attached]
     guidance:
       lines:
@@ -391,6 +419,7 @@ criteria:
     # Opportunities to provide formative feedback. Low-stakes practice is where those opportunities
     # sit; whether feedback is actually offered on them is read from the course.
     tier: B
+    scope: {kinds: [assignment, quiz, discussion]}
     bindings: [formative_opportunities]
     guidance:
       lines:

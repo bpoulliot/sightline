@@ -200,11 +200,13 @@ async def test_two_dropped_calls_are_retried_and_the_batch_completes(
     ]
     assert all(line["retries"] == 3 for line in retries)
 
+    # About 4 calls, not 11: the course is one syllabus, and only RSI 1, 3, 12 and 14 have the
+    # syllabus in their scope (item 100).
     assert steps_while_waiting == [
-        "Row 1 of 11, passage 1 of 1; 0 of about 11 model call(s) made. Waiting 30 s to retry a "
+        "Row 1 of 11, passage 1 of 1; 0 of about 4 model call(s) made. Waiting 30 s to retry a "
         "model call (retry 1 of 3): the model host refused or dropped the connection (it may be "
         "restarting).",
-        "Row 1 of 11, passage 1 of 1; 0 of about 11 model call(s) made. Waiting 2 min to retry a "
+        "Row 1 of 11, passage 1 of 1; 0 of about 4 model call(s) made. Waiting 2 min to retry a "
         "model call (retry 2 of 3): the model host refused or dropped the connection (it may be "
         "restarting).",
     ]

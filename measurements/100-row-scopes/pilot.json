@@ -1,0 +1,3015 @@
+{
+  "courses": [
+    {
+      "composition": {
+        "announcement": 9,
+        "assignment": 5,
+        "file": 11,
+        "module": 0,
+        "quiz": 2,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 1,
+      "rsi": {
+        "calls_after": 89,
+        "calls_before": 306,
+        "distinct_after": 79,
+        "distinct_before": 284,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 11,
+            "calls_before": 27,
+            "distinct_after": 11,
+            "distinct_before": 25,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 20,
+            "calls_before": 27,
+            "distinct_after": 20,
+            "distinct_before": 25,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 0,
+            "calls_before": 29,
+            "distinct_after": 0,
+            "distinct_before": 27,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 11,
+            "calls_before": 27,
+            "distinct_after": 11,
+            "distinct_before": 25,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 7,
+            "calls_before": 29,
+            "distinct_after": 5,
+            "distinct_before": 27,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 7,
+            "calls_before": 28,
+            "distinct_after": 5,
+            "distinct_before": 26,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 7,
+            "calls_before": 27,
+            "distinct_after": 5,
+            "distinct_before": 25,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 7,
+            "calls_before": 29,
+            "distinct_after": 5,
+            "distinct_before": 27,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 7,
+            "calls_before": 29,
+            "distinct_after": 5,
+            "distinct_before": 27,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 11,
+            "calls_before": 27,
+            "distinct_after": 11,
+            "distinct_before": 25,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 1,
+            "calls_before": 27,
+            "distinct_after": 1,
+            "distinct_before": 25,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 49,
+        "calls_before": 187,
+        "distinct_after": 39,
+        "distinct_before": 165,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 1,
+            "calls_before": 17,
+            "distinct_after": 1,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 10,
+            "calls_before": 17,
+            "distinct_after": 10,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 0,
+            "calls_before": 17,
+            "distinct_after": 0,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 1,
+            "calls_before": 17,
+            "distinct_after": 1,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 7,
+            "calls_before": 17,
+            "distinct_after": 5,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 7,
+            "calls_before": 17,
+            "distinct_after": 5,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 7,
+            "calls_before": 17,
+            "distinct_after": 5,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 7,
+            "calls_before": 17,
+            "distinct_after": 5,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 7,
+            "calls_before": 17,
+            "distinct_after": 5,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 1,
+            "calls_before": 17,
+            "distinct_after": 1,
+            "distinct_before": 15,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 1,
+            "calls_before": 17,
+            "distinct_after": 1,
+            "distinct_before": 15,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 19,
+        "assignment": 26,
+        "file": 275,
+        "module": 19,
+        "page": 158,
+        "quiz": 52,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 2,
+      "rsi": {
+        "calls_after": 651,
+        "calls_before": 3997,
+        "distinct_after": 372,
+        "distinct_before": 3314,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 80,
+            "calls_before": 339,
+            "distinct_after": 70,
+            "distinct_before": 280,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 28,
+            "calls_before": 294,
+            "distinct_after": 28,
+            "distinct_before": 245,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 4,
+            "calls_before": 427,
+            "distinct_after": 4,
+            "distinct_before": 358,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 76,
+            "calls_before": 352,
+            "distinct_after": 62,
+            "distinct_before": 289,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 78,
+            "calls_before": 427,
+            "distinct_after": 29,
+            "distinct_before": 358,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 78,
+            "calls_before": 333,
+            "distinct_after": 29,
+            "distinct_before": 270,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 78,
+            "calls_before": 331,
+            "distinct_after": 29,
+            "distinct_before": 274,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 78,
+            "calls_before": 427,
+            "distinct_after": 29,
+            "distinct_before": 358,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 78,
+            "calls_before": 427,
+            "distinct_after": 29,
+            "distinct_before": 358,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 52,
+            "calls_before": 328,
+            "distinct_after": 42,
+            "distinct_before": 269,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 21,
+            "calls_before": 312,
+            "distinct_after": 21,
+            "distinct_before": 255,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 471,
+        "calls_before": 3091,
+        "distinct_after": 226,
+        "distinct_before": 2552,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 22,
+            "calls_before": 281,
+            "distinct_after": 22,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 24,
+            "calls_before": 281,
+            "distinct_after": 24,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 4,
+            "calls_before": 281,
+            "distinct_after": 4,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 5,
+            "calls_before": 281,
+            "distinct_after": 5,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 78,
+            "calls_before": 281,
+            "distinct_after": 29,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 78,
+            "calls_before": 281,
+            "distinct_after": 29,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 78,
+            "calls_before": 281,
+            "distinct_after": 29,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 78,
+            "calls_before": 281,
+            "distinct_after": 29,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 78,
+            "calls_before": 281,
+            "distinct_after": 29,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 5,
+            "calls_before": 281,
+            "distinct_after": 5,
+            "distinct_before": 232,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 21,
+            "calls_before": 281,
+            "distinct_after": 21,
+            "distinct_before": 232,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 7,
+        "assignment": 16,
+        "file": 23,
+        "module": 7,
+        "page": 5,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 3,
+      "rsi": {
+        "calls_after": 671,
+        "calls_before": 2427,
+        "distinct_after": 671,
+        "distinct_before": 2419,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 187,
+            "calls_before": 213,
+            "distinct_after": 187,
+            "distinct_before": 213,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 10,
+            "calls_before": 221,
+            "distinct_after": 10,
+            "distinct_before": 221,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 2,
+            "calls_before": 232,
+            "distinct_after": 2,
+            "distinct_before": 230,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 192,
+            "calls_before": 221,
+            "distinct_after": 192,
+            "distinct_before": 221,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 16,
+            "calls_before": 232,
+            "distinct_after": 16,
+            "distinct_before": 230,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 16,
+            "calls_before": 221,
+            "distinct_after": 16,
+            "distinct_before": 221,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 16,
+            "calls_before": 216,
+            "distinct_after": 16,
+            "distinct_before": 216,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 16,
+            "calls_before": 232,
+            "distinct_after": 16,
+            "distinct_before": 230,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 16,
+            "calls_before": 232,
+            "distinct_after": 16,
+            "distinct_before": 230,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 192,
+            "calls_before": 221,
+            "distinct_after": 192,
+            "distinct_before": 221,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 8,
+            "calls_before": 186,
+            "distinct_after": 8,
+            "distinct_before": 186,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 97,
+        "calls_before": 330,
+        "distinct_after": 97,
+        "distinct_before": 330,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 4,
+            "calls_before": 30,
+            "distinct_after": 4,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 8,
+            "calls_before": 30,
+            "distinct_after": 8,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 0,
+            "calls_before": 30,
+            "distinct_after": 0,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 1,
+            "calls_before": 30,
+            "distinct_after": 1,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 16,
+            "calls_before": 30,
+            "distinct_after": 16,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 16,
+            "calls_before": 30,
+            "distinct_after": 16,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 16,
+            "calls_before": 30,
+            "distinct_after": 16,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 16,
+            "calls_before": 30,
+            "distinct_after": 16,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 16,
+            "calls_before": 30,
+            "distinct_after": 16,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 1,
+            "calls_before": 30,
+            "distinct_after": 1,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 3,
+            "calls_before": 30,
+            "distinct_after": 3,
+            "distinct_before": 30,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 43,
+        "assignment": 14,
+        "file": 61,
+        "module": 10,
+        "page": 37
+      },
+      "entry_course": false,
+      "ordinal": 4,
+      "rsi": {
+        "calls_after": 203,
+        "calls_before": 1308,
+        "distinct_after": 203,
+        "distinct_before": 1308,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 20,
+            "calls_before": 105,
+            "distinct_after": 20,
+            "distinct_before": 105,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 50,
+            "calls_before": 114,
+            "distinct_after": 50,
+            "distinct_before": 114,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 2,
+            "calls_before": 130,
+            "distinct_after": 2,
+            "distinct_before": 130,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 22,
+            "calls_before": 115,
+            "distinct_after": 22,
+            "distinct_before": 115,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 14,
+            "calls_before": 130,
+            "distinct_after": 14,
+            "distinct_before": 130,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 14,
+            "calls_before": 110,
+            "distinct_after": 14,
+            "distinct_before": 110,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 14,
+            "calls_before": 113,
+            "distinct_after": 14,
+            "distinct_before": 113,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 14,
+            "calls_before": 130,
+            "distinct_after": 14,
+            "distinct_before": 130,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 14,
+            "calls_before": 130,
+            "distinct_after": 14,
+            "distinct_before": 130,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 26,
+            "calls_before": 119,
+            "distinct_after": 26,
+            "distinct_before": 119,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 13,
+            "calls_before": 112,
+            "distinct_after": 13,
+            "distinct_before": 112,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 140,
+        "calls_before": 1045,
+        "distinct_after": 140,
+        "distinct_before": 1045,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 10,
+            "calls_before": 95,
+            "distinct_after": 10,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 44,
+            "calls_before": 95,
+            "distinct_after": 44,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 2,
+            "calls_before": 95,
+            "distinct_after": 2,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 2,
+            "calls_before": 95,
+            "distinct_after": 2,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 14,
+            "calls_before": 95,
+            "distinct_after": 14,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 14,
+            "calls_before": 95,
+            "distinct_after": 14,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 14,
+            "calls_before": 95,
+            "distinct_after": 14,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 14,
+            "calls_before": 95,
+            "distinct_after": 14,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 14,
+            "calls_before": 95,
+            "distinct_after": 14,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 2,
+            "calls_before": 95,
+            "distinct_after": 2,
+            "distinct_before": 95,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 10,
+            "calls_before": 95,
+            "distinct_after": 10,
+            "distinct_before": 95,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 30,
+        "assignment": 13,
+        "file": 54,
+        "module": 19,
+        "page": 22,
+        "quiz": 7,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 5,
+      "rsi": {
+        "calls_after": 191,
+        "calls_before": 964,
+        "distinct_after": 119,
+        "distinct_before": 789,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 25,
+            "calls_before": 88,
+            "distinct_after": 21,
+            "distinct_before": 72,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 34,
+            "calls_before": 88,
+            "distinct_after": 34,
+            "distinct_before": 72,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 3,
+            "calls_before": 89,
+            "distinct_after": 3,
+            "distinct_before": 73,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 25,
+            "calls_before": 88,
+            "distinct_after": 21,
+            "distinct_before": 72,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 15,
+            "calls_before": 89,
+            "distinct_after": 3,
+            "distinct_before": 73,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 15,
+            "calls_before": 83,
+            "distinct_after": 3,
+            "distinct_before": 68,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 15,
+            "calls_before": 86,
+            "distinct_after": 3,
+            "distinct_before": 70,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 15,
+            "calls_before": 89,
+            "distinct_after": 3,
+            "distinct_before": 73,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 15,
+            "calls_before": 89,
+            "distinct_after": 3,
+            "distinct_before": 73,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 25,
+            "calls_before": 88,
+            "distinct_after": 21,
+            "distinct_before": 72,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 4,
+            "calls_before": 87,
+            "distinct_after": 4,
+            "distinct_before": 71,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 127,
+        "calls_before": 737,
+        "distinct_after": 67,
+        "distinct_before": 605,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 4,
+            "calls_before": 67,
+            "distinct_after": 4,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 34,
+            "calls_before": 67,
+            "distinct_after": 34,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 3,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 4,
+            "calls_before": 67,
+            "distinct_after": 4,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 15,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 15,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 15,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 15,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 15,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 4,
+            "calls_before": 67,
+            "distinct_after": 4,
+            "distinct_before": 55,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 3,
+            "calls_before": 67,
+            "distinct_after": 3,
+            "distinct_before": 55,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 19,
+        "assignment": 16,
+        "file": 79,
+        "module": 16,
+        "page": 2,
+        "quiz": 1,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 6,
+      "rsi": {
+        "calls_after": 1528,
+        "calls_before": 5630,
+        "distinct_after": 1481,
+        "distinct_before": 5517,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 456,
+            "calls_before": 493,
+            "distinct_after": 456,
+            "distinct_before": 484,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 28,
+            "calls_before": 502,
+            "distinct_after": 28,
+            "distinct_before": 493,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 9,
+            "calls_before": 534,
+            "distinct_after": 9,
+            "distinct_before": 523,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 465,
+            "calls_before": 501,
+            "distinct_after": 465,
+            "distinct_before": 492,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 17,
+            "calls_before": 534,
+            "distinct_after": 8,
+            "distinct_before": 523,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 17,
+            "calls_before": 522,
+            "distinct_after": 8,
+            "distinct_before": 513,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 17,
+            "calls_before": 518,
+            "distinct_after": 8,
+            "distinct_before": 507,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 17,
+            "calls_before": 534,
+            "distinct_after": 8,
+            "distinct_before": 523,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 17,
+            "calls_before": 534,
+            "distinct_after": 8,
+            "distinct_before": 523,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 452,
+            "calls_before": 488,
+            "distinct_after": 450,
+            "distinct_before": 477,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 33,
+            "calls_before": 470,
+            "distinct_after": 33,
+            "distinct_before": 459,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 118,
+        "calls_before": 429,
+        "distinct_after": 73,
+        "distinct_before": 330,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 2,
+            "calls_before": 39,
+            "distinct_after": 2,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 22,
+            "calls_before": 39,
+            "distinct_after": 22,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 2,
+            "calls_before": 39,
+            "distinct_after": 2,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 3,
+            "calls_before": 39,
+            "distinct_after": 3,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 17,
+            "calls_before": 39,
+            "distinct_after": 8,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 17,
+            "calls_before": 39,
+            "distinct_after": 8,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 17,
+            "calls_before": 39,
+            "distinct_after": 8,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 17,
+            "calls_before": 39,
+            "distinct_after": 8,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 17,
+            "calls_before": 39,
+            "distinct_after": 8,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 3,
+            "calls_before": 39,
+            "distinct_after": 3,
+            "distinct_before": 30,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 1,
+            "calls_before": 39,
+            "distinct_after": 1,
+            "distinct_before": 30,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 24,
+        "assignment": 9,
+        "file": 128,
+        "module": 16,
+        "page": 119,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 7,
+      "rsi": {
+        "calls_after": 165,
+        "calls_before": 1745,
+        "distinct_after": 165,
+        "distinct_before": 1745,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 24,
+            "calls_before": 158,
+            "distinct_after": 24,
+            "distinct_before": 158,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 35,
+            "calls_before": 154,
+            "distinct_after": 35,
+            "distinct_before": 154,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 9,
+            "calls_before": 162,
+            "distinct_after": 9,
+            "distinct_before": 162,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 19,
+            "calls_before": 160,
+            "distinct_after": 19,
+            "distinct_before": 160,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 9,
+            "calls_before": 162,
+            "distinct_after": 9,
+            "distinct_before": 162,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 9,
+            "calls_before": 155,
+            "distinct_after": 9,
+            "distinct_before": 155,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 9,
+            "calls_before": 155,
+            "distinct_after": 9,
+            "distinct_before": 155,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 9,
+            "calls_before": 162,
+            "distinct_after": 9,
+            "distinct_before": 162,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 9,
+            "calls_before": 162,
+            "distinct_after": 9,
+            "distinct_before": 162,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 16,
+            "calls_before": 157,
+            "distinct_after": 16,
+            "distinct_before": 157,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 17,
+            "calls_before": 158,
+            "distinct_after": 17,
+            "distinct_before": 158,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 149,
+        "calls_before": 1683,
+        "distinct_after": 149,
+        "distinct_before": 1683,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 19,
+            "calls_before": 153,
+            "distinct_after": 19,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 35,
+            "calls_before": 153,
+            "distinct_after": 35,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 9,
+            "calls_before": 153,
+            "distinct_after": 9,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 12,
+            "calls_before": 153,
+            "distinct_after": 12,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 9,
+            "calls_before": 153,
+            "distinct_after": 9,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 9,
+            "calls_before": 153,
+            "distinct_after": 9,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 9,
+            "calls_before": 153,
+            "distinct_after": 9,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 9,
+            "calls_before": 153,
+            "distinct_after": 9,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 9,
+            "calls_before": 153,
+            "distinct_after": 9,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 12,
+            "calls_before": 153,
+            "distinct_after": 12,
+            "distinct_before": 153,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 17,
+            "calls_before": 153,
+            "distinct_after": 17,
+            "distinct_before": 153,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 9,
+        "assignment": 19,
+        "file": 120,
+        "module": 18,
+        "page": 53,
+        "quiz": 4,
+        "syllabus": 1
+      },
+      "entry_course": false,
+      "ordinal": 8,
+      "rsi": {
+        "calls_after": 181,
+        "calls_before": 957,
+        "distinct_after": 161,
+        "distinct_before": 913,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 19,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 14,
+            "calls_before": 87,
+            "distinct_after": 14,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 4,
+            "calls_before": 87,
+            "distinct_after": 4,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 5,
+            "calls_before": 87,
+            "distinct_after": 5,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 5,
+            "calls_before": 87,
+            "distinct_after": 5,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 19,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 181,
+        "calls_before": 957,
+        "distinct_after": 161,
+        "distinct_before": 913,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 19,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 14,
+            "calls_before": 87,
+            "distinct_after": 14,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 4,
+            "calls_before": 87,
+            "distinct_after": 4,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 5,
+            "calls_before": 87,
+            "distinct_after": 5,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 23,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 5,
+            "calls_before": 87,
+            "distinct_after": 5,
+            "distinct_before": 83,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 19,
+            "calls_before": 87,
+            "distinct_after": 19,
+            "distinct_before": 83,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    },
+    {
+      "composition": {
+        "announcement": 27,
+        "assignment": 19,
+        "file": 67,
+        "module": 15,
+        "page": 90,
+        "quiz": 5,
+        "syllabus": 1
+      },
+      "entry_course": true,
+      "ordinal": 9,
+      "rsi": {
+        "calls_after": 572,
+        "calls_before": 3032,
+        "distinct_after": 557,
+        "distinct_before": 2999,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 117,
+            "calls_before": 242,
+            "distinct_after": 117,
+            "distinct_before": 239,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 40,
+            "calls_before": 262,
+            "distinct_after": 40,
+            "distinct_before": 259,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 7,
+            "calls_before": 292,
+            "distinct_after": 7,
+            "distinct_before": 289,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 138,
+            "calls_before": 272,
+            "distinct_after": 138,
+            "distinct_before": 269,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 24,
+            "calls_before": 292,
+            "distinct_after": 21,
+            "distinct_before": 289,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 24,
+            "calls_before": 280,
+            "distinct_after": 21,
+            "distinct_before": 277,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 24,
+            "calls_before": 282,
+            "distinct_after": 21,
+            "distinct_before": 279,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 24,
+            "calls_before": 292,
+            "distinct_after": 21,
+            "distinct_before": 289,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 24,
+            "calls_before": 292,
+            "distinct_after": 21,
+            "distinct_before": 289,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 134,
+            "calls_before": 268,
+            "distinct_after": 134,
+            "distinct_before": 265,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 16,
+            "calls_before": 258,
+            "distinct_after": 16,
+            "distinct_before": 255,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      },
+      "rsi_bodies_only": {
+        "calls_after": 211,
+        "calls_before": 1562,
+        "distinct_after": 196,
+        "distinct_before": 1529,
+        "routed_rows": 11,
+        "rows": {
+          "1": {
+            "calls_after": 17,
+            "calls_before": 142,
+            "distinct_after": 17,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "module_overview"
+              ]
+            }
+          },
+          "12": {
+            "calls_after": 35,
+            "calls_before": 142,
+            "distinct_after": 35,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "announcement"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "13": {
+            "calls_after": 7,
+            "calls_before": 142,
+            "distinct_after": 7,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "discussion"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "14": {
+            "calls_after": 8,
+            "calls_before": 142,
+            "distinct_after": 8,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "15": {
+            "calls_after": 24,
+            "calls_before": 142,
+            "distinct_after": 21,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "16": {
+            "calls_after": 24,
+            "calls_before": 142,
+            "distinct_after": 21,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "17": {
+            "calls_after": 24,
+            "calls_before": 142,
+            "distinct_after": 21,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "18": {
+            "calls_after": 24,
+            "calls_before": 142,
+            "distinct_after": 21,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "2": {
+            "calls_after": 24,
+            "calls_before": 142,
+            "distinct_after": 21,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "assignment",
+                "quiz",
+                "discussion"
+              ]
+            }
+          },
+          "3": {
+            "calls_after": 8,
+            "calls_before": 142,
+            "distinct_after": 8,
+            "distinct_before": 139,
+            "scope": {
+              "kinds": [
+                "syllabus",
+                "document"
+              ],
+              "positions": [
+                "first_module"
+              ]
+            }
+          },
+          "4": {
+            "calls_after": 16,
+            "calls_before": 142,
+            "distinct_after": 16,
+            "distinct_before": 139,
+            "scope": {
+              "positions": [
+                "course_home",
+                "module_overview"
+              ]
+            }
+          }
+        },
+        "scoped_rows": 11
+      }
+    }
+  ],
+  "self_tested_courses": 9
+}

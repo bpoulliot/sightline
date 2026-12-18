@@ -663,12 +663,20 @@ def _evidence(
         yield voice.say(f"{head}_crashed", key, role, code=code)
         return
     if result.state is ResultState.NOT_EXAMINED:
+        if result.scope:
+            # Item 100: the row's scope held nothing. Named, part by part, and never worded as
+            # the course holding nothing: what lies outside the scope was not searched.
+            yield voice.say(
+                f"{head}_nothing_in_scope", key, role, code=code, scope=scope_parts(voice, result)
+            )
+            yield from _not_asked(row, voice, result)
+            return
         yield voice.say(f"{head}_nothing_examined", key, role, code=code)
         # A file the filter held back is named here too (item 95): "nothing of the kinds
         # searched" must not hide a file that was not searched.
         yield from _not_asked(row, voice, result)
         return
-    examined = voice.count(result.examined, "artifact")
+    examined = examined_piece(voice, result)
     if result.passages == 0:
         yield voice.say(f"{head}_no_text", key, role, code=code, examined=examined)
         yield from _not_asked(row, voice, result)
@@ -744,6 +752,36 @@ def _shared(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[S
         reusing=result.shared,
         holding=voice.count(result.shared + result.shared_texts, "passage"),
     )
+
+
+#: The noun each part of a routed row's scope is counted with (item 100) that is not a kind.
+_SCOPE_NOUNS: Mapping[str, str] = {
+    "document": "document_file",
+    "course_home": "course_home",
+    "first_module": "first_module_item",
+    "module_overview": "module_overview_item",
+}
+
+
+def scope_parts(voice: Voice, result: ExtractorResult) -> Piece:
+    """Each part of a scoped row's scope with what it held: ``1 syllabus, 3 Word or PDF files``."""
+    pieces = []
+    for part, count in result.scope:
+        noun = _SCOPE_NOUNS.get(part)
+        pieces.append(voice.count(count, noun) if noun else voice.kind_count(count, part))
+    return voice.listing(pieces)
+
+
+def examined_piece(voice: Voice, result: ExtractorResult) -> Piece:
+    """What a row's search examined: a count, and for a scoped row the scope it searched (item 100).
+
+    Put where ``{examined}`` goes, so every statement of what a scoped row searched, and every one
+    that it found nothing, names the scope. An unscoped row's piece is the count alone, as before.
+    """
+    examined = voice.count(result.examined, "artifact")
+    if not result.scope:
+        return examined
+    return voice.fragment("scope_examined", examined=examined, parts=scope_parts(voice, result))
 
 
 def _not_asked(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[Sentence]:
