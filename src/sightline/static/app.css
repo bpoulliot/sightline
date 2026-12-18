@@ -784,6 +784,45 @@ a.button { display: inline-block; text-decoration: none; }
 
 /* ---- narrow viewports --------------------------------------------------------------------- */
 
+/* The course colour (roadmap item 96): a stoplight of three lamps in a housing, only the lit one
+ * filled and carrying its word; the counts it came from beside it. */
+.colour-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.1rem 1.5rem; }
+.stoplight {
+  display: inline-flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: .55rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2.9rem;
+  background: var(--lamp-housing);
+}
+.lamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.9rem;
+  height: 4.9rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--lamp-off);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: .02em;
+}
+.lamp-red.lit    { background: var(--lamp-red);    color: var(--lamp-red-ink);    border-color: var(--lamp-red-edge); }
+.lamp-yellow.lit { background: var(--lamp-yellow); color: var(--lamp-yellow-ink); border-color: var(--lamp-yellow-edge); }
+.lamp-green.lit  { background: var(--lamp-green);  color: var(--lamp-green-ink);  border-color: var(--lamp-green-edge); }
+.colour-facts { flex: 1 1 18rem; min-width: 0; max-width: var(--measure); }
+.colour-facts p { margin: 0 0 .55rem; overflow-wrap: anywhere; }
+.colour-counts { font-weight: 600; color: var(--ink); }
+.colour-pending {
+  padding: .45rem .65rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 4px;
+  color: var(--ink-mid);
+}
+.na-warning { margin: 0 0 .7rem; font-size: .92rem; }
+
 @media (max-width: 34rem) {
   .wrap { padding: 0 1rem; }
   .panel { padding: 1rem 1rem 1.15rem; border-radius: 6px; }

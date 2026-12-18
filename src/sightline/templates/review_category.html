@@ -112,6 +112,9 @@
     {%- if row.unresolved %}
     <p class="unresolved">{{ say(row.unresolved) }}</p>
     {%- endif %}
+    {%- if row.na_warning %}
+    <p class="banner banner-warn na-warning" data-na-warning="{{ row.code }}">{{ say(row.na_warning) }}</p>
+    {%- endif %}
     {%- if page.header.reviewer_set %}
     <form method="post" action="/review/{{ page.header.course_id | urlencode }}/override" class="form override">
       {{ csrf_field() }}

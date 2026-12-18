@@ -258,6 +258,28 @@ praise:
     - congratulations
     - kudos
 
+# The course colour's words (roadmap item 96, decided 2026-12-17). The colour is the one course-level
+# figure (SPEC §07, §11), and it is said only in the colour block: a colour word in any other entry
+# would be a second, unexplained judgement on the course. So these words are read in EVERY entry of
+# the bank except the ones named here. Two kinds of entry are named:
+#   the colour block's own (the three lamp words and the rule that says when each is lit);
+#   fixes.D26, the how-to for colour used alone in a course, which quotes "the items in red" as
+#   the kind of course instruction to rewrite. It is about a colour in the course, not the course's.
+colour:
+  allowed_in:
+    - labels.colour_red
+    - labels.colour_yellow
+    - labels.colour_green
+    - formats.colour_rule
+    - fixes.D26
+  tokens:
+    - red
+    - yellow
+    - green
+    - amber
+    - stoplight
+    - traffic light
+
 # Wording a shape must carry: every variant of the shape holds at least one of the phrases listed.
 # A band on the shipped cost table is an estimate from a placeholder, and the sentence that shows it
 # says so in every variant (roadmap item 12a). The one clean reading says it examined and found
