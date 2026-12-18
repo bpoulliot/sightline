@@ -471,6 +471,8 @@ class ReviewPipeline:
         reused = sum(row.result.reused for row in rows)
         # Passages that took an earlier passage's answer for the same text (item 81): no call.
         shared = sum(row.result.shared for row in rows)
+        # And for a text reading the same, numbers and titles aside (item 102): no call either.
+        templated = sum(row.result.templated for row in rows)
         # A routed row whose extraction crashed was asked and not answered. Named, never counted
         # among the rows answered, because its rubric row would otherwise read as one that found
         # nothing (item 56).
@@ -481,6 +483,11 @@ class ReviewPipeline:
             statement += f"; {reused} answer(s) reused from identical earlier calls"
         if shared:
             statement += f"; {shared} passage(s) not asked again, holding the same text as another"
+        if templated:
+            statement += (
+                f"; {templated} passage(s) not asked again, reading the same as another with "
+                "numbers and titles aside"
+            )
         statement += f"; {answered} routed row(s) answered"
         if crashed_rows:
             statement += (
@@ -499,6 +506,7 @@ class ReviewPipeline:
                 "calls": calls,
                 "reused": reused,
                 "shared": shared,
+                "templated": templated,
                 "quotes": quotes,
                 "discarded": discarded,
                 "failures": failures,

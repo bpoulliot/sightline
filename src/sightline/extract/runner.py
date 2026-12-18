@@ -59,6 +59,16 @@ no tokens, and the observer is told ``call_shared``. A passage whose first copy 
 itself. Only :func:`answer_request` does this: the router's runs and the topic extractors ask every
 passage.
 
+**Templated pages are asked once too** (roadmap item 102, decided 2026-12-17). Module overview
+pages built from one template differ in their numbers and their titles. A passage with no exact
+copy answered, whose text reads the same as an answered one after item 73's normalization
+(:func:`sightline.extract.groups.passage_key`) with each item's own title removed
+(:func:`sightline.extract.groups.template_key`), takes that answer only if every quote in it
+verifies verbatim here exactly as it did at the first place. A quote that verified there and does
+not here (*Module 3* on the page for Module 4) means this place is asked on its own, so a quote is
+never carried to a page it is not on. The record's ``answer_from`` names the first place and says
+``template``; exact-text sharing is checked first and is unchanged.
+
 **A routed row reads only its scope** (roadmap item 100, decided 2026-12-17). A pack row may name
 the kinds of item and the places in the course its evidence lives in; :class:`RowExtractor` hands
 that scope to the corpus, which yields only passages inside it
@@ -131,6 +141,7 @@ from .base import (
 from .base import (
     extractors as registered_extractors,
 )
+from .groups import template_key
 from .passages import WORD_BUDGET, Passage
 from .schema import RawFinding, SchemaViolation, parse_response, response_schema
 
@@ -169,7 +180,8 @@ class ExtractObserver(Protocol):
         """A call was answered from the answer store (item 80). No time is attributed to it."""
 
     def call_shared(self) -> None:
-        """A passage took the answer of an earlier one with the same text (item 81). No call."""
+        """A passage took the answer of an earlier one with the same text (item 81), or with a
+        text reading the same, numbers and titles aside (item 102). No call."""
 
     def retry(self, notice: RetryNotice) -> None:
         """A call is waiting to be retried, or its retry was just sent (item 83)."""
@@ -386,6 +398,18 @@ async def _examine(
 
     #: Item 81: the first answered passage holding each text, with its parsed answer.
     first_asked: dict[str, tuple[Passage, list[RawFinding], ChatResult]] = {}
+    #: Item 102: the same, by :func:`template_key` (numbers and each item's own title aside).
+    first_templated: dict[str, tuple[Passage, list[RawFinding], ChatResult]] = {}
+
+    def reads_alike(asked_at: Passage, returned: Sequence[RawFinding], passage: Passage) -> bool:
+        """Whether every quote of the answer given at ``asked_at`` verifies in ``passage`` exactly
+        where it verified there (item 102). A quote verified at the first place and not here, or
+        here and not there, means the answer does not carry, and this place is asked itself."""
+        return all(
+            (extractor.accept(finding, asked_at) is None)
+            == (extractor.accept(finding, passage) is None)
+            for finding in returned
+        )
 
     #: Item 101: a row's stop, and the items holding a verified quote, by the group the stop
     #: counts in (one group for the row; for a per-module stop, each module by id).
@@ -453,6 +477,16 @@ async def _examine(
         sent += 1
         _tell(observer, "passage_started", sent)
         earlier = first_asked.get(passage.text) if share_text else None
+        templated = template_key(passage.text, passage.artifact.title) if share_text else None
+        template = False
+        if earlier is None and templated is not None:
+            # Item 102: a text reading the same as one already answered, numbers and this item's
+            # title aside. Its answer is used only where every quote verifies here as it did
+            # there; otherwise this place is asked on its own, so no quote reaches a page it is
+            # not on.
+            candidate = first_templated.get(templated)
+            if candidate is not None and reads_alike(candidate[0], candidate[1], passage):
+                earlier, template = candidate, True
         if earlier is not None:
             # Same text as a passage already answered in this row (item 81): not asked again.
             # The answer is verified and located here, in this passage, so this place keeps its
@@ -469,6 +503,7 @@ async def _examine(
                     completion,
                     returned=len(returned),
                     accepted=accepted,
+                    template=template,
                 )
             )
             _tell(observer, "call_shared")
@@ -542,6 +577,8 @@ async def _examine(
         if share_text:
             # The first answered passage with this text is the one whose answer is used (item 81).
             first_asked.setdefault(passage.text, (passage, returned, completion))
+            if templated is not None:
+                first_templated.setdefault(templated, (passage, returned, completion))
         answered += 1
         accepted = locate(passage, returned)
         calls.append(
@@ -909,8 +946,10 @@ def _shared_call(
     *,
     returned: int,
     accepted: int,
+    template: bool = False,
 ) -> CallRecord:
-    """A passage answered by an earlier one with the same text (item 81). No call, no cost."""
+    """A passage answered by an earlier one with the same text (item 81), or one reading the same
+    with numbers and titles aside (item 102). No call, no cost."""
     record = CallRecord(
         extractor=extractor.id,
         passage=passage.label,
@@ -921,7 +960,9 @@ def _shared_call(
         returned=returned,
         accepted=accepted,
         discarded=returned - accepted,
-        answer_from=AnswerFrom(passage=asked_at.label, artifact_id=asked_at.artifact.id),
+        answer_from=AnswerFrom(
+            passage=asked_at.label, artifact_id=asked_at.artifact.id, template=template
+        ),
     )
     log.info("extraction_call", **record.to_dict())
     return record

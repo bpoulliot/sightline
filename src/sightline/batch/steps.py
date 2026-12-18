@@ -164,7 +164,8 @@ class ExtractSteps:
         self._write()
 
     def call_shared(self) -> None:
-        """A passage with the same text as an earlier one (item 81): progress, no call, no time."""
+        """A passage with the same text as an earlier one (item 81), or reading the same with
+        numbers and titles aside (item 102): progress, no call, no time."""
         self._retry = None
         self._shared += 1
         self._write()
@@ -279,7 +280,8 @@ class CourseStep:
                 if reused:
                     done.append(f"{reused:,} reused from identical earlier calls")
                 if shared:
-                    done.append(f"{shared:,} not asked again, holding the same text as another")
+                    # Item 81's same text and item 102's templated text, both: neither was asked.
+                    done.append(f"{shared:,} not asked again, reading the same as another")
                 line = (
                     f"{where}{calls + reused + shared:,} of about {expected:,} model call(s) "
                     f"answered: {', '.join(done)}."

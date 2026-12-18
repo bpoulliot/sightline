@@ -740,20 +740,28 @@ def _evidence(
 
 
 def _shared(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[Sentence]:
-    """How many passages were asked once for the same text (item 81). Nothing when none were.
+    """How many passages were asked once for the same text (item 81), and for a text reading the
+    same with numbers and titles aside (item 102). Nothing when none were.
 
     Role ``evidence`` and register B in a Tier C row too, as its quotes are: it says how the
     passages were read, so it is never counted as a question nor listed as an action line.
     """
-    if not result.shared:
-        return
-    yield voice.say(
-        "B.quotes_shared",
-        _key(row.code, "shared"),
-        "evidence",
-        reusing=result.shared,
-        holding=voice.count(result.shared + result.shared_texts, "passage"),
-    )
+    if result.shared:
+        yield voice.say(
+            "B.quotes_shared",
+            _key(row.code, "shared"),
+            "evidence",
+            reusing=result.shared,
+            holding=voice.count(result.shared + result.shared_texts, "passage"),
+        )
+    if result.templated:
+        yield voice.say(
+            "B.quotes_shared_template",
+            _key(row.code, "shared_template"),
+            "evidence",
+            reusing=result.templated,
+            holding=voice.count(result.templated + result.templated_texts, "passage"),
+        )
 
 
 def _stopped(row: RowResult, voice: Voice, result: ExtractorResult) -> Iterable[Sentence]:

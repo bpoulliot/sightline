@@ -480,6 +480,13 @@ B:
     - "Text found in more than one passage was asked once, at its first place: {reusing} of {holding} took that answer, each checked against its own place."
     - "Asked once per text for {holding} that share their text with another passage; {reusing} of them took the answer given at the first place, each checked against its own place."
     - "{holding} share their text with another passage, and each text was asked once, at its first place; {reusing} of them took that answer, each checked against its own place."
+  # The same for passages whose texts read the same with numbers and each item's own title set aside
+  # (roadmap item 102, decided 2026-12-17): templated pages. A place took the first place's answer
+  # only where every quote verified verbatim there as at the first place; any other was asked itself.
+  quotes_shared_template:
+    - "Text reading the same in more than one passage, numbers and titles aside, was asked once, at its first place: {reusing} of {holding} took that answer, each quote found verbatim in its own place."
+    - "Asked once for {holding} that read the same as another passage, numbers and titles aside; {reusing} of them took the answer given at the first place, each quote found verbatim in its own place."
+    - "{holding} read the same as another passage, numbers and titles aside, and each such text was asked once, at its first place; {reusing} of them took that answer, each quote found verbatim in its own place."
   # A row with a stop (roadmap item 101, decided 2026-12-17) that stopped asking once quotes were
   # verified in {places} distinct items; {not_asked} counts the passages it did not ask. A statement
   # of how much was asked, never of what the rest holds: no variant says nothing else exists.

@@ -78,7 +78,7 @@ from __future__ import annotations
 
 import enum
 import weakref
-from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
@@ -286,17 +286,28 @@ class AnswerFrom:
 
     ``passage`` is that place's label as a prompt names it (its title, and its part when the
     artifact took several calls); ``artifact_id`` tells two places with one title apart.
+    ``template`` is true where the two texts are not the same string but read the same once
+    numbers and each item's own title are set aside (roadmap item 102); it is serialized only then,
+    so an item 81 record reads as it did.
     """
 
     passage: str
     artifact_id: str
+    template: bool = False
 
-    def to_dict(self) -> dict[str, str]:
-        return {"passage": self.passage, "artifact_id": self.artifact_id}
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"passage": self.passage, "artifact_id": self.artifact_id}
+        if self.template:
+            out["template"] = True
+        return out
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> AnswerFrom:
-        return cls(passage=str(payload["passage"]), artifact_id=str(payload["artifact_id"]))
+        return cls(
+            passage=str(payload["passage"]),
+            artifact_id=str(payload["artifact_id"]),
+            template=bool(payload.get("template", False)),
+        )
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -478,15 +489,36 @@ class ExtractorResult:
     @property
     def shared(self) -> int:
         """Passages that took an earlier passage's answer for the same text (item 81). No call."""
-        return sum(1 for call in self.calls if call.answer_from is not None)
+        return sum(1 for call in self._sharing(template=False))
 
     @property
     def shared_texts(self) -> int:
         """How many places' answers were taken by a later passage with the same text (item 81)."""
+        return self._sources(template=False)
+
+    @property
+    def templated(self) -> int:
+        """Passages that took an earlier passage's answer for a text reading the same, numbers and
+        titles aside (item 102), every quote checked in its own place. No call."""
+        return sum(1 for call in self._sharing(template=True))
+
+    @property
+    def templated_texts(self) -> int:
+        """How many places' answers were taken by a later templated passage (item 102)."""
+        return self._sources(template=True)
+
+    def _sharing(self, *, template: bool) -> Iterable[CallRecord]:
+        return (
+            call
+            for call in self.calls
+            if call.answer_from is not None and call.answer_from.template is template
+        )
+
+    def _sources(self, *, template: bool) -> int:
         return len(
             {
                 (call.answer_from.artifact_id, call.answer_from.passage)
-                for call in self.calls
+                for call in self._sharing(template=template)
                 if call.answer_from is not None
             }
         )
@@ -530,6 +562,11 @@ class ExtractorResult:
             parts.append(
                 f"asked once for {self.shared + self.shared_texts} passage(s) with the same text "
                 f"as another ({self.shared} not asked again)"
+            )
+        if self.templated:
+            parts.append(
+                f"asked once for {self.templated + self.templated_texts} passage(s) reading the "
+                f"same as another, numbers and titles aside ({self.templated} not asked again)"
             )
         if self.not_asked:
             parts.append(f"{len(self.not_asked)} file(s) not asked: {NO_TERM_MATCHED}")
