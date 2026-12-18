@@ -120,7 +120,14 @@ async def test_a_course_with_no_artifacts_is_a_failure_not_a_clean_review() -> N
 
 
 def test_the_order_projects_before_it_extracts() -> None:
-    assert ORDER == (Stage.ACQUIRE, Stage.DETECT, Stage.PROJECT, Stage.EXTRACT, Stage.SCORE)
+    assert ORDER == (
+        Stage.ACQUIRE,
+        Stage.DETECT,
+        Stage.PROJECT,
+        Stage.EXTRACT,
+        Stage.SUMMARIZE,
+        Stage.SCORE,
+    )
 
 
 async def test_extracting_before_projecting_has_nothing_to_ask_about() -> None:
@@ -171,7 +178,16 @@ async def test_the_whole_pipeline_over_one_course() -> None:
     assert extract.detail["quotes"] >= 1
     assert extract.detail["model"] == MODEL
 
-    score = outcomes[4]
+    summarize = outcomes[4]
+    assert summarize.examined == len(state.projection.rows)
+    assert summarize.detail["model"] == MODEL
+    # This host answers every call with a quote, so no answer reads as a summary (item 97): each
+    # is recorded against its row as unreadable and the stage goes on.
+    assert summarize.detail["drafted"] == 0
+    assert summarize.detail["failed"] == summarize.detail["calls"] >= 1
+    assert len(review["summaries"]) == len(state.projection.rows)
+
+    score = outcomes[5]
     assert score.examined == len(state.projection.rows)
     assert "rolled up" in score.statement
 

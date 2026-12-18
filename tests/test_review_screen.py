@@ -321,13 +321,13 @@ def test_sort_and_filter_are_linkable_query_parameters(client, course, loaded) -
     # The form submits to the category's own address, so the result is the same link.
     (form,) = [f for f in main.find_all("form") if f.attrs.get("method") == "get"]
     assert form.attrs["action"] == f"/review/{course}/category/ACD"
-    # And the view rides along on a recorded rating, so the reviewer lands back where they were.
-    (hidden,) = [
-        n.attrs["value"]
-        for n in articles(html)[0].find_all("input")
-        if n.attrs.get("name") == "sort"
-    ]
-    assert hidden == "severity"
+    # And the view rides along on a recorded rating, so the reviewer lands back where they were;
+    # on a saved summary too (item 97).
+    for form in articles(html)[0].find_all("form"):
+        (hidden,) = [
+            n.attrs["value"] for n in form.find_all("input") if n.attrs.get("name") == "sort"
+        ]
+        assert hidden == "severity"
 
 
 def test_the_nine_mob_rows_survive_every_sort_and_filter(client, course, loaded) -> None:
@@ -462,11 +462,21 @@ def test_no_tier_c_row_ships_a_preselected_rating_and_no_bulk_accept_exists(
         main = main_of(html)
         posts = [f for f in main.find_all("form") if f.attrs.get("method") == "post"]
         nodes = articles(html)
-        assert len(posts) == len(nodes), "one form per row, and no form outside a row"
+        ratings = [f for f in posts if f.attrs["action"].endswith("/override")]
+        summaries = [f for f in posts if f.attrs["action"].endswith("/summary")]
+        assert len(ratings) == len(nodes), "one rating form per row, and none outside a row"
+        # Item 97: a row may carry one summary form beside it, which records no rating.
+        assert len(ratings) + len(summaries) == len(posts)
+        assert len(summaries) <= len(nodes)
         for node in nodes:
-            (form,) = [f for f in node.find_all("form") if f.attrs.get("method") == "post"]
-            codes = [i for i in form.find_all("input") if i.attrs.get("name") == "code"]
-            assert [i.attrs["value"] for i in codes] == [node.attrs["data-code"]]
+            forms = [f for f in node.find_all("form") if f.attrs.get("method") == "post"]
+            (form,) = [f for f in forms if f.attrs["action"].endswith("/override")]
+            for each in forms:
+                codes = [i for i in each.find_all("input") if i.attrs.get("name") == "code"]
+                assert [i.attrs["value"] for i in codes] == [node.attrs["data-code"]]
+            for each in forms:
+                if each is not form:
+                    assert not [i for i in each.find_all("input") if i.attrs.get("type") == "radio"]
             radios = [i for i in form.find_all("input") if i.attrs.get("type") == "radio"]
             checked = [i.attrs["value"] for i in radios if "checked" in i.attrs]
             if node.attrs["data-tier"] == "C":
@@ -482,9 +492,11 @@ def test_no_tier_c_row_ships_a_preselected_rating_and_no_bulk_accept_exists(
     # The only route that records a rating takes one row.
     router = review_routes.build_review_router(Jinja2Templates(directory=str(TEMPLATE_DIR)))
     posts = {route.path for route in router.routes if "POST" in getattr(route, "methods", set())}
-    # (Item 88's minutes route records one figure for the course and no rating.)
+    # (Item 88's minutes route records one figure for the course and no rating; item 97's summary
+    # route saves one row's summary text and no rating.)
     assert posts == {
         "/review/{course_id}/override",
+        "/review/{course_id}/summary",
         "/review/{course_id}/minutes",
         "/review/{course_id}/export",
     }
@@ -624,7 +636,7 @@ def test_the_form_says_whose_name_it_will_record(client, course) -> None:
     set_reviewer(client)
     html = category(client, course, "MOB")
     for node in articles(html):
-        (form,) = node.find_all("form")
+        (form,) = [f for f in node.find_all("form") if f.attrs["action"].endswith("/override")]
         assert f"recorded as {REVIEWER}" in form.text()
 
 
@@ -817,8 +829,11 @@ def test_every_row_carries_the_agreement_statement_beside_the_decision_not_in_it
     for section in sections_of(loaded):
         for node in articles(category(client, course, section)):
             children = [child for child in node.children if isinstance(child, Node)]
-            (details,) = [child for child in children if child.tag == "details"]
-            assert details.has_class("agreement")
+            (details,) = [
+                child
+                for child in children
+                if child.tag == "details" and child.has_class("agreement")
+            ]
             assert children[-1] is details, "it closes the row, after the decision"
             (decision,) = [child for child in children if child.has_class("decision")]
             assert children.index(decision) == len(children) - 2

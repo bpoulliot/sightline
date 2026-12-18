@@ -26,6 +26,7 @@ from sightline.batch import (
     progress_of,
 )
 from sightline.batch.progress import StageState
+from sightline.batch.stages import ORDER
 from sightline.config import Settings
 from sightline.models import RunStatus
 from sightline.paths import DataPaths
@@ -76,15 +77,16 @@ async def test_progress_reports_every_stage_including_the_ones_not_reached(
     assert progress is not None
 
     reviewed, failed = progress.courses
-    assert [stage.state for stage in reviewed.stages] == [StageState.DONE] * 5
+    assert [stage.state for stage in reviewed.stages] == [StageState.DONE] * len(ORDER)
     assert [stage.state for stage in failed.stages] == [
         StageState.DONE,
         StageState.DONE,
         StageState.DONE,
         StageState.FAILED,
         StageState.PENDING,
+        StageState.PENDING,
     ]
-    # A stage nobody reached is reported as pending rather than left out, so "three of five" is
+    # A stage nobody reached is reported as pending rather than left out, so "three of six" is
     # answerable from the surface.
     assert failed.stages[-1].stage is Stage.SCORE
 
@@ -141,7 +143,9 @@ async def test_the_run_endpoint_reports_per_course_and_per_stage(settings: Setti
         assert payload["status"] == "partial"
         assert payload["status_label"] == "Completed with failures"
         assert len(payload["courses"]) == 2
-        assert [stage["state"] for stage in payload["courses"][0]["stages"]] == ["done"] * 5
+        assert [stage["state"] for stage in payload["courses"][0]["stages"]] == ["done"] * len(
+            ORDER
+        )
         assert payload["courses"][1]["stages"][3]["state"] == "failed"
         assert payload["courses"][1]["review_opened"] is False
 

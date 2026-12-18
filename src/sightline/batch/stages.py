@@ -7,9 +7,9 @@ and checks it in code (:mod:`sightline.summary`). It settles the rows as score d
 idempotent) and runs before score, so the roll-up stays the last word. *Normalize* is folded
 into acquire because :meth:`sightline.acquire.service.CourseAcquisition.acquire` returns a
 normalized document and splitting the name off would invent a stage nothing can observe
-separately. *Review* and *emit* are deliberately **not** here: a batch that emitted a report would be the unattended export
-SPEC §09 rules out, and :mod:`sightline.batch.gate` is where that rule is enforced rather than
-merely stated.
+separately. *Review* and *emit* are deliberately **not** here: a batch that emitted a report
+would be the unattended export SPEC §09 rules out, and :mod:`sightline.batch.gate` is where that
+rule is enforced rather than merely stated.
 
 ORDER — A CORRECTION TO SPEC §04, NOT A DEVIATION FROM IT
 ---------------------------------------------------------

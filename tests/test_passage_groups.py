@@ -301,8 +301,7 @@ def test_the_pdf_prints_one_group_of_twelve_four_more_and_26_more(twelve) -> Non
     assert passages.count.text == "31 distinct passages in 42 places across 42 Canvas items"
     assert passages.more is not None
     assert passages.more.text == (
-        "The workbook review.xlsx and the review screen also list "
-        "26 further distinct passages, in 26 places."
+        "The workbook review.xlsx also lists 26 further distinct passages, in 26 places."
     )
     # Every place of a printed group is a link, and the model lists it among the report's links.
     links = {url for code, url in model.links() if code == TIER_B_ROW}
@@ -433,16 +432,24 @@ def test_the_workbook_lists_every_group_and_keeps_every_place_on_the_action_plan
 # -- the review screen ---------------------------------------------------------------------------
 
 
-def test_the_review_screen_shows_every_group_with_its_places_under_it(twelve) -> None:
+def test_the_review_screen_shows_five_groups_as_examples_and_points_at_the_workbook(twelve) -> None:
+    """Item 97 replaced item 73's every-group list: the row keeps the count line and the pointer,
+    and its one expander holds the first five groups, most places first, each with every place."""
     screen = ReviewScreen(
         course_id="c", review=twelve, opened=OPENED, records={}, reviewer="A Reviewer"
     )
     page = screen.category("ENIN", View())
     row = next(r for r in page.rows if r.code == TIER_B_ROW)
     (passages,) = [b.passages for b in row.blocks if b.passages is not None]
-    assert passages.total == len(passages.groups) == 31
-    assert passages.more is None
-    assert [len(entry.places) for entry in passages.groups] == [12] + [1] * 30
+    assert passages.total == 31
+    assert passages.groups == ()
+    assert passages.count.text == "31 distinct passages in 42 places across 42 Canvas items"
+    assert passages.more is not None
+    assert passages.more.text == (
+        "The workbook review.xlsx also lists 26 further distinct passages, in 26 places."
+    )
+    assert [len(example.places) for example in row.examples] == [12, 1, 1, 1, 1]
+    assert all(place.url for example in row.examples for place in example.places)
     assert not any(s.role == "quote" for b in row.blocks for s in b.sentences)
 
 
