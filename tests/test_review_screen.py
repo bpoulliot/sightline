@@ -391,6 +391,10 @@ def test_the_index_counts_by_reading_and_adds_nothing_up(client, course, loaded)
         members = [r for r in loaded.projection.rows if r.section == code]
         assert sum(int(cell) for cell in cells[:-1]) == len(members)
         assert int(cells[-1]) == sum(r.tier is Tier.C for r in members)
+    # The course colour (roadmap item 96, decided 2026-12-17) is the one course-level figure, and
+    # its block prints the operator's thresholds. Everything outside that block adds nothing up.
+    (colour,) = [node for node in main.walk() if node.attrs.get("id") == "colour"]
+    colour.parent.children.remove(colour)
     text = main.text()
     assert not re.search(r"\d\s*%|\btotal\b|\boverall\b|\bscore\b", text, re.I)
     assert main.find_all("progress") == [] and main.find_all("meter") == []

@@ -74,9 +74,7 @@ def course_colour(criteria: Sequence[str], ratings: Mapping[str, Rating]) -> Cou
     ``criteria`` (a switched-off optional section, say) is ignored.
     """
     unrated = tuple(code for code in criteria if code not in ratings)
-    excluded = tuple(
-        code for code in criteria if ratings.get(code) is Rating.NOT_APPLICABLE
-    )
+    excluded = tuple(code for code in criteria if ratings.get(code) is Rating.NOT_APPLICABLE)
     counted = [
         ratings[code]
         for code in criteria
