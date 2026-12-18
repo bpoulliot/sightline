@@ -21,6 +21,7 @@ recorded one, and Canvas is the recorded ``course-acquisition`` fixture.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import itertools
 import json
 import re
@@ -54,6 +55,7 @@ from sightline.llm.client import OllamaClient
 from sightline.models import RunStatus
 from sightline.paths import DataPaths
 from sightline.report import build_report, parse_review, to_html
+from sightline.rubric.pack import RubricPack
 from sightline.rubric.shipped import shipped_pack
 from sightline.store import RunStore
 from sightline.voice.lint import default_register
@@ -76,6 +78,17 @@ from test_run_screens import (  # noqa: F401  (``client`` is a fixture)
 MODEL = "llama3.1:8b"
 OTHER_MODEL = "qwen4:35b-a3b-q4_K_M"
 PACK = "uccs-oscqr-rsi"
+
+
+def unscoped_pack() -> RubricPack:
+    """The shipped pack with every row's scope removed (item 100), so every routed row reads the
+    fixture's one passage and a call's row and passage follow from its ordinal alone."""
+    pack = shipped_pack(PACK)
+    return dataclasses.replace(
+        pack, criteria=tuple(dataclasses.replace(c, scope=None) for c in pack.criteria)
+    )
+
+
 SYLLABUS = (
     "<h2>Course policies</h2>"
     "<p>Late work loses 10% per day, to a maximum of three days.</p>"
@@ -169,7 +182,7 @@ async def test_the_extract_step_is_recorded_as_it_goes_and_read_back_after_a_res
 
     async with OllamaClient(recordings.EXAMPLE_ENDPOINT, transport=host.transport()) as model:
         pipeline = ReviewPipeline(
-            source=StaticSource(document), pack=shipped_pack(PACK), client=model, model=MODEL
+            source=StaticSource(document), pack=unscoped_pack(), client=model, model=MODEL
         )
         with pytest.raises(asyncio.CancelledError):
             await BatchRunner(store, paths, pipeline_factory(pipeline)).execute(run_id)

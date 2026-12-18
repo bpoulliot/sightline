@@ -450,8 +450,17 @@ async def test_an_unscoped_row_asks_every_passage_and_a_scope_changes_no_prompt(
         ) == prompt_for(RowExtractor(unscoped), passage, ask=RowExtractor(unscoped).ask)
 
 
-def test_a_row_without_a_scope_in_the_shipped_packs_has_none_on_its_request() -> None:
-    document = load_bundle(REPO / "examples" / "sample-course")
+@pytest.fixture(scope="module")
+def sample() -> CourseDocument:
+    """The synthetic sample course. A fixture on purpose: the tests that take it run every check,
+    as the batch does, and only a test that takes a fixture may (the detector integrity guard)."""
+    return load_bundle(REPO / "examples" / "sample-course")
+
+
+def test_a_row_without_a_scope_in_the_shipped_packs_has_none_on_its_request(
+    sample: CourseDocument,
+) -> None:
+    document = sample
     requests = _requests(REFERENCE, document, every_check=True)
     unscoped = {code for code, request in requests.items() if request.scope is None}
     assert unscoped == {"COAL 4", "COAL 6", "COAL 7", "OREP 1", "OREP 2", "ENIN 11", "MOB 9"}
@@ -487,8 +496,8 @@ def test_the_prompt_sets_ask_their_passages_whatever_a_rows_scope() -> None:
 # -- what it costs ---------------------------------------------------------------------------------
 
 
-def test_the_sample_course_costs_fewer_calls_with_the_scopes() -> None:
-    document = load_bundle(REPO / "examples" / "sample-course")
+def test_the_sample_course_costs_fewer_calls_with_the_scopes(sample: CourseDocument) -> None:
+    document = sample
     for pack_id, before, after in ((RSI, 165, 51), (REFERENCE, 690, 284)):
         unscoped = list(_requests(pack_id, document, scoped=False, every_check=True).values())
         scoped = list(_requests(pack_id, document, every_check=True).values())
