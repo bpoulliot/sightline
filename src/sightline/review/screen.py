@@ -1313,9 +1313,7 @@ class ReviewScreen:
             reason = str(refusals[0].get("reason")) if refusals else "count"
             known = {"count", "long", "empty", "no_place", "unknown_place", "unnamed"}
             known |= {"id_in_text", "number", "quote", "rating", "register"}
-            piece = self.label(
-                f"suggestion_reason_{reason if reason in known else 'count'}"
-            ).piece
+            piece = self.label(f"suggestion_reason_{reason if reason in known else 'count'}").piece
             return SuggestionsPanel(
                 state="refused",
                 note=self.fragment("suggestions_refused", code=code, reason=piece),

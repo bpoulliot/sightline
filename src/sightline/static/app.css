@@ -614,6 +614,46 @@ section.summary-saved { border-left-style: solid; }
 }
 .summary-edit textarea { width: 100%; max-width: var(--measure); }
 .examples .example { margin: .5rem 0 0; }
+/* Item 98: revision suggestions, drafted by the model when a rating is saved. Set apart like the
+ * summary draft; an accepted one is ruled solid, as the reviewer's own. Stale ones are muted. */
+section.suggestions { margin: 1rem 0 0; padding: 0 0 0 .9rem; border-left: 2px dashed var(--ink-mid); }
+section.suggestions > h3 {
+  margin: 0 0 .3rem;
+  font-family: var(--f-mono);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.suggestions-note { margin: 0 0 .4rem; max-width: var(--measure); color: var(--ink-mid); }
+.suggestion { margin: .7rem 0 0; max-width: var(--measure); }
+.suggestion-accepted, .suggestion-edited { padding-left: .6rem; border-left: 2px solid var(--accent); }
+.suggestion-tag {
+  margin: 0 0 .15rem;
+  font-family: var(--f-mono);
+  font-size: .7rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.suggestion-text { margin: 0 0 .25rem; overflow-wrap: anywhere; white-space: pre-line; }
+.suggestion .cites { margin: 0 0 .25rem; font-size: .85rem; color: var(--ink-mid); overflow-wrap: anywhere; }
+.suggestion .hint { margin: 0 0 .25rem; }
+.suggestion-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .35rem 0 0; }
+.suggestion-form { margin: 0; }
+.suggestion-edit, .suggestions-stale { margin: .5rem 0 0; }
+.suggestion-edit summary, .suggestions-stale summary {
+  cursor: pointer;
+  color: var(--accent-ink);
+  font-size: .9rem;
+}
+.suggestion-edit summary:focus-visible, .suggestions-stale summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.suggestion-edit textarea { width: 100%; max-width: var(--measure); }
+.suggestion-stale .suggestion-text { color: var(--ink-mid); }
 /* A row's checklist (roadmap item 86): observable facts from the criterion's own words, each in a
  * box in the register of its kind. Structured evidence under the row; it proposes no rating. */
 .checklist { margin: 1rem 0 0; }

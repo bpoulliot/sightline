@@ -184,6 +184,9 @@
     {%- if detail.summary %}
     <p class="summary">{{ say(detail.summary) }}</p>
     {%- endif %}
+    {%- for text in detail.suggestions %}
+    <p class="summary suggestion">{{ say(text) }}</p>
+    {%- endfor %}
     {%- for block in detail.blocks %}
     <section class="block block-{{ block.register | lower }}" data-register="{{ block.register }}">
       <h4>{{ block.heading.text }}</h4>
@@ -224,6 +227,9 @@
       {%- if line.summary %}
       <p class="summary">{{ say(line.summary) }}</p>
       {%- endif %}
+      {%- for text in line.suggestions %}
+      <p class="summary suggestion">{{ say(text) }}</p>
+      {%- endfor %}
       <p class="where">
         {%- if line.links %}
         {%- for link in line.links %}<a href="{{ link.url }}">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ model.labels.link_search.text }}</span>{% endif %}{% if not loop.last %}<span class="sep"> </span>{% endif %}{% endfor %}

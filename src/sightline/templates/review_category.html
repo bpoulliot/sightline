@@ -23,6 +23,9 @@
 {%- if page.summary_saved %}
 <p class="banner banner-ok" role="status">{{ say(page.summary_saved) }}</p>
 {%- endif %}
+{%- if page.suggested %}
+<p class="banner banner-ok" role="status">{{ say(page.suggested) }}</p>
+{%- endif %}
 {%- if page.refused %}
 <div class="banner banner-bad" role="alert"><p>{{ say(page.refused) }}
   {%- if not page.header.reviewer_set %} <a href="/settings#reviewer">{{ page.labels.review_settings_link.text }}</a>{% endif -%}
@@ -254,7 +257,7 @@
       {%- if page.header.reviewer_set %}
       <div class="suggestion-actions">
         {%- if item.state == "draft" %}
-        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="inline">
+        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="suggestion-form">
           {{ csrf_field() }}
           <input type="hidden" name="suggestion" value="{{ item.id }}">
           <input type="hidden" name="action" value="accept">
@@ -264,7 +267,7 @@
           <button type="submit" class="button button-primary">{{ page.labels.suggestion_accept.text }}</button>
         </form>
         {%- endif %}
-        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="inline">
+        <form method="post" action="/review/{{ page.header.course_id | urlencode }}/suggestion" class="suggestion-form">
           {{ csrf_field() }}
           <input type="hidden" name="suggestion" value="{{ item.id }}">
           <input type="hidden" name="action" value="delete">
