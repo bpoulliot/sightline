@@ -111,7 +111,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 93 | A sign-in test makes its "wrong" token equal to the right one about one run in 1,024 | 0 | **READY** — filed 2026-12-16 by item 87's session; test-only | — |
 | 94 | Stated objectives are read from the prose, the syllabus file included; an empty Outcomes tool no longer prices the objectives rows | 1 | **READY** — filed and decided 2026-12-17 (operator) | **DONE** — PR #111. D48 `objectives_stated` (the id D46 was already reserved in SPEC §05) locates stated objectives in bodies and Word/PDF text; RSI 1, COAL 1 and COAL 2 bind it instead of D11; located at the row's level → Sufficiently Present; none → the row pass decides (reading documents), and `settle` prices D48's searched-and-not-found observation only where it quotes none |
 | 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | **DONE** — PR #112; the drafted terms approved in advance by the operator 2026-12-17 (review waived). Every routed row reads the Word and PDF files whose name or text matches its terms; a file matching none is listed on the row as *not asked: no term matched*. Pilot files (21 passages × 11 RSI rows): 185 quotes kept, 25 lost, all on RSI 2, 13, 15 and 18, which with their 3.1.3 copies ship `filter: false` |
-| 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | — |
+| 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | **DONE** — PR #116. `rubric.colour.course_colour` from the reviewer's latest ratings only; a stoplight on the review index with its counts and the reviewer's Not Applicable exclusions named; a warning on every row proposed or recorded Not Applicable; a scoped `colour` list in the register lint. Not in the workbook; the report prints it in 99 |
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | — |
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
@@ -1098,6 +1098,29 @@ figure is computed, for this one figure only** (operator). No hours are summed, 
 proposal. *Acceptance:* unit tests at each boundary for 18 and 68 rows; N/A excluded; the colour is absent from the
 workbook and from any proposal-only surface; the register lint allows the colour words only in the report's colour
 block.
+*Built (PR #116), DONE.* `sightline.rubric.colour.course_colour(criteria, ratings)` is the one function; its
+thresholds are `RED_MAJOR_SHARE` (15/100) and `YELLOW_MODERATE_MAJOR_SHARE` (20/100) beside it, compared as exact
+fractions. It is handed only `reviewer_ratings`, so a proposal cannot reach it. The review index opens with the
+colour block (`ReviewScreen.colour_block`): three lamps, only the lit one carrying its word (*Red*, *Yellow*,
+*Green*); the counts (*2 of 66 rated criteria at Major Revision; 5 at Moderate Revision*); the criteria the reviewer
+recorded Not Applicable, named, or a line saying there are none; the rule in words. While a criterion is unrated,
+the block shows no lamp and lists the unrated criteria. Every row proposed or recorded Not Applicable carries a
+warning (`review_na_proposed`, `review_na_recorded`). The lamp palettes are tokens in `docs/tokens.css` (light,
+and both dark blocks). `register.yaml`'s `colour` list (red, yellow, green, amber, stoplight, traffic light) is
+read in every bank entry except the three lamp labels, `formats.colour_rule` and `fixes.D26`, whose how-to quotes
+"the items in red" as course wording to rewrite. *Readings taken, open to the operator:* a recorded **No
+Response** is a recorded rating, so it counts among the rated criteria at neither band; a course with every
+criterion recorded Not Applicable gets no colour, and the block says why; the two threshold figures in the rule
+line are put in as spans, so the aggregate rule still reads every word around them. Item 16's index test no
+longer finds a percentage anywhere on the page *outside the colour block*. *Evidence:* `tests/test_course_colour.py`
+(62; on origin/main the module does not collect). Every boundary at 18 (RSI) and 68 (3.1.3) rows, the exact 15 %
+and 20 % hits included (60 counted of 68: 9 Major red, 8 yellow; 12 Moderate yellow, 11 green). A proposed Not
+Applicable excludes nothing; a reviewer's does. Unrated gives no colour. On the app over the sample (33 rows
+proposed Minor), the reviewer's Sufficiently Present everywhere reads green. The workbook's colour-word cells are
+the same with and without a red course's ratings. A planted colour word outside the block fails the bank load.
+Every lamp passes the contrast check in every palette (word ≥ 4.5:1, edge ≥ 3:1). Review index and category page
+QA'd at 1400 and 390 px, light and dark, with `scrollWidth == innerWidth` on every shot. Suite 2,741 → 2,804
+passed.
 
 **97 · READY (decided 2026-12-17, operator, interactive). The review screen is "a Charles Dickens novel".** Each
 criterion lists every verified passage group and every observation, hundreds on a real course. *Decided:* (1) **At
