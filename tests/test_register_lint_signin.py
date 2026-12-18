@@ -152,8 +152,8 @@ def signin_pages(client: Client, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     shutil.copytree(packs_dir(), changed)
     target = changed / f"{PACK}.yaml"
     text = target.read_text(encoding="utf-8")
-    assert "outcomes_defined" in text
-    target.write_text(text.replace("- outcomes_defined", "- syllabus_presence", 1))
+    assert "objectives_stated" in text
+    target.write_text(text.replace("- objectives_stated", "- syllabus_presence", 1))
     monkeypatch.setenv(PACKS_DIR_ENV, str(changed))
     stale = person(owner_key(ALICE))
     assert "earlier build shipped" in stale

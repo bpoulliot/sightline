@@ -52,12 +52,46 @@ row with no question checks serializes exactly as it did before the field existe
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from ..detect.base import Tier
 from .states import Coverage
+
+#: Capabilities whose detector *locates* what a criterion asks for (roadmap item 94). A Tier B row
+#: bound only to these reads Sufficiently Present when its detector locates something, and its row
+#: pass also reads the text of the course's Word and PDF files. Item 95 widens the second half to
+#: every row; until it does, only these rows read documents.
+LOCATING_CAPABILITIES: frozenset[str] = frozenset({"objectives_stated"})
+
+
+def locates(tier: Tier, bindings: Iterable[str]) -> bool:
+    """Whether a row is one of item 94's: Tier B and bound to locating capabilities only."""
+    tags = tuple(bindings)
+    return tier is Tier.B and bool(tags) and all(tag in LOCATING_CAPABILITIES for tag in tags)
+
+
+#: A criterion asking about a module's objectives rather than the course's names the module first:
+#: COAL 2 reads "Module objectives are clearly articulated...", COAL 1 and RSI 1 "Course
+#: objectives...".
+_MODULE_LEVEL = re.compile(r"^\W*(?:module|unit|week|lesson)\b", re.IGNORECASE)
+
+
+def located_level(text: str) -> str:
+    """The level of stated objective a locating row asks about, read off its own first word.
+
+    ``"module"`` for a criterion that opens by naming a module (or unit, week or lesson), and
+    ``"course"`` otherwise. What D48 locates at the other level is not this row's evidence.
+    """
+    return "module" if _MODULE_LEVEL.match(text or "") else "course"
+
+
+def reads_documents(row: Any) -> bool:
+    """Whether a routed row's pass reads Word and PDF text as well as bodies (item 94)."""
+    return any(tag in LOCATING_CAPABILITIES for tag in getattr(row, "bindings", ()))
+
 
 #: What an extractor is asked for, per tier, in the words that reach a prompt. There is no entry
 #: for a rating because a rating is never asked for.
@@ -153,6 +187,8 @@ class ExtractionRequest:
     #: The row's question checks (item 86), as ``(id, question)`` in checklist order. Empty for a
     #: row with none, which is every row of a pack without a checklist.
     checks: tuple[tuple[str, str], ...] = ()
+    #: Whether the row pass reads the text of Word and PDF files as passages too (item 94).
+    documents: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -172,6 +208,9 @@ class ExtractionRequest:
             # Only when there are any, so a request for a row without a checklist, and every
             # review file recorded before item 86, reads byte for byte as it did.
             payload["checks"] = [{"id": key, "question": text} for key, text in self.checks]
+        if self.documents:
+            # Only when true, for the same reason: every other request keeps its bytes.
+            payload["documents"] = True
         return payload
 
     @classmethod
@@ -197,6 +236,7 @@ class ExtractionRequest:
                 (str(entry["id"]), str(entry["question"])) for entry in payload.get("checks") or ()
             ),
             guidance=tuple(str(line) for line in payload.get("guidance") or ()),
+            documents=bool(payload.get("documents", False)),
         )
 
 
@@ -240,6 +280,7 @@ def extraction_request(
         expects=EXPECTATIONS[row.tier],
         guidance=tuple(guidance),
         checks=tuple((str(key), str(text)) for key, text in checks),
+        documents=reads_documents(row),
     )
 
 
@@ -330,13 +371,17 @@ def manifest(
 __all__ = [
     "EXPECTATIONS",
     "GUIDANCE_LABEL",
+    "LOCATING_CAPABILITIES",
     "ExtractionRequest",
     "RoutingContractError",
     "RoutingManifest",
     "extraction_request",
     "extraction_requests",
     "manifest",
+    "located_level",
+    "locates",
     "questions_of",
+    "reads_documents",
     "routes_to_extraction",
     "routing_reason",
 ]

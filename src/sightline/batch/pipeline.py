@@ -28,7 +28,7 @@ uncalibrated-costs note beside them. Every number the rollup carries is a count 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -58,7 +58,7 @@ from ..model import CourseDocument
 from ..paths import DataPaths
 from ..rubric.effort import EffortModel
 from ..rubric.pack import RubricPack
-from ..rubric.project import Projection, project
+from ..rubric.project import Projection, project, settle
 from ..rubric.routing import RoutingManifest, manifest, questions_of
 from ..rubric.states import Coverage, Rating
 from .stages import BatchAborted, NothingExamined, Stage, StageError, StageOutcome
@@ -387,7 +387,7 @@ class ReviewPipeline:
                     "criteria. Choose another rubric or re-enable a section."
                 ),
             )
-        calls = estimated_calls(document, routing.requests)
+        calls = estimated_calls(document, routing.requests, files=self._files_for(document))
         return StageOutcome(
             stage=Stage.PROJECT,
             examined=len(projection.rows),
@@ -415,6 +415,8 @@ class ReviewPipeline:
         # screen and no export: the review and the report read ``extraction.rows`` alone. On the
         # pilot's first course they were the first 148 calls and roughly an hour of a shared model
         # host, for nothing a reviewer saw. They still run from ``python -m sightline.extract``.
+        # A row that reads documents (item 94) reads them from the same bytes the detectors did.
+        files = self._files_for(document)
         observer = None
         if work.steps is not None and routing.requests:
             # Row, passage, calls made and this run's median call time, in the store as they go
@@ -423,12 +425,18 @@ class ReviewPipeline:
                 work.steps,
                 model=card.name,
                 rows=len(routing.requests),
-                passages=passages_per_row(document, routing.requests),
+                passages=passages_by_row(document, routing.requests, files=files),
             )
         answers = await self._answers_for(card)
         try:
             rows = await answer_requests(
-                routing.requests, document, self.client, card, observer=observer, answers=answers
+                routing.requests,
+                document,
+                self.client,
+                card,
+                observer=observer,
+                answers=answers,
+                files=files,
             )
         except ModelHostError as exc:
             # Every remaining call would fail the same way, one timeout at a time. Item 10 made
@@ -544,6 +552,11 @@ class ReviewPipeline:
 
     def _score(self, work: CourseWork) -> StageOutcome:
         projection = _require(work.projection, Stage.SCORE, "nothing was projected")
+        if work.detection is not None:
+            # Item 94: a locating row whose detector found nothing is settled by the row pass's
+            # answer, which exists only now. Idempotent, so a resumed course settles the same.
+            projection = settle(projection, work.detection, work.rows)
+            work.projection = projection
         by_rating = {rating.value: len(projection.by_rating(rating)) for rating in Rating}
         by_coverage = {
             coverage.value: len(projection.by_coverage(coverage)) for coverage in Coverage
@@ -619,24 +632,52 @@ def is_bundle_reference(reference: str) -> bool:
     return bool(reference) and Path(reference).is_dir()
 
 
-def estimated_calls(document: CourseDocument, requests: Sequence[Any]) -> int:
+def estimated_calls(
+    document: CourseDocument, requests: Sequence[Any], *, files: FileSource | None = None
+) -> int:
     """How many model calls the routed rows will cost, counted before any are made.
 
     One call per passage of the course per routed row (item 04 states the price plainly). A number
     somebody can read before starting a sixteen-course batch is worth the one pass over the
     corpus it costs to compute.
     """
-    if not requests:
-        return 0
-    return passages_per_row(document, requests) * len(requests)
+    return sum(passages_by_row(document, requests, files=files))
 
 
 def passages_per_row(document: CourseDocument, requests: Sequence[Any]) -> int:
-    """How many passages one routed row is asked about. Every routed row reads the same kinds."""
+    """How many body passages one routed row is asked about: every row reads the same bodies.
+
+    A row that also reads documents (item 94) is asked about more; :func:`passages_by_row` counts
+    each row's own.
+    """
     if not requests:
         return 0
-    probe = RowExtractor(requests[0])
+    probe = RowExtractor(replace(requests[0], documents=False))
     return len(list(Corpus(document, probe).passages()))
+
+
+def passages_by_row(
+    document: CourseDocument, requests: Sequence[Any], *, files: FileSource | None = None
+) -> tuple[int, ...]:
+    """How many passages each routed row is asked about, in request order.
+
+    Bodies are counted once and shared; a row reading documents adds the passages of the Word and
+    PDF files whose text could be read (item 94).
+    """
+    if not requests:
+        return ()
+    bodies = passages_per_row(document, requests)
+    documents: int | None = None
+    counts: list[int] = []
+    for request in requests:
+        if not getattr(request, "documents", False):
+            counts.append(bodies)
+            continue
+        if documents is None:
+            probe = RowExtractor(request)
+            documents = len(list(Corpus(document, probe, files=files).passages())) - bodies
+        counts.append(bodies + documents)
+    return tuple(counts)
 
 
 def _require(value: Any, stage: Stage, because: str) -> Any:
@@ -662,5 +703,6 @@ __all__ = [
     "Rollup",
     "estimated_calls",
     "is_bundle_reference",
+    "passages_by_row",
     "passages_per_row",
 ]

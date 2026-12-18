@@ -322,7 +322,7 @@ with locations. Criteria are given by category code and within-category index.
 | D08 | Graded assignment has an attached rubric | ASFE 2 | A |
 | D09 | Assignment has description, due date, submission types | ACD 11 | A |
 | D10 | Due-date coverage across graded items | GSOV 5 · ACD 11 | A |
-| D11 | Outcomes defined at course and module level | COAL 1–2 · GSOV 9 | A |
+| D11 | Outcomes recorded in Canvas's Outcomes tool | GSOV 9 · RSI 2's check *c* | A |
 | D12 | External tool and LTI inventory | GSOV 1 · ACD 1 | A |
 | D13 | Campus policy links resolve | GSOV 2 | A |
 | D14 | Student support resource links present | GSOV 11 | A |
@@ -332,6 +332,32 @@ with locations. Criteria are given by category code and within-category index.
 | D18 | Instructor presence artifacts — bio, intro media | ENIN 1 | B |
 | D19 | Scaffolded long-duration assessments | ASFE 5 | B |
 | D20 | Course feedback mechanism present | ENIN 11 | A |
+| D48 | Objectives stated in the course's own text: syllabus, pages, assessments, Word and PDF files | COAL 1–2 · RSI 1 | A |
+
+**As built (item 94): D48, stated objectives.** Decided 2026-12-17 (operator). D11 counts the
+outcomes a course records in Canvas's Outcomes tool, and a course that states its objectives in its
+syllabus and module overviews and never opens the tool read as "no objectives" on RSI 1, COAL 1 and
+COAL 2. D11 is unbound from those three rows (it stays bound to GSOV 9, and RSI 2 keeps it as its
+computed check *c*, which adds no effort and moves no band). **D48 (`objectives_stated`)** is a
+parser, with no model, over the syllabus body, every page, every assignment and quiz body, and the
+text of every Word and PDF file whose bytes were acquired (`sightline.detect.doctext`: Word by
+paragraph and style, PDF from its content streams through each font's `ToUnicode` map, standard
+library only; a file it cannot read is recorded as not searched, never as holding nothing). It
+locates a **list under a heading or short label naming** objectives, learning outcomes, CLOs, SLOs
+or competencies; a **labelled objective** anywhere (*CLO #3:*); and an **opener** (*students will be
+able to*, *by the end of this module*, *upon completion of this course*) or the list it introduces.
+Each item must open with a task verb from the Bloom table (`sightline.extract.bloom`), after its
+label and an optional *students will (be able to)* or one adverb, which keeps a topic list out.
+Each located objective is recorded with its place, its words as written, how it was found and its
+**level**: *course* where its place is the syllabus or is named as one, or its heading, label or
+opener names the course or a CLO; *module* otherwise. Located objectives are a separate record on
+the detector's result (`located`), never observations: nothing is priced for them. When none is
+located, one observation names what was searched (*no stated objectives were found in the
+syllabus, N pages, N assignments, N quizzes and N Word or PDF documents*). Whether an objective
+describes a single, discrete, measurable behaviour is not decided here; it is the reviewer's
+reading, and the review says so. **The id.** Item 94's entry names this detector D46, but this
+section already reserves D46 and D47 for the content cluster's stale-content and module-naming
+detectors (OREP 1, OREP 2), so it was built as D48 rather than renumbering those.
 
 ### Content accessibility — HTML and documents (item 06)
 
@@ -740,18 +766,34 @@ as blocked** pending confirmation of ChatGPT Edu API access; the app functions f
 
 | Rating | Band | Assigned when |
 |---|---|---|
-| Sufficiently Present | — | No qualifying defects found, on a **Tier A** criterion |
+| Sufficiently Present | — | No qualifying defects found, on a **Tier A** criterion; or stated objectives located on RSI 1, COAL 1 or COAL 2 (item 94, below) |
 | Minor Revision | ≤ 0.5 h | Rolled-up cost within the first band |
 | Moderate Revision | 0.5–2 h | Rolled-up cost within the second band |
 | Major Revision | 2 h + | Rolled-up cost above the second band |
 | Not Applicable | — | Tier D, or the feature is absent by design |
 | No Response | — | **Every Tier C criterion.** Never pre-selected. Also a Tier B criterion whose detectors found nothing |
 
-> **Decided 2026-12-17 (operator; roadmap items 94 and 96).** (1) RSI 1, COAL 1 and COAL 2 read Sufficiently Present
-> when D46 locates stated objectives, though they are Tier B: an exception to item 28 below (94). (2) The faculty
-> report carries one **course colour** (red, yellow or green), computed only from the reviewer's recorded ratings, in
-> proportion to the rated criteria (96). It is the one course-level figure. No hours are summed, and no colour is
-> drawn from a proposal.
+> **Decided 2026-12-17 (operator; roadmap item 96).** The faculty report carries one **course colour** (red,
+> yellow or green), computed only from the reviewer's recorded ratings, in proportion to the rated criteria (96).
+> It is the one course-level figure. No hours are summed, and no colour is drawn from a proposal.
+
+**As built (item 94): the one exception to item 28's rule, for RSI 1, COAL 1 and COAL 2.** Decided
+2026-12-17 (operator). A Tier B row bound **only** to a locating capability (`objectives_stated`,
+D48; `sightline.rubric.routing.LOCATING_CAPABILITIES`) reads **Sufficiently Present** when D48
+located a stated objective at the level the row's own text names: *module* for a criterion opening
+"Module objectives" (COAL 2), *course* otherwise (RSI 1, COAL 1). The row stays Tier B: the
+located objectives, each with its place, are its evidence, the review says whether each describes a
+single discrete, measurable behaviour is the reviewer's reading, and the row pass still gathers
+quotes beside them. **None located** leaves the row at No Response and holds D48's "none found"
+back from it (`Contribution.withheld`), because the row pass decides, and for these rows the row
+pass reads the text of Word and PDF files as passages too (`ExtractionRequest.documents`; item 95
+widens that to every row). After the row pass, `sightline.rubric.project.settle` (the batch's score
+stage) settles each such row: where the row pass **quoted** passages, it stays at No Response with
+those quotes as its evidence (confirmed by the operator 2026-12-17); where it read every passage and
+quoted **nothing**, D48's observation naming what was searched is put on the row and priced like
+any other, and the row is banded. A row pass that did not run, crashed or left a passage unread
+settles nothing. Settling is idempotent. Objectives located only at the other level settle nothing
+either: the row stays at No Response with its located passages.
 
 Action-plan ordering is two-axis: the `Essential`/`Important` flag crossed with the computed band.
 Essential + Major sorts to the top. MOB criteria have no priority flag, so ordering must tolerate a
@@ -789,7 +831,8 @@ literally: only a Tier A row can read Sufficiently Present, and a Tier B row who
 nothing stays at No Response with a note naming what was examined. A Tier B row whose detectors did
 find something is proposed a band, noted as covering only what they can see. A Tier A row's
 bindings settle it *together*: while one of them examined nothing (no detector yet, unknown to the
-build, or absent from the run), the others finding nothing leaves it at No Response too.
+build, or absent from the run), the others finding nothing leaves it at No Response too. Item 94
+makes the one exception, for a Tier B row bound only to a locating capability (above).
 
 ---
 

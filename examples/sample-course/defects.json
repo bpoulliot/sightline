@@ -456,6 +456,13 @@
       "artifact": "syllabus:4410",
       "marker": "instructor's discretion",
       "note": "A late policy that states no rule."
+    },
+    {
+      "detector": "D48",
+      "expectation": "defect",
+      "artifact": "course:4410",
+      "collection": "pages",
+      "note": "No stated objectives in the syllabus, pages, assignments or quizzes; the syllabus PDF's bytes are not shipped, so it is recorded as not searched."
     }
   ]
 }

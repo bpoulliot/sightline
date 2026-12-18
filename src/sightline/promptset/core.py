@@ -120,6 +120,8 @@ def routed_requests(
                 text=criterion.text,
                 tier=criterion.tier,
                 coverage=state,
+                # A row bound to a locating capability reads documents too (item 94).
+                bindings=criterion.bindings,
             )
             if guidance == "shipped":
                 lines = criterion.sent_guidance

@@ -131,6 +131,30 @@ def passages_for(artifact: Artifact, *, budget: int = WORD_BUDGET) -> tuple[Pass
     return tuple(_chunked(artifact, blocks, budget=budget, rebuilt=rebuilt))
 
 
+def passages_for_lines(
+    artifact: Artifact,
+    lines: Sequence[tuple[str, bool]],
+    *,
+    budget: int = WORD_BUDGET,
+) -> tuple[Passage, ...]:
+    """The passages a document's text becomes: ``(text, is_heading)`` lines, in order (item 94).
+
+    The same splitting as a body's, so a long syllabus file is several passages and never a
+    truncated one. A line carries no markup line; a quote in it is placed by the heading above it.
+    """
+    blocks: list[tuple[str, int | None, str | None, str | None]] = []
+    heading: str | None = None
+    for text, is_heading in lines:
+        if not text:
+            continue
+        if is_heading:
+            heading = text
+        blocks.append((text, None, "h" if is_heading else "p", None if is_heading else heading))
+    if not blocks:
+        return ()
+    return tuple(_chunked(artifact, blocks, budget=budget, rebuilt=False))
+
+
 def _chunked(
     artifact: Artifact,
     blocks: Sequence[tuple[str, int | None, str | None, str | None]],

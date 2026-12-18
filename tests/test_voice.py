@@ -574,7 +574,9 @@ def test_what_to_do_first_sorts_with_a_null_priority_and_drops_nothing(reference
 
 def test_needs_work_lists_codes_and_never_a_total(rendered) -> None:
     work = rendered.narrative.slot("work").sentences[0].text
-    assert "33 rows" in work and "Minor Revision: COAL 1" in work
+    # COAL 1 and COAL 2 left the list with item 94: the sample states no objectives, and a parser's
+    # empty search waits for the row pass rather than banding the row on its own.
+    assert "31 rows" in work and "Minor Revision: GSOV 1" in work and "COAL" not in work
     assert " h " not in work and "hours" not in work
 
 
