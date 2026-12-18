@@ -1011,8 +1011,8 @@ reviewer's reading. This deliberately overrides item 28's "only Tier A reads Suf
 rows. (4) Parser finds none → the row pass decides, and it now reads PDF and Word text for these rows (item 95 widens
 that to every row). (5) **Both find none →** a finding that says what was searched (*No stated objectives were found
 in the syllabus, N pages, N assignments and N documents*), priced like any finding. It is a search result, not a
-verdict. *Reading taken, reversible:* where the parser finds none but the row pass quotes objectives, the row stays
-at No Response with the quotes, as today. *Acceptance:* a synthetic course with objectives only in a `.docx` syllabus
+verdict. *Confirmed by the operator 2026-12-17:* where the parser finds none but the row pass quotes objectives, the
+row stays at No Response with the quotes, as today. *Acceptance:* a synthetic course with objectives only in a `.docx` syllabus
 proposes SP on RSI 1 and COAL 1; one with an empty Outcomes tool and prose objectives carries no D11 fix under RSI 1
 or in the PDF's plan; one with no objectives anywhere gets the searched-and-not-found finding; the coverage report
 and both packs' tier counts are updated; SPEC §05 (D46), §07 (the item 28 exception) and the packs' maps are amended.
@@ -1032,11 +1032,17 @@ asked on the review screen; calls per course before and after on the sample cour
 **96 · READY (decided 2026-12-17, operator, interactive). One colour for the course, from the reviewer's ratings
 only.** The faculty report (99) carries **red, yellow or green**, computed only from the ratings the reviewer
 recorded (Q2), never from the proposals or the effort estimates. *Rule (proportional, so it serves 18-row RSI and
-68-row 3.1.3 alike):* the denominator is the rated criteria, Not Applicable excluded. **Red** if Major Revision is
+68-row 3.1.3 alike):* the denominator is the rated criteria. A criterion is excluded only where **the reviewer
+recorded** Not Applicable (decided 2026-12-17, operator); a proposal of Not Applicable the reviewer has not rated
+excludes nothing. **Red** if Major Revision is
 ≥ 15 % of them; else **yellow** if any is Major Revision or Moderate Revision and Major together are ≥ 20 %; else
 **green**. The thresholds are constants in one place, and the report prints the counts the colour came from beside
 it (*3 of 17 rated criteria at Major Revision*), so the colour can be checked by hand. Not computed while any
-criterion is unrated; export is refused then (99). **This overrides SPEC §07's and §11's rule that no course-level
+criterion is unrated; export is refused then (99). **Not Applicable carries a warning:** the review screen flags every
+row proposed or rated Not Applicable, and the report's colour block names each criterion the reviewer excluded as
+Not Applicable, so an exclusion is never silent. **Shown as a stoplight** (decided 2026-12-17, operator): three lamps,
+the lit one carrying its word (*Red*, *Yellow*, *Green*) so the colour is never the only signal (RSI 9's own rule);
+in print and on screen, light and dark palettes, checked for contrast. **This overrides SPEC §07's and §11's rule that no course-level
 figure is computed, for this one figure only** (operator). No hours are summed, and no colour is drawn from a
 proposal. *Acceptance:* unit tests at each boundary for 18 and 68 rows; N/A excluded; the colour is absent from the
 workbook and from any proposal-only surface; the register lint allows the colour words only in the report's colour
@@ -1081,8 +1087,8 @@ Sufficiently Present as strengths, with any accepted optional enhancement. It ca
 tier, coverage, near-boundary or effort-hours vocabulary, and no quote lists. (2) **The evidence report**, which is
 today's PDF for the designer, unchanged apart from its title. The workbook does not change. **Export is refused
 until every criterion has the reviewer's rating**, and the refusal lists the unrated ones. A criterion with no
-approved summary prints the reviewer's comment alone. *Acceptance:* the sample course's course report fits a stated
-page budget (proposed: 4 pages for RSI); every word not quoted from the reviewer or approved by them is the bank's
+approved summary prints the reviewer's comment alone. *Acceptance:* the sample course's course report fits **4 pages
+for RSI** (confirmed by the operator 2026-12-17); every word not quoted from the reviewer or approved by them is the bank's
 and linted; the evidence PDF is byte-identical to today's apart from its title block; SPEC §08's *Two artifacts*
 rewritten.
 
@@ -4358,6 +4364,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-17 — 96's stoplight and Not Applicable rule; AGENTS.md exception (operator, interactive).** The
+colour is shown as a stoplight; Not Applicable is excluded from it only where the reviewer recorded it, with a
+warning wherever it appears. AGENTS.md's "no grades" rule gains its one exception, this colour. 94's model-only
+reading and 99's four-page budget confirmed.
 
 **2026-12-17 — items 100–103 filed (operator, interactive); 95 narrowed.** About 1,529 model calls per course
 was judged excessive. Scoping rows to where their evidence lives (100), stopping presence rows at five places (101)

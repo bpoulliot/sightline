@@ -8,7 +8,8 @@
   DISCUSSION/DECISION requires a human decision. NEEDS MEASUREMENT means measure,
   commit the reusable harness and results and update readiness, without feature work.
 - Sightline presents evidence, not verdicts. Preserve the four determinacy tiers.
-  Do not introduce grades, rankings or confidence scores. Do not turn a heuristic
+  Do not introduce grades, rankings or confidence scores. One exception (operator, 2026-12-17,
+  roadmap item 96): the course report's stoplight colour, computed only from the reviewer's ratings. Do not turn a heuristic
   absence into a conclusive claim. Check SPEC and its corrections log before design work.
 - The Canvas base URL itself is a secret. Use `canvas.example.edu` and fake tokens
   in examples. Use synthetic courses only; no live Canvas calls, even during QA.
