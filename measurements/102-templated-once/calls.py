@@ -18,7 +18,7 @@ Each is run against two hosts, which bound what a real model does:
 
 Two modes, as item 101's harness:
 
-    uv run python measurements/102-templated-once/calls.py > measurements/102-templated-once/calls.json
+    cd measurements/102-templated-once && uv run python calls.py > calls.json
     docker run --rm -i ... sightline:candidate python - pilot < calls.py
 
 THE PILOT REPORT IS COUNTS ONLY, by course ordinal (the cache directories in sorted order) and row

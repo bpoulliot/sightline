@@ -66,10 +66,9 @@ to ENGL 4870.
 | 9 | 557 → 547 | 20 | 176 → 176 | 0 |
 | **All** | **3,808 → 3,756** | 67 | **1,676 → 1,639** | 37 |
 
-**The saving is small: at most 52 calls a pass of 3,808 (1.4 %).** Item 81's exact-text sharing and
-item 100's scopes had already removed most repeats, and the pilot's module overview pages differ in
-more than numbers and titles (their topics, readings and dates in words), so few templated pairs
-remain: 4 of 9 courses hold any, saving 1 to 3 calls a row on RSI 1, 2, 3, 12, 14, 15, 16, 17 and
+**The saving is small: at most 52 calls a pass of 3,808 (1.4 %).** Few templated pairs remain after
+item 81's exact-text sharing and item 100's scopes (why the pilot's other pages do not match was not
+examined; counts only were read): 4 of 9 courses hold any, saving 1 to 3 calls a row on RSI 1, 2, 3, 12, 14, 15, 16, 17 and
 18. On courses 8 and 9 a first-line quote holds the number or title, so every templated page is asked
 on its own and nothing is saved. A real model saves between the two columns.
 
