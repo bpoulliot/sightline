@@ -166,10 +166,10 @@ class EvidenceDigest:
             out.append("")
         if self.examined is not None:
             read = (
-                f"Located by reading the course: {self.passages} passages read in "
-                f"{self.examined} Canvas items; {self.quotes_total} verified quotes, as "
-                f"{self.groups_total} distinct passages in {self.places_total} places across "
-                f"{self.items_total} Canvas items."
+                f"Read by the row pass: {self.passages} passages in {self.examined} Canvas "
+                f"items. It verified {self.quotes_total} quotes, which are {self.groups_total} "
+                f"distinct passages in {self.places_total} places across {self.items_total} "
+                "Canvas items."
             )
             out.append(read)
             if self.groups:
