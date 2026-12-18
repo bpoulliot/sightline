@@ -1165,6 +1165,13 @@ status RUN` prints — never a Canvas host or course id. It reads the course bac
   with every place's link. The workbook lists everything. A row's checklist (item 86) is listed
   in full still, because the workbook's Checklist cell names the screen for the lines it cannot
   hold.
+- **Revision suggestions, drafted when a rating is saved** (item 98). Recording a rating queues
+  one model call, made behind any run and never beside one, that drafts one to three concrete
+  suggestions naming the Canvas items they concern (at most one optional enhancement for
+  Sufficiently Present), from the row's evidence, summary, rating and comment. The draft is checked
+  in code like the summary. The reviewer accepts, edits or deletes each one; only accepted text is
+  printed in the PDF. A changed rating makes the old drafts stale (listed, never exported) and
+  queues a fresh one; a queued draft says so.
 - **A Tier C row opens with nothing selected**, its evidence shown, and is *unresolved* until a
   rating is recorded for it. Submitting it without a choice records nothing; No Response is a
   choice like the others. Tier A, B and D rows open with the proposal selected, so recording it
