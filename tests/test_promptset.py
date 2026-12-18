@@ -399,13 +399,19 @@ def test_a_missing_pilot_set_is_a_clear_error_not_an_empty_pass(
 CANARY = "Zanzibar quokka eleven"
 
 
+#: One word apart a page, so no two planted pages read the same with numbers and titles aside and
+#: none takes another's answer (item 102): each page's quote is the plan's alone.
+SUBJECTS = ("anemones", "barnacles", "crabs", "limpets", "mussels", "urchins")
+
+
 def plant_course(paths: DataPaths, key: str, pages: int = 4) -> Path:
     artifacts = [
         synthetic.artifact(
             f"page-{n}",
             "page",
             f"Week {n}",
-            f"{CANARY} course objective {n} is to observe tide pools.\n\nWeek {n} notes follow.",
+            f"{CANARY} course objective {n} is to observe tide pools.\n\n"
+            f"Week {n} notes follow on {SUBJECTS[n]}.",
         )
         for n in range(pages)
     ]

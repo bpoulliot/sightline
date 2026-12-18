@@ -97,6 +97,7 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "B.checklist_not_read": (),
         "B.quotes_crashed": ("code",),
         "B.quotes_shared": ("reusing", "holding"),
+        "B.quotes_shared_template": ("reusing", "holding"),
         # A row that stopped once evidence was in enough places (roadmap item 101).
         "B.quotes_stopped": ("places", "not_asked"),
         "B.quotes_stopped_per_module": ("places", "modules", "not_asked"),

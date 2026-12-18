@@ -117,7 +117,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
 | 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
-| 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | — |
+| 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
 
@@ -1225,6 +1225,28 @@ That place is then asked on its own, so no quote is ever carried to a page it is
 names the first place, as 81's does. *Acceptance:* two templated pages that differ only in a module number are asked
 once, and a quote holding the number is verified in each place only where it verifies; calls saved on the sample
 course.
+*Built (PR #115).* `extract.groups.template_key` is `passage_key` with every whole-word occurrence of the item's own
+title (normalized the same way) removed; a passage left with nothing to compare has no key. In the row loop
+(`share_text=True`, `answer_request` only), exact text (item 81) is checked first and is unchanged; a passage with no
+exact copy answered whose key matches an answered passage's takes that answer only if every quote verifies in it
+exactly as at the first place: verified at both or at neither. *One reading beyond the words above:* the check runs
+both ways, so a quote that failed at the first place and verifies here also sends this place to be asked; otherwise
+one page's answer would place a quote on another page. Any mismatch: the place is asked on its own and nothing of the
+first answer is recorded there. The record's `answer_from` names the first place with `template: true` (serialized
+only then, so item 81 records read as before); an exact copy of a templated place names the same first place.
+`ExtractorResult.templated`/`templated_texts`; the statement, the stage detail (`templated`) and the bank's
+`B.quotes_shared_template` (register B, role `evidence`; `register.yaml` requires *numbers and titles aside*) count it
+apart from item 81's; the run page's step says *not asked again, reading the same as another* for both. SPEC §06
+*Templated pages, asked once per routed row*. *Evidence:* `tests/test_templated_once.py` (18; on origin/main the
+module does not collect; switching the key off fails 5, removing the verification guard fails the other 5 guard
+tests). `tests/test_promptset.py`'s planted pilot pages differed only in their week number, so now shared within a
+document as the prompt set intends; each now carries one distinct word. `measurements/102-templated-once/` (no model,
+the real loop against a fake host, before = item 81 alone, self-tested both ways, evidence equal before and after):
+the sample course has no templated pages, **RSI 51 → 51, 3.1.3 284 → 284**; the pilot's 9 cached courses, RSI, read
+only from an image of this branch, **at most 3,808 → 3,756** a pass (a host quoting nothing), **1,676 → 1,639**
+against a host quoting each passage's first line; 4 of 9 courses hold any templated pair, ENGL 4870's at most
+557 → 547. *Open to the operator:* the saving is small (1.4 % at most), and its real size depends on whether the model
+quotes the numbered or titled sentence.
 
 **103 · NEEDS MEASUREMENT (decided 2026-12-17, operator, interactive). All of a passage's row questions in one
 call.** After 100, a passage in several rows' scopes is still asked once per row. One call carrying every in-scope
@@ -4463,6 +4485,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-18 — item 102 built (PR #115).** The entry's "a quote that does not verify verbatim in a place is not
+located there" is read both ways (a quote verifying only at the later place also sends it to be asked), recorded in
+SPEC §06. The run page's step line, which said *holding the same text as another*, now says *reading the same as
+another*, because it counts both kinds of sharing.
 
 **2026-12-17 — item 95 built (PR #112).** The operator waived the review of the drafted keyword terms and approved
 them in advance. The pilot measurement switched RSI 2, 13, 15 and 18 (and COAL 5, ENIN 3, ENIN 7, ASFE 4) to

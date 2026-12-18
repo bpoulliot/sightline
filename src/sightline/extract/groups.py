@@ -32,6 +32,10 @@ A place is the *verified* location — where the quote was string-matched in the
 (``Evidence.stated_location``, persisted as ``model_stated_location_unverified``) is never read
 here: it neither makes nor splits a place.
 
+The same normalization, with a passage's own title removed (:func:`template_key`), is how a routed
+row asks a templated page once (roadmap item 102, :mod:`sightline.extract.runner`). There it only
+chooses which earlier answer to try: every quote is still verified verbatim in each place.
+
 ORDER
 -----
 Most places first, then the first place in course order. "Course order" is the order of the evidence
@@ -84,6 +88,28 @@ def passage_key(text: str) -> str:
             previous = "char"
     key = "".join(out).strip()
     return key if key else f"\x00{text}"
+
+
+def template_key(text: str, title: str) -> str | None:
+    """``text``'s :func:`passage_key` with every whole-word occurrence of ``title`` removed.
+
+    Roadmap item 102: two module overview pages built from one template differ in their numbers
+    and their titles, and read the same here. The title is removed in the normalized space, so a
+    title written in the body with other capitals, spacing or numbers is removed too. ``None`` when
+    nothing is left to compare, or the text is punctuation only: such a passage is never matched
+    to another by this key.
+    """
+    key = passage_key(text)
+    if key.startswith("\x00"):
+        return None
+    removed = passage_key(title) if title else ""
+    if removed and not removed.startswith("\x00"):
+        padded = f" {key} "
+        needle = f" {removed} "
+        while needle in padded:
+            padded = padded.replace(needle, " ")
+        key = padded.strip()
+    return key or None
 
 
 @dataclass(frozen=True, slots=True)

@@ -268,6 +268,8 @@ required:
   # A routed row that asked a text once for every passage holding it says so in every variant, in
   # the words roadmap item 81 gave it (decided 2026-12-16).
   B.quotes_shared: [asked once]
+  # A templated passage asked once says what was set aside, in the words roadmap item 102 gave it.
+  B.quotes_shared_template: [numbers and titles aside]
   # A file a row's keyword filter did not send is recorded in the words roadmap item 95 gave it.
   B.files_not_asked: [no term matched]
   # A statement about a scoped row's search names the scope in every variant (roadmap item 100):
