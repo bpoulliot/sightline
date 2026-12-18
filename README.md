@@ -853,18 +853,22 @@ member that no instructional designer ever read.
 ### What a batch costs, measured
 
 The `project` stage prints the price before anything is spent, because the routed rows cost **one
-call per passage of the course, per row** (item 04 states it plainly). Over the shipped sample
-course, which is 43 artifacts and 15 passages:
+call per passage, per row** (item 04 states it plainly). A routed row whose pack gives it a
+**scope** reads only the passages of the kinds of item and the places in the course it names: the
+syllabus, assignments, the first module, each module's overview, and so on (roadmap item 100). What
+lies outside a row's scope is not asked, and every statement that nothing was found names the scope
+that was searched. Over the shipped sample course, which is 43 artifacts and 15 passages:
 
-| Pack | Rows | Routed | Model calls for the routed rows |
-|---|---|---|---|
-| `uccs-oscqr-rsi` | 18 | 11 | about 165 |
-| `uccs-oscqr-3-1-3` | 68 | 46 | about 690 |
+| Pack | Rows | Routed | Scoped | Model calls for the routed rows |
+|---|---|---|---|---|
+| `uccs-oscqr-rsi` | 18 | 11 | 11 | about 51 (165 with no scopes) |
+| `uccs-oscqr-3-1-3` | 68 | 46 | 39 | about 284 (690 with no scopes) |
 
 A routed row also reads the course's Word and PDF files whose name or text matches its terms in the
 pack (roadmap item 95); a file matching none is listed on the row as *not asked: no term matched*.
-The sample bundle carries no file bytes, so it costs the same; with synthetic text for its three
-files the counts are 183 and 726 (`measurements/95-documents/`).
+The sample bundle carries no file bytes, so it costs the same; before the scopes, with synthetic
+text for its three files, the counts were 183 and 726 (`measurements/95-documents/`). The scopes'
+counts on the sample and the pilot courses are in `measurements/100-row-scopes/`.
 
 The topic extractors add nothing here: since item 67 the batch runs none of them (they run from
 `python -m sightline.extract`, once per course rather than once per row). Measured on
@@ -876,7 +880,7 @@ passages a course has and how much evidence they hold. The sample's passages ave
 real course's run up to 900, so its per-call cost is higher and its passage count is the
 multiplier.
 
-**Nothing bounds the bodies, on purpose.** Item 33 measured three ways of making fewer calls — several rows
+**Nothing bounds the bodies beyond a row's scope, on purpose.** Item 33 measured three ways of making fewer calls — several rows
 per call, a word-overlap pre-filter, and embedding similarity — and every one lost verified quotes
 the one-row-per-call run found, well beyond two identical runs' disagreement with each other.
 Several rows per call was also *slower*. The lever is the reviewer's: fewer routed rows (a pack

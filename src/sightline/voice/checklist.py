@@ -289,7 +289,9 @@ def _question(
                 **scoped,
             )
         else:
-            yield voice.say(f"B.checklist_none{suffix}", key, "evidence", passages=passages, **scoped)
+            yield voice.say(
+                f"B.checklist_none{suffix}", key, "evidence", passages=passages, **scoped
+            )
         return
     yield voice.say(
         "B.checklist_quotes",

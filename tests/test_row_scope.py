@@ -92,7 +92,9 @@ def scoped_course() -> CourseDocument:
     meet = fx.page("meet", "<p>MEET-PAGE I am your instructor.</p>", title="Meet your instructor")
     unit2 = fx.page("unit-2", "<p>UNIT2-PAGE read chapter two.</p>", title="Unit 2 readings")
     unit2_overview = fx.page(
-        "unit-2-overview", "<p>UNIT2-OVERVIEW this unit covers methods.</p>", title="Unit 2 Overview"
+        "unit-2-overview",
+        "<p>UNIT2-OVERVIEW this unit covers methods.</p>",
+        title="Unit 2 Overview",
     )
     extra = fx.page("extra", "<p>EXTRA-PAGE in no module.</p>", title="Extra")
     intros = fx.discussion("701", "Introductions", body="<p>INTRO-DISCUSSION say hello.</p>")
@@ -104,7 +106,11 @@ def scoped_course() -> CourseDocument:
         fx.module_item("1101", "Week 1", module_id="11", item_type="SubHeader", position=1),
         fx.module_item("1102", meet.title, module_id="11", position=2, target_id=meet.id),
         fx.module_item(
-            "1103", intros.title, module_id="11", item_type="Discussion", position=3,
+            "1103",
+            intros.title,
+            module_id="11",
+            item_type="Discussion",
+            position=3,
             target_id=intros.id,
         ),
         position=1,
@@ -114,7 +120,11 @@ def scoped_course() -> CourseDocument:
         "Module B",
         fx.module_item("1201", unit2.title, module_id="12", position=1, target_id=unit2.id),
         fx.module_item(
-            "1202", essay.title, module_id="12", item_type="Assignment", position=2,
+            "1202",
+            essay.title,
+            module_id="12",
+            item_type="Assignment",
+            position=2,
             target_id=essay.id,
         ),
         fx.module_item(
@@ -275,7 +285,7 @@ def test_a_course_with_no_modules_has_nothing_at_a_module_position() -> None:
     assert placed["first_module"] == placed["module_overview"] == placed["course_home"] == set()
 
 
-# -- a passage outside a row's scope is not asked ---------------------------------------------------
+# -- a passage outside a row's scope is not asked -----------------------------------------------
 
 
 async def test_a_passage_outside_the_rows_scope_is_not_asked() -> None:
@@ -368,9 +378,7 @@ async def test_a_scope_that_holds_nothing_names_it_and_is_never_worded_as_absent
 async def test_a_checklist_question_with_no_quote_names_the_rows_scope() -> None:
     document = scoped_course()
     (answered,), _ = await _answered([_requests(RSI, document)["13"]], document)
-    checks = render_checklist(
-        shipped_pack(RSI).criterion("13"), report=None, extraction=answered
-    )
+    checks = render_checklist(shipped_pack(RSI).criterion("13"), report=None, extraction=answered)
     questions = [check for check in checks if check.kind == "question"]
     assert questions
     for check in questions:
@@ -416,7 +424,7 @@ def test_the_result_round_trips_its_scope_and_an_unscoped_one_serializes_as_befo
     assert describe(result.scope) == "1 syllabus, 1 announcement and 2 items in the first module"
 
 
-# -- an unscoped row behaves as today ---------------------------------------------------------------
+# -- an unscoped row behaves as today -----------------------------------------------------------
 
 
 async def test_an_unscoped_row_asks_every_passage_and_a_scope_changes_no_prompt() -> None:
@@ -428,16 +436,18 @@ async def test_an_unscoped_row_asks_every_passage_and_a_scope_changes_no_prompt(
     (before,), every = await _answered([unscoped], document)
     (after,), some = await _answered([scoped], document)
     # Unscoped: every body passage, as before item 100, and no scope on the result.
-    bodies = list(Corpus(document, RowExtractor(dataclasses.replace(unscoped, documents=False))).passages())
+    bodies = list(
+        Corpus(document, RowExtractor(dataclasses.replace(unscoped, documents=False))).passages()
+    )
     assert len(every) == len(bodies) == before.result.passages
     assert before.result.scope == ()
     assert "scope" not in before.result.to_dict()
     # Scoped: a subset of the very same prompts, byte for byte.
     assert some and set(some) < set(every)
     for passage in bodies:
-        assert prompt_for(RowExtractor(scoped), passage, ask=RowExtractor(scoped).ask) == prompt_for(
-            RowExtractor(unscoped), passage, ask=RowExtractor(unscoped).ask
-        )
+        assert prompt_for(
+            RowExtractor(scoped), passage, ask=RowExtractor(scoped).ask
+        ) == prompt_for(RowExtractor(unscoped), passage, ask=RowExtractor(unscoped).ask)
 
 
 def test_a_row_without_a_scope_in_the_shipped_packs_has_none_on_its_request() -> None:
@@ -447,7 +457,7 @@ def test_a_row_without_a_scope_in_the_shipped_packs_has_none_on_its_request() ->
     assert unscoped == {"COAL 4", "COAL 6", "COAL 7", "OREP 1", "OREP 2", "ENIN 11", "MOB 9"}
 
 
-# -- the shipped drafts --------------------------------------------------------------------------------
+# -- the shipped drafts --------------------------------------------------------------------------
 
 
 def test_the_rsi_rows_carry_the_scopes_the_entry_drafted() -> None:
@@ -485,5 +495,7 @@ def test_the_sample_course_costs_fewer_calls_with_the_scopes() -> None:
         assert estimated_calls(document, unscoped) == before
         assert estimated_calls(document, scoped) == after
         # Each row is counted over its own scope, and never above the unscoped count.
-        for a, b in zip(passages_by_row(document, scoped), passages_by_row(document, unscoped), strict=True):
+        for a, b in zip(
+            passages_by_row(document, scoped), passages_by_row(document, unscoped), strict=True
+        ):
             assert a <= b

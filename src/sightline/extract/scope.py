@@ -135,7 +135,7 @@ class Placement:
 
 
 def describe(searched: Iterable[tuple[str, int]]) -> str:
-    """A plain statement of what a scope held: ``1 syllabus, 0 Word or PDF files and 4 items...``."""
+    """A plain statement of what a scope held: ``1 syllabus, 0 Word or PDF files and 4 ...``."""
     parts = [f"{count} {PART_NOUNS[part][0 if count == 1 else 1]}" for part, count in searched]
     if len(parts) < 2:
         return "".join(parts)

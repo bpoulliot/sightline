@@ -267,8 +267,9 @@ class DocumentTerms:
         return payload
 
 
-#: The kinds of item a row's scope may name (roadmap item 100), in the order a scope is stated and
-#: counted. ``document`` is a Word or PDF file, read only where the row reads files at all (item 95).
+#: The kinds of item a row's scope may name (roadmap item 100), in the order a scope is stated
+#: and counted. ``document`` is a Word or PDF file, read only where the row reads files at all
+#: (item 95).
 SCOPE_KINDS: tuple[str, ...] = (
     "syllabus",
     "page",
@@ -597,7 +598,7 @@ class RubricPack:
         }
 
     def scopes(self) -> dict[str, Scope]:
-        """Every row whose pass reads only part of the course (item 100), by code, with its scope."""
+        """Every row whose pass reads only part of the course (item 100), by code, with scope."""
         return {
             criterion.code: criterion.scope
             for criterion in self.criteria
