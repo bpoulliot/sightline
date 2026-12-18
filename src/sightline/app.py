@@ -52,6 +52,7 @@ from .signin import (
     signed_in,
 )
 from .store import RunStore
+from .suggest.queue import SuggestionQueue, suggestion_target
 from .views import build_router
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
@@ -149,7 +150,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Runs queued behind an active one (roadmap item 46) wait while bindings are proposed,
         # as a Start would be refused, and carry on in their order behind what was resumed.
         runner.held_by = lambda: proposing.running is not None
+        # Revision suggestions (roadmap item 98) are drafted one call at a time, behind any run
+        # and never beside one: the queue waits while a run executes, resumes or is queued, or
+        # bindings are proposed; a run started while a call is in flight is queued behind it.
+        suggestions = SuggestionQueue(
+            store,
+            paths,
+            target=suggestion_target(resolved, preferences),
+            blocked=lambda: (
+                bool(runner.ahead_of_queue())
+                or bool(store.queued_runs())
+                or proposing.running is not None
+            ),
+            on_idle=runner.start_queue,
+        )
+        runner.drafting = lambda: suggestions.busy
+        application.state.suggestions = suggestions
         runner.start_queue()
+        suggestions.start()
         log.info(
             "startup",
             version=__version__,
@@ -185,6 +203,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # process would be a download nobody can see the progress of.
             await pulls.shutdown()
             await proposing.shutdown()
+            await suggestions.shutdown()
             await runner.shutdown()
             store.dispose()
             log.info("shutdown", version=__version__)

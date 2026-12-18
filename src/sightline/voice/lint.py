@@ -46,6 +46,13 @@ The rules, per SPEC §08 and §11:
     :meth:`Register.lint_summary`, beside register B's lists and the colour words. Its words
     describe a criterion rather than its evidence: a verdict, praise, a recommendation. A summary
     says what was located and where, and the reviewer decides the rest.
+``suggestion``
+    Read only in a revision suggestion the model drafted when a reviewer saved a rating (roadmap
+    item 98), by :meth:`Register.lint_suggestion`, beside the ``aggregate`` and
+    ``self_assessment`` lists. A suggestion recommends, so the summary list and register B's
+    grading list do not apply, and it may name a colour ("the red text in Module 2"), so the
+    colour words do not either; it may not judge the criterion, the course or the person who built
+    it, or praise.
 
 **What is read, and what is not.** Only the words Sightline wrote. Course text quoted verbatim, an
 artifact's title, a value a detector measured and the instrument's own labels are *spans* the
@@ -79,6 +86,7 @@ MASK = " … "
 #: The shape a model-drafted summary is linted as (roadmap item 97). No bank entry has this name,
 #: so every shape-scoped list reads it as an entry outside its own: the colour words apply.
 SUMMARY_SHAPE = "summary"
+
 
 #: A placeholder in a bank variant. Replaced with :data:`MASK` when a variant is linted raw.
 _PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
@@ -131,6 +139,8 @@ class Register:
     colour: tuple[tuple[str, re.Pattern[str]], ...] = ()
     #: The words a model-drafted summary may not carry (roadmap item 97).
     summary: tuple[tuple[str, re.Pattern[str]], ...] = ()
+    #: The words a model-drafted revision suggestion may not carry (roadmap item 98).
+    suggestion: tuple[tuple[str, re.Pattern[str]], ...] = ()
     required: Mapping[str, tuple[tuple[str, re.Pattern[str]], ...]] = field(default_factory=dict)
 
     def lint(
@@ -216,6 +226,28 @@ class Register:
         for token, pattern in self.summary:
             if pattern.search(read):
                 found.append(Violation(rule="summary", token=token, where=where, text=text))
+        return found
+
+    def lint_suggestion(
+        self, text: str, *, spans: Sequence[tuple[int, int]] = (), where: str = "suggestion"
+    ) -> list[Violation]:
+        """Every rule a model-drafted revision suggestion breaks (roadmap item 98).
+
+        The ``aggregate`` and ``self_assessment`` lists (no judgement of the whole course, no claim
+        about how right Sightline is) and the ``suggestion`` list. ``spans`` are
+        the course words in it (titles, quoted passages), masked as everywhere else.
+        """
+        read = mask(text, spans)
+        found: list[Violation] = []
+        lists = (
+            ("aggregate", self.aggregate.patterns),
+            ("self_assessment", self.self_assessment.patterns),
+            ("suggestion", self.suggestion),
+        )
+        for rule, patterns in lists:
+            for token, pattern in patterns:
+                if pattern.search(read):
+                    found.append(Violation(rule=rule, token=token, where=where, text=text))
         return found
 
     def lint_template(
@@ -313,6 +345,7 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         if not isinstance(colour_in, list) or not colour_in:
             raise RegisterConfigError("colour.allowed_in must be a non-empty list")
         summary = payload["summary"]
+        suggestion = payload.get("suggestion")
         required_raw = payload.get("required") or {}
         if not isinstance(required_raw, Mapping):
             raise RegisterConfigError("required must map a shape to a list of phrases")
@@ -342,6 +375,7 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         colour_allowed_in=frozenset(colour_in),
         colour=_tokens(colour, "colour"),
         summary=_tokens(summary, "summary"),
+        suggestion=_tokens(suggestion, "suggestion") if suggestion is not None else (),
         required=required,
     )
 

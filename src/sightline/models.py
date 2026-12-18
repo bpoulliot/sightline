@@ -4,7 +4,7 @@ Run state lives in SQLite so a restart resumes rather than loses (SPEC §04). Th
 and no worker: background work is an asyncio task in the same process, and this table set is the
 only thing that survives it.
 
-Seven tables, deliberately flat:
+The tables, deliberately flat:
 
 ``runs``
     One row per batch a designer started.
@@ -27,6 +27,11 @@ Seven tables, deliberately flat:
     How long each model call of a run took, and on which model (roadmap item 70). Append-only. The
     run page's estimate of time left is the median of these, for the run and model in question
     and no other.
+``summary_edits``, ``review_minutes``
+    The reviewer's saved summary text (item 97) and review minutes (item 88). Append-only.
+``suggestion_jobs``, ``suggestions``, ``suggestion_actions``
+    Revision suggestions (roadmap item 98): the queue of draft requests a saved rating makes, what
+    the model drafted, and what the reviewer accepted, edited or deleted.
 """
 
 from __future__ import annotations
@@ -380,6 +385,93 @@ class ReviewMinutes(Base):
     )
     #: Whole minutes, all of the review's sessions together.
     minutes: Mapped[int] = mapped_column(Integer)
+    reviewer: Mapped[str] = mapped_column(String(128))
+    reviewer_subject: Mapped[str | None] = mapped_column(String(255), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SuggestionJob(Base):
+    """One request for revision suggestions, queued when a reviewer saves a rating (item 98).
+
+    **The one table here that is updated in place**, because it is a queue: a job is ``pending``
+    until the suggestion queue (:mod:`sightline.suggest.queue`) takes it, ``running`` while its one
+    model call is made, then ``drafted``, ``refused``, ``failed`` or ``superseded``. What the model
+    drafted is in :class:`Suggestion`, and what the reviewer did with it in
+    :class:`SuggestionAction`, both append-only. A criterion's **latest job** (by id) is the one its
+    drafts are current for; every earlier job's drafts are stale and never exported.
+
+    The rating and the comment are copied from the rating record that queued the job, so the job
+    says what it was asked from even after the reviewer has changed both.
+    """
+
+    __tablename__ = "suggestion_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[str] = mapped_column(
+        ForeignKey("run_courses.id", ondelete="CASCADE"), index=True
+    )
+    criterion: Mapped[str] = mapped_column(String(64))
+    #: The rating record that queued it (``rating_overrides.id``).
+    override_id: Mapped[int] = mapped_column(Integer)
+    #: The reviewer's rating, an internal rating name, and their comment, as saved.
+    rating: Mapped[str] = mapped_column(String(32))
+    note: Mapped[str | None] = mapped_column(Text, default=None)
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+    #: Why it was refused or failed: reasons and the host's words, never course text.
+    detail: Mapped[dict | None] = mapped_column(JSON, default=None)
+    model: Mapped[str | None] = mapped_column(String(255), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class Suggestion(Base):
+    """One revision suggestion the model drafted for a job (roadmap item 98). Append-only.
+
+    Written only for a draft that passed :func:`sightline.suggest.check.check_suggestions`. The
+    model's words are kept as drafted; the reviewer's accepted or edited text is in
+    :class:`SuggestionAction`. ``optional`` marks the one enhancement a criterion rated
+    Sufficiently Present may carry.
+    """
+
+    __tablename__ = "suggestions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("suggestion_jobs.id", ondelete="CASCADE"), index=True
+    )
+    course_id: Mapped[str] = mapped_column(
+        ForeignKey("run_courses.id", ondelete="CASCADE"), index=True
+    )
+    criterion: Mapped[str] = mapped_column(String(64))
+    position: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    #: The Canvas items it concerns, as :meth:`sightline.detect.base.Location.to_dict` writes them.
+    places: Mapped[list] = mapped_column(JSON, default=list)
+    optional: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SuggestionAction(Base):
+    """What a reviewer did with one suggestion: accepted, edited or deleted it (roadmap item 98).
+
+    **Append-only, like** :class:`RatingOverride`: the latest action (by id) is the suggestion's
+    state, and the earlier ones stay. ``edit`` carries the reviewer's text and counts as accepting
+    it; ``accept`` carries the model's text as it stood. Recorded with the display name and, in
+    sign-in mode, the subject's stable id. A suggestion with no action is a draft, never exported.
+    """
+
+    __tablename__ = "suggestion_actions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    suggestion_id: Mapped[int] = mapped_column(
+        ForeignKey("suggestions.id", ondelete="CASCADE"), index=True
+    )
+    course_id: Mapped[str] = mapped_column(
+        ForeignKey("run_courses.id", ondelete="CASCADE"), index=True
+    )
+    action: Mapped[str] = mapped_column(String(16))
+    text: Mapped[str | None] = mapped_column(Text, default=None)
     reviewer: Mapped[str] = mapped_column(String(128))
     reviewer_subject: Mapped[str | None] = mapped_column(String(255), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

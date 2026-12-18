@@ -1104,6 +1104,11 @@ def _rating_word(review: LoadedReview, rating: Rating) -> str:
     return _rating_words(review)[rating.value]
 
 
+#: The public name: revision suggestions (roadmap item 98) give the model the reviewer's rating in
+#: the instrument's own word.
+rating_word = _rating_word
+
+
 def near_boundary_piece(voice: Voice, near: NearBoundary, words: Mapping[str, str]) -> Piece:
     """Item 12a's near-boundary marker in the bank's words: the proposal's estimated hours, their
     distance from the threshold between two named bands, and the margin applied. ``words`` maps a
