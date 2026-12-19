@@ -31,6 +31,7 @@ from cryptography.fernet import Fernet
 
 import ollama_recordings as recordings
 from canvas_recordings import EXAMPLE_BASE_URL, Recording, load
+from export_helpers import rate_every_criterion
 from form_clients import FormClient
 from run_owners import dead_pid, set_owner, this_host
 from sightline.access import ADMIN_ONLY_SUMMARY, LOCAL, Viewer
@@ -270,6 +271,8 @@ def test_an_admin_gets_every_surface_of_every_run(
         assert run_id in response.text, path
     assert signin.as_(ADMIN, "GET", f"/review/{course_id}").status_code == 200
     assert signin.as_(ADMIN, "GET", f"/review/{course_id}/category/MOB").status_code == 200
+    # An export is refused until every criterion is rated (roadmap item 99).
+    rate_every_criterion(store_of(signin), paths, course_id)
     exported = signin.as_(ADMIN, "POST", f"/review/{course_id}/export", follow_redirects=False)
     assert exported.status_code == 303, exported.text[:500]
     for name in EXPORT_FILES:

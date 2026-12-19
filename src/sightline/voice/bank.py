@@ -265,6 +265,21 @@ FORMATS: Mapping[str, frozenset[str]] = {
         "colour_all_excluded": ("not_applicable",),
         "review_na_proposed": ("not_applicable",),
         "review_na_recorded": ("not_applicable",),
+        # The two PDFs (roadmap item 99): the evidence report's title, and the course report's
+        # words. register.yaml's `course_report` list is read in every course report entry.
+        "evidence_report_title": ("course", "instrument"),
+        "course_report_title": ("course", "instrument"),
+        "course_report_running": ("course", "instrument"),
+        "course_report_colour_intro": ("not_applicable",),
+        "course_report_proposal": ("label",),
+        "course_report_rating": ("label",),
+        "course_report_comment": ("text",),
+        "course_report_summary": ("text",),
+        "course_report_revision_head": ("code", "label"),
+        "course_report_revisions_intro": ("label",),
+        "course_report_strengths_intro": ("label",),
+        "course_report_strengths_none": ("label",),
+        "course_report_enhancement": ("text",),
     }.items()
 }
 
@@ -408,6 +423,14 @@ LABELS: frozenset[str] = frozenset(
         "colour_red",
         "colour_yellow",
         "colour_green",
+        # The two PDFs (roadmap item 99).
+        "evidence_report_kind",
+        "course_report_kind",
+        "course_report_criteria_heading",
+        "course_report_no_proposal",
+        "course_report_revisions_heading",
+        "course_report_revisions_none",
+        "course_report_strengths_heading",
     }
 )
 

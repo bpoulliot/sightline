@@ -1049,11 +1049,22 @@ makes the one exception, for a Tier B row bound only to a locating capability (a
 
 ### Two artifacts
 
-> **Decided 2026-12-17 (operator; roadmap items 97 and 99).** The PDF splits in two: a short **course report**
-> addressed to the faculty member (the colour, and per criterion the proposal, the reviewer's rating, comment and
-> approved summary, then a summary of revisions and the strengths), and an **evidence report**, which is the PDF
-> described below. The review screen shows each criterion's summary with up to five examples in an expander, and no
-> full list. This section is rewritten when 99 is built.
+The two artifacts are the **workbook**, the exhaustive review of record in the rubric's shape, and the
+**report**, which is two PDFs (roadmap item 99, decided 2026-12-17, operator): a short **course report** addressed
+to the faculty member, and the **evidence report** for the instructional designer. One export writes all three
+(`course-report.pdf`, `evidence-report.pdf`, `review.xlsx`) through the gate (§09), and **only once the reviewer
+has recorded a rating on every criterion**; until then it is refused, naming each unrated criterion, and nothing is
+written. Not Applicable and No Response are ratings. The course report is written from the reviewer's record; the
+evidence report and the workbook print the proposals beside it.
+
+> **As built (item 99).** `sightline.report.course` builds the course report and `report/templates/course.html` with
+> `report/course.css` prints it; `sightline.report.export.export_course` writes the three files, refusing first with
+> `UnratedCriteriaError` while `unrated_criteria` names any. The evidence report is the PDF described below under
+> *PDF evidence report* with its title block changed and nothing else: *Evidence report* above the course name and
+> in the document's title (`evidence_report_title`; the review screen keeps `report_title`). Measured on the
+> committed sample in the dev image, the 30 pages before and after differ only in that line on page 1, and the
+> report's HTML outside its title block hashes the same as on origin/main for the sample and for a fully rated
+> review. The workbook does not change. The review screen's export control says what is written and when.
 
 > **As built (item 97).** The review screen's row: its fields; the evidence summary (§01's *As built*), or the
 > reviewer's saved text labelled as theirs, with a collapsed form to edit and save it; then its blocks, in which each
@@ -1063,19 +1074,21 @@ makes the one exception, for a Tier B row bound only to a locating capability (a
 > to the workbook; then **one expander of at most five examples** — passage groups first, most places first, each
 > with every place's link, then located items and observations, the item holding the most first. A row's checklist
 > (item 86) is still listed in full, because the workbook's Checklist cell names the review screen for lines it cannot
-> hold; it moves when 99 gives them a home. The PDF prints the reviewer's saved summary with each criterion, in full
-> or compact, labelled *as saved by the reviewer*, and nothing for a criterion nobody saved one for (the committed
-> sample is unchanged by it). The PDF's pointer line now names the workbook alone.
+> hold. The evidence report prints the reviewer's saved summary with each criterion, in full or compact, labelled
+> *as saved by the reviewer*, and nothing for a criterion nobody saved one for (the committed sample is unchanged by
+> it); since item 99 the course report prints it too, as the approved summary. The PDF's pointer line now names the
+> workbook alone.
 
 > **As built (item 98).** Under the reviewer's rating, a rated row shows its **revision suggestions**: the drafts,
 > labelled as the model's and as exported only once accepted, each with the Canvas items it concerns as links and
 > three controls (*Accept as written*, *Delete*, and a collapsed *Edit* that saves and accepts the edited text); an
 > accepted or edited one says by whom and when, and an optional enhancement is labelled so. A queued draft reads
 > *queued*, one being drafted *being drafted*, and a refused or failed one says why; suggestions drafted for an
-> earlier rating sit in a collapsed *Drafted for an earlier rating* list with no controls. Until 99 builds the
-> course report, **the one PDF prints each accepted suggestion with its criterion**, in full or compact, labelled
-> *Revision suggestion, accepted by the reviewer* (or *Optional enhancement, …*), and nothing where none was
-> accepted (the committed sample is unchanged by it). The workbook does not change.
+> earlier rating sit in a collapsed *Drafted for an earlier rating* list with no controls. **The evidence report
+> prints each accepted suggestion with its criterion**, in full or compact, labelled *Revision suggestion, accepted
+> by the reviewer* (or *Optional enhancement, …*), and nothing where none was accepted (the committed sample is
+> unchanged by it); since item 99 the course report lists them in its summary of revisions and its strengths. The
+> workbook does not change.
 
 - **XLSX workbook** — every criterion on the selected rubric, with proposed rating, evidence column
   filled with quotes and counts, action-plan column filled with the located items (the reviewer
@@ -1100,8 +1113,30 @@ makes the one exception, for a Tier B row bound only to a locating capability (a
   operator before they are committed. They are fixed text, the same in every report, and never
   composed at review time, so §01's rule on machine-authored lines is not relaxed: no line a machine
   writes about a course says how to fix it. The reviewer still writes the plan.
-- **PDF course report** — summary, what the course already does (item 92), prioritized action plan, accessibility and interaction sections
-  in full (the sections the pack marks `full`; item 78), and the closing narrative.
+- **PDF course report** (`course-report.pdf`, item 99) — short, addressed to the faculty member, in this order: the
+  course, the rubric and the course colour (§07, item 96) as a stoplight with only the lit lamp carrying its word,
+  the counts it came from, the criteria the reviewer recorded Not Applicable and the rule; **criterion by
+  criterion**, in the instrument's order under its category titles, one compact entry each — the criterion's code
+  and text, the automated proposal (a Tier C row has none, and says the call is the reviewer's), the reviewer's
+  rating, the reviewer's comment (the note recorded with the rating) and the summary the reviewer approved (item 97;
+  a criterion with none prints the comment alone); **a summary of revisions**, the suggestions the reviewer accepted
+  (item 98) by criterion, in the instrument's priority, then by the reviewer's rating with the largest band first,
+  then in the instrument's order; and **strengths**, each criterion the reviewer rated Sufficiently Present with any
+  optional enhancement the reviewer accepted. A part with nothing in it says so in one line. No methodology
+  preamble, no tier, coverage, near-boundary or effort-hours vocabulary, no quote list and no link but the course's.
+  Every word is the reviewer's, the instrument's, the course's name or a phrase-bank entry, and each bank entry it
+  prints is named in `register.yaml`'s `course_report` list (those words, *quote*, *passage*, *workbook*, *model* and
+  *Sightline* among them), which is read at load; the build refuses an entry the list does not name. The fixed
+  words are linted like every report's, and the reviewer's own words are inserted verbatim and masked, as a quote
+  is. US Letter at 8.5 pt, the light palette pinned, byte-identical on a rerun and dated when the review was
+  opened. The page budget is the operator's (2026-12-17): the synthetic sample's RSI review, every criterion rated
+  and commented below Sufficiently Present, an approved summary on each of the 14 criteria with evidence at the
+  median length item 97 measured (595 characters) and one accepted suggestion per criterion needing revision at
+  item 98's median (224), prints on **four pages**; two accepted per criterion run to five.
+- **PDF evidence report** (`evidence-report.pdf`; the one *PDF course report* until item 99) — summary, what the
+  course already does (item 92), prioritized action plan, accessibility and interaction sections in full (the
+  sections the pack marks `full`; item 78), and the closing narrative. Addressed to the designer; since item 99 its
+  title block says *Evidence report* and nothing else in it changed.
 
   **As built (item 14).** `sightline.report`, exported by `python -m sightline.report export
   COURSE` through the gate and only through it. A course is read back from its run's review file
@@ -1243,6 +1278,8 @@ deployment footprint is a priority. All colour comes from `docs/tokens.css`.
   a gate rather than a convention since item 17: `sightline.batch.gate.ExportGate` is the only way
   to a path under `reports/`, it refuses for a course whose review nobody opened, and a structural
   test fails the build if any other module names that directory.
+  *Amended by item 99 (decided 2026-12-17):* nor until the reviewer has recorded a rating on every
+  criterion. The export refuses before it builds anything, naming each unrated criterion (§08).
 - **Progress is per course and per stage, and a stage that examined nothing is a failure.** The
   surfaces are the run-progress screen (`/runs/{id}`), `GET /api/runs/{id}` and
   `python -m sightline.batch status`. The run-progress screen and the New run screen are roadmap

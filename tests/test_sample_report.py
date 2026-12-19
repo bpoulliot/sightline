@@ -1,12 +1,15 @@
 """The committed sample report re-renders from committed files alone (operator decision D1).
 
 ``examples/sample-report/`` is what ``scripts/make-sample-report.sh`` produced: a normal batch run
-over ``examples/sample-course`` into a scratch data folder, the review opened, the export through
-the gate. The model's output varies between runs, so the committed review file is the input, and
-this re-renders from it — no model host, no network, no clock — and compares:
+over ``examples/sample-course`` into a scratch data folder, the review opened, the evidence report
+and workbook rendered as an export renders them for a review nobody rated (since roadmap item 99 an
+export itself waits for every criterion to be rated, and the sample records none). The model's
+output varies between runs, so the committed review file is the input, and this re-renders from it
+— no model host, no network, no clock — and compares:
 
-- the PDF **byte for byte**, in the environment it was made in. The bytes depend on the native text
-  stack (pango, harfbuzz, fontconfig, freetype) as well as on ``uv.lock``, so elsewhere — the
+- the evidence report **byte for byte**, in the environment it was made in. The bytes depend on
+  the native text stack (pango, harfbuzz, fontconfig, freetype) as well as on ``uv.lock``, so
+  elsewhere — the
   runner's own image, a developer's machine — the comparison is skipped, naming what differs. The
   dev image sets ``SIGHTLINE_SAMPLE_REPORT_REQUIRED``, and there it may not skip: CI's image job
   runs this file in that image, so the bar holds in at least one job on every change;
@@ -35,7 +38,9 @@ from sightline.voice import default_bank
 from sightline.workbook import build_workbook
 
 SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "sample-report"
-FILES = ("review.json", "render.json", "report.pdf", "review.xlsx")
+#: The evidence report kept the bytes of the PDF before roadmap item 99 apart from its title block.
+PDF = "evidence-report.pdf"
+FILES = ("review.json", "render.json", PDF, "review.xlsx")
 REQUIRED = os.environ.get("SIGHTLINE_SAMPLE_REPORT_REQUIRED") == "1"
 REMEDY = (
     "Re-run ./scripts/make-sample-report.sh and commit examples/sample-report/ with the change "
@@ -86,7 +91,7 @@ def test_the_committed_pdf_is_byte_identical_to_a_rerender(render, committed, re
             "the sample was rendered in the dev image and this is another environment "
             f"({_difference(then, now)}); CI's image job runs this comparison there"
         )
-    assert rerendered == committed["report.pdf"], (
+    assert rerendered == committed[PDF], (
         f"the committed sample PDF does not match a re-render. Environment then -> now: "
         f"{_difference(then, now)}. {REMEDY}"
     )
@@ -132,7 +137,7 @@ def test_the_committed_sample_is_the_sample_course_through_the_gate(loaded, rend
     # A real run: the extraction stage gathered located evidence with a model.
     assert loaded.extractions, "the committed review carries no located evidence"
     assert render["model"]
-    pages = read_pdf(committed["report.pdf"])
+    pages = read_pdf(committed[PDF])
     assert len(pages) > 5
 
 

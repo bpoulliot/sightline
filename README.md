@@ -842,7 +842,7 @@ refuses for a course whose review nobody has opened, and `tests/test_export_gate
 package's syntax tree so that no writer can quietly reach past it. The XLSX writer (item 13) and
 the PDF report (item 14) both render to bytes and write through `ExportGate.save`, and
 `sightline.report.export.export_course` does it — called by `python -m sightline.report export
-COURSE` and by the review screen's export control (see *The PDF course report* and *The review
+COURSE` and by the review screen's export control (see *The two PDF reports* and *The review
 screen*).
 
 It is not access control — in local mode Sightline is one process with no login, and sign-in
@@ -969,7 +969,7 @@ for everything else.
   cell lists every group once — a count line (*31 distinct passages in 42 places across 14 Canvas
   items*), then one line per group naming every place it is in — rather than one line per repeat.
   The Action plan column and the Action Plan sheet still carry one line per located quote, each with
-  its own link. See *The PDF course report* for what makes two quotes one group.
+  its own link. See *The two PDF reports* for what makes two quotes one group.
 - **How to fix it in Canvas, where a person has written how** (item 91). The Action Plan sheet's
   *How to fix in Canvas* column carries, beside each line a check located, that check's how-to from
   the phrase bank's `fixes` section and the WCAG technique or Canvas guide page it was written from.
@@ -984,23 +984,58 @@ for everything else.
 `build_workbook(...)` returns the table model and `to_xlsx(model)` its bytes; `export_workbook(gate,
 course_id, data)` writes them to the course's export directory through the gate.
 
-## The PDF course report
+## The two PDF reports
 
-`sightline.report` writes the document an instructional designer reads and forwards: addressed to
-the designer, and written so it can go to the instructor unchanged — one document, one register.
+An export writes **two PDFs and the workbook** (roadmap item 99, decided 2026-12-17): a short
+**course report** addressed to the faculty member, and the **evidence report** for the instructional
+designer, which is the PDF this section described before item 99, retitled and otherwise unchanged.
 
 ```sh
 python -m sightline.batch open-review COURSE     # a person opens the review, or opens /review/COURSE
-python -m sightline.report export COURSE         # writes report.pdf and review.xlsx through the gate
+python -m sightline.report export COURSE         # writes course-report.pdf, evidence-report.pdf and review.xlsx
 ```
 
 `COURSE` is a run-store course id, as `python -m sightline.batch status RUN` lists it. A course
-nobody has opened is refused with the gate's own message and nothing is written. The export reads
-the course back from the review file its run saved — `sightline.report.loader`, which the review
-screen reads through too — and **re-runs nothing**: not detection, not projection, not
+nobody has opened is refused with the gate's own message and nothing is written. **So is a course
+with a criterion the reviewer has not rated**: the refusal names each one (*2 criteria have no
+rating recorded by the reviewer: 4, 16*), and Not Applicable and No Response count as ratings. The
+export reads the course back from the review file its run saved — `sightline.report.loader`, which
+the review screen reads through too — and **re-runs nothing**: not detection, not projection, not
 extraction. The instrument's priority order and rating words come from the shipped pack the file
 names, at the version it names; a different version, or a key the renderer needs and the file lacks,
 is refused with the reason rather than filled in.
+
+### The course report (`course-report.pdf`)
+
+`sightline.report.course`, in this order:
+
+1. the course, the rubric and the **course colour** (item 96): the stoplight with only the lit lamp
+   carrying its word, the counts it came from, the criteria the reviewer recorded Not Applicable
+   (or a line saying there are none) and the rule in words;
+2. **criterion by criterion**, in the instrument's order under its category titles, one compact
+   entry each: the criterion's code and text, the automated proposal (*None: this criterion is the
+   reviewer's call* for a question), the reviewer's rating, the reviewer's comment (the note
+   recorded with the rating) and the summary the reviewer approved (item 97). A criterion with no
+   approved summary prints the comment alone;
+3. **a summary of revisions**: the revision suggestions the reviewer accepted (item 98), by
+   criterion, in the instrument's priority, then by the reviewer's rating with the largest band
+   first, then in the instrument's order; a line saying so when none was accepted;
+4. **strengths**: each criterion the reviewer rated Sufficiently Present, with any optional
+   enhancement the reviewer accepted; a line saying so when there is none.
+
+It carries no methodology preamble, no tier, coverage, near-boundary or effort-hours vocabulary,
+and no quote list. Every word is the reviewer's (comment, approved summary, accepted suggestion),
+the instrument's, the course's name or a phrase-bank entry, and every bank entry it prints is named
+in `register.yaml`'s `course_report` list, which refuses that vocabulary at load; the build refuses
+to print an entry the list does not name. US Letter, 8.5 pt, the light palette pinned; the same
+review gives the same bytes. The synthetic sample's RSI review, rated, summarised and with one
+accepted suggestion per criterion needing revision at the lengths items 97 and 98 measured, prints
+on four pages (`tests/test_course_report.py`).
+
+### The evidence report (`evidence-report.pdf`)
+
+`sightline.report.model`, addressed to the designer: the PDF item 14 built, with *Evidence report*
+above the course name and in its document title, and nothing else changed.
 
 **In this order** (decided 2026-09-08): what this document is — a review pass, not an assessment of
 the instructor; ratings in effort, not in how well anything is taught; judgement criteria posed as
@@ -1068,8 +1103,8 @@ the closing narrative. A pack that marks no section `full` prints every criterio
   which is pinned to the moment the review was opened; its fontTools font subsetter stamps the clock
   unless `SOURCE_DATE_EPOCH` is set, so the render sets it to that same moment and puts it back.
   Nothing else in the file comes from the clock, and no file identifier is written.
-- **Bytes, never a path.** `to_pdf(model)` returns bytes and `export_report(gate, course_id, data)`
-  writes them through `ExportGate.save`. `tests/test_paths.py` refuses `write_pdf` called with a
+- **Bytes, never a path.** `to_pdf(model)` and `to_course_pdf(model)` return bytes and
+  `export_report(gate, course_id, data, filename)` writes them through `ExportGate.save`. `tests/test_paths.py` refuses `write_pdf` called with a
   target anywhere in the package, so the shortcut round the gate cannot be taken quietly.
 
 Its *what this document is* block says how often human reviewers choose the same rating (see
@@ -1115,16 +1150,18 @@ file came from and its checksum.
 
 ### The sample report
 
-`examples/sample-report/` holds what the report and the workbook look like for the synthetic
-`examples/sample-course`, and the review file and `render.json` they were made from. It is made the
-way a person makes one (operator decision D1, 2026-09-25), by `scripts/make-sample-report.sh
-MODEL_HOST MODEL`: a normal batch run over the sample course into a **scratch** data folder, the
-review opened, the export through the gate — all inside the dev image — and then the script, which
-lives outside `src/sightline`, copies the result in. Read the model host's `/api/tags` for a model
-to name.
+`examples/sample-report/` holds what the evidence report and the workbook look like for the
+synthetic `examples/sample-course`, and the review file and `render.json` they were made from. It is
+made the way a person makes one (operator decision D1, 2026-09-25), by `scripts/make-sample-report.sh
+MODEL_HOST MODEL`: a normal batch run over the sample course into a **scratch** data folder and the
+review opened — all inside the dev image — then the evidence report and the workbook rendered from
+the review file as an export renders them for a review nobody rated, and the script, which lives
+outside `src/sightline`, copies the result in. (Since item 99 an export itself is refused until every
+criterion is rated, and the sample records no rating, so its evidence report shows the review pass
+alone; there is no committed course report.) Read the model host's `/api/tags` for a model to name.
 
 `tests/test_sample_report.py` re-renders the committed review file with no model, no network and no
-clock, and compares the PDF **byte for byte** and the workbook cell by cell. The PDF's bytes depend
+clock, and compares the evidence report **byte for byte** and the workbook cell by cell. The PDF's bytes depend
 on the native text stack as well as on `uv.lock`, and `render.json` records both, so the byte
 comparison runs where the environment matches and is **required** in the dev image
 (`SIGHTLINE_SAMPLE_REPORT_REQUIRED`); CI's image job runs it there on every change. Elsewhere it
@@ -1189,7 +1226,8 @@ status RUN` prints — never a Canvas host or course id. It reads the course bac
   recording again keeps the earlier figure, and the latest is shown. It is the gold set's figure
   for item 12b ([docs/GOLD-SET.md](docs/GOLD-SET.md)); a course nobody timed reads *not recorded*,
   never zero.
-- **The export control** writes `report.pdf` and `review.xlsx` through the gate and offers each
+- **The export control** writes `course-report.pdf`, `evidence-report.pdf` and `review.xlsx`
+  through the gate, once every criterion is rated (it names the ones that are not), and offers each
   back, read through `ExportGate.destination`; both carry recorded ratings as the reviewer's. The
   export endpoint never opens a review itself, and refuses an unopened course with the gate's own
   message.
@@ -1635,8 +1673,8 @@ src/sightline/   the application
   rubric/        the pack format, its JSON Schema, the importer, the mapping file, the projection
   batch/         the batch runner: stages, resume, and the export gate
   voice/         the phrase bank, the register lint, the renderer and the closing narrative
-  report/        the review-file loader, the PDF report's model, template and print stylesheet, and
-                 the export (command and function)
+  report/        the review-file loader, the two PDF reports' models, templates and print
+                 stylesheets, and the export (command and function)
   review/        the review screen: its page model, its routes, and the reviewer lookup
   new_run.py     what the New run screen offers (the rubric choices) and refuses (why a run cannot start)
   run_screens.py the run list and the run-progress page

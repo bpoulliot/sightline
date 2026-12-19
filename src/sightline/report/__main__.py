@@ -1,13 +1,15 @@
-"""``python -m sightline.report`` — export one reviewed course's PDF report and workbook.
+"""``python -m sightline.report`` — export one reviewed course's two PDF reports and workbook.
 
     python -m sightline.report export 91ab…
 
 The argument is a run-store course id, as ``python -m sightline.batch status RUN`` lists it. The
-command writes ``report.pdf`` and ``review.xlsx`` for that course, **through the export gate and
-only through it**: a course whose review nobody has opened is refused with the gate's own message,
-and nothing is written (SPEC §09). Open the review first: on the review screen (roadmap item 16),
-or with ``python -m sightline.batch open-review COURSE``. Any rating a reviewer recorded there is
-carried beside the proposal (:mod:`sightline.report.export`).
+command writes ``course-report.pdf``, ``evidence-report.pdf`` and ``review.xlsx`` for that course
+(roadmap item 99), **through the export gate and only through it**: a course whose review nobody
+has opened is refused with the gate's own message, and nothing is written (SPEC §09). Open the
+review first: on the review screen (roadmap item 16), or with ``python -m sightline.batch
+open-review COURSE``. A course with a criterion the reviewer has not rated is refused too, naming
+each one: the course report is written from the reviewer's ratings
+(:mod:`sightline.report.export`).
 
 It lives here rather than in :mod:`sightline.batch` on purpose. The batch command runs courses
 unattended and says it "does not export anything and cannot be made to"; this one is the human
@@ -36,11 +38,18 @@ from .model import ReportError
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m sightline.report",
-        description="Export a reviewed course's PDF report and workbook, through the export gate.",
+        description=(
+            "Export a reviewed course's course report, evidence report and workbook, through the "
+            "export gate."
+        ),
     )
     commands = parser.add_subparsers(dest="command", required=True)
     export = commands.add_parser(
-        "export", help="Write report.pdf and review.xlsx for one course whose review was opened."
+        "export",
+        help=(
+            "Write course-report.pdf, evidence-report.pdf and review.xlsx for one course whose "
+            "review was opened and whose every criterion the reviewer rated."
+        ),
     )
     export.add_argument("course_id", help="A run-store course id.")
     return parser

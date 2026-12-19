@@ -20,6 +20,7 @@ import pytest
 from fastapi.testclient import TestClient as PlainClient
 
 import ollama_recordings as recordings
+from export_helpers import rate_every_criterion
 from form_clients import FormClient as TestClient
 from pdf_reader import read_pdf
 from sightline.app import create_app
@@ -30,7 +31,7 @@ from sightline.llm.client import OllamaClient
 from sightline.paths import DataPaths
 from sightline.report import build_report, parse_review, to_pdf
 from sightline.report.model import rating_word
-from sightline.report.pdf import REPORT_FILENAME
+from sightline.report.pdf import COURSE_REPORT_FILENAME, EVIDENCE_FILENAME
 from sightline.review import Reviewer
 from sightline.review import routes as review_routes
 from sightline.rubric.states import Rating
@@ -298,10 +299,14 @@ def act(client: TestClient, course: str, suggestion: int, action: str, text: str
     )
 
 
-def exported_words(client: TestClient, store: RunStore, course: str) -> str:
-    assert client.post(f"/review/{course}/export", follow_redirects=False).status_code == 303
+def exported_words(
+    client: TestClient, store: RunStore, course: str, name: str = EVIDENCE_FILENAME
+) -> str:
+    """The words of one exported PDF, after rating every criterion nobody rated (item 99)."""
     paths = client.app.state.paths  # type: ignore[attr-defined]
-    pdf = ExportGate(store, paths).destination(course, REPORT_FILENAME).read_bytes()
+    rate_every_criterion(store, paths, course)
+    assert client.post(f"/review/{course}/export", follow_redirects=False).status_code == 303
+    pdf = ExportGate(store, paths).destination(course, name).read_bytes()
     return " ".join(" ".join(page.text.split()) for page in read_pdf(pdf))
 
 
@@ -400,6 +405,11 @@ def test_accept_edit_and_delete_persist_per_subject_and_only_accepted_text_is_ex
     assert f"Revision suggestion, accepted by the reviewer: {edited}" in words
     assert second.text not in words, "the model's words of an edited suggestion are not printed"
     assert third.text not in words, "a deleted suggestion is not printed"
+    # The course report lists the same two, and only them, in its summary of revisions (item 99).
+    words = exported_words(client, store, course, COURSE_REPORT_FILENAME)
+    assert "Summary of revisions" in words and f"{CODE} · Minor Revision" in words
+    assert first.text in words and edited in words
+    assert second.text not in words and third.text not in words
 
 
 def test_a_draft_nobody_accepted_is_never_exported(client, course, store) -> None:
@@ -481,6 +491,10 @@ def test_sufficiently_present_gives_at_most_one_labelled_optional(client, course
     assert act(client, course, only.id, "accept").status_code == 303
     words = exported_words(client, store, course)
     assert f"Optional enhancement, accepted by the reviewer: {only.text}" in words
+    # In the course report it sits with the criterion under Strengths (item 99).
+    words = exported_words(client, store, course, COURSE_REPORT_FILENAME)
+    strengths = words[words.index("Strengths") :]
+    assert f"Optional enhancement, accepted by the reviewer: {only.text}" in strengths
 
 
 def test_an_action_is_refused_and_records_nothing(client, course, store, monkeypatch) -> None:

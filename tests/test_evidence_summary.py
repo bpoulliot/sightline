@@ -567,16 +567,24 @@ def test_edits_persist_per_subject_and_are_what_the_report_reads(
     )
 
     # The export prints the saved text, labelled as the reviewer's; never a draft nobody saved.
-    assert client.post(f"/review/{course}/export", follow_redirects=False).status_code == 303
+    # Both PDFs do: the evidence report as item 97 built it, the course report as approved (99).
     gate_paths = client.app.state.paths  # type: ignore[attr-defined]
+    from export_helpers import rate_every_criterion
     from sightline.batch.gate import ExportGate
-    from sightline.report.pdf import REPORT_FILENAME
+    from sightline.report.pdf import COURSE_REPORT_FILENAME, EVIDENCE_FILENAME
 
-    pdf = ExportGate(store, gate_paths).destination(course, REPORT_FILENAME).read_bytes()
+    rate_every_criterion(store, gate_paths, course)
+    assert client.post(f"/review/{course}/export", follow_redirects=False).status_code == 303
+    gate = ExportGate(store, gate_paths)
+    pdf = gate.destination(course, EVIDENCE_FILENAME).read_bytes()
     words = " ".join(" ".join(page.text.split()) for page in read_pdf(pdf))
     assert f"Summary, as saved by the reviewer: {later}" in words
     assert text not in words
     assert "Evidence was located in" not in words, "a draft nobody saved is never printed"
+    course_pdf = gate.destination(course, COURSE_REPORT_FILENAME).read_bytes()
+    words = " ".join(" ".join(page.text.split()) for page in read_pdf(course_pdf))
+    assert f"Summary, approved by the reviewer: {later}" in words
+    assert text not in words
 
 
 def test_a_summary_save_is_refused_and_records_nothing(client, course, store) -> None:

@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 
+from export_helpers import rate_every_criterion
 from pdf_reader import PdfReadError, read_pdf
 from sightline.batch import (
     BatchRunner,
@@ -38,7 +39,8 @@ from sightline.detect import Tier
 from sightline.extract.groups import group_passages
 from sightline.paths import DataPaths
 from sightline.report import (
-    REPORT_FILENAME,
+    COURSE_REPORT_FILENAME,
+    EVIDENCE_FILENAME,
     ReportError,
     ReviewFileError,
     build_report,
@@ -56,6 +58,7 @@ from sightline.report.model import (
     blocks_of,
 )
 from sightline.rubric import Coverage, Rating, shipped_packs
+from sightline.rubric.overrides import reviewer_ratings
 from sightline.store import RunStore
 from sightline.voice import Voice, agreement, default_register, render_review
 from sightline.voice.lint import mask
@@ -777,24 +780,34 @@ def test_the_export_writes_only_through_the_gate(finished, paths, monkeypatch, c
     store, course_id = finished
     monkeypatch.setenv("SIGHTLINE_DATA_DIR", str(paths.root))
     opened = ExportGate(store, paths).open_review(course_id)
+    # An export is refused until every criterion is rated (roadmap item 99).
+    rate_every_criterion(store, paths, course_id)
+    overrides = reviewer_ratings(store, course_id)
     before = _files(paths.root)
 
     assert report_main(["export", course_id]) == 0
     out = [line for line in capsys.readouterr().out.splitlines() if line.startswith("reports/")]
     after = _files(paths.root)
     added = sorted(set(after) - set(before))
+    evidence = f"reports/{course_id}/{EVIDENCE_FILENAME}"
     assert added == sorted(
-        [f"reports/{course_id}/{REPORT_FILENAME}", f"reports/{course_id}/{WORKBOOK_FILENAME}"]
+        [
+            f"reports/{course_id}/{COURSE_REPORT_FILENAME}",
+            evidence,
+            f"reports/{course_id}/{WORKBOOK_FILENAME}",
+        ]
     )
     assert {name: after[name] for name in before} == before, "the export changed another file"
     assert sorted(out) == added
     # The same bytes a direct render gives, dated when the review was opened.
     text = paths.root / f"runs/{store.get_course(course_id).run_id}/courses/{course_id}/"
     loaded = parse_review((text / "review.json").read_text(encoding="utf-8"))
-    assert after[added[0]] == to_pdf(build_report(loaded, created=opened))
+    assert after[evidence] == to_pdf(build_report(loaded, created=opened, overrides=overrides))
     # And a second export writes the same bytes again.
     assert report_main(["export", course_id]) == 0
-    assert _files(paths.root)[added[0]] == after[added[0]]
+    assert {name: _files(paths.root)[name] for name in added} == {
+        name: after[name] for name in added
+    }
 
 
 def test_the_export_command_names_a_course_it_does_not_know(paths, monkeypatch, capsys) -> None:

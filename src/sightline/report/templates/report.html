@@ -41,6 +41,9 @@
 <div class="running" data-register="{{ model.running.register }}">{{ model.running.text }}</div>
 
 <header class="masthead">
+  {%- if model.kind %}
+  <p class="kind">{{ say(model.kind) }}</p>
+  {%- endif %}
   <h1><a href="{{ model.course_link }}">{{ model.course.text }}</a></h1>
   <p class="instrument">{{ say(model.instrument) }}</p>
   <p class="opened">{{ say(model.opened) }}</p>

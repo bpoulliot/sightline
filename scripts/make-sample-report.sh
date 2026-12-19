@@ -10,8 +10,11 @@
 #   1. builds the dev image, pulling the base, so the render happens in the environment CI checks it
 #      in (the image job re-renders the committed sample there and compares the bytes);
 #   2. runs scripts/sample_report_inside.py in that image against a SCRATCH data folder: the normal
-#      batch run over examples/sample-course, open-review, and the export through the gate;
-#   3. copies the review file, the PDF, the workbook and render.json into examples/sample-report/.
+#      batch run over examples/sample-course, open-review, and the evidence report and workbook
+#      rendered from the review file as an export renders them for a review nobody rated (an export
+#      itself is refused until every criterion is rated: roadmap item 99);
+#   3. copies the review file, the evidence report, the workbook and render.json into
+#      examples/sample-report/.
 #
 # Nothing under src/sightline writes into examples/: the package's write guards stay whole, and the
 # copy is this script's, outside the package. Re-run it whenever the committed sample stops
@@ -49,7 +52,7 @@ docker run --rm \
     python /scripts/sample_report_inside.py --endpoint "$endpoint" --model "$model" --out /scratch/out
 
 mkdir -p "$target"
-for name in review.json report.pdf review.xlsx render.json; do
+for name in review.json evidence-report.pdf review.xlsx render.json; do
     cp "$scratch/out/$name" "$target/$name"
 done
 echo "examples/sample-report/ regenerated; commit it with the change that moved it." >&2

@@ -41,6 +41,11 @@ The rules, per SPEC §08 and §11:
     The course colour's words (roadmap item 96) are read **everywhere except** the entries named
     in it, which are the colour block's own. A colour word anywhere else in the bank would be a
     second, unexplained course-level figure.
+``course_report``
+    The course report's vocabulary (roadmap item 99): read in the entries named in it, which are
+    every entry the faculty member's course report prints. No tier, coverage, near-boundary or
+    effort-hours word, no quote and no method: the course report says what the reviewer decided,
+    and the evidence report says how the pass read the course.
 ``summary``
     Read only in a summary the model drafted of one criterion's evidence (roadmap item 97), by
     :meth:`Register.lint_summary`, beside register B's lists and the colour words. Its words
@@ -137,6 +142,9 @@ class Register:
     #: The only entries a colour word may stand in (roadmap item 96), and the colour words.
     colour_allowed_in: frozenset[str] = frozenset()
     colour: tuple[tuple[str, re.Pattern[str]], ...] = ()
+    #: The entries the course report prints (roadmap item 99), and the words none may carry.
+    course_report_forbidden_in: frozenset[str] = frozenset()
+    course_report: tuple[tuple[str, re.Pattern[str]], ...] = ()
     #: The words a model-drafted summary may not carry (roadmap item 97).
     summary: tuple[tuple[str, re.Pattern[str]], ...] = ()
     #: The words a model-drafted revision suggestion may not carry (roadmap item 98).
@@ -199,6 +207,8 @@ class Register:
             hits("praise", self.praise)
         if shape is not None and shape not in self.colour_allowed_in:
             hits("colour", self.colour)
+        if shape is not None and shape in self.course_report_forbidden_in:
+            hits("course_report", self.course_report)
         if shape is not None and shape in self.required:
             wanted = self.required[shape]
             if not any(pattern.search(read) for _, pattern in wanted):
@@ -344,6 +354,12 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         colour_in = colour.get("allowed_in")
         if not isinstance(colour_in, list) or not colour_in:
             raise RegisterConfigError("colour.allowed_in must be a non-empty list")
+        course_report = payload.get("course_report")
+        course_report_in: list[str] = []
+        if course_report is not None:
+            course_report_in = course_report.get("forbidden_in")
+            if not isinstance(course_report_in, list) or not course_report_in:
+                raise RegisterConfigError("course_report.forbidden_in must be a non-empty list")
         summary = payload["summary"]
         suggestion = payload.get("suggestion")
         required_raw = payload.get("required") or {}
@@ -374,6 +390,10 @@ def parse_register(payload: Any, *, origin: str = REGISTER_FILENAME) -> Register
         praise=_tokens(praise, "praise"),
         colour_allowed_in=frozenset(colour_in),
         colour=_tokens(colour, "colour"),
+        course_report_forbidden_in=frozenset(course_report_in),
+        course_report=(
+            _tokens(course_report, "course_report") if course_report is not None else ()
+        ),
         summary=_tokens(summary, "summary"),
         suggestion=_tokens(suggestion, "suggestion") if suggestion is not None else (),
         required=required,

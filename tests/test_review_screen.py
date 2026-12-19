@@ -23,6 +23,7 @@ import openpyxl
 import pytest
 from fastapi.templating import Jinja2Templates
 
+from export_helpers import rate_every_criterion
 from form_clients import FormClient as TestClient
 from pdf_reader import read_pdf
 from sightline.app import TEMPLATE_DIR, create_app
@@ -39,7 +40,14 @@ from sightline.config import Settings
 from sightline.detect import Tier
 from sightline.paths import DataPaths
 from sightline.preferences import REVIEWER_MAX, PreferenceStore
-from sightline.report import REPORT_FILENAME, ReportError, build_report, parse_review, to_pdf
+from sightline.report import (
+    COURSE_REPORT_FILENAME,
+    EVIDENCE_FILENAME,
+    ReportError,
+    build_report,
+    parse_review,
+    to_pdf,
+)
 from sightline.report.model import anchor_for
 from sightline.review import Reviewer
 from sightline.review import routes as review_routes
@@ -247,14 +255,20 @@ def test_export_is_refused_before_opening_with_the_gates_reason_and_allowed_afte
     assert not gate.is_open(course), "the export endpoint must never open a review itself"
     assert list(paths.resolve("reports").rglob("*")) == []
     # A file cannot be fetched before the review is opened either.
-    assert client.get(f"/review/{course}/files/{REPORT_FILENAME}").status_code == 409
+    assert client.get(f"/review/{course}/files/{EVIDENCE_FILENAME}").status_code == 409
 
     assert client.get(f"/review/{course}").status_code == 200
+    # Opened, but a criterion is unrated: refused, naming each one (roadmap item 99).
+    unrated = client.post(f"/review/{course}/export", follow_redirects=False)
+    assert unrated.status_code == 409
+    assert "have no rating recorded by the reviewer" in main_of(unrated.text).text()
+    assert list(paths.resolve("reports").rglob("*")) == []
+    rate_every_criterion(gate.store, gate.paths, course)
     done = client.post(f"/review/{course}/export", follow_redirects=False)
     assert done.status_code == 303
     page = client.get(done.headers["location"]).text
     assert "Written." in main_of(page).text()
-    for name in (REPORT_FILENAME, WORKBOOK_FILENAME):
+    for name in (COURSE_REPORT_FILENAME, EVIDENCE_FILENAME, WORKBOOK_FILENAME):
         served = client.get(f"/review/{course}/files/{name}")
         assert served.status_code == 200
         assert served.content == gate.destination(course, name).read_bytes()
@@ -1113,8 +1127,9 @@ def test_the_screens_export_carries_what_was_recorded(client, course, gate) -> N
     set_reviewer(client)
     category(client, course, "ACD")
     assert record(client, course, "ACD 1", rating="major").status_code == 303
+    rate_every_criterion(gate.store, gate.paths, course)
     assert client.post(f"/review/{course}/export", follow_redirects=False).status_code == 303
-    assert reviewer_ratings(client.app.state.store, course) == {"ACD 1": Rating.MAJOR}  # type: ignore[attr-defined]
+    assert reviewer_ratings(client.app.state.store, course)["ACD 1"] is Rating.MAJOR  # type: ignore[attr-defined]
     book = openpyxl.load_workbook(
         io.BytesIO(gate.destination(course, WORKBOOK_FILENAME).read_bytes())
     )
@@ -1124,7 +1139,7 @@ def test_the_screens_export_carries_what_was_recorded(client, course, gate) -> N
     assert acd1[at] == "Major Revision" and acd1[at - 1] == "Minor Revision"
     text = " ".join(
         " ".join(page.text.split())
-        for page in read_pdf(gate.destination(course, REPORT_FILENAME).read_bytes())
+        for page in read_pdf(gate.destination(course, EVIDENCE_FILENAME).read_bytes())
     )
     assert "Reviewer's rating" in text and REVIEWER not in text
 

@@ -1,0 +1,249 @@
+/* The course report's print stylesheet (roadmap item 99): short, for the faculty member.
+ *
+ * Every colour is a token from docs/tokens.css, loaded before this file, with the light palette
+ * pinned by data-theme="light" on the root, as in the evidence report. The stoplight's lamps use
+ * item 96's lamp tokens, checked there for contrast (word >= 4.5:1, edge >= 3:1). No text is
+ * generated here: content: carries a page number and nothing else.
+ */
+
+@page {
+  size: Letter;
+  margin: 0.55in 0.55in 0.55in 0.55in;
+  @top-left {
+    content: element(running);
+    vertical-align: bottom;
+    padding-bottom: 5pt;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: var(--f-mono);
+    font-size: 7.5pt;
+    color: var(--ink-soft);
+  }
+}
+
+html {
+  font-size: 8.5pt;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--f-body);
+  line-height: 1.3;
+  margin: 0;
+}
+
+.running {
+  position: running(running);
+  font-family: var(--f-mono);
+  font-size: 7.5pt;
+  color: var(--ink-soft);
+}
+
+a {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+h1, h2, h3 {
+  font-weight: 400;
+  line-height: 1.2;
+  break-after: avoid;
+}
+
+h1 {
+  font-family: var(--f-display);
+  font-size: 22pt;
+  margin: 0 0 3pt;
+}
+
+h1 a {
+  color: var(--ink);
+}
+
+h2 {
+  font-family: var(--f-display);
+  font-size: 14pt;
+  margin: 10pt 0 4pt;
+  padding-bottom: 2pt;
+  border-bottom: 1pt solid var(--rule-strong);
+}
+
+h3 {
+  font-family: var(--f-display);
+  font-size: 11.5pt;
+  margin: 9pt 0 2pt;
+}
+
+p {
+  margin: 0 0 2pt;
+}
+
+.masthead .kind {
+  font-family: var(--f-mono);
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  margin: 0 0 2pt;
+}
+
+.masthead .instrument,
+.masthead .opened,
+.intro,
+.quiet {
+  color: var(--ink-mid);
+}
+
+.masthead .opened {
+  font-family: var(--f-mono);
+  font-size: 8pt;
+}
+
+.intro {
+  margin-bottom: 5pt;
+}
+
+.code {
+  font-family: var(--f-mono);
+  font-weight: 600;
+  white-space: nowrap;
+  margin-right: 3pt;
+}
+
+/* -- the course colour (roadmap item 96) -------------------------------------------------------- */
+
+/* Table cells and inline blocks rather than flex: the PDF renderer lays a flex row of fixed-size
+ * circles out narrower than its content. */
+.colour-body {
+  display: table;
+  width: 100%;
+}
+
+.colour-light,
+.colour-facts {
+  display: table-cell;
+  vertical-align: top;
+}
+
+.colour-light {
+  width: 1%;
+  padding-right: 12pt;
+}
+
+.stoplight {
+  padding: 4pt 0 4pt 4pt;
+  border: 1pt solid var(--rule-strong);
+  border-radius: 23pt;
+  background: var(--lamp-housing);
+  white-space: nowrap;
+}
+
+.lamp {
+  display: inline-block;
+  width: 36pt;
+  height: 36pt;
+  margin-right: 4pt;
+  border: 1.5pt solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--lamp-off);
+  font-weight: 600;
+  font-size: 8.5pt;
+  line-height: 36pt;
+  text-align: center;
+  vertical-align: top;
+}
+
+.lamp-red.lit    { background: var(--lamp-red);    color: var(--lamp-red-ink);    border-color: var(--lamp-red-edge); }
+.lamp-yellow.lit { background: var(--lamp-yellow); color: var(--lamp-yellow-ink); border-color: var(--lamp-yellow-edge); }
+.lamp-green.lit  { background: var(--lamp-green);  color: var(--lamp-green-ink);  border-color: var(--lamp-green-edge); }
+
+
+.colour-counts {
+  font-weight: 600;
+}
+
+.quiet {
+  font-size: 8pt;
+}
+
+/* -- criterion by criterion --------------------------------------------------------------------- */
+
+.entry {
+  padding: 2pt 0 3pt;
+  border-bottom: .5pt solid var(--rule);
+  break-inside: avoid;
+}
+
+.entry .head {
+  margin: 0 0 1pt;
+}
+
+.entry .facts {
+  color: var(--ink-mid);
+  margin: 0 0 1pt;
+}
+
+.entry .comment {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.entry .fact {
+  margin-right: 10pt;
+}
+
+.entry .fact.rating {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.words {
+  overflow-wrap: anywhere;
+}
+
+/* -- the summary of revisions, and strengths ---------------------------------------------------- */
+
+table.revisions-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.revisions-table th,
+.revisions-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 2pt 4pt 3pt 0;
+  border-bottom: .5pt solid var(--rule);
+}
+
+.revisions-table th {
+  width: 14%;
+  font-family: var(--f-mono);
+  font-size: 8pt;
+  font-weight: 600;
+}
+
+.revisions-table th a {
+  color: var(--ink);
+}
+
+.revisions-table td p {
+  margin: 0 0 2pt;
+  overflow-wrap: anywhere;
+}
+
+.revisions-table tr {
+  break-inside: avoid;
+}
+
+.strength {
+  margin: 0 0 3pt;
+  break-inside: avoid;
+}
+
+.strength a.code {
+  color: var(--ink);
+}
