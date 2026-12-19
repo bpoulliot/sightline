@@ -114,6 +114,7 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from dataclasses import field as _field
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from ..detect.base import Location, Tier
 from ..extract.runner import RowExtraction
@@ -135,6 +136,9 @@ from ..voice.render import (
 )
 from ..workbook import WORKBOOK_FILENAME
 from .loader import LoadedReview
+
+if TYPE_CHECKING:  # pragma: no cover - typing only; sightline.suggest imports this module
+    from ..suggest import Accepted as AcceptedSuggestion
 
 #: The order the four registers' blocks take inside a row: counts, then located evidence, then the
 #: question, then the limits of the pass.
@@ -262,6 +266,9 @@ class RowDetail:
     #: The evidence summary the reviewer saved (roadmap item 97), labelled as theirs; ``None`` when
     #: nobody saved one. A draft nobody saved is never printed.
     summary: Text | None = None
+    #: The revision suggestions the reviewer accepted (roadmap item 98), each labelled; a draft, a
+    #: deleted suggestion and one drafted for an earlier rating are never printed.
+    suggestions: tuple[Text, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -285,6 +292,8 @@ class CompactLine:
     near: Text | None = None
     #: The evidence summary the reviewer saved (roadmap item 97), labelled; ``None`` when none.
     summary: Text | None = None
+    #: The revision suggestions the reviewer accepted (roadmap item 98), each labelled.
+    suggestions: tuple[Text, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -478,6 +487,8 @@ class ReportModel:
                             yield f"{detail.code} {where}", text
                 if detail.summary is not None:
                     yield f"{detail.code} summary", detail.summary
+                for index, text in enumerate(detail.suggestions, start=1):
+                    yield f"{detail.code} suggestion {index}", text
             for line in section.lines:
                 for name in ("criterion", "determinacy", "coverage", "reading", "located"):
                     yield f"{line.code} {name}", getattr(line, name)
@@ -488,6 +499,8 @@ class ReportModel:
                     yield f"{line.code} near", line.near
                 if line.summary is not None:
                     yield f"{line.code} summary", line.summary
+                for index, text in enumerate(line.suggestions, start=1):
+                    yield f"{line.code} suggestion {index}", text
                 for link in line.links:
                     yield f"{line.code} link", link.label
 
@@ -569,6 +582,7 @@ def build_report(
     created: datetime,
     overrides: Mapping[str, Rating] | None = None,
     summaries: Mapping[str, str] | None = None,
+    suggestions: Mapping[str, Sequence[AcceptedSuggestion]] | None = None,
     voice: Voice | None = None,
     register: Register | None = None,
 ) -> ReportModel:
@@ -580,7 +594,10 @@ def build_report(
     empty or ``None`` prints the report exactly as it was before item 16. ``summaries`` is the
     evidence summary the reviewer saved per row code (:func:`sightline.summary.approved_summaries`,
     roadmap item 97), printed with the criterion and labelled as the reviewer's; empty or ``None``
-    prints none, so a report nobody saved a summary for is unchanged.
+    prints none, so a report nobody saved a summary for is unchanged. ``suggestions`` is the
+    revision suggestions the reviewer accepted per row code
+    (:func:`sightline.suggest.accepted_suggestions`, roadmap item 98), printed with the criterion
+    and labelled as accepted by the reviewer; empty or ``None`` prints none.
     """
     if not review.base_url:
         raise ReportError(
@@ -608,7 +625,15 @@ def build_report(
         raise ReportError(
             f"a saved summary was given for {stray}, which this review has no row for"
         )
-    ctx = _Builder(voice=voice, review=review, overrides=reviewed, summaries=saved)
+    accepted = {code: tuple(items) for code, items in (suggestions or {}).items() if items}
+    stray = sorted(set(accepted) - set(by_code))
+    if stray:
+        raise ReportError(
+            f"an accepted suggestion was given for {stray}, which this review has no row for"
+        )
+    ctx = _Builder(
+        voice=voice, review=review, overrides=reviewed, summaries=saved, suggestions=accepted
+    )
 
     titles = {section.code: section.title for section in review.pack.sections}
     order = [section.code for section in review.pack.sections]
@@ -730,6 +755,7 @@ class _Builder:
     review: LoadedReview
     overrides: Mapping[str, Rating]
     summaries: Mapping[str, str] = _field(default_factory=dict)
+    suggestions: Mapping[str, tuple[AcceptedSuggestion, ...]] = _field(default_factory=dict)
 
     def label(self, name: str) -> Text:
         register, piece = self.voice.label(name)
@@ -775,6 +801,17 @@ class _Builder:
         if text is None:
             return None
         return self.fragment("report_summary_saved", text=verbatim(" ".join(text.split())))
+
+    def accepted_suggestions(self, row: RowResult) -> tuple[Text, ...]:
+        """The revision suggestions the reviewer accepted for this row (item 98), each labelled
+        as accepted, an optional enhancement as optional; empty when none was accepted."""
+        return tuple(
+            self.fragment(
+                "report_suggestion_optional" if item.optional else "report_suggestion",
+                text=verbatim(" ".join(item.text.split())),
+            )
+            for item in self.suggestions.get(row.code, ())
+        )
 
     def near(self, near: NearBoundary) -> Text:
         """Item 12a's persisted marker, as the run recorded it: hours, a distance, a threshold."""
@@ -850,6 +887,7 @@ class _Builder:
                 ),
             ),
             summary=self.saved_summary(row),
+            suggestions=self.accepted_suggestions(row),
         )
 
     def compact(self, row: RowResult, rendered: RenderedRow) -> CompactLine:
@@ -871,6 +909,7 @@ class _Builder:
                 else None
             ),
             summary=self.saved_summary(row),
+            suggestions=self.accepted_suggestions(row),
         )
 
     # -- the action plan, by Canvas item (roadmap item 90) ---------------------------------------
@@ -1102,6 +1141,11 @@ def _rating_words(review: LoadedReview) -> dict[str, str]:
 def _rating_word(review: LoadedReview, rating: Rating) -> str:
     """The instrument's own word for ``rating``, from the scale the review was made with."""
     return _rating_words(review)[rating.value]
+
+
+#: The public name: revision suggestions (roadmap item 98) give the model the reviewer's rating in
+#: the instrument's own word.
+rating_word = _rating_word
 
 
 def near_boundary_piece(voice: Voice, near: NearBoundary, words: Mapping[str, str]) -> Piece:

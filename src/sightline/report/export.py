@@ -16,6 +16,7 @@ from ..batch.gate import ExportGate
 from ..paths import DataPaths
 from ..rubric.overrides import reviewer_ratings
 from ..store import RunStore
+from ..suggest import accepted_suggestions
 from ..summary import approved_summaries
 from ..workbook import build_workbook, export_workbook, to_xlsx
 from .loader import read_review
@@ -39,7 +40,18 @@ def export_course(store: RunStore, paths: DataPaths, course_id: str) -> list[Pat
     # The summary text a reviewer saved per criterion (roadmap item 97); a draft nobody saved is
     # not printed.
     summaries = approved_summaries(store, course_id)
-    pdf = to_pdf(build_report(review, created=opened, overrides=overrides, summaries=summaries))
+    # The revision suggestions the reviewer accepted or edited for the current rating (roadmap
+    # item 98); a draft, a deleted suggestion and one drafted for an earlier rating are not.
+    suggestions = accepted_suggestions(store, course_id, overrides)
+    pdf = to_pdf(
+        build_report(
+            review,
+            created=opened,
+            overrides=overrides,
+            summaries=summaries,
+            suggestions=suggestions,
+        )
+    )
     workbook = to_xlsx(
         build_workbook(
             review.projection,

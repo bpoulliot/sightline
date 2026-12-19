@@ -1,0 +1,224 @@
+[
+  {
+    "code": "COAL 1",
+    "rating": "minor",
+    "outcome": "drafted",
+    "seconds": 47.7,
+    "suggestions": [
+      {
+        "text": "Rewrite the item titled Apply the method to a new case (outcome) so it states one discrete behavior with the condition for the task and the standard that counts as success, giving learners the clearer directions the reviewer asked for.",
+        "places": [
+          "P1"
+        ]
+      },
+      {
+        "text": "Post the same objective wording in the Syllabus and in Introduction to Synthetic Studies so learners meet the objective, and not only the outcome item, at the point where they start the course.",
+        "places": [
+          "P4",
+          "P15"
+        ]
+      },
+      {
+        "text": "Add a line to the descriptions of Module 2 Quiz, Final Project and Lab Report naming which part of the objective each one measures, so the measurement of success is defined where the work is assigned.",
+        "places": [
+          "P21",
+          "P13",
+          "P23"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  },
+  {
+    "code": "GSOV 1",
+    "rating": "minor",
+    "outcome": "drafted",
+    "seconds": 68.5,
+    "suggestions": [
+      {
+        "text": "Add a short note to the \"Synthetic Courseware\" item naming the external tool it launches, the skills learners need to use it, and where to get help, so the launch is not left unexplained.",
+        "places": [
+          "P1"
+        ]
+      },
+      {
+        "text": "Add a technology section to \"Start Here\" and \"Overview\" that lists the required websites, software and hardware for the course, with a link to each tool's privacy policy.",
+        "places": [
+          "P7",
+          "P4"
+        ]
+      },
+      {
+        "text": "Give step-by-step directions in \"Module 2 Quiz\" and \"Final Project\" for how to open and submit through the required tools, so learners know what to do before they begin.",
+        "places": [
+          "P20",
+          "P13"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  },
+  {
+    "code": "OREP 2",
+    "rating": "minor",
+    "outcome": "drafted",
+    "seconds": 79.5,
+    "suggestions": [
+      {
+        "text": "Use one naming pattern for every module so the sequence is visible at a glance: \"Week 2 \u2013 Methods\", \"3. Analysis\" and \"Wrap up\" currently mix week numbers, bare numbers and plain labels, so rename them to state either the week or the topic in the same form (as \"Module 1 Overview\" already does).",
+        "places": [
+          "P10",
+          "P11",
+          "P12",
+          "P7"
+        ]
+      },
+      {
+        "text": "In \"Course Schedule\", make the numbering explicit: the column heading \"week\" and the entry \"1\" leave learners to infer what is being counted, so label the column and its entries fully and state how each row maps to a module.",
+        "places": [
+          "P1"
+        ]
+      },
+      {
+        "text": "Expand the single instruction \"Work through the modules in order.\" in \"Start Here\" into a short ordered list of the modules in the sequence learners should follow, and link it to \"Course Schedule\" so the order it refers to is clear.",
+        "places": [
+          "P2",
+          "P1"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  },
+  {
+    "code": "ACD 3",
+    "rating": "minor",
+    "outcome": "drafted",
+    "seconds": 73.0,
+    "suggestions": [
+      {
+        "text": "Replace schedule-table.png with a real HTML table or plain-text schedule so the content is available as text, and post that table on the Course Schedule page alongside the image.",
+        "places": [
+          "P4",
+          "P14"
+        ]
+      },
+      {
+        "text": "In Start Here and both Overview pages, apply heading styles such as H2 to section titles instead of bold body text, and check that no heading level is skipped or left empty.",
+        "places": [
+          "P1",
+          "P2",
+          "P3"
+        ]
+      },
+      {
+        "text": "Structure could not be checked for 5 of the 6 attached documents, so supply tagged PDFs, heading-styled Word files, and slides with titles for week2-reading.docx, week2-slides.pptx, and legacy-handout.doc.",
+        "places": [
+          "P24",
+          "P25",
+          "P26"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  },
+  {
+    "code": "ENIN 7",
+    "rating": "minor",
+    "outcome": "drafted",
+    "seconds": 72.7,
+    "suggestions": [
+      {
+        "text": "In Start Here, spell out what participation is expected for each kind of engagement \u2014 how many posts and replies are required in the Q&A discussion, and whether the Introduce yourself discussion is graded \u2014 instead of the single instruction \"Post them in the Q&A discussion.\" Add the matching items to Start Here so learners can see the peer options from the first page they read.",
+        "places": [
+          "P2",
+          "P22"
+        ]
+      },
+      {
+        "text": "In Syllabus, replace \"I will respond to messages as soon as I can.\" with a stated response window and the exact place to send messages (Canvas Inbox or message tool), so the route to the instructor is defined rather than open-ended.",
+        "places": [
+          "P1"
+        ]
+      },
+      {
+        "text": "In Course Schedule, label each row with the type of activity it involves (reading, discussion, quiz, project) next to the existing \"week\" and \"Topic\" columns, so the range of ways to engage with the content and with peers is visible week by week.",
+        "places": [
+          "P3"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  },
+  {
+    "code": "ASFE 2",
+    "rating": "minor",
+    "outcome": "drafted",
+    "seconds": 65.4,
+    "suggestions": [
+      {
+        "text": "Attach a rubric to the Final Project assignment, since the check found a graded assignment with no rubric attached, and state in the assignment description what the work will be marked against.",
+        "places": [
+          "P1"
+        ]
+      },
+      {
+        "text": "In the Lab Report assignment, either attach the rubric that the sentence \"Reports are marked against the attached rubric.\" refers to, or replace that sentence with a link to where the rubric is posted so learners can see the expectations before they start.",
+        "places": [
+          "P2"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  },
+  {
+    "code": "GSOV 2",
+    "rating": "sufficiently_present",
+    "outcome": "refused",
+    "seconds": 55.6,
+    "suggestions": [
+      {
+        "text": "Add a short, clearly labeled block of links to the campus policies on plagiarism, computer use, filing grievances, and disability accommodation in the Syllabus (P4) and on the Start Here (P7) page, so learners can reach them from the first pages they open.",
+        "places": [
+          "P4",
+          "P7"
+        ]
+      }
+    ],
+    "refusals": [
+      {
+        "reason": "id_in_text",
+        "suggestion": 1,
+        "value": "P4"
+      },
+      {
+        "reason": "id_in_text",
+        "suggestion": 1,
+        "value": "P7"
+      }
+    ],
+    "detail": null
+  },
+  {
+    "code": "ENIN 7",
+    "rating": "sufficiently_present",
+    "outcome": "drafted",
+    "seconds": 63.3,
+    "suggestions": [
+      {
+        "text": "Expand the single line \"Post them in the Q&A discussion.\" in Start Here into step-by-step directions that say where to post, when to post, and what kind of reply to expect, and repeat those directions in the Syllabus so learners meet the same instructions in both places.",
+        "places": [
+          "P2",
+          "P1"
+        ]
+      }
+    ],
+    "refusals": [],
+    "detail": null
+  }
+]

@@ -19,7 +19,8 @@ command-line run in another process or container is never taken over while it is
 is active is recorded ``queued``, and one task here — the queue — starts the oldest of them when
 nothing is ahead of it: no task of this process's, no resumed run still to come, no ``running``
 run another process owns while that owner is live, and nothing else holding the model host (the
-bindings proposer, which the application names through :attr:`BackgroundRunner.held_by`). The
+bindings proposer, which the application names through :attr:`BackgroundRunner.held_by`, and a
+revision suggestion being drafted, through :attr:`BackgroundRunner.drafting`, roadmap item 98). The
 queue is the store's ``queued`` rows in creation order, so a restart keeps it and its order; the
 queue starts again after the runs a restart resumes. It is woken when one of this process's runs
 ends, and it looks again every :data:`QUEUE_POLL_SECONDS` for what it cannot be told about — a
@@ -121,6 +122,9 @@ class BackgroundRunner:
         #: Whether something other than a run is using the model host now. The application points
         #: it at the bindings proposer (roadmap item 22); a queued run waits while it says yes.
         self.held_by: Callable[[], bool] | None = None
+        #: Whether revision suggestions are being drafted now (roadmap item 98). The application
+        #: points it at the suggestion queue; a run started then is queued behind the one call.
+        self.drafting: Callable[[], bool] | None = None
         self._tasks: dict[str, asyncio.Task[None]] = {}
         #: The task that works through what a restart found. One, not one per run: courses are
         #: reviewed one after another against a single model host (SPEC §04), and two runs
@@ -302,9 +306,14 @@ class BackgroundRunner:
         return ahead
 
     def must_queue(self) -> bool:
-        """Whether a run started now waits: something is ahead of the queue, or the queue is not
-        empty — a run started now never overtakes one started before it."""
-        return bool(self.ahead_of_queue()) or bool(self.store.queued_runs())
+        """Whether a run started now waits: something is ahead of the queue, the queue is not
+        empty — a run started now never overtakes one started before it — or revision
+        suggestions are being drafted (item 98), so the run never starts beside that call."""
+        return bool(self.ahead_of_queue()) or bool(self.store.queued_runs()) or self.is_drafting()
+
+    def is_drafting(self) -> bool:
+        """Whether the suggestion queue has a model call in flight (roadmap item 98)."""
+        return bool(self.drafting is not None and self.drafting())
 
     def queue_positions(self) -> dict[str, int]:
         """How many runs are ahead of each queued run, by run id. Counts, never a time."""
@@ -345,6 +354,8 @@ class BackgroundRunner:
             if self.handler is None or self.ahead_of_queue():
                 return _Turn.WAITING
             if self.held_by is not None and self.held_by():
+                return _Turn.WAITING
+            if self.is_drafting():
                 return _Turn.WAITING
             run_id = queued[0].id
             # A compare-and-set: a cancel that landed first leaves the run cancelled, and the

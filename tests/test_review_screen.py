@@ -493,10 +493,12 @@ def test_no_tier_c_row_ships_a_preselected_rating_and_no_bulk_accept_exists(
     router = review_routes.build_review_router(Jinja2Templates(directory=str(TEMPLATE_DIR)))
     posts = {route.path for route in router.routes if "POST" in getattr(route, "methods", set())}
     # (Item 88's minutes route records one figure for the course and no rating; item 97's summary
-    # route saves one row's summary text and no rating.)
+    # route saves one row's summary text and no rating; item 98's suggestion route acts on one
+    # revision suggestion and records no rating.)
     assert posts == {
         "/review/{course_id}/override",
         "/review/{course_id}/summary",
+        "/review/{course_id}/suggestion",
         "/review/{course_id}/minutes",
         "/review/{course_id}/export",
     }

@@ -354,6 +354,60 @@ summary:
     - well organized
     - well organised
 
+# Read only in a revision suggestion the model drafted when a reviewer saved a rating (roadmap item
+# 98), beside the aggregate and self_assessment lists. A suggestion recommends a change, so unlike a
+# summary it may say "add" or "consider"; what it may not do is judge the criterion, the course or the
+# person who built it, or praise anything. Course vocabulary such as "grade" stays allowed, because a
+# suggestion about a grading policy has to name it, and so do colour words ("the red text in Module
+# 2"), because a contrast fix has to name the colour; the aggregate list still refuses "the course is".
+suggestion:
+  tokens:
+    - meets
+    - does not meet
+    - fails to
+    - failure
+    - lacks
+    - lacking
+    - insufficient
+    - inadequate
+    - inadequately
+    - adequate
+    - adequately
+    - deficient
+    - deficiency
+    - poor
+    - poorly
+    - weak
+    - weakness
+    - weaknesses
+    - strong
+    - strength
+    - strengths
+    - good
+    - excellent
+    - outstanding
+    - exemplary
+    - impressive
+    - great
+    - effective
+    - effectively
+    - ineffective
+    - robust
+    - successful
+    - successfully
+    - best practice
+    - best practices
+    - well designed
+    - well organized
+    - well organised
+    - careless
+    - negligent
+    - lazy
+    - unprofessional
+    - verdict
+    - compliance
+    - compliant
+
 # Wording a shape must carry: every variant of the shape holds at least one of the phrases listed.
 # A band on the shipped cost table is an estimate from a placeholder, and the sentence that shows it
 # says so in every variant (roadmap item 12a). The one clean reading says it examined and found

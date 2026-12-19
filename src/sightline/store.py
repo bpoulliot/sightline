@@ -30,6 +30,9 @@ from .models import (
     RunCourse,
     RunEvent,
     RunStatus,
+    Suggestion,
+    SuggestionAction,
+    SuggestionJob,
     SummaryEdit,
     as_utc,
     utcnow,
@@ -579,6 +582,218 @@ class RunStore:
         for record in records:
             record.created_at = as_utc(record.created_at)  # type: ignore[assignment]
             latest[record.criterion] = record
+        return latest
+
+    # -- revision suggestions (roadmap item 98) -----------------------------------------------
+    #
+    # A job is the queue's row, updated as it moves; what was drafted and what the reviewer did
+    # with it are append-only. See :class:`sightline.models.SuggestionJob`.
+
+    def queue_suggestion_job(
+        self,
+        course_id: str,
+        *,
+        criterion: str,
+        override_id: int,
+        rating: str,
+        note: str | None,
+    ) -> int:
+        """Append a ``pending`` job for one criterion. Returns its id."""
+        Rating(rating)  # an internal rating name, or ValueError
+        with self.session() as session:
+            course = session.get(RunCourse, course_id)
+            if course is None:
+                raise KeyError(course_id)
+            job = SuggestionJob(
+                run_id=course.run_id,
+                course_id=course_id,
+                criterion=criterion,
+                override_id=override_id,
+                rating=rating,
+                note=note,
+                status="pending",
+            )
+            session.add(job)
+            session.add(
+                RunEvent(
+                    run_id=course.run_id,
+                    course_id=course_id,
+                    event="suggestions_queued",
+                    data=scrub_object({"criterion": criterion}),
+                )
+            )
+            session.flush()
+            return job.id
+
+    def suggestion_jobs(self, course_id: str) -> list[SuggestionJob]:
+        """Every job of one course, oldest first."""
+        with self.session() as session:
+            jobs = list(
+                session.scalars(
+                    select(SuggestionJob)
+                    .where(SuggestionJob.course_id == course_id)
+                    .order_by(SuggestionJob.id)
+                )
+            )
+        for job in jobs:
+            job.created_at = as_utc(job.created_at)  # type: ignore[assignment]
+            job.finished_at = as_utc(job.finished_at)
+        return jobs
+
+    def latest_suggestion_jobs(self, course_id: str) -> dict[str, SuggestionJob]:
+        """The latest job per criterion of one course (by id, never the clock)."""
+        return {job.criterion: job for job in self.suggestion_jobs(course_id)}
+
+    def pending_suggestion_jobs(self) -> list[SuggestionJob]:
+        """Every ``pending`` job, oldest first: the suggestion queue's order."""
+        with self.session() as session:
+            return list(
+                session.scalars(
+                    select(SuggestionJob)
+                    .where(SuggestionJob.status == "pending")
+                    .order_by(SuggestionJob.id)
+                )
+            )
+
+    def take_suggestion_job(self, job_id: int) -> bool:
+        """``pending`` → ``running``, as a compare-and-set. False when it was not pending."""
+        with self.session() as session:
+            result = session.execute(
+                update(SuggestionJob)
+                .where(SuggestionJob.id == job_id, SuggestionJob.status == "pending")
+                .values(status="running")
+            )
+            return bool(result.rowcount)
+
+    def finish_suggestion_job(
+        self,
+        job_id: int,
+        *,
+        status: str,
+        model: str | None = None,
+        detail: dict[str, Any] | None = None,
+        drafted: Sequence[tuple[str, Sequence[dict[str, Any]], bool]] = (),
+    ) -> None:
+        """Record a job's outcome and the suggestions it drafted (text, places, optional)."""
+        if status not in {"drafted", "refused", "failed", "superseded"}:
+            raise ValueError(f"{status!r} is not an outcome of a suggestion job")
+        with self.session() as session:
+            job = session.get(SuggestionJob, job_id)
+            if job is None:
+                raise KeyError(job_id)
+            job.status = status
+            job.model = model
+            job.detail = scrub_object(detail) if detail is not None else None
+            job.finished_at = utcnow()
+            for position, (text, places, optional) in enumerate(drafted, start=1):
+                session.add(
+                    Suggestion(
+                        job_id=job.id,
+                        course_id=job.course_id,
+                        criterion=job.criterion,
+                        position=position,
+                        text=text,
+                        places=[dict(place) for place in places],
+                        optional=optional,
+                    )
+                )
+            session.add(
+                RunEvent(
+                    run_id=job.run_id,
+                    course_id=job.course_id,
+                    event="suggestions_drafted" if status == "drafted" else f"suggestions_{status}",
+                    data=scrub_object({"criterion": job.criterion, "count": len(drafted)}),
+                )
+            )
+
+    def recover_suggestion_jobs(self) -> int:
+        """``running`` → ``pending`` at startup: the process that was drafting it is gone."""
+        with self.session() as session:
+            result = session.execute(
+                update(SuggestionJob)
+                .where(SuggestionJob.status == "running")
+                .values(status="pending")
+            )
+            return int(result.rowcount or 0)
+
+    def suggestions(self, course_id: str) -> list[Suggestion]:
+        """Every suggestion drafted for one course, by job and then position."""
+        with self.session() as session:
+            found = list(
+                session.scalars(
+                    select(Suggestion)
+                    .where(Suggestion.course_id == course_id)
+                    .order_by(Suggestion.job_id, Suggestion.position)
+                )
+            )
+        for item in found:
+            item.created_at = as_utc(item.created_at)  # type: ignore[assignment]
+        return found
+
+    def get_suggestion(self, suggestion_id: int) -> Suggestion | None:
+        with self.session() as session:
+            return session.get(Suggestion, suggestion_id)
+
+    def record_suggestion_action(
+        self,
+        suggestion_id: int,
+        *,
+        action: str,
+        reviewer: str,
+        text: str | None = None,
+        reviewer_subject: str | None = None,
+    ) -> int:
+        """Append what a reviewer did with one suggestion. Returns the record's id.
+
+        ``accept`` and ``edit`` carry the text the report prints; ``delete`` carries none.
+        """
+        if action not in {"accept", "edit", "delete"}:
+            raise ValueError(f"{action!r} is not an action on a suggestion")
+        body = (text or "").strip() or None
+        if action != "delete" and body is None:
+            raise ValueError("an accepted suggestion holds text; text is empty")
+        if not reviewer or not reviewer.strip():
+            raise ValueError("a suggestion action names who took it; reviewer is empty")
+        with self.session() as session:
+            item = session.get(Suggestion, suggestion_id)
+            if item is None:
+                raise KeyError(suggestion_id)
+            course = session.get(RunCourse, item.course_id)
+            record = SuggestionAction(
+                suggestion_id=item.id,
+                course_id=item.course_id,
+                action=action,
+                text=None if action == "delete" else body,
+                reviewer=reviewer.strip(),
+                reviewer_subject=(reviewer_subject or "").strip() or None,
+            )
+            session.add(record)
+            if course is not None:
+                session.add(
+                    RunEvent(
+                        run_id=course.run_id,
+                        course_id=item.course_id,
+                        event=f"suggestion_{action}",
+                        data=scrub_object({"criterion": item.criterion}),
+                    )
+                )
+            session.flush()
+            return record.id
+
+    def latest_suggestion_actions(self, course_id: str) -> dict[int, SuggestionAction]:
+        """The latest action per suggestion of one course, keyed on the suggestion's id."""
+        with self.session() as session:
+            records = list(
+                session.scalars(
+                    select(SuggestionAction)
+                    .where(SuggestionAction.course_id == course_id)
+                    .order_by(SuggestionAction.id)
+                )
+            )
+        latest: dict[int, SuggestionAction] = {}
+        for record in records:
+            record.created_at = as_utc(record.created_at)  # type: ignore[assignment]
+            latest[record.suggestion_id] = record
         return latest
 
     # -- reads -------------------------------------------------------------------------------

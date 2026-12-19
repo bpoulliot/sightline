@@ -113,7 +113,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 95 | The row passes read PDF and Word documents; a keyword filter chooses which files a row reads | 1 | **READY** — decided 2026-12-17 (operator); narrowed the same day to files only, as 100 scopes the rest | **DONE** — PR #112; the drafted terms approved in advance by the operator 2026-12-17 (review waived). Every routed row reads the Word and PDF files whose name or text matches its terms; a file matching none is listed on the row as *not asked: no term matched*. Pilot files (21 passages × 11 RSI rows): 185 quotes kept, 25 lost, all on RSI 2, 13, 15 and 18, which with their 3.1.3 copies ship `filter: false` |
 | 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | **DONE** — PR #116. `rubric.colour.course_colour` from the reviewer's latest ratings only; a stoplight on the review index with its counts and the reviewer's Not Applicable exclusions named; a warning on every row proposed or recorded Not Applicable; a scoped `colour` list in the register lint. Not in the workbook; the report prints it in 99 |
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | **DONE** — PR #117. `sightline.summary` and a *summarize* stage after extract: one call per criterion with evidence, the draft checked in code (cited ids, Canvas items named, figures, quoted words, rating words, the register lint) and refused whole on a failure. The screen shows the checked draft labelled as the model's, or the reviewer's saved text; one condensed line per check with its top three items; one expander of at most five examples. The saved text is what the PDF prints. ENIN 7's row on the sample review: 3,569 → 1,376 px at 1400, 5,501 → 2,149 px at 390. On the model host 9 of 10 drafts passed the check, about 66 s a call |
-| 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | — |
+| 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | **DONE** — PR #118. `sightline.suggest`: a saved rating queues one draft job, made behind any run and never beside one; one to three suggestions naming their Canvas items (at most one optional enhancement for Sufficiently Present), checked in code and refused whole on a failure. Accept, edit or delete on the review screen, per subject; a changed rating makes the drafts stale and queues a fresh one; only accepted text of the current rating's draft is printed in the PDF. On the model host 7 of 8 drafts passed the check, about 70 s a call |
 | 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
 | 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
@@ -1187,6 +1187,35 @@ it, and a draft that is still pending says so. **This overrides SPEC §01's rule
 to fix a course**, for approved suggestions only (operator). Item 91's fixed how-tos stay as they are, in the
 evidence report. *Acceptance:* a saved rating produces a draft (fake model in tests); edit, accept and delete
 persist per subject; a stale draft is never exported; a criterion with no accepted suggestion prints none.
+*Built (PR #118), DONE.* `sightline.suggest` (`brief`, `draft`, `queue`), the `suggestion_jobs` (the queue, updated
+in place), `suggestions` and `suggestion_actions` (append-only, with the display name and the signed-in subject)
+tables, the `/review/{course}/suggestion` route (accept, edit, delete; CSRF like every form), the review screen's
+*Revision suggestions* panel, the register lint's `suggestion` list, and the PDF's `report_suggestion` lines. SPEC §01,
+§08 and §09 carry *As built (item 98)* notes. **The brief** is item 97's evidence digest plus up to 30 other Canvas
+items the review file names (so a suggestion to add something has somewhere to put it), the summary (the reviewer's
+saved text, else the checked draft), the rating in the instrument's word and the comment. **The check** refuses a
+draft with the wrong count for the rating, a suggestion over 400 characters, citing no id or an unknown one, not
+naming in its words an item it cites, writing an id into its words, stating a figure the evidence, comment and summary
+do not, quoting words no verified quote or the reviewer's words hold, using a rating word, or breaking the
+`suggestion` list (judgement and praise of the criterion, the course or its author; a suggestion recommends, so
+register B's grading list and the colour words do not apply). **The queue** takes a job only when nothing is ahead of
+the run queue, no run is queued and bindings are not proposed; while its one call is in flight a Start is queued
+behind it; a restart puts a `running` job back; an older job of a criterion with a newer one is superseded with no
+call. *Readings taken beyond the words above:* (1) no draft for Not Applicable; (2) a first or changed rating queues
+a draft, and the same rating again does only after a failed or refused draft (that is how a reviewer asks again);
+(3) "per subject" as for 97: each action records the signed-in subject beside the display name, and the latest action
+is the suggestion's state; an edit accepts the edited text, and an accepted suggestion can still be edited or
+deleted; (4) stale suggestions are listed collapsed, with no controls, and a post acting on one is refused (409);
+(5) until 99 builds the course report, the one PDF prints each accepted suggestion with its criterion, labelled
+*accepted by the reviewer* (or *Optional enhancement*), and the committed sample does not move; the workbook does not
+change. *Evidence* (`measurements/98-revision-suggestions/`): on the local model host (`qwen4:35b-a3b-q4_K_M`,
+thinking on), 8 drafts on the synthetic sample review (6 criteria at Minor Revision, 2 at Sufficiently Present):
+**7 passed the check, 1 was refused** (ids written into the text), median 70.6 s a call (max 79.5); every Minor draft
+held two or three suggestions and every Sufficiently Present draft one. Screenshots reviewed at 1400 and 390 px, light
+and dark, in the drafted, accepted, edited, stale, optional, pending and refused states, with `scrollWidth ==
+innerWidth`; review caught the *Concerns* links in the browser's default blue in dark mode, fixed. The tests
+(`tests/test_revision_suggestions.py`, fake model) cover each of the acceptance lines above, every refusal, the CSRF
+refusal of a tokenless post, the queue waiting while blocked and a run queuing while a draft is in flight.
 
 **99 · READY (decided 2026-12-17, operator, interactive); after 96, 97 and 98. The report is 56 pages and about 22,400
 words.** That is ENGL 4870's PDF; its action plan alone runs about 1,570 extracted lines. *Decided:* export produces
@@ -4545,6 +4574,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-18 — item 98 built (PR #118).** SPEC §01's *Decided* note said the section is rewritten when 97 and 98
+are built; as with 97, each carries an *As built* note instead, and the note now points to them. The README's review
+screen list gains the suggestions.
 
 **2026-12-18 — item 102 built (PR #115).** The entry's "a quote that does not verify verbatim in a place is not
 located there" is read both ways (a quote verifying only at the later place also sends it to be asked), recorded in

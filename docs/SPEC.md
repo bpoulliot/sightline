@@ -31,7 +31,7 @@ pedagogical item costs every alt-text finding in the document.
 > per-criterion **evidence summary** the model drafts at run time from verified quotes and computed counts, with
 > every place it names checked in code against the evidence (97), and **revision suggestions** the model drafts when
 > the reviewer saves a rating, which reach a report only after the reviewer accepts them (98). Neither carries a
-> rating; ratings stay the reviewer's, and proposals stay computed. This section is rewritten when 97 and 98 are built.
+> rating; ratings stay the reviewer's, and proposals stay computed. Both are built: see the two *As built* notes below.
 
 > **As built (item 97).** The summary is `sightline.summary`, drafted by the *summarize* stage (§04) with one model
 > call per criterion that has something located or counted, from that criterion's evidence digest only: its checks'
@@ -46,6 +46,25 @@ pedagogical item costs every alt-text finding in the document.
 > the PDF prints; a draft nobody saved is never printed. What the check cannot catch, and the label exists for: a
 > true count attached to the wrong thing, a cited place that holds evidence but not the evidence the sentence
 > describes, a paraphrase that bends a quote.
+
+> **As built (item 98).** Revision suggestions are `sightline.suggest`. **Saving a rating queues a draft job** (a
+> first rating, a changed one, or the same rating again after a draft failed or was refused; none for Not
+> Applicable), and one model call drafts it from that criterion's brief: item 97's evidence digest, the other Canvas
+> items the review file names (so a suggestion to add something has somewhere to put it), the criterion's summary
+> (the reviewer's saved text, else the model's checked draft), the reviewer's rating in the instrument's word and
+> their comment. It asks for **one to three** concrete suggestions, or for Sufficiently Present **at most one
+> optional enhancement**, each naming the Canvas items it concerns and citing their ids. **Code decides whether
+> the draft is kept** (`sightline.suggest.brief.check_suggestions`): the count for the rating, at most 400
+> characters each, every suggestion citing at least one id the brief holds and naming one of them in its words, no
+> id written into the words, no figure the evidence, comment and summary do not state, no quoted words a verified
+> quote or the reviewer's words do not hold, no rating word, and the register lint's `suggestion` list (judgement and
+> praise of the criterion, the course or its author; a suggestion may recommend, so register B's grading list and
+> the colour words do not apply). A refused or failed draft is not shown, and the row says why. **The reviewer acts on
+> each suggestion**: accept as written, edit (which accepts the edited text) or delete, each appended with who did
+> it (and the subject in sign-in mode). **Only accepted or edited text of the current rating's draft is exported**;
+> a draft, a deleted suggestion and one drafted for a rating since changed (stale: listed, never exported, not
+> actionable) never are. What the check cannot catch, and acceptance exists for: a suggestion that names the right
+> item and proposes the wrong change.
 
 ### Why redundancy doesn't rescue the subjective items
 
@@ -1048,6 +1067,16 @@ makes the one exception, for a Tier B row bound only to a locating capability (a
 > or compact, labelled *as saved by the reviewer*, and nothing for a criterion nobody saved one for (the committed
 > sample is unchanged by it). The PDF's pointer line now names the workbook alone.
 
+> **As built (item 98).** Under the reviewer's rating, a rated row shows its **revision suggestions**: the drafts,
+> labelled as the model's and as exported only once accepted, each with the Canvas items it concerns as links and
+> three controls (*Accept as written*, *Delete*, and a collapsed *Edit* that saves and accepts the edited text); an
+> accepted or edited one says by whom and when, and an optional enhancement is labelled so. A queued draft reads
+> *queued*, one being drafted *being drafted*, and a refused or failed one says why; suggestions drafted for an
+> earlier rating sit in a collapsed *Drafted for an earlier rating* list with no controls. Until 99 builds the
+> course report, **the one PDF prints each accepted suggestion with its criterion**, in full or compact, labelled
+> *Revision suggestion, accepted by the reviewer* (or *Optional enhancement, …*), and nothing where none was
+> accepted (the committed sample is unchanged by it). The workbook does not change.
+
 - **XLSX workbook** — every criterion on the selected rubric, with proposed rating, evidence column
   filled with quotes and counts, action-plan column filled with the located items (the reviewer
   writes the plan), and a Canvas link per finding. Macro-free, UTF-8, single header row per sheet, no merged cells. Must survive a
@@ -1452,6 +1481,17 @@ sign-in mode. Three readings taken here:
   group to request; item 45 already declined to name the admin group to non-admins.
 Refusing somebody deletes nothing: their runs, bindings and token stay in the store, an admin still
 sees their runs, and they see them again once they are back in the group.
+
+**As built (item 98): the suggestion queue.** Revision-suggestion jobs (§01's *As built (item 98)*) are drafted by
+one task, `SuggestionQueue`, one call at a time and **behind any run, never beside one**: it takes the oldest
+`pending` job only when nothing is ahead of the run queue, no run is queued, and bindings are not being proposed;
+while its one call is in flight `BackgroundRunner.drafting` says so, and a Start then is queued behind it (the run
+queue waits on it too). Between two jobs it looks again, so a run queued meanwhile goes first. A job is
+`pending`, `running`, then `drafted`, `refused`, `failed` or `superseded` (a later rating's job exists); a restart
+puts a `running` job back to `pending`. The tables are `suggestion_jobs` (the queue, updated in place),
+`suggestions` and `suggestion_actions` (append-only). A command-line run in another process does not know this
+queue, as it does not know the bindings proposer. A pending job reads *queued* on the review screen; nothing
+estimates when it will run.
 
 **As built (item 46).** A Start while a run is active, or while runs are queued, records the run
 with status `queued` (`RunStatus.QUEUED`, label *Queued*; neither resumable nor terminal) instead of

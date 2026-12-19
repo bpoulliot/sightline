@@ -39,6 +39,8 @@ nouns:
   item_of_interest: [item of interest, items of interest]
   observation: [observation, observations]
   passage: [passage, passages]
+  # A revision suggestion (roadmap item 98).
+  suggestion: [suggestion, suggestions]
   # A Word or PDF file a row's keyword filter did not send (roadmap item 95).
   file: [file, files]
   # The parts of a routed row's scope (roadmap item 100) that are not one of the kinds below.
@@ -218,6 +220,23 @@ formats:
   # it, never in it. The reviewer's saved text is what a report prints, so the screen says whose it is.
   summary_saved_by: {register: A, text: "The reviewer's text, saved by {reviewer} on {date}. A report prints this text."}
   summary_saved: {register: A, text: "Summary saved for {code}."}
+  # Revision suggestions (roadmap item 98): what the draft job is doing, why none is shown, and who
+  # acted on one. {detail} is the model host's own words, inserted verbatim.
+  suggestions_pending: {register: A, text: "Revision suggestions for {code} are queued. They are drafted one at a time, after any run using the model host; reload the page to see them."}
+  suggestions_running: {register: A, text: "Revision suggestions for {code} are being drafted now; reload the page to see them."}
+  suggestions_refused: {register: A, text: "The model's suggestions for {code} are not shown: {reason}. Record the rating again to queue a fresh draft."}
+  suggestions_failed: {register: A, text: "No suggestions were drafted for {code}: {detail} Record the rating again to queue a fresh draft."}
+  suggestions_none_drafted: {register: A, text: "The model drafted no optional enhancement for {code}."}
+  suggestions_not_drafted: {register: A, text: "No revision suggestions are drafted for {code} at its current rating."}
+  suggestions_deleted: {register: A, text: "{count} deleted by a reviewer, and not exported."}
+  suggestion_accepted_by: {register: A, text: "Accepted as written by {reviewer} on {date}. A report prints this text."}
+  suggestion_edited_by: {register: A, text: "Edited and accepted by {reviewer} on {date}. A report prints this text."}
+  suggestion_deleted_by: {register: A, text: "Deleted by {reviewer} on {date}."}
+  suggestion_saved: {register: A, text: "Suggestion recorded for {code}."}
+  # An accepted revision suggestion in the PDF (roadmap item 98): the reviewer's approved text, never a
+  # draft. {text} is the approved text, inserted verbatim.
+  report_suggestion: {register: A, text: "Revision suggestion, accepted by the reviewer: {text}"}
+  report_suggestion_optional: {register: A, text: "Optional enhancement, accepted by the reviewer: {text}"}
   summary_refused: {register: A, text: "The model's draft for {code} is not shown: {reason}. The counts below stand in for it."}
   summary_failed: {register: A, text: "The model's answer for {code} could not be read as a summary, so none is shown. The counts below stand in for it."}
   summary_reason_count: {register: A, text: "it held {value} sentences, where a summary holds two to four"}
@@ -366,6 +385,30 @@ labels:
   summary_edit: {register: A, text: "Your summary"}
   summary_edit_hint: {register: A, text: "Saving records the text as yours, with your name. A report prints the latest text saved here, and never a draft nobody saved."}
   summary_edit_submit: {register: A, text: "Save the summary"}
+  # Revision suggestions on the review screen (roadmap item 98, decided 2026-12-17). The suggestions
+  # are the model's drafts, checked in code; these are the words around them, never in them. Only
+  # text the reviewer accepted or edited leaves the screen.
+  suggestions_heading: {register: A, text: "Revision suggestions"}
+  suggestions_label: {register: A, text: "Drafted by the model when the rating was saved, from this criterion's summary, evidence, rating and comment, and checked in code: each names a Canvas item it concerns. Nothing here is exported until you accept it as written or edit it."}
+  suggestion_optional: {register: A, text: "Optional enhancement"}
+  suggestion_concerns: {register: A, text: "Concerns"}
+  suggestion_accept: {register: A, text: "Accept as written"}
+  suggestion_edit: {register: A, text: "Edit"}
+  suggestion_edit_submit: {register: A, text: "Save and accept the edited text"}
+  suggestion_delete: {register: A, text: "Delete"}
+  suggestions_stale_heading: {register: A, text: "Drafted for an earlier rating"}
+  suggestions_stale_hint: {register: A, text: "The rating has changed since these were drafted, so they are stale: they are never exported and cannot be accepted. A fresh draft is made for the current rating."}
+  suggestion_reason_count: {register: A, text: "it held the wrong number of suggestions for this rating"}
+  suggestion_reason_long: {register: A, text: "a suggestion ran past its length"}
+  suggestion_reason_empty: {register: A, text: "a suggestion was empty"}
+  suggestion_reason_no_place: {register: A, text: "a suggestion cited no Canvas item"}
+  suggestion_reason_unknown_place: {register: A, text: "a suggestion cited an item that is not in this review"}
+  suggestion_reason_unnamed: {register: A, text: "a suggestion did not name in its words the Canvas item it cited"}
+  suggestion_reason_id_in_text: {register: A, text: "a suggestion wrote an id into its words"}
+  suggestion_reason_number: {register: A, text: "a suggestion stated a figure that the evidence and the comment do not"}
+  suggestion_reason_quote: {register: A, text: "a suggestion put words in quotation marks that no verified quote holds"}
+  suggestion_reason_rating: {register: A, text: "a suggestion used a rating word"}
+  suggestion_reason_register: {register: A, text: "a suggestion used a word the register lint refuses in a suggestion"}
   summary_cites: {register: A, text: "Cited"}
   review_form_hint_question: {register: C, text: "Nothing is selected. Choose a rating, No Response included, to record one; the call is yours to decide."}
   review_form_hint_proposal: {register: A, text: "The proposed rating is selected. Recording it unchanged, with or without a note, records that you confirmed it."}
