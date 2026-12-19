@@ -220,6 +220,25 @@ praise:
     - labels.report_does_heading
     - labels.report_does_no_quote
     - formats.report_does_intro
+    # The course report's own words (roadmap item 99), all but its Strengths heading, which is the
+    # operator's word for the section (decided 2026-12-17).
+    - labels.course_report_kind
+    - labels.course_report_criteria_heading
+    - labels.course_report_no_proposal
+    - labels.course_report_revisions_heading
+    - labels.course_report_revisions_none
+    - formats.course_report_title
+    - formats.course_report_running
+    - formats.course_report_colour_intro
+    - formats.course_report_proposal
+    - formats.course_report_rating
+    - formats.course_report_comment
+    - formats.course_report_summary
+    - formats.course_report_revision_head
+    - formats.course_report_revisions_intro
+    - formats.course_report_strengths_intro
+    - formats.course_report_strengths_none
+    - formats.course_report_enhancement
   tokens:
     - excellent
     - outstanding
@@ -279,6 +298,82 @@ colour:
     - amber
     - stoplight
     - traffic light
+
+# The course report's vocabulary (roadmap item 99, decided 2026-12-17). The course report is short and
+# addressed to the faculty member: no methodology preamble, no tier, coverage, near-boundary or
+# effort-hours vocabulary, and no quote lists. These words are read in every entry it prints, its own
+# and the shared ones (the rubric line, the date, the colour block), and `sightline.report.course`
+# refuses to print an entry not named here. The reviewer's comment and the approved summary and
+# suggestions are the reviewer's words, inserted verbatim and masked like any quote.
+course_report:
+  forbidden_in:
+    - labels.course_report_kind
+    - labels.course_report_criteria_heading
+    - labels.course_report_no_proposal
+    - labels.course_report_revisions_heading
+    - labels.course_report_revisions_none
+    - labels.course_report_strengths_heading
+    - formats.course_report_title
+    - formats.course_report_running
+    - formats.course_report_colour_intro
+    - formats.course_report_proposal
+    - formats.course_report_rating
+    - formats.course_report_comment
+    - formats.course_report_summary
+    - formats.course_report_revision_head
+    - formats.course_report_revisions_intro
+    - formats.course_report_strengths_intro
+    - formats.course_report_strengths_none
+    - formats.course_report_enhancement
+    - formats.report_instrument
+    - formats.report_opened
+    - labels.colour_heading
+    - labels.colour_red
+    - labels.colour_yellow
+    - labels.colour_green
+    - formats.colour_rule
+    - formats.colour_counts
+    - formats.colour_excluded
+    - formats.colour_excluded_none
+    - formats.colour_all_excluded
+  tokens:
+    - tier
+    - tiers
+    - determinacy
+    - coverage
+    - covered
+    - near a band
+    - near the boundary
+    - boundary
+    - threshold
+    - thresholds
+    - band
+    - bands
+    - hour
+    - hours
+    - effort
+    - estimate
+    - estimated
+    - estimates
+    - quote
+    - quotes
+    - quoted
+    - passage
+    - passages
+    - parser
+    - detector
+    - detectors
+    - extraction
+    - extracted
+    - located
+    - methodology
+    - method
+    - review pass
+    - language model
+    - model
+    - workbook
+    - Sightline
+    - confidence
 
 # A summary the model drafts of one criterion's evidence (roadmap item 97, decided 2026-12-17). It is
 # the one place a model writes prose Sightline shows (SPEC §01's exemption), so it is read harder than

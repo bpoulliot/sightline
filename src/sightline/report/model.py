@@ -440,12 +440,16 @@ class ReportModel:
     does: Does | None = None
     #: One how-to per check the plan lists a fix for and the bank holds an entry for (item 91).
     howto: tuple[HowTo, ...] = ()
+    #: Which of the two PDFs this is (roadmap item 99): *Evidence report*, above the course name.
+    kind: Text | None = None
 
     # -- reading it back ------------------------------------------------------------------------
 
     def texts(self) -> Iterator[tuple[str, Text]]:
         """Every fixed or verbatim piece of text with a location, for the lint."""
         yield "title", self.title
+        if self.kind is not None:
+            yield "kind", self.kind
         yield "course", self.course
         yield "instrument", self.instrument
         yield "opened", self.opened
@@ -683,7 +687,12 @@ def build_report(
     stamp = created.astimezone(UTC)
     model = ReportModel(
         created=stamp,
-        title=ctx.fragment("report_title", course=verbatim(course_name), instrument=instrument),
+        # Retitled when the course report was split from it (roadmap item 99): the title block is
+        # all that differs from the PDF before, and the review screen keeps report_title.
+        title=ctx.fragment(
+            "evidence_report_title", course=verbatim(course_name), instrument=instrument
+        ),
+        kind=ctx.label("evidence_report_kind"),
         course=Text("A", verbatim(course_name)),
         course_link=(
             f"{review.base_url.rstrip('/')}/courses/{review.course_id}"

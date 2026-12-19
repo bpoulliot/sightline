@@ -94,6 +94,17 @@ p {
   margin: 0 0 3pt;
 }
 
+/* Which of the two PDFs this is (roadmap item 99): the evidence report, for the designer. */
+.masthead .kind {
+  font-family: var(--f-mono);
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  margin: 0 0 2pt;
+}
+
 .masthead .instrument,
 .masthead .opened {
   color: var(--ink-mid);

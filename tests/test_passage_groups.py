@@ -30,12 +30,19 @@ from sightline.extract import groups as groups_module
 from sightline.extract.base import Evidence
 from sightline.extract.groups import PassageGroup, group_passages, passage_key
 from sightline.model import ArtifactKind
-from sightline.report import REPORT_FILENAME, build_report, parse_review, to_pdf
+from sightline.report import (
+    COURSE_REPORT_FILENAME,
+    EVIDENCE_FILENAME,
+    build_report,
+    parse_review,
+    to_pdf,
+)
 from sightline.report import export as export_module
 from sightline.report.export import export_course
 from sightline.report.loader import LoadedReview
 from sightline.report.model import PDF_PASSAGE_GROUPS, ReportModel, RowDetail
 from sightline.review.screen import ReviewScreen, View
+from sightline.rubric.overrides import MachineProposal, record_override
 from sightline.store import RunStore
 from sightline.voice import Voice
 from sightline.voice import render as render_module
@@ -550,7 +557,7 @@ def test_a_cell_under_the_limit_is_unchanged(twelve) -> None:
     assert "Action Plan sheet lists" not in row[header.index("Evidence")]
 
 
-def test_export_course_writes_both_files_for_an_overflowing_review(
+def test_export_course_writes_every_file_for_an_overflowing_review(
     overflow, paths, monkeypatch
 ) -> None:
     store = RunStore.open(paths)
@@ -562,8 +569,19 @@ def test_export_course_writes_both_files_for_an_overflowing_review(
         ExportGate(store, paths).open_review(course_id)
         # The read side is patched: the review file the store names is the overflow fixture.
         monkeypatch.setattr(export_module, "read_review", lambda *_args, **_kw: overflow)
+        # An export is refused until every criterion is rated (roadmap item 99).
+        for row in overflow.projection.rows:
+            record_override(
+                store,
+                course_id=course_id,
+                proposal=MachineProposal.from_projection(overflow.projection, row.code),
+                human=row.rating,
+                reviewer="Test reviewer",
+            )
         written = export_course(store, paths, course_id)
     finally:
         store.dispose()
-    assert sorted(path.name for path in written) == sorted([REPORT_FILENAME, WORKBOOK_FILENAME])
+    assert sorted(path.name for path in written) == sorted(
+        [COURSE_REPORT_FILENAME, EVIDENCE_FILENAME, WORKBOOK_FILENAME]
+    )
     assert all(path.is_file() and path.stat().st_size > 0 for path in written)

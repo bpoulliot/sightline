@@ -1,4 +1,9 @@
-"""The report model as HTML, and the HTML as PDF bytes (roadmap item 14).
+"""The two report models as HTML, and the HTML as PDF bytes (roadmap items 14 and 99).
+
+An export writes two PDFs: the **evidence report** (:class:`~sightline.report.model.ReportModel`,
+``report.html`` and ``print.css``), for the designer, and the **course report**
+(:class:`~sightline.report.course.CourseReport`, ``course.html`` and ``course.css``), for the
+faculty member. Both are printed the same way, below.
 
 HTML, then WeasyPrint: one process in one container, no headless browser (SPEC §04). US Letter,
 the light palette pinned, the vendored fonts and nothing the host happens to have installed.
@@ -34,6 +39,7 @@ import os
 import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from datetime import datetime
 from importlib import resources
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -41,13 +47,18 @@ from typing import TYPE_CHECKING
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
 from ..assets import resolve_fonts_dir, resolve_tokens_css
+from .course import CourseReport
 from .model import ReportModel
 
 if TYPE_CHECKING:
     from ..batch.gate import ExportGate
 
-#: The exported file's name inside the course's export directory.
-REPORT_FILENAME = "report.pdf"
+#: The evidence report's name inside the course's export directory (roadmap item 99: the PDF that
+#: was ``report.pdf`` before the course report was split from it).
+EVIDENCE_FILENAME = "evidence-report.pdf"
+
+#: The course report's name inside the course's export directory (roadmap item 99).
+COURSE_REPORT_FILENAME = "course-report.pdf"
 
 # WeasyPrint reports every layout step at INFO, one line per page. An export's log should say what
 # was exported, not how many pages the layout engine walked.
@@ -73,8 +84,15 @@ _ENV = Environment(
 
 
 def to_html(model: ReportModel) -> str:
-    """The report as one HTML document. Deterministic: the same model gives the same string."""
+    """The evidence report as one HTML document. Deterministic: the same model, the same string."""
     return _ENV.get_template("report.html").render(
+        model=model, created=model.created.strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+
+
+def course_html(model: CourseReport) -> str:
+    """The course report as one HTML document. Deterministic: the same model, the same string."""
+    return _ENV.get_template("course.html").render(
         model=model, created=model.created.strftime("%Y-%m-%dT%H:%M:%SZ")
     )
 
@@ -98,7 +116,28 @@ def to_pdf(
     fonts: Path | None = None,
     tokens: Path | None = None,
 ) -> bytes:
-    """The report as PDF bytes. Never a path: the export gate does the writing."""
+    """The evidence report as PDF bytes. Never a path: the export gate does the writing."""
+    return _render(to_html(model), "print.css", model.created, fonts=fonts, tokens=tokens)
+
+
+def to_course_pdf(
+    model: CourseReport,
+    *,
+    fonts: Path | None = None,
+    tokens: Path | None = None,
+) -> bytes:
+    """The course report as PDF bytes (roadmap item 99). Never a path, as above."""
+    return _render(course_html(model), "course.css", model.created, fonts=fonts, tokens=tokens)
+
+
+def _render(
+    html: str,
+    stylesheet: str,
+    created: datetime,
+    *,
+    fonts: Path | None,
+    tokens: Path | None,
+) -> bytes:
     from weasyprint import CSS, HTML
     from weasyprint.text.fonts import FontConfiguration
 
@@ -113,12 +152,12 @@ def to_pdf(
         ),
         CSS(string=tokens_css.read_text(encoding="utf-8"), font_config=config),
         CSS(
-            string=resources.files("sightline.report").joinpath("print.css").read_text("utf-8"),
+            string=resources.files("sightline.report").joinpath(stylesheet).read_text("utf-8"),
             font_config=config,
         ),
     ]
-    document = HTML(string=to_html(model))
-    with source_date(int(model.created.timestamp())):
+    document = HTML(string=html)
+    with source_date(int(created.timestamp())):
         return document.write_pdf(stylesheets=stylesheets, font_config=config, pdf_tags=True)
 
 
@@ -195,20 +234,28 @@ def render_environment() -> dict[str, str]:
     return dict(sorted(found.items()))
 
 
-def export_report(gate: ExportGate, course_id: str, data: bytes) -> Path:
-    """Write the PDF for one course through the export gate (SPEC §09).
+def export_report(
+    gate: ExportGate, course_id: str, data: bytes, filename: str = EVIDENCE_FILENAME
+) -> Path:
+    """Write one PDF for one course through the export gate (SPEC §09).
 
-    Refused, by the gate, for a course whose review nobody has opened.
+    ``filename`` is :data:`EVIDENCE_FILENAME` or :data:`COURSE_REPORT_FILENAME`. Refused, by the
+    gate, for a course whose review nobody has opened.
     """
-    return gate.save(course_id, REPORT_FILENAME, data)
+    if filename not in (EVIDENCE_FILENAME, COURSE_REPORT_FILENAME):
+        raise ValueError(f"an export writes no PDF named {filename!r}")
+    return gate.save(course_id, filename, data)
 
 
 __all__ = [
+    "COURSE_REPORT_FILENAME",
+    "EVIDENCE_FILENAME",
     "FONT_FACES",
-    "REPORT_FILENAME",
+    "course_html",
     "export_report",
     "font_faces",
     "render_environment",
+    "to_course_pdf",
     "to_html",
     "to_pdf",
 ]

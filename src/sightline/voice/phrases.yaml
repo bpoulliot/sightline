@@ -237,6 +237,25 @@ formats:
   # draft. {text} is the approved text, inserted verbatim.
   report_suggestion: {register: A, text: "Revision suggestion, accepted by the reviewer: {text}"}
   report_suggestion_optional: {register: A, text: "Optional enhancement, accepted by the reviewer: {text}"}
+  # The two PDFs (roadmap item 99, decided 2026-12-17). The evidence report is the PDF above for the
+  # designer, retitled; the course report is short and addressed to the faculty member. The course
+  # report's words carry no tier, coverage, near-boundary, effort or hours vocabulary, quote nothing
+  # and describe no method (register.yaml `course_report`, read in every course_report_* entry and in
+  # each shared entry the course report prints). {text} is the reviewer's own or approved words,
+  # inserted verbatim; {label} is the instrument's word for a rating.
+  evidence_report_title: {register: A, text: "{course}: evidence report, a review pass against {instrument}"}
+  course_report_title: {register: A, text: "{course}: course report against {instrument}"}
+  course_report_running: {register: A, text: "{course} · {instrument} · course report"}
+  course_report_colour_intro: {register: A, text: "Computed from the ratings the reviewer recorded, and never from an automated proposal. A criterion the reviewer recorded as {not_applicable} is left out of the count."}
+  course_report_proposal: {register: A, text: "Automated proposal: {label}"}
+  course_report_rating: {register: A, text: "Reviewer's rating: {label}"}
+  course_report_comment: {register: A, text: "Reviewer's comment: {text}"}
+  course_report_summary: {register: A, text: "Summary, approved by the reviewer: {text}"}
+  course_report_revision_head: {register: A, text: "{code} · {label}"}
+  course_report_revisions_intro: {register: A, text: "The revision suggestions the reviewer accepted, by criterion: in the instrument's priority, then by the reviewer's rating, {label} first."}
+  course_report_strengths_intro: {register: A, text: "Each criterion the reviewer rated {label}, in the instrument's order, with any optional enhancement the reviewer accepted."}
+  course_report_strengths_none: {register: A, text: "The reviewer rated no criterion {label}."}
+  course_report_enhancement: {register: A, text: "Optional enhancement, accepted by the reviewer: {text}"}
   summary_refused: {register: A, text: "The model's draft for {code} is not shown: {reason}. The counts below stand in for it."}
   summary_failed: {register: A, text: "The model's answer for {code} could not be read as a summary, so none is shown. The counts below stand in for it."}
   summary_reason_count: {register: A, text: "it held {value} sentences, where a summary holds two to four"}
@@ -344,8 +363,8 @@ labels:
   review_col_unresolved: {register: A, text: "Questions with no rating recorded"}
   review_jump_none: {register: A, text: "Every question posed in this review has a recorded rating."}
   review_export_heading: {register: A, text: "Export"}
-  review_export_intro: {register: A, text: "Writes the PDF report and the workbook for this course, from the review file and the ratings recorded here. Where a rating was recorded, both carry it as the reviewer's rating beside the unchanged proposal."}
-  review_export_button: {register: A, text: "Write the report and the workbook"}
+  review_export_intro: {register: A, text: "Writes two PDFs and the workbook for this course, from the review file and the ratings recorded here: the course report for the instructor, the evidence report for the designer, and the workbook. Nothing is written until a rating is recorded on every criterion. Each file carries the reviewer's rating beside the unchanged proposal."}
+  review_export_button: {register: A, text: "Write the reports and the workbook"}
   review_exported: {register: A, text: "Written. Each file carries the ratings recorded when it was written; write them again after recording another."}
   review_export_files: {register: A, text: "Files written for this course"}
   review_minutes_heading: {register: A, text: "Time this review took"}
@@ -357,6 +376,14 @@ labels:
   colour_red: {register: A, text: "Red"}
   colour_yellow: {register: A, text: "Yellow"}
   colour_green: {register: A, text: "Green"}
+  # The two PDFs (roadmap item 99): which one a reader holds, and the course report's headings.
+  evidence_report_kind: {register: A, text: "Evidence report"}
+  course_report_kind: {register: A, text: "Course report"}
+  course_report_criteria_heading: {register: A, text: "Criterion by criterion"}
+  course_report_no_proposal: {register: A, text: "None: this criterion is the reviewer's call"}
+  course_report_revisions_heading: {register: A, text: "Summary of revisions"}
+  course_report_revisions_none: {register: A, text: "The reviewer accepted no revision suggestion for this course."}
+  course_report_strengths_heading: {register: A, text: "Strengths"}
   review_sort: {register: A, text: "Sort"}
   review_sort_instrument: {register: A, text: "Instrument order"}
   review_sort_severity: {register: A, text: "Priority, then proposed band"}

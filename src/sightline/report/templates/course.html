@@ -1,0 +1,102 @@
+<!doctype html>
+{#- The course report (roadmap item 99): short, and addressed to the faculty member. This template
+    writes no word of its own: every heading, label and line below comes from the course report
+    model, which takes them from the phrase bank, the instrument, the course and the reviewer. -#}
+{%- macro say(text) -%}<span data-register="{{ text.register }}">{{ text.text }}</span>{%- endmacro -%}
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>{{ model.title.text }}</title>
+<meta name="dcterms.created" content="{{ created }}">
+<meta name="dcterms.modified" content="{{ created }}">
+</head>
+<body>
+<div class="running" data-register="{{ model.running.register }}">{{ model.running.text }}</div>
+
+<header class="masthead">
+  <p class="kind">{{ say(model.kind) }}</p>
+  <h1><a href="{{ model.course_link }}">{{ model.course.text }}</a></h1>
+  <p class="instrument">{{ say(model.instrument) }}</p>
+  <p class="opened">{{ say(model.opened) }}</p>
+</header>
+
+{#- The course colour (roadmap item 96): three lamps, only the lit one carrying its word, so colour
+    is never the only signal; the counts it came from and the criteria left out beside it. -#}
+{%- set colour = model.colour %}
+<section class="colour"{% if colour.colour %} data-colour="{{ colour.colour }}"{% endif %}>
+  <h2>{{ colour.heading.text }}</h2>
+  <div class="colour-body">
+    {%- if colour.lamps %}
+    <div class="colour-light"><div class="stoplight">
+      {%- for lamp in colour.lamps %}<span class="lamp lamp-{{ lamp.colour }}{% if lamp.lit %} lit{% endif %}" data-lamp="{{ lamp.colour }}">{% if lamp.word %}{{ say(lamp.word) }}{% endif %}</span>{% endfor -%}
+    </div></div>
+    {%- endif %}
+    <div class="colour-facts">
+      {%- if colour.counts %}<p class="colour-counts">{{ say(colour.counts) }}</p>{% endif %}
+      {%- if colour.excluded %}<p>{{ say(colour.excluded) }}</p>{% endif %}
+      {%- if colour.pending %}<p>{{ say(colour.pending) }}</p>{% endif %}
+      <p class="quiet">{{ say(colour.intro) }} {{ say(colour.rule) }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="criteria">
+  <h2>{{ model.criteria_heading.text }}</h2>
+  {%- for section in model.criteria %}
+  <h3>{{ section.title.text }}</h3>
+  {%- for entry in section.entries %}
+  <article class="entry" id="{{ entry.anchor }}">
+    <p class="head"><span class="code">{{ entry.code }}</span> {{ entry.criterion.text }}</p>
+    {#- The proposal, then the reviewer's rating, then the reviewer's comment, in one paragraph. #}
+    <p class="facts"><span class="fact">{{ say(entry.proposal) }}</span> <span class="fact rating">{{ say(entry.rating) }}</span>
+      {%- if entry.comment %} <span class="comment">{{ say(entry.comment) }}</span>{% endif -%}
+    </p>
+    {%- if entry.summary %}
+    <p class="words">{{ say(entry.summary) }}</p>
+    {%- endif %}
+  </article>
+  {%- endfor %}
+  {%- endfor %}
+</section>
+
+<section class="revisions">
+  <h2>{{ model.revisions_heading.text }}</h2>
+  {%- if model.revisions %}
+  <p class="intro">{{ say(model.revisions_intro) }}</p>
+  <table class="revisions-table">
+    <tbody>
+      {%- for revision in model.revisions %}
+      <tr class="revision">
+        <th scope="row"><a href="#{{ revision.target }}">{{ say(revision.head) }}</a></th>
+        <td>
+          {%- for text in revision.suggestions %}
+          <p>{{ say(text) }}</p>
+          {%- endfor %}
+        </td>
+      </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+  {%- else %}
+  <p class="intro">{{ say(model.revisions_none) }}</p>
+  {%- endif %}
+</section>
+
+<section class="strengths">
+  <h2>{{ model.strengths_heading.text }}</h2>
+  {%- if model.strengths %}
+  <p class="intro">{{ say(model.strengths_intro) }}</p>
+  {%- for strength in model.strengths %}
+  <article class="strength">
+    <p class="head"><a class="code" href="#{{ strength.target }}">{{ strength.code }}</a> {{ strength.criterion.text }}</p>
+    {%- for text in strength.enhancements %}
+    <p class="words">{{ say(text) }}</p>
+    {%- endfor %}
+  </article>
+  {%- endfor %}
+  {%- else %}
+  <p class="intro">{{ say(model.strengths_none) }}</p>
+  {%- endif %}
+</section>
+</body>
+</html>

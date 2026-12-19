@@ -53,7 +53,7 @@ from ..paths import DataPaths
 from ..report.export import export_course
 from ..report.loader import ReviewFileError, parse_review, review_path
 from ..report.model import ReportError, anchor_for
-from ..report.pdf import REPORT_FILENAME
+from ..report.pdf import COURSE_REPORT_FILENAME, EVIDENCE_FILENAME
 from ..rubric.overrides import MachineProposal, latest_overrides, record_override
 from ..rubric.states import Rating
 from ..store import REVIEW_MINUTES_MAX, RunStore
@@ -69,7 +69,8 @@ log = get_logger("sightline.review")
 
 #: The files an export writes, and the only names the download route serves.
 EXPORT_FILES: dict[str, str] = {
-    REPORT_FILENAME: "application/pdf",
+    COURSE_REPORT_FILENAME: "application/pdf",
+    EVIDENCE_FILENAME: "application/pdf",
     WORKBOOK_FILENAME: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
 
@@ -453,7 +454,9 @@ def build_review_router(templates: Jinja2Templates) -> APIRouter:
 
     @router.post("/review/{course_id}/export", include_in_schema=False)
     async def export(request: Request, course_id: str) -> Any:
-        """Write the PDF and the workbook through the gate. Never opens the review itself."""
+        """Write both PDFs and the workbook through the gate. Never opens the review itself.
+
+        Refused, naming each one, while a criterion has no rating recorded by the reviewer."""
         try:
             _known(request, course_id)
             gate = _gate(request)
