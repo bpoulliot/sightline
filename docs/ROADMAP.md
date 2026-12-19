@@ -114,7 +114,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 96 | A course colour (red, yellow, green) from the reviewer's ratings, in proportion to the rubric | 2 | **READY** — decided 2026-12-17 (operator); overrides SPEC §07/§11's no-aggregate rule for this one figure | **DONE** — PR #116. `rubric.colour.course_colour` from the reviewer's latest ratings only; a stoplight on the review index with its counts and the reviewer's Not Applicable exclusions named; a warning on every row proposed or recorded Not Applicable; a scoped `colour` list in the register lint. Not in the workbook; the report prints it in 99 |
 | 97 | A short evidence summary per criterion, drafted at run time, and a condensed review screen | 1 | **READY** — decided 2026-12-17 (operator); overrides SPEC §01's no-model-prose rule for this summary | **DONE** — PR #117. `sightline.summary` and a *summarize* stage after extract: one call per criterion with evidence, the draft checked in code (cited ids, Canvas items named, figures, quoted words, rating words, the register lint) and refused whole on a failure. The screen shows the checked draft labelled as the model's, or the reviewer's saved text; one condensed line per check with its top three items; one expander of at most five examples. The saved text is what the PDF prints. ENIN 7's row on the sample review: 3,569 → 1,376 px at 1400, 5,501 → 2,149 px at 390. On the model host 9 of 10 drafts passed the check, about 66 s a call |
 | 98 | Revision suggestions drafted by the model when a rating is saved, approved by the reviewer | 2 | **READY** — decided 2026-12-17 (operator); after 97; overrides SPEC §01 for approved suggestions | **DONE** — PR #118. `sightline.suggest`: a saved rating queues one draft job, made behind any run and never beside one; one to three suggestions naming their Canvas items (at most one optional enhancement for Sufficiently Present), checked in code and refused whole on a failure. Accept, edit or delete on the review screen, per subject; a changed rating makes the drafts stale and queues a fresh one; only accepted text of the current rating's draft is printed in the PDF. On the model host 7 of 8 drafts passed the check, about 70 s a call |
-| 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | — |
+| 99 | A short faculty report and a separate evidence report | 1 | **READY** — decided 2026-12-17 (operator); after 96, 97 and 98 | **DONE** — PR #119. Export writes `course-report.pdf` (colour, one compact entry per criterion, summary of revisions, strengths), `evidence-report.pdf` (the PDF before, retitled only) and the unchanged workbook, refused until every criterion is rated, naming the unrated. A `course_report` list in the register lint. The sample's RSI course report: 4 pages at the 97/98 medians with one accepted suggestion per criterion; two run to 5 |
 | 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
@@ -1231,6 +1231,50 @@ approved summary prints the reviewer's comment alone. *Acceptance:* the sample c
 for RSI** (confirmed by the operator 2026-12-17); every word not quoted from the reviewer or approved by them is the bank's
 and linted; the evidence PDF is byte-identical to today's apart from its title block; SPEC §08's *Two artifacts*
 rewritten.
+
+*Built (PR #119), DONE.* `sightline.report.course` (`build_course_report`, `unrated_criteria`,
+`UnratedCriteriaError`), `report/templates/course.html` and `report/course.css`, `pdf.to_course_pdf`, and
+`export_course` writing `course-report.pdf`, `evidence-report.pdf` and `review.xlsx`, refusing first while
+`unrated_criteria` names any (the CLI and the review screen print it: *Nothing was exported: 2 criteria have no rating
+recorded by the reviewer: 4, 16. …*). The course report, in order: the course, the rubric and the colour block (item
+96's bank entries, its own intro); criterion by criterion under the category titles, each with code and text, the
+automated proposal, the reviewer's rating, comment and approved summary; the summary of revisions; strengths. A new
+`course_report` list in `register.yaml` names every bank entry the course report prints, its own and the shared ones,
+and refuses tier, coverage, boundary, threshold, band, hours, effort, estimate, quote, passage, located, workbook,
+model, method and Sightline in them at load; the build refuses an entry the list does not name. The course report's
+own entries also join the `praise` list, except the *Strengths* heading (the operator's word). The evidence report is
+the PDF before with *Evidence report* above the course name and in its title (`evidence_report_title`); the review
+screen keeps `report_title`. `examples/sample-report/report.pdf` became `evidence-report.pdf`, re-rendered in the dev
+image; `scripts/sample_report_inside.py` now renders the evidence report and workbook from the review file (an export
+is refused for the unrated sample), not re-run end to end because that needs a model run and replaces `review.json`.
+SPEC §08 *Two artifacts* rewritten, §09's export rule amended; README *The two PDF reports*.
+*Readings taken, open to the operator:* (1) the comment is the note recorded with the reviewer's latest rating; (2)
+an approved summary is the reviewer's saved text (`approved_summaries`); (3) a Tier C row's proposal reads *None: this
+criterion is the reviewer's call*; (4) optional enhancements print only under Strengths, never in the summary of
+revisions; (5) an empty summary of revisions or strengths prints one line saying so; (6) "unchanged apart from its
+title" read literally: the evidence report still prints 97's saved summary and 98's accepted suggestions, and its
+*what this document is* still says it can be shared with the instructor; (7) the course report links only the
+course; (8) the sample has no committed course report, since it records no rating.
+*Evidence* (`tests/test_course_report.py`, 23; the module does not import on origin/main). **Pages:** the synthetic
+sample's RSI review (the suite's stand-in review), every criterion rated (yellow: 1 Major, 2 Moderate, 12 Minor, 3
+Sufficiently Present), a comment on each criterion below Sufficiently Present (about 130 characters), an approved
+summary on each of the 14 criteria with evidence at item 97's measured median (595 characters, from
+`measurements/97-evidence-summary/drafts.json`), one accepted suggestion per criterion needing revision at item 98's
+median (224, from `measurements/98-revision-suggestions/drafts.json`) and one optional enhancement per Sufficiently
+Present criterion: **4 pages** at 8.5 pt (page 4 about 80 % full). At the same sizes, **two accepted suggestions per
+criterion run to 5 pages, three to 5**; texts rounded up to whole sentences (about 8 % longer) with one suggestion
+also give 5. So the operator's 4-page bar holds at the medians with one accepted suggestion per criterion, and a
+heavier review runs to five; tried and rejected: two columns (entries that cannot split left gaps, 6 pages). **Evidence
+report:** in the dev image the committed sample is 30 pages before and after, links identical, the one text
+difference the *EVIDENCE REPORT* line on page 1; the HTML outside its title block hashes the same on origin/main and
+the branch for the sample and for the rated RSI review with summaries and suggestions (pinned in the test, with a
+check that fires both ways). **Refusal:** an unrated criterion refuses the CLI and the route, nothing written. **Words:**
+every word on the course report's pages is a model piece; every bank entry it prints is in the list; planted *hours*,
+*tier*, *Quoted* and *coverage* each fail the bank load; no verified quote and no line of the evidence report's
+preamble is printed. **Workbook:** the export's bytes equal `build_workbook` from the same review and ratings;
+`workbook.py` untouched. Review screen's export control QA'd at 1400 and 390 px, light and dark, unrated, refused (68
+criteria named) and written (three files), `scrollWidth == innerWidth` on every shot. Existing export tests now rate
+every criterion first (`tests/export_helpers.py`).
 
 **100 · READY (decided 2026-12-17, operator, interactive). Every routed row asks every item.** On ENGL 4870, 11
 routed RSI rows each asked all 142 items: syllabus, 90 pages, 19 assignments, 5 quizzes and 27 announcements, for
@@ -4574,6 +4618,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-18 — item 99 built (PR #119).** SPEC §08's *Two artifacts* note said the section is rewritten when 99 is
+built; it is, and the 97 and 98 *As built* notes' "until 99 builds the course report" sentences now say what each PDF
+prints. The README's *The PDF course report* is *The two PDF reports*, and its cross-references follow. The export
+file `report.pdf` is now `evidence-report.pdf`, beside the new `course-report.pdf`.
 
 **2026-12-18 — item 98 built (PR #118).** SPEC §01's *Decided* note said the section is rewritten when 97 and 98
 are built; as with 97, each carries an *As built* note instead, and the note now points to them. The README's review
