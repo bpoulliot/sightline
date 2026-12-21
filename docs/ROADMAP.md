@@ -121,6 +121,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | — |
+| 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **NEEDS DECISION** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; one decision: what a file the row passes could not read becomes on the report | — |
 
 ---
 
@@ -1044,6 +1045,30 @@ how-to (create Outcomes), however its syllabus states its objectives. That is it
 row, which item 94 did not name. *Decision needed:* whether GSOV 9 binds `objectives_stated` (course level, located
 in the syllabus) in place of, or beside, `outcomes_defined`, and whether item 94's Sufficiently Present exception
 extends to it. Not queued.
+
+**106 · NEEDS DECISION (filed 2026-12-21 by the operator, interactive). A PDF whose text Sightline cannot extract is
+reported only when D30's probe also finds no text layer.** Since item 95 the row passes read PDF and Word files, so a
+file whose text cannot be extracted is now counted on each row that would have read it: pilot course 3 of run
+`a81bbbf4` (`v0.3.0`) recorded **41 passages that could not be read**, against 1 on `v0.2.0`, which read no files.
+Read in place (review file; counts and item ids only), they are **13 files** (79 attached; 40 passages, plus one model
+answer over the location limit): **11 PDFs where `detect/doctext.pdf_text` found no text on any page** (*it may be
+scanned images, or text drawn in a form Sightline does not read*) and **2 whose fonts map glyphs to no characters**.
+D30 (Tier A, ACD 3–4) reports `pdf_without_a_text_layer` on **6 of the 11**. Its probe (`detect/documents.py`) looks for
+the objects a text layer is drawn with and finds them in the other 5, which still give no text. It reports neither of
+the 2 font files on that count. So for **7 of 13 files the report says nothing about their text**. The row passes
+record them as *not read*, which stays true: never *nothing found*.
+*Why it matters:* a file whose text cannot be recovered may also be unusable with a screen reader. But Sightline's
+failure to extract text is a heuristic, not a test of assistive technology: an extractor's limit, a vector-drawn
+heading and a scanned page all look alike to it. **A heuristic absence is not a conclusive claim** (AGENTS.md), and
+SPEC's *Silent under-detection* is the opposite risk: 7 files about which the report is silent.
+*Decision needed:* what a file the row passes could not read becomes on the report and the review screen. (a) A
+**Tier C question** on D30's rows (*Sightline could not read text from this file; check whether it is a scanned image
+or uses fonts without a text mapping*), naming the file and the extractor's reason, never priced as a fix. (b) Make
+D30's probe agree with the extractor, so a PDF with no extractable text counts as `pdf_without_a_text_layer` (Tier A).
+That turns an extractor's limit into a definite claim, so it would need the probe's disagreements measured first. (c)
+Leave it as now: listed per row as *not read*, absent from the report. *Before any build, measure:* across the batch's
+reviewed courses, in place and counts only, the files the extractor read no text from, by reason, against D30's
+verdict on each. Shares the cause: none (item 95 surfaced it; D30's probe and `pdf_text` answer different questions).
 
 **105 · READY (filed 2026-12-21 by the operator, interactive; diagnosed and decided the same day). Item 97's check refuses three summary
 drafts in four on a real course.** The first course of the 11-course RSI batch on `v0.3.0` (run `a81bbbf4`, pilot
