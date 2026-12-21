@@ -4619,6 +4619,13 @@ to this.**
 
 ## Corrections log
 
+**2026-12-21 — `v0.3.0` (PR for this bump); release and deploy authorized by the operator (interactive).** A minor
+version: since v0.2.0 the objectives detector (94), row passes reading PDF and Word files (95), the course colour (96),
+checked evidence summaries and a summarize stage (97), revision suggestions (98), the short faculty course report beside
+the evidence report (99), and fewer model calls through row scopes, stops and templated pages (100, 101, 102). The
+operator cancelled the 11-course RSI batch running on v0.2.0 (run `775eeb38`, one course reviewed) to rerun it on this
+release, so no batch was running at the deploy.
+
 **2026-12-18 — item 99 built (PR #119).** SPEC §08's *Two artifacts* note said the section is rewritten when 99 is
 built; it is, and the 97 and 98 *As built* notes' "until 99 builds the course report" sentences now say what each PDF
 prints. The README's *The PDF course report* is *The two PDF reports*, and its cross-references follow. The export

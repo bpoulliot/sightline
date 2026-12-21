@@ -1,6 +1,6 @@
 [project]
 name = "sightline"
-version = "0.2.0"
+version = "0.3.0"
 description = "Automated first pass over Canvas courses against an online-course review rubric"
 readme = "README.md"
 requires-python = ">=3.12"
