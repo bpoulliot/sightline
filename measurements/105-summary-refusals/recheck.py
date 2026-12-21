@@ -113,7 +113,9 @@ def recheck(loaded: Any) -> list[dict[str, Any]]:
         summary: CriterionSummary | None = loaded.summaries.get(row.code)
         if summary is None or summary.state not in (SummaryState.DRAFTED, SummaryState.REFUSED):
             continue
-        digest = build_digest(row, report=loaded.report, extraction=loaded.extractions.get(row.code))
+        digest = build_digest(
+            row, report=loaded.report, extraction=loaded.extractions.get(row.code)
+        )
         carried = [note for note in summary.refusals if note.reason.value in CARRIED]
         new = list(check_draft(summary.sentences, digest, rating_words=words)) + carried
         with old_check():
@@ -209,13 +211,17 @@ def self_test(loaded: Sequence[Any], drafts: Sequence[Mapping[str, list[RefusalN
     words = rating_words(review.projection.rating_scale or review.pack.rating_scale)
     planted = False
     for row in review.projection.rows:
-        digest = build_digest(row, report=review.report, extraction=review.extractions.get(row.code))
+        digest = build_digest(
+            row, report=review.report, extraction=review.extractions.get(row.code)
+        )
         places = [source for source in digest.sources if source.id.startswith("P")]
         if not places or not digest.quotes:
             continue
         place = places[0]
 
-        def both(*texts: str) -> tuple[list[RefusalNote], list[RefusalNote]]:
+        def both(
+            *texts: str, place: Any = place, digest: Any = digest
+        ) -> tuple[list[RefusalNote], list[RefusalNote]]:
             sentences = tuple(DraftSentence(text=text, sources=(place.id,)) for text in texts)
             new = list(check_draft(sentences, digest, rating_words=words))
             with old_check():
@@ -240,7 +246,9 @@ def self_test(loaded: Sequence[Any], drafts: Sequence[Mapping[str, list[RefusalN
         planted = True
         break
     if not planted:
-        raise ReportError("no criterion let the self-test plant a quote that old and new read apart")
+        raise ReportError(
+            "no criterion let the self-test plant a quote that old and new read apart"
+        )
 
     assert_counts_only({"drafts": 1, "new": {"notes": {"number": 2}}})
     for bad in ({"drafts": "1"}, {"note": 1}, {"new": {"notes": {"Syllabus": 1}}}, {"drafts": -1}):

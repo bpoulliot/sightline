@@ -1,4 +1,4 @@
-"""Roadmap item 105: the summary check reads the course as it is written, and the prompt names places.
+"""Roadmap item 105: the summary check reads the course as written; the prompt names places.
 
 Item 97's check refused three drafts in four on the first real courses. The diagnosis sorted the
 refusals: the model wrote the digest's ids into its sentences (a draft fault, fixed in the prompt:
@@ -103,19 +103,35 @@ def test_a_figure_is_read_without_the_comma_that_follows_it() -> None:
     assert notes[0].value == "5"
     # A thousands comma still makes one figure.
     many = digest(figures=(1200, 9))
-    assert check("Unit Outcomes holds 1,200 quotes in 9 places.", GOOD.replace("3", "1,200"),
-                 evidence=many) == ()
+    assert (
+        check(
+            "Unit Outcomes holds 1,200 quotes in 9 places.",
+            GOOD.replace("3", "1,200"),
+            evidence=many,
+        )
+        == ()
+    )
 
 
 def test_a_criterion_code_of_digits_does_not_mask_the_digits_of_a_figure() -> None:
     """The RSI pack's codes are bare numbers. Code ``1`` matched anywhere took the 1 out of 186 and
     the check refused ``86``: the draft whose figures read 186, 0 and 72."""
     rsi = digest(code="1", figures=(186, 0, 72))
-    assert check("Unit Outcomes holds 186 quotes, 0 located items and 72 places.",
-                 "Unit Outcomes is one of them.", evidence=rsi) == ()
+    assert (
+        check(
+            "Unit Outcomes holds 186 quotes, 0 located items and 72 places.",
+            "Unit Outcomes is one of them.",
+            evidence=rsi,
+        )
+        == ()
+    )
     # The code is still the instrument's words after "criterion"; a bare 1 is a figure.
-    assert check("Criterion 1 reads Unit Outcomes in 72 places.", "Unit Outcomes is one.",
-                 evidence=rsi) == ()
+    assert (
+        check(
+            "Criterion 1 reads Unit Outcomes in 72 places.", "Unit Outcomes is one.", evidence=rsi
+        )
+        == ()
+    )
     notes = check("Unit Outcomes holds 1 passage.", "Unit Outcomes is one.", evidence=rsi)
     assert reasons(notes) == [Refusal.NUMBER] and notes[0].value == "1"
 

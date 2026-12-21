@@ -173,9 +173,7 @@ class EvidenceDigest:
             out.append("Located as stated in the course by a check:")
             for item in self.located:
                 where = self._title(item.place_id)
-                out.append(
-                    f'- "{shown_quote(item.quote)}" in {where}.' + _cite((item.place_id,))
-                )
+                out.append(f'- "{shown_quote(item.quote)}" in {where}.' + _cite((item.place_id,)))
             out.append("")
         if self.examined is not None:
             read = (
@@ -346,7 +344,7 @@ def build_digests(
 
 #: Heads the list of places: the one list that pairs each title with its id.
 PLACES_HEADING = (
-    'Places (Canvas items), each by its title and then its id. Write the title in a sentence; '
+    "Places (Canvas items), each by its title and then its id. Write the title in a sentence; "
     'the id goes only in "sources":'
 )
 
