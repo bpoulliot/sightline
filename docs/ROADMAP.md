@@ -120,7 +120,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
-| 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | — |
+| 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
 
 ---
 
@@ -1090,6 +1090,49 @@ counts only), reports refusals per code before and after, and drafts refused bef
 effect is measured with a committed harness on the frozen summary evidence (item 97's
 `measurements/97-evidence-summary/`) against the model host **by the operator, when the host is quiet**: refused
 drafts and `id_in_text` per draft, before and after, beside two runs of the old prompt.
+*Built (PR #123), DONE.* **Prompt** (`summary/draft.py`, `summary/digest.py`): every evidence line names its places
+by title (a check's top items, a passage group's places, a located item's place) and ends with the ids it may be
+cited by, under a `[sources: …]` label named as the answer's field; the list of places gives each title and kind
+first and its id after (`- Syllabus (syllabus); id P1`, `digest.place_line`); the system prompt says to name an item
+by its title and puts the rule beside the JSON example, whose sentence names a page by its title (*The Course
+Schedule page lists …*); and `draft.user_turn` repeats the rule after the evidence with the digest's own first title
+and id (*write each place by its title (for example Syllabus), never by its id (P1)*). The `sources` field and every
+id the check reads are unchanged. Item 98's brief embeds the digest and lists its other items in the same form.
+**Check** (`summary/check.py`): (1) a figure ends at its digits, thousands commas only before three digits, so *CLO 4,*
+records `4` and *3,4* is two figures, not 34; (2) a number is part of a name, and not a figure, where the capitalised
+words directly before it (up to four, never the sentence's first word alone) with the number stand verbatim, as whole
+words, in a place's title or a verified quote (case and spacing folded as item 10 folds a quote): *CLO 4* where a
+quote holds *CLO 4* passes, *CLO 7* the evidence does not hold is refused, and *4 passages* is a count; (3) a quote is
+matched without one mark of punctuation inside its closing quotation mark (never an ellipsis, which stays refused),
+and a quote that stops at `[cut]` (`digest.CUT_MARK`) is matched when its words end the words the digest showed
+before the mark; (4) **the `86`:** the RSI pack's criterion codes are bare numbers, and the check masked the row's code
+as course words wherever its characters stood, so on RSI 1 the `1` of `186` was masked and `86` was refused. The code
+is now course words only as whole words, and a code of digits only after the word *criterion*; titles likewise only
+as whole words (*Week 1* no longer masks the start of *Week 12*). `id_in_text` is unchanged and still a refusal.
+*Readings taken, open to the operator:* (a) the diagnosis's "`_FIGURE` keeps a trailing comma, so *CLO 4, CLO 5*
+records `4,`" was the recorded value only: the comparison already dropped the comma (`int("4")`), so those refusals
+were the name rule's (3), now fixed; the comma fix changes the recorded value and digit-comma-digit runs. (b) (4)
+and the whole-word titles are **stricter** than before: a bare figure equal to an RSI code was never checked, and is
+now. (c) `register`, re-read after the quote fix: a matched quote is masked, so the course's own *must*, *need to* and
+*grade* inside it are no longer read as the model's; the model's own still are (tested). No other change to it.
+`other_place` was not sorted further. (d) `DIGEST_VERSION` is 2 (the digest's docstring rule: how it is written
+changed), so **a summary drafted before this build reads as stale on the review screen** and is not shown; the
+reviewer's saved text is untouched, and a re-run drafts again. (e) Item 98's suggestion check shares the figure,
+quote and whole-word helpers, so it gains (1), (3) and (4); not the name rule, which this entry scoped to summaries.
+*Evidence:* `tests/test_summary_refusals.py` (14, synthetic text): 10 fail on origin/main (each check fix, the
+digest's titles, the rule after the evidence); 4 pass on both, as they must (a clean draft, and an id written in a
+sentence three ways, still refused). Item 97's tests pass; their fake hosts read the new place line (two regexes, one
+in 98's tests, and 98's one place-line assertion). Suite on an extract of origin/main 2,877 passed, 5 skipped
+(serial); on the branch 2,892 passed, 4 skipped (`-n 6`). *Harnesses* (`measurements/105-summary-refusals/`, commands
+in its README): (a) `recheck.py` re-runs the check old (item 105's four changes put back) and new over a run's stored
+drafts, no model, counts only (`assert_counts_only`), with a self-test that old reproduces every recorded note and
+that old and new read a planted quote apart and both refuse a planted id (mutations of each stop it). **Run on the
+synthetic sample only** (item 97's 7 stored drafts): recorded, old and new each 1 refused, `id_in_text` 3, 0 drafts
+moved, 0 differing from the record; it proves the harness, not the fix. (b) `redraft.py` drafts the sample's 55
+criteria with item 97's prompt (frozen, proven by hash against origin/main) twice and the new prompt once, judged by
+the same check, reporting refused and `id_in_text` per draft; its self-test passes without a host. **Not run, the
+operator's when the host is quiet** (the RSI batch held the one slot): (a) on the batch's reviewed courses (run
+`a81bbbf4`), in place or in a candidate image with the volume read-only; and (b) on the model host.
 
 **95 · READY (decided 2026-12-17, operator, interactive; narrowed the same day). The row passes never read PDF
 or Word files.** On ENGL 4870, the syllabus is a Word file and no row read it (94). *Decided:* the text of **PDF and
@@ -4665,6 +4708,11 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-21 — item 105 built (PR #123).** Item 105's diagnosis read the `number` refusals recorded as `4,` as the
+figure pattern keeping a trailing comma; the comparison already dropped it, and those refusals were the number in a
+name (*CLO 4*), fixed by the name rule. The `86` refusal's cause, open in the entry, was the RSI code `1` masked inside
+`186`. SPEC §08's item 97 note gains an *As built (item 105)* note.
 
 **2026-12-21 — `v0.3.0` (PR for this bump); release and deploy authorized by the operator (interactive).** A minor
 version: since v0.2.0 the objectives detector (94), row passes reading PDF and Word files (95), the course colour (96),
