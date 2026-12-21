@@ -8,6 +8,6 @@ artifacts, never verdicts**. Every machine-authored line of output is a computed
 quote with a location, or an explicit statement that no evidence was found.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = ["__version__"]
