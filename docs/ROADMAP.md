@@ -120,7 +120,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
-| 105 | Item 97's check refuses 12 of 16 summary drafts on the first real course | 1 | **NEEDS MEASUREMENT** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; counts read in place, no model calls | — |
+| 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | — |
 
 ---
 
@@ -1045,7 +1045,7 @@ row, which item 94 did not name. *Decision needed:* whether GSOV 9 binds `object
 in the syllabus) in place of, or beside, `outcomes_defined`, and whether item 94's Sufficiently Present exception
 extends to it. Not queued.
 
-**105 · NEEDS MEASUREMENT (filed 2026-12-21 by the operator, interactive). Item 97's check refuses three summary
+**105 · READY (filed 2026-12-21 by the operator, interactive; diagnosed and decided the same day). Item 97's check refuses three summary
 drafts in four on a real course.** The first course of the 11-course RSI batch on `v0.3.0` (run `a81bbbf4`, pilot
 course 1) drafted 16 summaries and **4 passed the check; 12 were refused**, against item 97's measurement of 9 passed
 and 1 refused. The refusal codes, as logged (`summary_refused`; a draft can carry several): `number` 7, `long` 4,
@@ -1062,6 +1062,34 @@ verbatim span, or a correct draft just over `SUMMARY_MAX`). Report both per code
 side the refusals fall on (the drafting prompt, or one named rule in `summary/check.py`), judged on the frozen prompt
 sets (89) as any prompt change is; or closed if the refusals are the check working. Never by loosening the check
 until a refused draft is shown to be right: what it refuses is what would reach faculty unchecked (SPEC §01).
+*Diagnosed (2026-12-21), pilot courses 1 and 2 of run `a81bbbf4`, refusal notes read in place (codes and the check's
+recorded values; nothing copied out).* Course 2 drafted 16 and refused 13. The two courses' 25 refused drafts carry **160
+refusal notes**: `id_in_text` 105, `number` 22, `quote` 10, `register` 9, `long` 8, `other_place` 6. Sorted by cause:
+(1) **The model writes the digest's source ids (P1, P2, C1 …) in its sentences**, as lists (*including P1, P2, P3 and
+P4*) and as names (*In P2, passages state …*), though `summary/draft.py`'s prompt already says *Do not write the ids
+in the sentence itself*. This is the largest cause and a draft fault: the check is right to refuse it. (2) **The figure
+check misreads punctuation**: `_FIGURE` keeps a trailing comma, so *CLO 4, CLO 5* records `4,`, which the evidence never
+states; and one draft whose figures read 186, 0 and 72 was refused on `86`, cause not yet found. (3) **Numbers inside
+names** (*CLO 4*, *Mini Analysis 1*) are read as figures where the name is not a verbatim span. (4) **The quote check
+fails on punctuation inside the closing mark** (*"… course content,"*) and on quotes copied up to the digest's own cut
+mark (`QUOTE_SHOWN`), and a quote that fails is then not masked, so the course's own words (*must*, *need to*, *grade*)
+fail the register lint as the model's: most `register` notes follow a failed quote. (5) `long` (over `SUMMARY_MAX`) is
+the model's. (6) `other_place` (*the Syllabus*, *Grades*) is not yet sorted.
+*Decided (operator, 2026-12-21):* **the ids are fixed in the prompt**, not by turning ids written in text into links.
+Since the rule is already stated and ignored, restating it is not the fix: change how the digest presents its sources
+so the model has a name to write and no id to copy (for example each place listed by its title, with its id kept
+apart, the rule placed beside the JSON example with a sentence that names a page by title, and the rule repeated after
+the evidence). **The check's own misreadings (2)–(4) are fixed in the check**, none of them by admitting anything it
+refuses today on purpose: a figure is compared without trailing punctuation; a number counts as part of a name only
+where that name appears verbatim in the evidence; a quote is matched without the punctuation inside its closing mark,
+and a quote that stops at the digest's cut mark is matched as a prefix of the shown text. `register` is re-read only
+after the quote fix, as most of it follows a failed quote.
+*Acceptance:* the check fixes each fail first on origin/main with a test from synthetic text; the prompt change keeps
+item 97's tests; the check, run again over the stored drafts of the batch's reviewed courses in place (no model call;
+counts only), reports refusals per code before and after, and drafts refused before that pass after. The prompt's
+effect is measured with a committed harness on the frozen summary evidence (item 97's
+`measurements/97-evidence-summary/`) against the model host **by the operator, when the host is quiet**: refused
+drafts and `id_in_text` per draft, before and after, beside two runs of the old prompt.
 
 **95 · READY (decided 2026-12-17, operator, interactive; narrowed the same day). The row passes never read PDF
 or Word files.** On ENGL 4870, the syllabus is a Word file and no row read it (94). *Decided:* the text of **PDF and
