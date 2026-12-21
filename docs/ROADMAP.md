@@ -120,6 +120,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
+| 105 | Item 97's check refuses 12 of 16 summary drafts on the first real course | 1 | **NEEDS MEASUREMENT** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; counts read in place, no model calls | — |
 
 ---
 
@@ -1043,6 +1044,24 @@ how-to (create Outcomes), however its syllabus states its objectives. That is it
 row, which item 94 did not name. *Decision needed:* whether GSOV 9 binds `objectives_stated` (course level, located
 in the syllabus) in place of, or beside, `outcomes_defined`, and whether item 94's Sufficiently Present exception
 extends to it. Not queued.
+
+**105 · NEEDS MEASUREMENT (filed 2026-12-21 by the operator, interactive). Item 97's check refuses three summary
+drafts in four on a real course.** The first course of the 11-course RSI batch on `v0.3.0` (run `a81bbbf4`, pilot
+course 1) drafted 16 summaries and **4 passed the check; 12 were refused**, against item 97's measurement of 9 passed
+and 1 refused. The refusal codes, as logged (`summary_refused`; a draft can carry several): `number` 7, `long` 4,
+`id_in_text` 4, `register` 3, `other_place` 2, `quote` 1. A refused draft loses no evidence: the review screen asks the
+reviewer for the text, and item 99's course report prints the reviewer's comment alone. But at this rate the
+reviewer writes most summaries by hand, which is the work 97 and 99 meant to save. The same course on `v0.3.0` ran in
+40 min 26 s (311 model calls; the summarize stage 16 calls, about 7 minutes).
+*Measure, on the batch's reviewed courses, read in place* (`docker exec`, counts and codes only, nothing copied out;
+the drafts and their refusals are in each review file, so no model call is needed): per course and per row, drafts
+made, passed and refused, and the count of each code. Then, by hand on a sample of refused drafts the operator reads
+on the review screen, sort each refusal into **a draft that is wrong** (the check did its job) and **a draft that is
+right but refused** (for example a figure stated in the evidence in another form, a number in a title not marked as a
+verbatim span, or a correct draft just over `SUMMARY_MAX`). Report both per code. *Outcome:* a READY item for whichever
+side the refusals fall on (the drafting prompt, or one named rule in `summary/check.py`), judged on the frozen prompt
+sets (89) as any prompt change is; or closed if the refusals are the check working. Never by loosening the check
+until a refused draft is shown to be right: what it refuses is what would reach faculty unchecked (SPEC §01).
 
 **95 · READY (decided 2026-12-17, operator, interactive; narrowed the same day). The row passes never read PDF
 or Word files.** On ENGL 4870, the syllabus is a Word file and no row read it (94). *Decided:* the text of **PDF and
