@@ -11,6 +11,12 @@ observation sits in, never a spot inside it. ``C`` ids are **checks**: one compu
 the row, whose counts are :mod:`sightline.rubric.condense`'s — the same numbers the screen's
 condensed line states. A computed count is cited by its check; a quote by the place it is in.
 
+**Names in the evidence, ids beside it** (roadmap item 105). Every evidence line names its places
+by their titles, and ends with the ids it may be cited by, labelled ``sources`` as the answer's
+field is; the list of places gives each title first and its id after it. A model shown ``in P1,
+P2`` writes ``in P1, P2`` into its sentences, which the check refuses, so the only place an id
+stands where a name could is the ``sources`` label.
+
 **Bounded.** A criterion on a real course can hold hundreds of quotes; a prompt holds the counts,
 the most repeated :data:`GROUPS_SHOWN` passage groups with up to :data:`PLACES_PER_GROUP` places
 each, and each check's top items. Every quote the row holds is still checked against, so a
@@ -31,8 +37,8 @@ from ..rubric.condense import CheckCount, check_counts, item_of
 from ..rubric.project import RowResult
 
 #: Bumped when what the digest holds, or how it is written, changes: a summary drafted from one
-#: version's digest is never shown against another's.
-DIGEST_VERSION = 1
+#: version's digest is never shown against another's. 2: places named by title, ids apart (105).
+DIGEST_VERSION = 2
 
 #: The most repeated passage groups the model is shown, most places first.
 GROUPS_SHOWN = 8
@@ -46,6 +52,10 @@ LOCATED_SHOWN = 5
 #: The longest quote the model is shown. A longer one is cut at a word, with the cut marked, so a
 #: summary that quotes it still quotes the course's own words.
 QUOTE_SHOWN = 320
+
+#: What marks a quote cut at :data:`QUOTE_SHOWN`. A summary's quote that stops at it is matched
+#: against the words shown before it (item 105).
+CUT_MARK = "[cut]"
 
 #: The two kinds of source a sentence may cite.
 PLACE = "place"
@@ -157,12 +167,13 @@ class EvidenceDigest:
         if self.checks:
             out.append("Computed by checks (every count is exact):")
             for line in self.checks:
-                out.append(_check_text(line))
+                out.append(self._check_text(line))
             out.append("")
         if self.located:
             out.append("Located as stated in the course by a check:")
             for item in self.located:
-                out.append(f'- "{_shown(item.quote)}" in {item.place_id}')
+                where = self._title(item.place_id)
+                out.append(f'- "{shown_quote(item.quote)}" in {where}.' + _cite((item.place_id,)))
             out.append("")
         if self.examined is not None:
             read = (
@@ -176,19 +187,47 @@ class EvidenceDigest:
                 out.append("The most repeated, quoted exactly:")
                 for group in self.groups:
                     more = group.places - len(group.place_ids)
-                    where = ", ".join(group.place_ids)
+                    where = "; ".join(self._title(place_id) for place_id in group.place_ids)
                     if more:
                         where += f" and {more} more"
                     noun = "place" if group.places == 1 else "places"
-                    out.append(f'- "{_shown(group.quote)}" in {group.places} {noun}: {where}')
+                    out.append(
+                        f'- "{shown_quote(group.quote)}" in {group.places} {noun}: {where}.'
+                        + _cite(group.place_ids)
+                    )
             out.append("")
         places = [source for source in self.sources if source.kind == PLACE]
         if places:
-            out.append("Places (Canvas items):")
+            out.append(PLACES_HEADING)
             for source in places:
-                kind = source.location.artifact_kind.value if source.location else "item"
-                out.append(f"{source.id}. {source.title} ({kind})")
+                out.append(place_line(source))
         return "\n".join(out).rstrip() + "\n"
+
+    def _title(self, place_id: str) -> str:
+        source = self.source(place_id)
+        return source.title if source is not None and source.title else "an untitled item"
+
+    def _check_text(self, line: CheckLine) -> str:
+        count = line.count
+        head = f"- {line.title} ({count.detector}): "
+        if count.state.value != "examined":
+            return head + "examined nothing in this review." + _cite((line.id,))
+        text = (
+            head
+            + f"examined {count.examined} Canvas items; recorded {count.observations} "
+            + ("observation" if count.observations == 1 else "observations")
+        )
+        if count.observations:
+            text += f" across {count.items} Canvas " + ("item" if count.items == 1 else "items")
+            text += ". Most: " + "; ".join(
+                f"{self._title(place)} ({entry.count})"
+                for place, entry in zip(line.top, count.top, strict=True)
+            )
+        if count.undetermined:
+            text += f"; {count.undetermined} could not be read"
+        if count.located:
+            text += f"; located {count.located} as stated"
+        return text + "." + _cite((line.id, *line.top))
 
     def fingerprint(self) -> str:
         """A hash of the digest: a summary is shown only against the evidence it came from."""
@@ -303,35 +342,32 @@ def build_digests(
     }
 
 
-def _check_text(line: CheckLine) -> str:
-    count = line.count
-    head = f"{line.id}. {line.title} ({count.detector}): "
-    if count.state.value != "examined":
-        return head + "examined nothing in this review."
-    text = (
-        head
-        + f"examined {count.examined} Canvas items; recorded {count.observations} "
-        + ("observation" if count.observations == 1 else "observations")
-    )
-    if count.observations:
-        text += f" across {count.items} Canvas " + ("item" if count.items == 1 else "items")
-        text += ". Most: " + ", ".join(
-            f"{place} ({entry.count})" for place, entry in zip(line.top, count.top, strict=True)
-        )
-    if count.undetermined:
-        text += f"; {count.undetermined} could not be read"
-    if count.located:
-        text += f"; located {count.located} as stated"
-    return text + "."
+#: Heads the list of places: the one list that pairs each title with its id.
+PLACES_HEADING = (
+    "Places (Canvas items), each by its title and then its id. Write the title in a sentence; "
+    'the id goes only in "sources":'
+)
 
 
-def _shown(quote: str) -> str:
-    """A quote as the model is shown it: whole, or cut at a word with the cut marked."""
+def place_line(source: Source) -> str:
+    """One place as a digest lists it: the title and kind first, the id apart after them."""
+    kind = source.location.artifact_kind.value if source.location else "item"
+    return f"- {source.title} ({kind}); id {source.id}"
+
+
+def _cite(ids: Iterable[str]) -> str:
+    """The ids an evidence line may be cited by, apart from its words and labelled as the field."""
+    listed = list(dict.fromkeys(ids))
+    return f" [sources: {', '.join(listed)}]" if listed else ""
+
+
+def shown_quote(quote: str) -> str:
+    """A quote as the model is shown it: whole, or cut at a word with :data:`CUT_MARK`."""
     text = " ".join(quote.split())
     if len(text) <= QUOTE_SHOWN:
         return text
     cut = text[:QUOTE_SHOWN].rsplit(" ", 1)[0]
-    return f"{cut} [cut]"
+    return f"{cut} {CUT_MARK}"
 
 
 def place_titles(sources: Sequence[Source]) -> tuple[str, ...]:
@@ -340,10 +376,13 @@ def place_titles(sources: Sequence[Source]) -> tuple[str, ...]:
 
 __all__ = [
     "CHECK",
+    "CUT_MARK",
     "DIGEST_VERSION",
     "GROUPS_SHOWN",
     "PLACE",
+    "PLACES_HEADING",
     "PLACES_PER_GROUP",
+    "QUOTE_SHOWN",
     "CheckLine",
     "EvidenceDigest",
     "GroupLine",
@@ -352,5 +391,7 @@ __all__ = [
     "build_digest",
     "build_digests",
     "check_title",
+    "place_line",
     "place_titles",
+    "shown_quote",
 ]

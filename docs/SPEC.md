@@ -1079,6 +1079,18 @@ evidence report and the workbook print the proposals beside it.
 > it); since item 99 the course report prints it too, as the approved summary. The PDF's pointer line now names the
 > workbook alone.
 
+> **As built (item 105).** The summary's digest names every place by its title and keeps the ids apart: each
+> evidence line ends with the ids it may be cited by under a `sources` label, and the list of places gives the title
+> first and the id after it. The prompt states the rule beside its JSON example and again after the evidence, so the
+> model has a name to write and no id to copy; an id written in a sentence is still refused. The check reads the
+> course as it is written, never looser: a figure ends at its digits (*CLO 4,* states 4); a number with the
+> capitalised words before it is a name, not a figure, only where that whole name stands verbatim in a place's title
+> or a verified quote (*CLO 7* the evidence does not hold is refused); a quote matches without one mark of
+> punctuation inside its closing quotation mark, never an ellipsis, and a quote that stops at the digest's `[cut]`
+> mark matches the words shown before it; the criterion's code and the titles are course words only as whole words,
+> and a code of digits only after *criterion* (the RSI code `1` had masked the 1 of `186`). A summary drafted from
+> an earlier digest reads as stale and is not shown.
+
 > **As built (item 98).** Under the reviewer's rating, a rated row shows its **revision suggestions**: the drafts,
 > labelled as the model's and as exported only once accepted, each with the Canvas items it concerns as links and
 > three controls (*Accept as written*, *Delete*, and a collapsed *Edit* that saves and accepts the edited text); an

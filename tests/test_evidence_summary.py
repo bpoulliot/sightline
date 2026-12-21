@@ -293,9 +293,9 @@ class SummaryHost(recordings.FakeHost):
 
     def summary(self, prompt: str) -> dict[str, Any]:
         code = prompt.split(":", 1)[0].removeprefix("Criterion ").strip()
-        match = re.search(r"^(P\d+)\. (.+) \(", prompt, re.M)
+        match = re.search(r"^- (.+) \([^)]*\); id (P\d+)$", prompt, re.M)
         assert match is not None, prompt
-        place, title = match.group(1), match.group(2)
+        title, place = match.group(1), match.group(2)
         cited = "P99" if code in self.refuse else place
         return {
             "sentences": [

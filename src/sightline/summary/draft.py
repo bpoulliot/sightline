@@ -1,7 +1,8 @@
 """Drafting each criterion's summary at run time: one model call per criterion, then the check.
 
 Roadmap item 97. After the row pass, each criterion with something located or counted gets **one
-model call**: the system prompt below, and its :class:`~.digest.EvidenceDigest` as the user turn.
+model call**: the system prompt below, and its :class:`~.digest.EvidenceDigest` as the user turn
+(:func:`user_turn`, which states the id rule again after the evidence).
 The answer is parsed (:func:`~.check.parse_draft`) and checked (:func:`~.check.check_draft`); a
 draft that passes is kept as ``drafted``, one that fails as ``refused`` with every reason. Either
 way the review file records what the model said. A criterion with nothing to summarise is recorded
@@ -49,15 +50,22 @@ from .check import (
     check_draft,
     parse_draft,
 )
-from .digest import EvidenceDigest, build_digest
+from .digest import PLACE, EvidenceDigest, build_digest
 
 log = get_logger("sightline.summary")
 
 #: The operation name every summary call is logged under.
 OPERATION = "summary.draft"
 
-#: What the model is asked to do. The evidence follows as the user turn. Plain instructions, the
-#: rules the check enforces stated first so a draft that follows them passes.
+#: What the model is asked to do. The evidence follows as the user turn, and :func:`user_turn`
+#: repeats the id rule after it. Plain instructions, the rules the check enforces stated first so a
+#: draft that follows them passes.
+#:
+#: **Names in the words, ids in "sources"** (roadmap item 105, decided 2026-12-21, operator). The
+#: model wrote the digest's ids into its sentences three refusals in four on real courses while the
+#: rule against it stood in a paragraph of its own; the digest now names every place by its title
+#: and keeps the ids apart, and the rule stands beside the JSON example, whose sentence names a
+#: page by its title.
 SYSTEM_PROMPT = f"""\
 You draft a short summary of the evidence located for one criterion of a course review rubric. An \
 instructional designer reads it and checks every claim against the course, so it must be exact.
@@ -65,9 +73,10 @@ instructional designer reads it and checks every claim against the course, so it
 Use only the evidence given. It is everything that was located or counted for this criterion.
 
 Write {MIN_SENTENCES} to {MAX_SENTENCES} plain sentences. Each sentence states what was located \
-or counted, and where. Give each sentence the ids of the evidence it comes from in "sources": P \
-ids for Canvas items, C ids for computed checks. Every sentence needs at least one id. Do not \
-write the ids in the sentence itself.
+or counted, and where. Name a Canvas item by its title, exactly as the evidence names it, and a \
+computed check by what it counts. Every sentence also lists, in "sources", the ids of the \
+evidence it comes from: P ids for Canvas items, C ids for computed checks. Every sentence needs \
+at least one id.
 
 State counts exactly as they are given, in digits. Name a Canvas item only if it is listed under \
 Places. To quote the course, copy its words exactly from a quoted passage and put them in double \
@@ -77,9 +86,29 @@ Do not rate, grade or judge the course or the criterion, and do not say whether 
 met. Do not praise or criticise anything, do not recommend changes, and do not say how sure you \
 are. Do not mention anything that is not in the evidence.
 
-Answer with JSON only, in this shape:
-{{"sentences": [{{"text": "One sentence.", "sources": ["P1"]}}]}}
+Answer with JSON only, in this shape. The sentence names the page by its title; the page's id \
+goes in "sources" and never in "text", because the reader sees only the text:
+{{"sentences": [{{"text": "The Course Schedule page lists the readings for each week.", \
+"sources": ["P1"]}}]}}
 """
+
+#: The id rule again, after the evidence, with the digest's own first title and id in it. A
+#: digest with no place names its first check instead.
+AFTER_EVIDENCE = (
+    'In "text", write each place by its title (for example {title}), never by its id ({id}). '
+    'Ids such as {id} go only in "sources".'
+)
+
+
+def user_turn(digest: EvidenceDigest) -> str:
+    """The evidence as the model reads it, then the id rule, named with the digest's own source."""
+    first = next((s for s in digest.sources if s.kind == PLACE), None) or next(
+        iter(digest.sources), None
+    )
+    if first is None:
+        return digest.prompt()
+    rule = AFTER_EVIDENCE.format(title=first.title or "its title", id=first.id)
+    return f"{digest.prompt()}\n{rule}\n"
 
 
 class SummaryState(enum.StrEnum):
@@ -245,7 +274,7 @@ async def draft_summary(
             card,
             [
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": digest.prompt()},
+                {"role": "user", "content": user_turn(digest)},
             ],
             thinking=thinking_for(card),
             operation=OPERATION,
@@ -359,6 +388,7 @@ def _str(value: Any) -> str | None:
 
 
 __all__ = [
+    "AFTER_EVIDENCE",
     "OPERATION",
     "SYSTEM_PROMPT",
     "CriterionSummary",
@@ -369,4 +399,5 @@ __all__ = [
     "draft_summary",
     "rating_words",
     "summaries_of",
+    "user_turn",
 ]

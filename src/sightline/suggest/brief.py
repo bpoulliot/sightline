@@ -38,7 +38,7 @@ from ..summary.check import (
     _held,
     verbatim_spans,
 )
-from ..summary.digest import PLACE, EvidenceDigest, Source, build_digest
+from ..summary.digest import PLACE, EvidenceDigest, Source, build_digest, place_line
 from ..voice.lint import Register, default_register, mask
 
 #: How many suggestions a criterion's draft may hold, by the reviewer's rating (decided
@@ -174,10 +174,9 @@ class SuggestionBrief:
         """The brief as the model reads it."""
         out = [self.digest.prompt().rstrip(), ""]
         if self.others:
-            out.append("Other Canvas items of this course:")
+            out.append("Other Canvas items of this course, each by its title and then its id:")
             for source in self.others:
-                kind = source.location.artifact_kind.value if source.location else "item"
-                out.append(f"{source.id}. {source.title} ({kind})")
+                out.append(place_line(source))
             out.append("")
         if self.summary:
             out.append(f"Summary of the evidence: {self.summary}")
