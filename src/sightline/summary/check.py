@@ -25,7 +25,17 @@ WHAT IS REFUSED, AND WHY EACH IS CHECKABLE
 
 Course words in a sentence — a source's title, a verified quote — are **verbatim spans**, exactly as
 the renderer marks them: the lint and the figure check read only the model's own words, so a page
-titled "Grading Policy" can be named without reading as grading vocabulary.
+titled "Grading Policy" can be named without reading as grading vocabulary. A title and the
+criterion's code are spans only as whole words: the RSI pack's codes are bare numbers, and a code
+``1`` matched anywhere took the ``1`` out of ``186`` and left ``86`` to be refused (item 105).
+
+**Read as the course writes, not looser** (roadmap item 105). A figure ends where its digits do, so
+``CLO 4,`` states 4. A number in a name (*CLO 4*, *Mini Analysis 1*) is not a figure where the
+whole name, the capitalised words before the number and the number, stands in a place's title or
+a verified quote; *CLO 7* that the evidence does not hold is still refused. A quote is matched
+without one mark of punctuation inside its closing quotation mark (*"… course content,"*), never
+an ellipsis; and a quote that stops at the digest's cut mark (``[cut]``) is matched against the
+words shown before the mark, ending where they end.
 
 **What this does not catch**, stated so nobody reads more into a pass than it holds: a true count
 attached to the wrong thing, a cited place that holds evidence but not the evidence the sentence
@@ -42,9 +52,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..extract.schema import SchemaViolation, load_json
-from ..extract.verify import verify
+from ..extract.verify import normalize, verify
 from ..voice.lint import Register, default_register, mask
-from .digest import EvidenceDigest
+from .digest import CUT_MARK, EvidenceDigest, shown_quote
 
 #: The fewest and the most sentences a summary may carry (decided 2026-12-17, operator).
 MIN_SENTENCES = 2
@@ -112,8 +122,20 @@ NUMBER_WORDS: Mapping[str, int] = {
 
 _QUOTED = re.compile(r"\"([^\"]+)\"|“([^”]+)”")
 _SOURCE_ID = re.compile(r"(?<![\w])[PC]\d+(?![\w])")
-_FIGURE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\w])")
+#: A figure: a digit run, with thousands commas only where three digits follow each (``1,200``),
+#: so a comma that ends a figure (``CLO 4, CLO 5``) is punctuation, not part of it (item 105).
+_FIGURE = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])")
 _NUMBER_WORD = re.compile(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", re.IGNORECASE)
+
+#: Punctuation a sentence may put inside a quote's closing mark that the course need not have
+#: there. One mark, and never an ellipsis.
+CLOSING_PUNCTUATION = ",.;:!?"
+
+#: The most capitalised words before a number read as the name it may belong to.
+NAME_WORDS = 4
+
+#: What may open a word of a name, before its capital: brackets and quotation marks.
+_NAME_OPENERS = "([{\"'“‘"
 
 
 class Refusal(enum.StrEnum):
@@ -215,10 +237,10 @@ def verbatim_spans(
         if _held(inner, quotes, titles):
             found.append(match.span())
     for needle in sorted({title for title in titles if title.strip()}, key=len, reverse=True):
-        for match in re.finditer(re.escape(needle), text, re.IGNORECASE):
+        for match in re.finditer(_whole(needle), text, re.IGNORECASE):
             found.append(match.span())
-    if code:
-        for match in re.finditer(re.escape(code), text):
+    if code.strip():
+        for match in re.finditer(_code_pattern(code), text, re.IGNORECASE):
             found.append(match.span())
     merged: list[tuple[int, int]] = []
     for start, end in sorted(found):
@@ -229,14 +251,117 @@ def verbatim_spans(
     return tuple(merged)
 
 
+def _whole(needle: str) -> str:
+    """A pattern for ``needle`` as whole words: no word character directly before or after it."""
+    return rf"(?<!\w){re.escape(needle)}(?!\w)"
+
+
+def _code_pattern(code: str) -> str:
+    """Where a sentence names the criterion by its code. A code of digits alone (the RSI pack's)
+    is a name only after the word *criterion*, as the digest writes it; on its own it is a
+    number, and the figure check reads it."""
+    words = r"\s+".join(re.escape(word) for word in code.split())
+    if code.strip().isdigit():
+        return rf"(?<!\w)criterion\s+{words}(?!\w)"
+    return rf"(?<!\w){words}(?!\w)"
+
+
 def _held(phrase: str, quotes: Sequence[str], titles: Iterable[str]) -> bool:
-    """Whether quoted words are the course's: inside a verified quote, or a source's title."""
-    if not phrase.strip():
+    """Whether quoted words are the course's: inside a verified quote, or a source's title.
+
+    Tried as written first; then without one mark of punctuation inside the closing quotation
+    mark; then, for a quote that stops at the digest's cut mark, against the words shown before it.
+    """
+    text = " ".join(phrase.split())
+    if not text:
         return False
-    folded = " ".join(phrase.split()).casefold()
+    titles = tuple(titles)
+    if _course_words(text, quotes, titles):
+        return True
+    trimmed = _without_closing_punctuation(text)
+    if trimmed != text and _course_words(trimmed, quotes, titles):
+        return True
+    if trimmed.endswith(CUT_MARK):
+        return _ends_at_a_cut(trimmed[: -len(CUT_MARK)].rstrip(), quotes)
+    return False
+
+
+def _course_words(text: str, quotes: Sequence[str], titles: Iterable[str]) -> bool:
+    if not text.strip():
+        return False
+    folded = text.casefold()
     if any(folded == " ".join(title.split()).casefold() for title in titles):
         return True
-    return any(verify(phrase, quote) is not None for quote in quotes)
+    return any(verify(text, quote) is not None for quote in quotes)
+
+
+def _without_closing_punctuation(text: str) -> str:
+    """``text`` without one mark of punctuation at its end. An ellipsis is kept: it is a cut the
+    model made, refused on purpose (item 10)."""
+    if text.endswith(("...", "…")) or not text or text[-1] not in CLOSING_PUNCTUATION:
+        return text
+    return text[:-1].rstrip()
+
+
+def _ends_at_a_cut(text: str, quotes: Sequence[str]) -> bool:
+    """Whether ``text`` is the end of the words a digest showed of a cut quote, up to the mark."""
+    needle = normalize(text).text
+    if not needle:
+        return False
+    for quote in quotes:
+        shown = shown_quote(quote)
+        if not shown.endswith(f" {CUT_MARK}"):
+            continue
+        if normalize(shown[: -len(CUT_MARK) - 1]).text.endswith(needle):
+            return True
+    return False
+
+
+class _Names:
+    """Where a number in a sentence is part of a name the evidence holds verbatim (item 105).
+
+    The name is the number with the capitalised words directly before it (up to
+    :data:`NAME_WORDS`; the longest run first, then shorter ones ending at the number), never the
+    sentence's first word alone. It counts only where that whole name stands, as whole words, in a
+    place's title or a verified quote, compared as item 10 compares a quote (case and spacing
+    folded).
+    """
+
+    def __init__(self, held: Iterable[str]) -> None:
+        self._held = tuple(dict.fromkeys(text for text in held if text and text.strip()))
+        self._folded: tuple[str, ...] | None = None
+
+    def holds(self, text: str, start: int, end: int) -> bool:
+        head = text[:start]
+        if not head or not head[-1].isspace():
+            return False
+        words = head.split()
+        run: list[str] = []
+        for index in range(len(words) - 1, max(len(words) - NAME_WORDS, 0) - 1, -1):
+            word = words[index]
+            bare = word.lstrip(_NAME_OPENERS)
+            if not bare[:1].isupper():
+                break
+            run.insert(0, bare)
+            if bare != word:
+                break
+        if not run or (len(run) == 1 and len(words) == 1):
+            # Nothing capitalised before the number, or only the sentence's first word, which is
+            # capitalised because it starts the sentence ("In 2 places"), not because it names.
+            return False
+        folded = self._folded_texts()
+        number = text[start:end]
+        for first in range(len(run)):
+            needle = normalize(" ".join([*run[first:], number])).text
+            pattern = re.compile(_whole(needle))
+            if any(pattern.search(hay) for hay in folded):
+                return True
+        return False
+
+    def _folded_texts(self) -> tuple[str, ...]:
+        if self._folded is None:
+            self._folded = tuple(normalize(text).text for text in self._held)
+        return self._folded
 
 
 def check_draft(
@@ -273,6 +398,7 @@ def check_draft(
         reverse=True,
     )
     numbers = digest.numbers()
+    names = _Names((*titles, *digest.quotes))
     words = [word for word in rating_words if word.strip()]
     # The criterion's own words may be quoted too: they are the instrument's, not the model's.
     quotes = (*digest.quotes, digest.criterion)
@@ -298,8 +424,8 @@ def check_draft(
         for title in others:
             if re.search(rf"(?<!\w){re.escape(title)}(?!\w)", own, re.IGNORECASE):
                 notes.append(RefusalNote(Refusal.OTHER_PLACE, number, title))
-        for figure, written in _figures(own):
-            if figure not in numbers:
+        for figure, written, start, end in _figure_spans(own):
+            if figure not in numbers and not names.holds(own, start, end):
                 notes.append(RefusalNote(Refusal.NUMBER, number, written))
         for word in words:
             if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", own, re.IGNORECASE):
@@ -315,12 +441,17 @@ def _figures(text: str) -> list[tuple[int, str]]:
 
     A decimal reads as -1, which is no count, so it is refused.
     """
-    out: list[tuple[int, str]] = []
+    return [(value, written) for value, written, _, _ in _figure_spans(text)]
+
+
+def _figure_spans(text: str) -> list[tuple[int, str, int, int]]:
+    """:func:`_figures`, each with where it stands in ``text``."""
+    out: list[tuple[int, str, int, int]] = []
     for match in _FIGURE.finditer(text):
         raw = match.group(0).replace(",", "")
-        out.append((int(raw) if raw.isdigit() else -1, match.group(0)))
+        out.append((int(raw) if raw.isdigit() else -1, match.group(0), *match.span()))
     for match in _NUMBER_WORD.finditer(text):
-        out.append((NUMBER_WORDS[match.group(1).lower()], match.group(1)))
+        out.append((NUMBER_WORDS[match.group(1).lower()], match.group(1), *match.span(1)))
     return out
 
 
@@ -330,8 +461,10 @@ def _excerpt(text: str, limit: int = 80) -> str:
 
 
 __all__ = [
+    "CLOSING_PUNCTUATION",
     "MAX_SENTENCES",
     "MIN_SENTENCES",
+    "NAME_WORDS",
     "NUMBER_WORDS",
     "SUMMARY_MAX",
     "SUMMARY_SCHEMA",

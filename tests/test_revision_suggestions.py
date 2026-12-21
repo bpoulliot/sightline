@@ -105,7 +105,7 @@ def reasons(notes) -> list[Refusal]:
 def test_a_draft_naming_its_canvas_items_passes_and_the_brief_lists_them(loaded, words) -> None:
     brief = brief_for(loaded, Rating.MINOR)
     prompt = brief.prompt()
-    assert "P1. Syllabus (syllabus)" in prompt
+    assert "- Syllabus (syllabus); id P1" in prompt
     assert "The reviewer's rating: Minor Revision" in prompt
     assert "The reviewer's comment: Check the syllabus." in prompt
     drafted = (
@@ -211,7 +211,10 @@ class SuggestHost(recordings.FakeHost):
         body = json.loads(request.content)
         assert body["messages"][0]["content"] == SYSTEM_PROMPT
         prompt = body["messages"][-1]["content"]
-        places = re.findall(r"^(P\d+)\. (.+) \(", prompt, re.M)
+        places = [
+            (place, title)
+            for title, place in re.findall(r"^- (.+) \([^)]*\); id (P\d+)$", prompt, re.M)
+        ]
         present = "The reviewer's rating: Sufficiently Present" in prompt
         verbs = ("Add a list of discussion activities to", "Link a peer review from", "Open")
         chosen = places[:1] if present else places[:3]
