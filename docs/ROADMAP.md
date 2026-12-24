@@ -99,7 +99,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | **DONE** — PR #101. Per routed row, a passage whose text exactly matches one already answered is not sent; the answer is verified and located in each place; the record's `answer_from` names the first place; `B.quotes_shared` says *asked once*. Pilot: 869 of 8,976 calls a pass (79 of 816 passages) |
 | 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #128. `measurements/82-short-passages-packed/`. No `k` holds in either run: packs lose 12 to 18 % of the quotes, two one-passage runs at most 11 %. Close, and one row (RSI 17) carries it. At most about 9 % of a pass's time |
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
-| 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #PRNUM. `measurements/84-passage-major-order/`. The order cuts prompt evaluation 13 to 17 %, which is 1.2 and 1.4 % of a pass; the large course's pass was not faster. Quotes stay within the variation |
+| 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #129. `measurements/84-passage-major-order/`. The order cuts prompt evaluation 13 to 17 %, which is 1.2 and 1.4 % of a pass; the large course's pass was not faster. Quotes stay within the variation |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | **DONE** — PR #107; the drafted checklists approved as written by the operator 2026-12-17. The `checklist` key, both kinds of check on the review screen and in the workbook, and drafts for RSI 2, 3, 12 and 13 |
 | 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | **DONE** — PR #108; the drafts, the measurement and the per-row switches approved as written by the operator 2026-12-17. Drafts for the 11 routed RSI rows; on the pilot set (17 passages) two unguided runs were span-identical, and guidance lost no quote only on RSI 1 and 15, so those two are switched on and nine stay off. In the row pass's ask the checklist's questions (item 86) come first and the guidance last |
@@ -848,7 +848,7 @@ wall time, and verified quotes beside two same-order runs. *Outcome:* the order 
 and changes no answer beyond run-to-run variation.
 *From item 82 (2026-12-24):* answers changed when the number of leading prompt tokens the host reuses changed, and another
 order changes that number. Two same-order runs can agree exactly and still understate the variation.
-*Measured 2026-12-24 (PR #PRNUM): closed, not built.* `measurements/84-passage-major-order/` (README, harness, counts).
+*Measured 2026-12-24 (PR #129): closed, not built.* `measurements/84-passage-major-order/` (README, harness, counts).
 `qwen4:35b-a3b-q4_K_M`, thinking on, RSI pack, two cached pilot courses of 79 and 372 questions, the same requests in both
 orders. *Time:* prompt evaluation fell from 109 to 90 s and from 527 to 457 s, but it is only 7 and 11 % of a pass, so the
 order saves **1.2 and 1.4 %**. The whole pass was faster on the small course (1,482 s against 1,528 and 1,529) and not on the
@@ -4855,7 +4855,7 @@ to this.**
 
 ## Corrections log
 
-**2026-12-24 — item 84 measured and closed (PR #PRNUM).** By the entry's outcome rule: the order saves about 1 % of a pass
+**2026-12-24 — item 84 measured and closed (PR #129).** By the entry's outcome rule: the order saves about 1 % of a pass
 and the large course's pass was not faster. The newline pass was dropped for the large course and put back once a plain
 repeat there was seen to come back identical, after that course's loss was known and before the newline pass was read; the README says
 so. Entries 85 and 107 gain a sentence each on it.
