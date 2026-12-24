@@ -356,7 +356,7 @@ with locations. Criteria are given by category code and within-category index.
 | D08 | Graded assignment has an attached rubric | ASFE 2 | A |
 | D09 | Assignment has description, due date, submission types | ACD 11 | A |
 | D10 | Due-date coverage across graded items | GSOV 5 · ACD 11 | A |
-| D11 | Outcomes recorded in Canvas's Outcomes tool | GSOV 9 · RSI 2's check *c* | A |
+| D11 | Outcomes recorded in Canvas's Outcomes tool | RSI 2's check *c* | A |
 | D12 | External tool and LTI inventory | GSOV 1 · ACD 1 | A |
 | D13 | Campus policy links resolve | GSOV 2 | A |
 | D14 | Student support resource links present | GSOV 11 | A |
@@ -366,13 +366,13 @@ with locations. Criteria are given by category code and within-category index.
 | D18 | Instructor presence artifacts — bio, intro media | ENIN 1 | B |
 | D19 | Scaffolded long-duration assessments | ASFE 5 | B |
 | D20 | Course feedback mechanism present | ENIN 11 | A |
-| D48 | Objectives stated in the course's own text: syllabus, pages, assessments, Word and PDF files | COAL 1–2 · RSI 1 | A |
+| D48 | Objectives stated in the course's own text: syllabus, pages, assessments, Word and PDF files | COAL 1–2 · GSOV 9 · RSI 1 | A |
 
 **As built (item 94): D48, stated objectives.** Decided 2026-12-17 (operator). D11 counts the
 outcomes a course records in Canvas's Outcomes tool, and a course that states its objectives in its
 syllabus and module overviews and never opens the tool read as "no objectives" on RSI 1, COAL 1 and
-COAL 2. D11 is unbound from those three rows (it stays bound to GSOV 9, and RSI 2 keeps it as its
-computed check *c*, which adds no effort and moves no band). **D48 (`objectives_stated`)** is a
+COAL 2. D11 is unbound from those three rows, and since item 104 from GSOV 9, so no row binds it (RSI 2
+keeps it as its computed check *c*, which adds no effort and moves no band). **D48 (`objectives_stated`)** is a
 parser, with no model, over the syllabus body, every page, every assignment and quiz body, and the
 text of every Word and PDF file whose bytes were acquired (`sightline.detect.doctext`: Word by
 paragraph and style, PDF from its content streams through each font's `ToUnicode` map, standard
@@ -858,7 +858,7 @@ body; a course's files are read once for every row.
   item 33 warned of, and it ships saying on the row what was not read.
 - **A file that cannot be read is named as unreadable, whatever its name** (item 94's record):
   what its text would have matched is not known, so *no term matched* would claim more than was read.
-- **The locating rows** (item 94: RSI 1, COAL 1, COAL 2) read the files their terms send. Where the
+- **The locating rows** (items 94 and 104: RSI 1, COAL 1, COAL 2, GSOV 9) read the files their terms send. Where the
   row pass quoted nothing and the parser's observation is priced (`settle`), the row's note says how
   many files the row pass did not read; the parser's own search read every file it could. A row in
   an uploaded pack with no `documents` reads no files, unless it is bound to a locating capability,
@@ -1008,6 +1008,18 @@ any other, and the row is banded. A row pass that did not run, crashed or left a
 settles nothing. Settling is idempotent. Objectives located only at the other level settle nothing
 either: the row stays at No Response with its located passages.
 
+**As built (item 104): the exception extends to GSOV 9.** Decided 2026-12-23 (operator). GSOV 9
+("Syllabus features measurable, student-focused course objectives prominently") binds
+`objectives_stated` in place of `outcomes_defined`, beside `syllabus_presence`, which it keeps. A
+locating row may therefore bind a syllabus check beside its locating capability
+(`LOCATING_COMPANIONS`), and nothing else. Its criterion opens by naming the syllabus, so only an
+objective located **in the syllabus** is its evidence: the Syllabus screen's body, or a page or
+file named as the syllabus. One stated on another page, *CLO 3:* included, leaves it at No
+Response. Located objectives read Sufficiently Present only where D01 recorded nothing: with an
+observation of D01's the row is banded from it, as before, with the located objectives listed
+beside it. Where D48 located none anywhere, its observation waits for the row pass as on the other
+three rows, and joins D01's on a row already banded.
+
 Action-plan ordering is two-axis: the `Essential`/`Important` flag crossed with the computed band.
 Essential + Major sorts to the top. MOB criteria have no priority flag, so ordering must tolerate a
 null.
@@ -1045,7 +1057,8 @@ nothing stays at No Response with a note naming what was examined. A Tier B row 
 find something is proposed a band, noted as covering only what they can see. A Tier A row's
 bindings settle it *together*: while one of them examined nothing (no detector yet, unknown to the
 build, or absent from the run), the others finding nothing leaves it at No Response too. Item 94
-makes the one exception, for a Tier B row bound only to a locating capability (above).
+makes the one exception, for a Tier B row bound to a locating capability, and item 104 extends it
+to GSOV 9 (above).
 
 ---
 

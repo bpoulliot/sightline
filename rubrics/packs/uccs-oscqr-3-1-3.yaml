@@ -532,7 +532,7 @@ criteria:
   priority: Important
   bindings:
   - syllabus_presence
-  - outcomes_defined
+  - objectives_stated
   documents:
     terms:
     - syllabus

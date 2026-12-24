@@ -449,12 +449,15 @@ def _row_sentences(
 
 def _may_read_clean(row: RowResult) -> bool:
     if locates(row.tier, row.bindings):
-        # Item 94: a Tier B row bound only to a locating check reads clean on what it located.
+        # Items 94 and 104: a locating row reads clean on what it located, once nothing bound
+        # beside the locating check recorded an observation or went unexamined.
         return (
             row.coverage is Coverage.DETERMINISTIC
             and bool(row.contributions)
             and all(entry.state is ResultState.EXAMINED for entry in row.contributions)
             and any(entry.located for entry in row.contributions)
+            and not row.findings
+            and not _unexamined(row)
         )
     return (
         row.tier is Tier.A

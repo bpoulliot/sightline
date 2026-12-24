@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **108** (107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **110** (108 and 109 filed 2026-12-23 by item 104's session; 107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -119,10 +119,12 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **CLOSED, not built** — measured 2026-12-23 under the entry's own condition (decided 2026-12-17, operator) | **DONE** — PR #125. `measurements/103-one-call-per-passage/`. Pilot set, both combined runs: 19 and 20 of 30 rows lose more quotes than the reference runs disagree (a repeat per-row run: 5). 237 calls → 21, about 40 % less time |
-| 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
+| 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **READY** — decided 2026-12-23 (operator, interactive): `objectives_stated` in place of `outcomes_defined`, and item 94's Sufficiently Present exception extends to the row | **DONE** — PR #126. GSOV 9 binds `syllabus_presence` and `objectives_stated`; objectives located in the syllabus read Sufficiently Present where D01 recorded nothing; no row binds D11 now. No other row of either pack moves on the sample course |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **NEEDS DECISION** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; one decision: what a file the row passes could not read becomes on the report | — |
 | 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
+| 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
+| 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
 
 ---
 
@@ -1039,13 +1041,48 @@ A7/B9/C2/D0; 3.1.3 42/7/19, A23/B35/C9/D1), because the rows moved between imple
 collect, and by hand an empty-Outcomes course with prose CLOs read Minor Revision on RSI 1 and COAL 1 from D11).
 Suite 2,641 → 2,664 passed. Review screen QA'd at 1400 and 390 px.
 
-**104 · NEEDS DECISION (filed 2026-12-17 by item 94's session). GSOV 9 still binds `outcomes_defined`.** GSOV 9
+**104 · READY (filed 2026-12-17 by item 94's session; decided 2026-12-23, operator, interactive). GSOV 9 still binds
+`outcomes_defined`.** GSOV 9
 reads "Syllabus features measurable, student-focused course objectives prominently" and binds `syllabus_presence`
 and `outcomes_defined`, so a course with an empty Outcomes tool gets D11's `no_outcomes_recorded` on it, and its
 how-to (create Outcomes), however its syllabus states its objectives. That is item 94's defect on one more 3.1.3
 row, which item 94 did not name. *Decision needed:* whether GSOV 9 binds `objectives_stated` (course level, located
 in the syllabus) in place of, or beside, `outcomes_defined`, and whether item 94's Sufficiently Present exception
-extends to it. Not queued.
+extends to it. *Decided 2026-12-23 (operator, interactive; "Objectives in the syllabus"):* GSOV 9 binds
+`objectives_stated` **in place of** `outcomes_defined`, and item 94's Sufficiently Present exception extends to it.
+*Built (PR #126), DONE.* The map and pack bind `[syllabus_presence, objectives_stated]`; the rebuilt pack is
+byte-identical to the committed one. *Readings taken:* (1) GSOV 9 keeps D01, which the decision leaves in place, so
+`routing.locates` now accepts a row that binds a syllabus check beside its locating capability, and nothing else.
+(2) An observation of D01's still bands the row, because a row carrying an observation is never read clean; D48's
+*none found* then waits for the row pass and is added to it or kept off. (3) "Located in the syllabus" is read
+strictly (`objectives.in_the_syllabus`): a *CLO 3:* on another page is COAL 1's evidence and not GSOV 9's, and a course
+that states objectives only outside its syllabus leaves GSOV 9 at No Response with the row pass's quotes. D11 is bound
+to no row now; it stays RSI 2's computed check *c*. *Evidence:* `tests/test_gsov9_objectives.py` (15), on the synthetic
+sample course with its syllabus and Outcomes tool varied: with an empty Outcomes tool and objectives in the syllabus the
+row was a band from D11 and is Sufficiently Present; with no objectives in the syllabus the searched-and-not-found
+observation reaches it at 0.1 h, Outcomes tool filled or not; over six variants, before and after settling, GSOV 9 is
+the only 3.1.3 row that differs. Coverage reports unchanged for both packs, and so is the shipped number of calls.
+Suite in the dev image: 2,847 → 2,862 passed; the one failure in both runs is `test_row_guidance` reading
+`measurements/`, which the image leaves out (28 passed with it mounted). SPEC §05, §06 and §07 amended.
+
+**108 · READY (filed 2026-12-23 by item 104's session). Settling a row twice repeats its note.** `project.settle` says
+it is idempotent, and `batch/pipeline.py` relies on that: the summarize stage settles and keeps the result, then the
+score stage settles again. Where the row pass quoted something on a locating row, `_settled` drops the pending note and
+appends *The row pass quoted N passage(s) for this row…* each time, and the row stays held, so the second call appends
+it again. Measured on the sample course with one quote on COAL 1 and on GSOV 9: `settle(settle(p)) != settle(p)`, and
+each row carries the note twice. No rating, hours or observation changes. *Fix:* leave the note once, and test the
+quoted case, as `tests/test_objectives_stated.py` tests only the case that quotes nothing. Shares the cause: none — one
+function's own note handling. Not queued.
+
+**109 · NEEDS DECISION (filed 2026-12-23 by item 104's session). A course whose syllabus is a Word or PDF file is priced
+for having no syllabus.** D01 (`syllabus_presence`) reads the Syllabus screen's body and counts pages named like a
+syllabus; it does not look at files. A course with an empty Syllabus screen and its syllabus posted as a file (the shape
+item 94 records for the first reviewed RSI course) gets `syllabus_absent` or `syllabus_empty` on GSOV 7, 8, 9 and 10. On
+GSOV 9 the row then lists the objectives located in that file and still reads a band, from D01
+(`tests/test_gsov9_objectives.py::test_an_observation_on_the_row_is_never_read_clean` holds this as built).
+*Decision needed:* whether a file named as the syllabus satisfies D01, or D01 keeps its observation (a learner who opens
+the Syllabus screen finds nothing there) and names the file beside it. Shares the cause: none — one detector's scope.
+Not queued.
 
 **106 · NEEDS DECISION (filed 2026-12-21 by the operator, interactive). A PDF whose text Sightline cannot extract is
 reported only when D30's probe also finds no text layer.** Since item 95 the row passes read PDF and Word files, so a
@@ -4760,6 +4797,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-23 — item 104 built (PR #126); 108 and 109 filed.** SPEC §05 said D11 stays bound to GSOV 9; no row binds it
+now. SPEC §07's item 94 note keeps its *bound only* wording for the rows it was written for, and an *As built (item
+104)* note after it gives the wider rule.
 
 **2026-12-23 — item 103 measured and closed (PR #125); 107 filed.** The entry's condition decides it: rows lose more
 than the reference runs disagree. The control (a third per-row run under the same rule) was added after the two

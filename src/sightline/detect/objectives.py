@@ -42,7 +42,7 @@ from dataclasses import dataclass
 
 from ..extract.bloom import classify
 from ..model import Artifact, ArtifactKind, CourseFile
-from .base import Detector, Finding, Severity, Survey, Tier
+from .base import Detector, Finding, Location, Severity, Survey, Tier
 from .doctext import HEADING, ITEM, TEXT, TEXT_EXTENSIONS, DocumentText, TextLine, document_text
 from .html_scan import HEADING_TAGS, INLINE_TAGS, Scan, verbatim
 from .structure import matches
@@ -333,6 +333,15 @@ def _from_text_line(line: TextLine) -> Line:
 # ---------------------------------------------------------------------------------------------
 
 
+def in_the_syllabus(location: Location) -> bool:
+    """Whether a located objective sits in the syllabus: the Syllabus screen's body, or a page or
+    file named as the syllabus. Narrower than the course level, which a label such as *CLO 3:*
+    reaches from any page (roadmap item 104)."""
+    return location.artifact_kind is ArtifactKind.SYLLABUS or matches(
+        _SYLLABUS_NAME, location.title
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Searched:
     """What D48 read, counted for the sentence naming its scope."""
@@ -472,5 +481,6 @@ __all__ = [
     "ObjectivesStated",
     "body_lines",
     "document_lines",
+    "in_the_syllabus",
     "locate",
 ]
