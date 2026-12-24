@@ -663,6 +663,10 @@ well beyond two identical runs' disagreement with each other:
   "getting to know the instructor" and "formative feedback"). It was also **slower**: a call's
   time is mostly the tokens it generates (about 25 ms each), not the call, so halving the calls
   and generating more saved nothing.
+  Item 103 measured it again on 2026-12-23, with `qwen4:35b-a3b-q4_K_M`, thinking on, and only the rows
+  in scope (item 100) in each call: on the pilot prompt set 19 and 20 of 30 rows lost more quotes than
+  two reference runs disagree, where a repeat of the one-row calls failed 5. It was faster this time,
+  by about 40 %, and it is still not built (`measurements/103-one-call-per-passage/`).
 - **A word-overlap pre-filter** and **embedding similarity** narrow a row's corpus, and a row whose
   evidence is spread across the course — a Tier C row such as "varied types of activities" had
   quotes in 12 of 15 passages — loses it wherever the filter looked away. Keeping two thirds of the

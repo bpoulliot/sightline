@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **107** (105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **108** (107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -118,10 +118,11 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 100 | Each routed row reads only the kinds of item and the modules its evidence lives in | 1 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #113; the drafted scopes approved in advance by the operator 2026-12-17 (review waived). A routed row's `scope` (item kinds, module positions) is validated at load and its pass asks only in-scope passages; every *nothing found* statement names the scope searched. 11 RSI rows and 39 of 46 3.1.3 rows scoped. Sample course 165 → 51 (RSI), 690 → 284 (3.1.3); ENGL 4870's bodies 1,529 → 196 calls |
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
-| 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **NEEDS MEASUREMENT** — decided 2026-12-17 (operator): on the frozen prompt sets before any build | — |
+| 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **CLOSED, not built** — measured 2026-12-23 under the entry's own condition (decided 2026-12-17, operator) | **DONE** — PR #@@. `measurements/103-one-call-per-passage/`. Pilot set, both combined runs: 19 and 20 of 30 rows lose more quotes than the reference runs disagree (a repeat per-row run: 5). 237 calls → 21, about 40 % less time |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **NEEDS DECISION** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; one decision: what a file the row passes could not read becomes on the report | — |
+| 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
 
 ---
 
@@ -1504,6 +1505,32 @@ combined ask against the current per-row reference. Report quotes kept, lost and
 runs' own disagreement, with calls and wall time. Commit the harness under `measurements/103-one-call-per-passage/`.
 Build only if no row loses more than the two reference runs disagree. Related to 82 (several passages in one call)
 and 84 (the host's prompt cache), which measure different things.
+*Measured 2026-12-23 (PR #@@): closed, not built.* `measurements/103-one-call-per-passage/` (README, harness,
+counts). `qwen4:35b-a3b-q4_K_M`, thinking on, one call at a time. *Pilot set*, the rows in scope of each passage in
+one call (4 to 23 rows), run twice: **19 and 20 of 30 measurable rows lose more than the two reference runs
+disagree**. The reference runs themselves differ (87 of 325 quotes), so a third per-row run was judged by the same
+rule as a control: 5 rows. 17 rows lose in both combined runs and the control holds on 14 of them. In all the combined
+call lost 138 and 149 of run 1's 325 quotes, the control 70. It leaves about as many places with no quote at all as a
+repeat run does (7 and 10 of 74, against 10 and 11); it quotes less from each. All 11 RSI rows on every pilot passage: 9
+and 7 rows lose, the control 4. *Synthetic set:* 54 of 57 rows hold; the three that lose lost answers that could not
+be read, one of them in a call that ran away until the context window was full (691 s). *Cost:* 237 calls and 2,572 s
+→ 21 calls and 1,530 s, so 91 % fewer calls save about 40 % of the time. The entry's ENGL 4870 estimate holds: 196 →
+70 calls on bodies. *Not determined:* whether the lost quotes are ones a reviewer wants (88), and whether another
+wording of the combined prompt would lose fewer.
+
+**107 · NEEDS DECISION (filed 2026-12-23 by item 103's session). The frozen sets' reference runs do not always agree,
+and item 87 judged its drafts against a noise floor of zero.** Item 87's two unguided runs were span-identical, so a
+draft that lost one quote was left off: nine of eleven. Item 103 asked the same pilot set with the same model digest and
+window a week later. Its first two per-row runs disagree on 87 of 325 quotes (scoped pairs) and 20 of 175 (RSI rows).
+For the five RSI rows whose prompt is unchanged by hash (4, 14, 16, 17, 18), item 87's own reference lost 0 to 11 quotes
+a row against the new runs: 11 and 5 of row 17's 25, 10 and 10 of row 4's 38. Two runs that agree therefore do not show
+that the host repeats itself, and three of the nine drafts lost no more than an unchanged prompt did in one of the new runs
+(row 17 lost 8 against 11, row 16 two against 3, row 14 one against 1). *To decide:* (a) whether `promptset` records a third reference run and reports it as a control, as item
+103's harness does, so a rule's own failure rate is printed beside a candidate's; (b) whether item 87's nine drafts are
+judged again on that basis or stay off. *Recommended:* (a) yes, about 75 minutes of host time for the pilot set as item 103
+asked it; (b) only after the gold set (88) says whether the quotes the drafts drop are wanted, since a draft written to
+exclude a quote is counted as losing it. Item 85 (a fixed seed) bears on both. Shares the cause: none — the frozen
+sets are this project's own.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -4733,6 +4760,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-23 — item 103 measured and closed (PR #@@); 107 filed.** The entry's condition decides it: rows lose more
+than the reference runs disagree. The control (a third per-row run under the same rule) was added after the two
+reference runs were seen to differ, and is said to be so in the README. Items 82 and 84 are untouched.
 
 **2026-12-21 — item 105 built (PR #123).** Item 105's diagnosis read the `number` refusals recorded as `4,` as the
 figure pattern keeping a trailing comma; the comparison already dropped it, and those refusals were the number in a
