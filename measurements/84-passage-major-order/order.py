@@ -27,10 +27,10 @@ THE RULE, written before any answer was read. The build is the order if both hol
   every ``passage`` pass than in every ``row`` pass. Prompt evaluation alone is reported beside it:
   it is all that an order can save.
 * *Quotes.* A quote is *kept* when the other run has an overlapping quote in the same passage (item
-  33). The *noise* is the largest share of quotes one ``row`` pass loses of another's, over all pairs
-  of ``row`` 1, ``row`` 2 and ``nudged``. Every ``passage`` pass loses no larger a share of ``row``
-  1's quotes than that. The noise of ``row`` 1 against ``row`` 2 alone is reported too: item 82 found
-  such a pair can agree exactly and still understate how much an answer varies.
+  33). The *noise* is the largest share of quotes one ``row`` pass loses of another's, over all
+  pairs of ``row`` 1, ``row`` 2 and ``nudged``. Every ``passage`` pass loses no larger a share of
+  ``row`` 1's quotes than that. The noise of ``row`` 1 against ``row`` 2 alone is reported too: item
+  82 found such a pair can agree exactly and still understate how much an answer varies.
 
 WHAT IS KEPT. ``/out/calls-<digest>.jsonl``, a line per call, resumed by a hash of the exact
 request and its pass: spans, counts, times, row codes, ordinals. Never a quote, a title or an id.
@@ -114,7 +114,7 @@ def row_major(document: CourseDocument, wanted: list, files) -> list[Question]:
 
 
 def in_order(asked: list[Question], order: str) -> list[Question]:
-    """The same questions, passage by passage for ``passage``. The sort is stable: rows keep theirs."""
+    """The same questions; for ``passage``, passage by passage, the rows in pack order in each."""
     return sorted(asked, key=lambda q: q.place) if order == "passage" else list(asked)
 
 
@@ -308,9 +308,7 @@ def judge(got: dict[tuple[str, int], list[dict]]) -> dict:
     work = {name: entry["work_ms"] for name, entry in costs.items()}
     plain = [name for name in rows if name[0] == "row"]
     noise = max(map(share, pairs.values()), default=0.0)
-    repeats = {
-        title(p, q): loss(spans[q], spans[p]) for p, q in permutations(passages, 2)
-    }
+    repeats = {title(p, q): loss(spans[q], spans[p]) for p, q in permutations(passages, 2)}
     return {
         "cost": {f"{o}_{r}": entry for (o, r), entry in costs.items()},
         "noise": {title(a, b): entry for (a, b), entry in pairs.items()},
@@ -475,15 +473,25 @@ def self_test() -> None:
     document = max(found.documents, key=lambda d: len(row_major(d, wanted, None)))
     asked = row_major(document, wanted, None)
     turned = in_order(asked, "passage")
-    dumps = {o: [json.dumps(request_of(q, "row")) for q in in_order(asked, o)] for o in ("row", "passage")}
-    check("several passages and rows", len({q.place for q in asked}) > 1 < len({q.row for q in asked}))
+    dumps = {
+        o: [json.dumps(request_of(q, "row")) for q in in_order(asked, o)]
+        for o in ("row", "passage")
+    }
+    check(
+        "several passages and rows", len({q.place for q in asked}) > 1 < len({q.row for q in asked})
+    )
     check("the same requests", sorted(dumps["row"]) == sorted(dumps["passage"]))
     check("in another order", dumps["row"] != dumps["passage"])
 
     def changes(some: list[Question], name: str) -> int:
-        return sum(getattr(a, name) != getattr(b, name) for a, b in zip(some, some[1:], strict=False))
+        return sum(
+            getattr(a, name) != getattr(b, name) for a, b in zip(some, some[1:], strict=False)
+        )
 
-    check("a passage is never returned to", changes(turned, "place") == len({q.place for q in asked}) - 1)
+    check(
+        "a passage is never returned to",
+        changes(turned, "place") == len({q.place for q in asked}) - 1,
+    )
     check("a row is never returned to", changes(asked, "row") == len({q.row for q in asked}) - 1)
     first = turned[0]
     rows = [q.row for q in turned if q.place == first.place]
@@ -500,7 +508,9 @@ def self_test() -> None:
     quote = first.passage.text[:60].rsplit(" ", 1)[0]
     good = read(first, json.dumps({"findings": [finding(quote)]}))
     check("a verbatim quote is located", good["spans"] == [[0, len(quote)]] and not good["failed"])
-    invented = read(first, json.dumps({"findings": [finding("Words no passage here holds at all.")]}))
+    invented = read(
+        first, json.dumps({"findings": [finding("Words no passage here holds at all.")]})
+    )
     check("an invented one is discarded", invented["spans"] == [] and invented["discarded"] == 1)
     check("a broken answer fails", read(first, '{"findings": [')["failed"] == 1)
 
