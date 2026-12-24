@@ -119,7 +119,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 101 | A row that asks whether something is present stops once evidence is verified in five places | 1 | **READY** — decided 2026-12-17 (operator); after 100 | **DONE** — PR #114; the drafted stops approved in advance by the operator 2026-12-17 (review waived). A routed row's `stop_after` (places, or places per module) is validated at load; its pass asks in the likely-first order and stops once quotes are verified in that many items, recording and saying how many passages it did not ask. RSI 1, 3, 12, 14 at 5, RSI 4 at 5 per module, and the 3.1.3 rows of the same text. Stopping rows, a host quoting every passage: sample 22 → 21 calls a pack; pilot RSI 3,148 → 1,016; ENGL 4870's 445 → 64 |
 | 102 | Templated pages that differ only in numbers and titles are asked once | 2 | **READY** — decided 2026-12-17 (operator) | **DONE** — PR #115. A routed row's passage reading the same as an answered one after item 73's normalization with its own title removed takes that answer only where every quote verifies there as at the first place; otherwise it is asked on its own. `answer_from` names the first place with `template: true`; `B.quotes_shared_template` says *numbers and titles aside*. Sample course: no templated pages, 0 saved; pilot RSI, a fake host, at most 3,808 → 3,756 calls a pass |
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **CLOSED, not built** — measured 2026-12-23 under the entry's own condition (decided 2026-12-17, operator) | **DONE** — PR #125. `measurements/103-one-call-per-passage/`. Pilot set, both combined runs: 19 and 20 of 30 rows lose more quotes than the reference runs disagree (a repeat per-row run: 5). 237 calls → 21, about 40 % less time |
-| 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **NEEDS DECISION** — filed 2026-12-17 by item 94's session | — |
+| 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **READY** — decided 2026-12-23 (operator, interactive): `objectives_stated` in place of `outcomes_defined`, and item 94's Sufficiently Present exception extends to the row | — |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **NEEDS DECISION** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; one decision: what a file the row passes could not read becomes on the report | — |
 | 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
@@ -1039,13 +1039,15 @@ A7/B9/C2/D0; 3.1.3 42/7/19, A23/B35/C9/D1), because the rows moved between imple
 collect, and by hand an empty-Outcomes course with prose CLOs read Minor Revision on RSI 1 and COAL 1 from D11).
 Suite 2,641 → 2,664 passed. Review screen QA'd at 1400 and 390 px.
 
-**104 · NEEDS DECISION (filed 2026-12-17 by item 94's session). GSOV 9 still binds `outcomes_defined`.** GSOV 9
+**104 · READY (filed 2026-12-17 by item 94's session; decided 2026-12-23, operator, interactive). GSOV 9 still binds
+`outcomes_defined`.** GSOV 9
 reads "Syllabus features measurable, student-focused course objectives prominently" and binds `syllabus_presence`
 and `outcomes_defined`, so a course with an empty Outcomes tool gets D11's `no_outcomes_recorded` on it, and its
 how-to (create Outcomes), however its syllabus states its objectives. That is item 94's defect on one more 3.1.3
 row, which item 94 did not name. *Decision needed:* whether GSOV 9 binds `objectives_stated` (course level, located
 in the syllabus) in place of, or beside, `outcomes_defined`, and whether item 94's Sufficiently Present exception
-extends to it. Not queued.
+extends to it. *Decided 2026-12-23 (operator, interactive; "Objectives in the syllabus"):* GSOV 9 binds
+`objectives_stated` **in place of** `outcomes_defined`, and item 94's Sufficiently Present exception extends to it.
 
 **106 · NEEDS DECISION (filed 2026-12-21 by the operator, interactive). A PDF whose text Sightline cannot extract is
 reported only when D30's probe also finds no text layer.** Since item 95 the row passes read PDF and Word files, so a
