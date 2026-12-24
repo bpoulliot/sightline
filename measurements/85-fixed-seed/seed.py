@@ -16,17 +16,17 @@ THE TWO STATES. Items 82 and 84 found that a request with no seed already repeat
 host resumes from the same number of cached prompt tokens, and stops repeating when that number
 changes. Back-to-back repeats would therefore say nothing about a seed. So the same requests are
 sent in two states of the host, set on purpose: ``low``, where it resumes every prompt from its
-first 5 tokens or so, and ``high``, where it resumes from 48. All the requests open with the same
-57 tokens, and the host saves a state 1,024 tokens before a prompt's end (item 84), so a *primer*
-of 1,024 + 48 tokens with the same opening leaves a state at 48 that the next prompts resume from
-and hand on. Ten short foreign prompts (``flush``) push such prompts out of the host's cache.
-Each answer reports the number it resumed from (``prompt_eval_cached_count``), and the report goes
-by that number, not by the state that was meant.
+first 5 tokens, and ``high``, where it resumes from 48. All the requests open with the same 57
+tokens, and the host saves a state 1,024 tokens before a prompt's end (item 84), so a *primer* of
+1,024 + 48 tokens with the same opening leaves a state at 48 that the next prompts resume from and
+hand on; one of 1,024 + 5 leaves it at 5. Raw prompts first push all others out of the host's
+cache. Each answer reports the number it resumed from (``prompt_eval_cached_count``). A call that
+resumed from another, because another client was there, is not counted and is asked again.
 
 An immediate repeat is no third state: it resumes 4 tokens before the prompt's end, from what the
 first ask left there, and does the same arithmetic. It counts as the state of the ask it follows.
 
-THE RUNS, each over all 240 questions unless said:
+THE RUNS, over all 240 questions unless said, four rows (60 questions) at a time:
 
 * ``low``: unseeded 1, seeded 1. ``high``: unseeded 2, seeded 2. ``low`` again: unseeded 3,
   seeded 3. The seeded runs send ``options.seed`` = ``SEEDS[0]``.
@@ -36,9 +36,12 @@ THE RUNS, each over all 240 questions unless said:
   straight after 2. They show whether the host honours a seed where it samples, which temperature
   0 may not let it.
 
-CHANGED after the first 24 calls, all unseeded, and before any seeded one: the second state was
-first an immediate repeat, and all 12 came back identical, for the reason above. The rule did not
-change.
+CHANGED before any seeded answer was read; the rule did not change. (1) The second state was first
+an immediate repeat, and the 12 made came back identical, for the reason above. (2) Then the states
+were set by looser means, and 541 calls were made: half of seeded 1 resumed from 8, not 5, and
+three ways of leaving a state at 48 gave one question three answers. So the number alone does not
+make a state; how the host came to it counts too. Now both are set by one procedure, which gave the
+same three answers again when each was set anew. Those calls are not counted.
 
 THE RULE, written before any call was made. Pinning the seed is a READY build item if all hold:
 
@@ -85,7 +88,8 @@ MODEL = "qwen4:35b-a3b-q4_K_M"
 NUM_CTX = 32768
 SEEDS = (85, 1_000_003)
 ROWS = 16
-HIGH = 48
+GROUP = 60  # questions: four rows
+STATES = {"low": 5, "high": 48}
 SAVED_BEFORE_END = 1024
 WORDS = ("red", "blue", "green", "black", "white", "gold", "north", "south")
 CACHED = "prompt_eval_cached_count"
@@ -147,21 +151,25 @@ def questions() -> list[Question]:
 def schedule(asked: list[Question]) -> list[Ask]:
     """Every call in the order it is made. See THE RUNS."""
     one, two = SEEDS
-    hot = [q for q in asked if q.number % 10 == 5]
-    calls = [Ask(q, "unseeded", 1, None, "low") for q in asked]
-    calls += [Ask(q, "seeded", 1, one, "low") for q in asked]
-    calls += [Ask(q, "unseeded", 2, None, "high") for q in asked]
-    for q in asked:
-        calls.append(Ask(q, "seeded", 2, one, "high"))
-        if q.number % 5 == 0:
-            calls.append(Ask(q, "other", 1, two, "high", repeat=True))
-    for q in hot:
-        calls.append(Ask(q, "hot", 1, one, "high", 1.0))
-        calls.append(Ask(q, "hot", 2, one, "high", 1.0, repeat=True))
-        calls.append(Ask(q, "hot-other", 1, two, "high", 1.0, repeat=True))
-    calls += [Ask(q, "unseeded", 3, None, "low") for q in asked]
-    calls += [Ask(q, "seeded", 3, one, "low") for q in asked]
-    return calls + [Ask(q, "hot", 3, one, "low", 1.0) for q in hot]
+    calls: list[Ask] = []
+    for start in range(0, len(asked), GROUP):
+        group = asked[start : start + GROUP]
+        hot = [q for q in group if q.number % 10 == 5]
+        calls += [Ask(q, "unseeded", 1, None, "low") for q in group]
+        calls += [Ask(q, "seeded", 1, one, "low") for q in group]
+        calls += [Ask(q, "unseeded", 2, None, "high") for q in group]
+        for q in group:
+            calls.append(Ask(q, "seeded", 2, one, "high"))
+            if q.number % 5 == 0:
+                calls.append(Ask(q, "other", 1, two, "high", repeat=True))
+        for q in hot:
+            calls.append(Ask(q, "hot", 1, one, "high", 1.0))
+            calls.append(Ask(q, "hot", 2, one, "high", 1.0, repeat=True))
+            calls.append(Ask(q, "hot-other", 1, two, "high", 1.0, repeat=True))
+        calls += [Ask(q, "unseeded", 3, None, "low") for q in group]
+        calls += [Ask(q, "seeded", 3, one, "low") for q in group]
+        calls += [Ask(q, "hot", 3, one, "low", 1.0) for q in hot]
+    return calls
 
 
 def key_of(ask: Ask, digest: str) -> str:
@@ -225,25 +233,24 @@ async def small(client: Host, card, messages: list[dict]) -> int:
     return client.figures["prompt_eval_count"]
 
 
-async def flush(client: Host, card) -> None:
-    for n in range(10):
-        text = f"{n} {WORDS[n % len(WORDS)]} " * 40
-        await small(client, card, [{"role": "user", "content": text}])
-
-
-async def prime(client: Host, card, asked: list[Question]) -> None:
-    """Leave a state at token ``HIGH`` of the opening the requests share, and no old prompt."""
-    await flush(client, card)
+async def prime(client: Host, card, asked: list[Question], state: str) -> None:
+    """Leave a state at token ``STATES[state]`` of the opening the requests share, and no other."""
+    # Raw prompts, which share not even a chat's first tokens with any other, push the rest out.
+    for n in range(14):
+        options = {"num_predict": 1, "num_ctx": NUM_CTX, "temperature": 0.0}
+        payload = {"model": card.name, "stream": False, "raw": True, "options": options}
+        payload["prompt"] = f"{WORDS[n % len(WORDS)]} {n} " * 60
+        await client._request("POST", "/api/generate", payload=payload)
     messages = [prompt_for(q.extractor, q.passage, ask=q.extractor.ask) for q in asked]
     opening = os.path.commonprefix([m[-1]["content"] for m in messages])
-    filler, turn = 900, int(time.time())
+    filler, turn, wanted = 900, int(time.time()), SAVED_BEFORE_END + STATES[state]
     for n in range(6):
         # Another word each time, so that no primer resumes from inside the one before it.
         body = opening + f" {WORDS[(turn + n) % len(WORDS)]}" * filler
         long = await small(client, card, [*messages[0][:-1], {"role": "user", "content": body}])
-        if long == SAVED_BEFORE_END + HIGH:
+        if long == wanted:
             return
-        filler += SAVED_BEFORE_END + HIGH - long
+        filler += wanted - long
     raise SystemExit("no primer of the length wanted")
 
 
@@ -257,10 +264,20 @@ def read(q: Question, content: str) -> dict:
     return {"spans": spans, "discarded": len(found) - len(spans), "failed": 0}
 
 
+def in_state(record: dict) -> bool:
+    """Whether the host resumed this call where its run says it should have."""
+    host = record["host"]
+    wanted = host["prompt_eval_count"] - 4 if record["repeat"] else STATES[record["state"]]
+    return host[CACHED] == wanted
+
+
+def lines(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.is_file() else []
+
+
 def load(path: Path) -> dict[str, dict]:
-    if not path.is_file():
-        return {}
-    return {r["key"]: r for r in map(json.loads, path.read_text().splitlines())}
+    """The calls made in the state they were meant for. The others are asked again."""
+    return {r["key"]: r for r in lines(path) if in_state(r)}
 
 
 async def run(args) -> int:
@@ -275,64 +292,63 @@ async def run(args) -> int:
         digest = await client.digest(MODEL) or "none"
         with out.open("a", encoding="utf-8") as handle:
             for place, ask in enumerate(calls):
-                key = key_of(ask, digest)
-                if key in done:
-                    continue
-                if time.monotonic() > end or (stop is not None and stop.exists()):
-                    print(f"stopped between calls at {place} of {len(calls)}, {new} new")
-                    return 3
-                q = ask.question
-                if ask.repeat and last is not q:
-                    # The ask it follows was in an earlier chunk: leave the same prompt again.
-                    if state != ask.state:
-                        await prime(client, card, asked)
+                key, tries = key_of(ask, digest), 0
+                while key not in done:
+                    if tries == 5:
+                        raise SystemExit("the host was never in the state wanted")
+                    tries += 1
+                    if time.monotonic() > end or (stop is not None and stop.exists()):
+                        print(f"stopped between calls at {place} of {len(calls)}, {new} new")
+                        return 3
+                    q = ask.question
+                    if state != ask.state or (ask.repeat and last is not q):
+                        await prime(client, card, asked, ask.state)
                         state = ask.state
-                    await small(
-                        client, card, prompt_for(q.extractor, q.passage, ask=q.extractor.ask)
+                        if ask.repeat:  # leave the prompt it follows again
+                            prompt = prompt_for(q.extractor, q.passage, ask=q.extractor.ask)
+                            await small(client, card, prompt)
+                    started = time.perf_counter()
+                    answer = await client.chat(
+                        card,
+                        prompt_for(q.extractor, q.passage, ask=q.extractor.ask),
+                        thinking=thinking_for(card),
+                        operation="measure.85",
+                        temperature=ask.temperature,
+                        options=ask.options,
+                        response_format=response_schema(q.extractor.checks),
                     )
-                elif state != ask.state:
-                    await (
-                        prime(client, card, asked) if ask.state == "high" else flush(client, card)
-                    )
-                    state = ask.state
-                started = time.perf_counter()
-                answer = await client.chat(
-                    card,
-                    prompt_for(q.extractor, q.passage, ask=q.extractor.ask),
-                    thinking=thinking_for(card),
-                    operation="measure.85",
-                    temperature=ask.temperature,
-                    options=ask.options,
-                    response_format=response_schema(q.extractor.checks),
-                )
-                wall = round((time.perf_counter() - started) * 1000)
-                want = {"temperature": ask.temperature, "num_ctx": NUM_CTX, **(ask.options or {})}
-                if client.sent != want:
-                    raise SystemExit(f"sent {client.sent}, meant {want}")
-                record = {
-                    "key": key,
-                    "digest": digest,
-                    "condition": ask.condition,
-                    "run": ask.run,
-                    "state": ask.state,
-                    "repeat": ask.repeat,
-                    "question": q.number,
-                    "row": q.row,
-                    "content": answer.content,
-                    "thinking": answer.thinking or "",
-                    "done": answer.done_reason,
-                    "wall_ms": wall,
-                    "host": client.figures,
-                    "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                    **read(q, answer.content),
-                }
-                done[key] = record
-                handle.write(json.dumps(record) + "\n")
-                handle.flush()
-                new, last = new + 1, q
-                resumed = client.figures[CACHED]
-                if not ask.repeat and (resumed == HIGH) is not (ask.state == "high"):
-                    state = None  # another client moved it: set it again before the next ask
+                    wall = round((time.perf_counter() - started) * 1000)
+                    want = {
+                        "temperature": ask.temperature,
+                        "num_ctx": NUM_CTX,
+                        **(ask.options or {}),
+                    }
+                    if client.sent != want:
+                        raise SystemExit(f"sent {client.sent}, meant {want}")
+                    record = {
+                        "key": key,
+                        "digest": digest,
+                        "condition": ask.condition,
+                        "run": ask.run,
+                        "state": ask.state,
+                        "repeat": ask.repeat,
+                        "question": q.number,
+                        "row": q.row,
+                        "content": answer.content,
+                        "thinking": answer.thinking or "",
+                        "done": answer.done_reason,
+                        "wall_ms": wall,
+                        "host": client.figures,
+                        "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                        **read(q, answer.content),
+                    }
+                    handle.write(json.dumps(record) + "\n")
+                    handle.flush()
+                    if in_state(record):
+                        done[key] = record
+                        new, last = new + 1, q
+                    else:
+                        state = None  # another client moved it: set it and ask again
     print(f"complete, {new} new")
     return 0
 
@@ -340,10 +356,10 @@ async def run(args) -> int:
 # -- the report ---------------------------------------------------------------------------------
 
 
-def resumed(record: dict) -> int | str:
+def resumed(record: dict) -> int:
     """The leading tokens the host resumed from; for a repeat, the state it was made in."""
     if record["repeat"]:
-        return HIGH if record["state"] == "high" else "low"
+        return STATES[record["state"]]
     return record["host"][CACHED]
 
 
@@ -477,6 +493,7 @@ def report(args) -> int:
         "digest": digests.pop(),
         "num_ctx": NUM_CTX,
         "seeds": list(SEEDS),
+        "asked_again": sum(not in_state(r) for r in lines(Path(args.calls))),
         "first": min(r["at"] for r in records),
         "last": max(r["at"] for r in records),
         **assess(records),
@@ -527,7 +544,7 @@ def made(condition: str, run: int, question: int, answer: str, cached: int, quot
         "failed": 0,
         "done": "stop",
         "host": {CACHED: cached},
-        "state": "high" if cached == HIGH else "low",
+        "state": "high" if cached == STATES["high"] else "low",
         "repeat": False,
     }
 
@@ -543,7 +560,7 @@ def self_test() -> None:
         """Three runs a condition over 20 questions; each answer is ``f(run, question)``."""
         return assess(
             [
-                made(condition, r, q, f(r, q), 5 if r != 2 else HIGH, count)
+                made(condition, r, q, f(r, q), 5 if r != 2 else STATES["high"], count)
                 for condition, f, count in (
                     ("unseeded", unseeded, quotes[0]),
                     ("seeded", seeded, quotes[1]),
