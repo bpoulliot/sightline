@@ -70,6 +70,7 @@ from sightline.model import CourseDocument
 from sightline.promptset import synthetic
 from sightline.promptset.core import PACKS, Span, compare, routed_requests, score_self_test
 from sightline.promptset.pilot import course_files
+from sightline.rubric.pack import Stop
 from sightline.rubric.shipped import shipped_pack
 
 FORMAT = "sightline-84/1"
@@ -137,11 +138,49 @@ def request_of(question: Question, order: str) -> tuple[list[dict], dict]:
     return messages, response_schema(extractor.checks)
 
 
-def read_course(name: str) -> list[Question]:
+def open_course(name: str) -> tuple[CourseDocument, object]:
     paths = get_settings().paths
     file = course_files(paths)[COURSES[name] - 1]
     document = CourseDocument.from_json(paths.resolve(file).read_text(encoding="utf-8"))
-    return row_major(document, requests(), export_file_source(document, paths))
+    return document, export_file_source(document, paths)
+
+
+def read_course(name: str) -> list[Question]:
+    document, files = open_course(name)
+    return row_major(document, requests(), files)
+
+
+def shipped_stops() -> dict:
+    return {r.criterion: r.stop for r in routed_requests((PACKS[0],)).values()}
+
+
+def asked_with_stops(document, files, asked: list[Question], stops: dict, quoted: set) -> set:
+    """The questions left when each row stops (item 101) on the answers of one pass.
+
+    ``quoted`` holds the ``(row, place)`` that pass quoted from. A stop reads its passages in one
+    likely-first order, the same for every row, so an order by passage could keep it.
+    """
+    left = set()
+    for row in dict.fromkeys(q.row for q in asked):
+        mine = {q.passage.text: q for q in asked if q.row == row}
+        first = next(iter(mine.values())).extractor.request
+        extractor, stop = RowExtractor(dataclasses.replace(first, stop=stops[row])), stops[row]
+        corpus = Corpus(document, extractor, files=files)
+        placed: dict = {}
+
+        def group(artifact, stop=stop, corpus=corpus):
+            return corpus.placement.module.get(artifact.id) if stop.per_module else ""
+
+        def skip(artifact, stop=stop, placed=placed, group=group) -> bool:
+            where = group(artifact)
+            return where is not None and len(placed.get(where, ())) >= stop.places
+
+        for passage in corpus.passages(skip=skip if stop is not None else None):
+            question = mine[passage.text]
+            left.add((row, question.place))
+            if stop is not None and (row, question.place) in quoted:
+                placed.setdefault(group(passage.artifact), set()).add(passage.artifact.id)
+    return left
 
 
 # -- the calls ----------------------------------------------------------------------------------
@@ -373,6 +412,31 @@ def assess(asked: list[Question], every: dict[tuple[str, int], list[dict]]) -> d
     return entry
 
 
+def with_stops(got: dict, left: set) -> dict:
+    """What the order would save on the questions a pass with stops still asks, from whole passes.
+
+    A question keeps the prompt time it had in the ``passage`` pass where an earlier row still asks
+    about its passage, and has its time in the ``row`` pass where none does.
+    """
+    plain = {(r["row"], r["place"]): r["host"] for r in got["row", 1]}
+    seen, prompt = set(), 0
+    for record in got["passage", 1]:  # in the order asked
+        name = record["row"], record["place"]
+        if name in left:
+            again = record["place"] in seen
+            prompt += (record["host"] if again else plain[name]).get("prompt_eval_duration", 0)
+            seen.add(record["place"])
+    before = sum(plain[name].get("prompt_eval_duration", 0) for name in left)
+    generated = sum(plain[name].get("eval_duration", 0) for name in left)
+    return {
+        "questions": len(left),
+        "passages": len(seen),
+        "work_ms": ms(before + generated),
+        "prompt_ms_row_order": ms(before),
+        "prompt_ms_passage_order": ms(prompt),
+    }
+
+
 def by_question(records: list[dict]) -> list[dict]:
     return sorted(records, key=lambda r: (r["row"], r["place"]))
 
@@ -460,6 +524,10 @@ def report(args) -> int:
             if some := [calls[key] for key in keys if key in calls]:
                 got[order, number] = some
         entry = {"asked": words_of(asked), **assess(asked, got)}
+        if all(len(got.get((order, 1), ())) == len(asked) for order in ("row", "passage")):
+            quoted = {(r["row"], r["place"]) for r in got["row", 1] if r["spans"]}
+            left = asked_with_stops(*open_course(course), asked, shipped_stops(), quoted)
+            entry["with_row_stops"] = with_stops(got, left)
         if lines:
             entry["host_log"] = {f"{o}_{r}": host_view(rec, lines) for (o, r), rec in got.items()}
         payload["courses"][course] = entry
@@ -611,6 +679,22 @@ def self_test() -> None:
     check("a row left open is not compared", cut["questions_compared"] == left)
     check("in any pass", cut["cost"]["row_1"]["calls"] == cut["cost"]["nudged_1"]["calls"] == left)
     check("nor is its pass whole", "nudged_1" not in cut["whole_passes"])
+
+    # Row stops: none asks everything; one place asks until the first quote, in one place.
+    every = {(q.row, q.place) for q in asked}
+    none = dict.fromkeys((q.row for q in asked), None)
+    one = dict.fromkeys(none, Stop(places=1))
+    check("no stop asks all", asked_with_stops(document, None, asked, none, every) == every)
+    short = asked_with_stops(document, None, asked, one, every)
+    check("one place is asked a row", len({p for _, p in short}) < len({p for _, p in every}))
+    check("of every row", {row for row, _ in short} == set(none))
+    check("no quote, no stop", asked_with_stops(document, None, asked, one, set()) == every)
+    pair = {("row", 1): made("row", 1, 10), ("passage", 1): made("passage", 1, 2)}
+    saved = with_stops(pair, every)
+    places = len({q.place for q in asked})
+    want = 10 * places + 2 * (len(asked) - places)
+    check("a passage's first row pays in full", saved["prompt_ms_passage_order"] == want)
+    check("and row order pays each time", saved["prompt_ms_row_order"] == 10 * len(asked))
 
     # 4. The host's log is matched to calls, and only where there is one candidate.
     line = {"at": "2026-12-24T00:00:02", "generated": 3, "prompt": 1500}
