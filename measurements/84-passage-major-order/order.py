@@ -32,6 +32,12 @@ THE RULE, written before any answer was read. The build is the order if both hol
   ``row`` 1's quotes than that. The noise of ``row`` 1 against ``row`` 2 alone is reported too: item
   82 found such a pair can agree exactly and still understate how much an answer varies.
 
+CHANGED FOR TIME, before any quote was looked at: calls took about 20 s, twice what was planned for.
+The passes that decide come first (``PLAN``), and a pass the clock cut short is used for the rows it
+finished: every loss is over the rows whole in all the passes it compares. ``warm`` passes are added
+for the time alone: the requests of ``row`` and ``passage`` with the answer cut at one token, which
+repeats what the order does to prompt evaluation without the hours of generation.
+
 WHAT IS KEPT. ``/out/calls-<digest>.jsonl``, a line per call, resumed by a hash of the exact
 request and its pass: spans, counts, times, row codes, ordinals. Never a quote, a title or an id.
 The report is checked for counts only before it is printed.
@@ -71,8 +77,13 @@ FORMAT = "sightline-84/1"
 #: the most questions of the twelve on bodies alone; ``small`` the fewest of those with more
 #: passages than the eight prompts the host was seen to keep.
 COURSES = {"small": 3, "large": 4}
-#: A course's passes, in the order they are made.
-PASSES = (("row", 1), ("passage", 1), ("nudged", 1), ("row", 2), ("passage", 2))
+#: Every pass, in the order they are made: course, order, run.
+PLAN = (
+    *(("small", *one) for one in (("row", 1), ("passage", 1), ("nudged", 1), ("row", 2))),
+    *(("large", *one) for one in (("warm_row", 1), ("warm_passage", 1), ("row", 1))),
+    *(("large", *one) for one in (("passage", 1), ("nudged", 1), ("row", 2))),
+    *((name, *one) for name in COURSES for one in (("warm_row", 2), ("warm_passage", 2))),
+)
 OUT = Path("/out")
 
 
@@ -115,7 +126,7 @@ def row_major(document: CourseDocument, wanted: list, files) -> list[Question]:
 
 def in_order(asked: list[Question], order: str) -> list[Question]:
     """The same questions; for ``passage``, passage by passage, the rows in pack order in each."""
-    return sorted(asked, key=lambda q: q.place) if order == "passage" else list(asked)
+    return sorted(asked, key=lambda q: q.place) if "passage" in order else list(asked)
 
 
 def request_of(question: Question, order: str) -> tuple[list[dict], dict]:
@@ -179,6 +190,7 @@ def read(question: Question, content: str) -> dict:
 
 async def ask(client: Host, card, question: Question, order: str) -> dict:
     messages, schema = request_of(question, order)
+    warm = order.startswith("warm")
     client.figures = {}
     started = time.perf_counter()
     try:
@@ -188,12 +200,14 @@ async def ask(client: Host, card, question: Question, order: str) -> dict:
             thinking=thinking_for(card),
             operation="measure.84",
             response_format=schema,
+            options={"num_predict": 1} if warm else None,
         )
     except (ModelHostTimeoutError, ModelResponseError) as exc:
         # A call that never finishes is a result of its pass. Anything else ends the run.
         answer, ended = {"spans": [], "discarded": 0, "failed": 1}, type(exc).__name__
     else:
-        answer, ended = read(question, done.content), done.done_reason or "none"
+        answer = {} if warm else read(question, done.content)
+        ended = done.done_reason or "none"
     wall = round((time.perf_counter() - started) * 1000)
     return {**answer, "host": client.figures, "wall_ms": wall, "done": ended}
 
@@ -209,32 +223,32 @@ async def run(args) -> int:
         print(f"digest {digest}", flush=True)
         done = load_calls(digest)
         with cache(digest).open("a", encoding="utf-8") as out:
-            for course in args.course or COURSES:
-                asked = read_course(course)
-                for order, repeat in PASSES[: args.passes]:
-                    quotes, wall, new = 0, 0, 0
-                    for question in in_order(asked, order):
-                        key = key_of(course, order, repeat, question, digest)
-                        if key not in done:
-                            if time.monotonic() > stop_at:
-                                print(f"time is up in {course} {order} {repeat}", flush=True)
-                                return 3
-                            record = await ask(client, card, question, order)
-                            record |= {"key": key, "course": course, "order": order, "run": repeat}
-                            record |= {"row": question.row, "place": question.place}
-                            record["at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-                            done[key] = record
-                            out.write(json.dumps(record) + "\n")
-                            out.flush()
-                            new += 1
-                        quotes += len(done[key]["spans"])
-                        wall += done[key]["wall_ms"]
-                    stamp = time.strftime("%H:%M:%S")
-                    print(
-                        f"{stamp} {course} {order} {repeat}: {len(asked)} calls, {new} new, "
-                        f"{quotes} quotes, {wall / 1000:.0f} s",
-                        flush=True,
-                    )
+            for course, order, repeat in PLAN:
+                if args.only and f"{course}:{order}:{repeat}" not in args.only:
+                    continue
+                asked = in_order(read_course(course), order)
+                wall, new = 0, 0
+                for question in asked:
+                    key = key_of(course, order, repeat, question, digest)
+                    if key not in done:
+                        if time.monotonic() > stop_at:
+                            print(f"time is up in {course} {order} {repeat}", flush=True)
+                            return 3
+                        record = await ask(client, card, question, order)
+                        record |= {"key": key, "course": course, "order": order, "run": repeat}
+                        record |= {"row": question.row, "place": question.place}
+                        record["at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+                        done[key] = record
+                        out.write(json.dumps(record) + "\n")
+                        out.flush()
+                        new += 1
+                    wall += done[key]["wall_ms"]
+                stamp = time.strftime("%H:%M:%S")
+                print(
+                    f"{stamp} {course} {order} {repeat}: {len(asked)} calls, {new} new, "
+                    f"{wall / 1000:.0f} s",
+                    flush=True,
+                )
     print("complete", flush=True)
     return 0
 
@@ -296,7 +310,7 @@ def share(entry: dict) -> float:
 
 
 def judge(got: dict[tuple[str, int], list[dict]]) -> dict:
-    """THE RULE over one course. ``got`` holds each complete pass's records."""
+    """THE RULE over one course. ``got`` holds each pass's records, over the same questions."""
     spans = {name: spans_of(records) for name, records in got.items()}
     rows = [name for name in got if name[0] != "passage"]
     passages = [name for name in got if name[0] == "passage"]
@@ -329,6 +343,34 @@ def judge(got: dict[tuple[str, int], list[dict]]) -> dict:
             if list(got).index(a) < list(got).index(b)
         },
     }
+
+
+def common_rows(asked: list[Question], got: dict[tuple[str, int], list[dict]]) -> set[str]:
+    """The rows every pass finished. A pass the clock cut short counts for no row it left open."""
+    wanted = Counter(q.row for q in asked)
+    rows = set(wanted)
+    for records in got.values():
+        held = Counter(r["row"] for r in records)
+        rows &= {row for row, number in wanted.items() if held[row] == number}
+    return rows
+
+
+def assess(asked: list[Question], every: dict[tuple[str, int], list[dict]]) -> dict:
+    """One course: what each whole pass took, and THE RULE over the rows all passes finished."""
+    whole = {name: some for name, some in every.items() if len(some) == len(asked)}
+    entry: dict = {"whole_passes": {f"{o}_{r}": cost(some) for (o, r), some in whole.items()}}
+    read_passes = {
+        name: some
+        for name, some in every.items()
+        if not name[0].startswith("warm") and common_rows(asked, {name: some})
+    }
+    if ("row", 1) in read_passes and ("passage", 1) in read_passes:
+        rows = common_rows(asked, read_passes)
+        entry["rows_compared"] = len(rows)
+        entry["questions_compared"] = sum(q.row in rows for q in asked)
+        if rows:
+            entry |= judge({n: [r for r in s if r["row"] in rows] for n, s in read_passes.items()})
+    return entry
 
 
 def by_question(records: list[dict]) -> list[dict]:
@@ -411,13 +453,13 @@ def report(args) -> int:
     for course in COURSES:
         asked = read_course(course)
         got = {}
-        for order, number in PASSES:
+        for where, order, number in PLAN:
+            if where != course:
+                continue
             keys = [key_of(course, order, number, q, args.digest) for q in in_order(asked, order)]
-            if all(key in calls for key in keys):
-                got[order, number] = [calls[key] for key in keys]
-        entry = {"asked": words_of(asked)}
-        if ("row", 1) in got and ("passage", 1) in got:
-            entry |= judge(got)
+            if some := [calls[key] for key in keys if key in calls]:
+                got[order, number] = some
+        entry = {"asked": words_of(asked), **assess(asked, got)}
         if lines:
             entry["host_log"] = {f"{o}_{r}": host_view(rec, lines) for (o, r), rec in got.items()}
         payload["courses"][course] = entry
@@ -557,6 +599,19 @@ def self_test() -> None:
     check("a loss within the noise holds", within["quotes_hold"])
     check("and is told apart from repeats", not within["quotes_hold_on_repeats_alone"])
 
+    # A pass cut short counts for the rows it finished, and only those.
+    whole = {(o, 1): made(o, 1, 10) for o in ("row", "passage", "warm_row")}
+    entire = assess(asked, whole)
+    check("whole passes compare every row", entire["questions_compared"] == len(asked))
+    check("a warm pass is timed, not read", "warm_row_1" in entire["whole_passes"])
+    check("and never compared", "warm_row_1" not in entire["cost"])
+    last = whole["row", 1][-1]["row"]
+    cut = assess(asked, whole | {("nudged", 1): made("nudged", 1, 10)[:-1]})
+    left = sum(q.row != last for q in asked)
+    check("a row left open is not compared", cut["questions_compared"] == left)
+    check("in any pass", cut["cost"]["row_1"]["calls"] == cut["cost"]["nudged_1"]["calls"] == left)
+    check("nor is its pass whole", "nudged_1" not in cut["whole_passes"])
+
     # 4. The host's log is matched to calls, and only where there is one candidate.
     line = {"at": "2026-12-24T00:00:02", "generated": 3, "prompt": 1500}
     line |= {"shared": 900, "reused": 476, "evaluated": 1024}
@@ -590,8 +645,7 @@ def main() -> int:
         command.add_argument("--model", required=True)
         command.add_argument("--num-ctx", type=int, default=32768)
     commands.choices["run"].add_argument("--minutes", type=float, required=True)
-    commands.choices["run"].add_argument("--course", action="append", choices=list(COURSES))
-    commands.choices["run"].add_argument("--passes", type=int, default=len(PASSES))
+    commands.choices["run"].add_argument("--only", action="append", help="course:order:run")
     commands.choices["report"].add_argument("--digest", required=True)
     commands.choices["report"].add_argument("--hostlog")
     args = parser.parse_args()
