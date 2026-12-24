@@ -2,6 +2,7 @@
 
     uv run python measurements/85-fixed-seed/seed.py selftest
     uv run python measurements/85-fixed-seed/seed.py plan [--recorded <item 68's calls.jsonl>]
+    uv run python measurements/85-fixed-seed/seed.py before <item 68's calls.jsonl>
     uv run python measurements/85-fixed-seed/seed.py run --endpoint <host> --out DIR/calls.jsonl \
         [--minutes N] [--stop-file PATH]              # repeat until it prints "complete"
     uv run python measurements/85-fixed-seed/seed.py report DIR/calls.jsonl \
@@ -416,6 +417,29 @@ def report(args) -> int:
     return 0
 
 
+def before(args) -> int:
+    """Item 68's own repeats, from its call cache: its two runs of each request it holds twice,
+    apart by whether the host resumed from the same number of prompt tokens."""
+    held: dict[tuple[str, str, str], list[dict]] = {}
+    for line in Path(args.recorded).read_text().splitlines():
+        entry = json.loads(line)
+        row, pin, _run, digest = entry["key"].rsplit(":", 3)
+        held.setdefault((pin, row, digest), []).append(entry["body"])
+    counts: Counter = Counter()
+    for (pin, _row, _digest), bodies in held.items():
+        if len(bodies) != 2:
+            continue
+        (a, b), told = bodies, "same" if bodies[0][CACHED] == bodies[1][CACHED] else "other"
+        name = f"{pin}, {told} cached tokens"
+        counts[f"{name}: requests"] += 1
+        alike = a["message"]["content"] == b["message"]["content"]
+        counts[f"{name}: same content"] += alike
+        thought = a["message"].get("thinking") == b["message"].get("thinking")
+        counts[f"{name}: same content and thinking"] += alike and thought
+    print(json.dumps(counts, indent=1))
+    return 0
+
+
 # -- the self-test ------------------------------------------------------------------------------
 
 
@@ -529,6 +553,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("selftest")
     commands.add_parser("plan").add_argument("--recorded")
+    commands.add_parser("before").add_argument("recorded")
     command = commands.add_parser("run")
     command.add_argument("--endpoint", required=True)
     command.add_argument("--out", required=True)
@@ -545,6 +570,8 @@ def main() -> int:
         return 0
     if args.command == "plan":
         return plan(args)
+    if args.command == "before":
+        return before(args)
     return asyncio.run(run(args)) if args.command == "run" else report(args)
 
 
