@@ -236,8 +236,16 @@
       <p class="where">
         {%- if line.links %}
         {%- for link in line.links %}<a href="{{ link.url }}">{{ link.label.text }}</a>{% if not link.exact %} <span class="url-note">{{ model.labels.link_search.text }}</span>{% endif %}{% if not loop.last %}<span class="sep"> </span>{% endif %}{% endfor %}
-        {%- else %}{{ say(line.no_link) }}{% endif -%}
+        {%- elif not line.questions %}{{ say(line.no_link) }}{% endif -%}
       </p>
+      {%- if line.questions %}
+      <section class="block block-{{ line.questions.register | lower }}" data-register="{{ line.questions.register }}">
+        <h4>{{ line.questions.heading.text }}</h4>
+        {%- for s in line.questions.sentences %}
+        {{ sentence(s) }}
+        {%- endfor %}
+      </section>
+      {%- endif %}
     </div>
     {%- endfor %}
   </section>

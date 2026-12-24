@@ -1251,6 +1251,17 @@ class DocumentAccessibility(Detector):
                 evidence=item.filename,
                 note="A page of pixels. Nothing in it can be read aloud, searched or copied.",
             )
+        else:
+            # Item 106: the probe above saw no missing text layer and the extractor still read no
+            # word. Which of the two is right about a learner's screen reader is not computed here,
+            # so it is asked, never reported. A file already reported above is not asked about.
+            text = survey.text(item)
+            if not text.readable:
+                survey.question(
+                    code="pdf_text_not_read",
+                    location=location,
+                    because=text.reason or "its text could not be read",
+                )
         if not report.has_language:
             yield survey.finding(
                 code="pdf_without_a_declared_language",

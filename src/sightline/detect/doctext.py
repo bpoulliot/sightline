@@ -18,7 +18,8 @@ position moves to a new line. A string is decoded through its font's ``ToUnicode
 font has one, and as Windows-1252 where a simple font has none. A font that encodes glyph numbers
 and carries no map cannot be decoded at all: the codes are counted as not decoded, and a file
 with no decodable text is reported unreadable with that reason. Text drawn inside form objects,
-and a PDF of scanned pages, are not read; the second is D30's ``pdf_without_a_text_layer``. A PDF
+and a PDF of scanned pages, are not read. The second is D30's ``pdf_without_a_text_layer``; where
+D30 sees no such thing and no text was read, D30 asks the reviewer (roadmap item 106). A PDF
 carries no headings or lists in its content streams, so every PDF line is plain text, and the
 parser that reads them finds a heading by its words.
 """

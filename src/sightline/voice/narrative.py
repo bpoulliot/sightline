@@ -224,7 +224,7 @@ def held_unread(row: RowResult) -> bool:
         return False
     if any(entry.state is not ResultState.EXAMINED for entry in row.contributions):
         return True
-    if any(entry.undetermined for entry in row.contributions):
+    if any(entry.undetermined or entry.questions for entry in row.contributions):
         return True
     return row.tier is Tier.A and any(tag not in row.resolved_tags for tag in row.bindings)
 

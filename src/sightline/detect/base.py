@@ -66,6 +66,7 @@ from ..model import (
     RubricSummary,
     Syllabus,
 )
+from .doctext import DocumentText, document_text
 from .html_scan import Scan, scan
 from .links import LinkCheck, LinkResolver, NoLinkResolver
 from .sources import FileSource
@@ -301,19 +302,25 @@ class DetectorResult:
     #: ``clean``, or listed in an action plan. Only D48 records any (roadmap item 94); every other
     #: detector's result has none, and its file shape does not change.
     located: tuple[Finding, ...] = ()
+    #: What the detector could not settle and asks the reviewer (roadmap item 106): each one place
+    #: in the course, and in ``observed`` why Sightline could not tell. **Never an observation**:
+    #: nothing here is priced or listed as something to change. Tier C whatever the detector's own
+    #: tier is. Only D30 asks any; every other detector's file shape does not change.
+    questions: tuple[Finding, ...] = ()
 
     @property
     def clean(self) -> bool:
         """True only when the detector actually ran and found nothing it could not account for.
 
         A ``NOT_EXAMINED`` result is never clean, and neither is one still carrying something it
-        could not read. Anything downstream deciding a criterion is satisfied asks this and not
-        ``not result.findings``.
+        could not read or a question it could not answer. Anything downstream deciding a criterion
+        is satisfied asks this and not ``not result.findings``.
         """
         return (
             self.state is ResultState.EXAMINED
             and not self.findings
             and not self.undetermined
+            and not self.questions
             and self.examined > 0
         )
 
@@ -328,6 +335,8 @@ class DetectorResult:
         parts.append(f"found {len(self.findings)} observation(s)")
         if self.undetermined:
             parts.append(f"{len(self.undetermined)} could not be read")
+        if self.questions:
+            parts.append(f"{len(self.questions)} question(s) for the reviewer")
         return ", ".join(parts) + "."
 
     def to_dict(self) -> dict[str, Any]:
@@ -350,6 +359,8 @@ class DetectorResult:
             payload["crashed"] = self.crashed
         if self.located:
             payload["located"] = [entry.to_dict() for entry in self.located]
+        if self.questions:
+            payload["questions"] = [entry.to_dict() for entry in self.questions]
         return payload
 
     @classmethod
@@ -373,6 +384,7 @@ class DetectorResult:
             not_examined_because=payload.get("not_examined_because"),
             crashed=payload.get("crashed"),
             located=tuple(Finding.from_dict(entry) for entry in payload.get("located", ())),
+            questions=tuple(Finding.from_dict(entry) for entry in payload.get("questions", ())),
         )
 
 
@@ -415,12 +427,16 @@ class Parses:
     An artifact with no markup is not parsed at all: it is handed one shared empty scan, so the
     number of parses a run makes is the number of bodies that carry HTML, and a detector may read
     ``survey.parse(artifact).text`` for an assignment with no description without special-casing it.
+
+    The words in a Word or PDF file are kept the same way, by file id (:meth:`Survey.text`): two
+    detectors read them, and reading a course's PDFs is most of the detector stage's time.
     """
 
-    __slots__ = ("_scans",)
+    __slots__ = ("_scans", "_texts")
 
     def __init__(self) -> None:
         self._scans: dict[tuple[str, str], Scan] = {}
+        self._texts: dict[str, DocumentText] = {}
 
     def __len__(self) -> int:
         return len(self._scans)
@@ -433,6 +449,13 @@ class Parses:
         if page is None:
             page = self._scans[key] = scan(html)
         return page
+
+    def _text(self, file: CourseFile, files: FileSource | None) -> DocumentText:
+        text = self._texts.get(file.id)
+        if text is None:
+            data = files.read(file) if files is not None else None
+            text = self._texts[file.id] = document_text(data, file.extension)
+        return text
 
 
 class Survey:
@@ -462,6 +485,7 @@ class Survey:
         self._subjects = 0
         self._undetermined: list[Undetermined] = []
         self._located: list[Finding] = []
+        self._questions: list[Finding] = []
         self._files_by_key: dict[str, CourseFile] | None = None
 
     # -- what was examined -------------------------------------------------------------------
@@ -544,6 +568,18 @@ class Survey:
         if self._files is None:
             return None
         return self._files.read(file)
+
+    def text(self, file: CourseFile) -> DocumentText:
+        """The words in a Word or PDF file this survey handed out, read once per run.
+
+        Refuses a file this survey did not hand out, as :meth:`parse` does and for its reason.
+        """
+        if file.id not in self._examined:
+            raise LookupError(
+                f"{self._detector.id} asked for the text of {file.id}, which its survey never "
+                "handed out. Reach a file through Survey.files, so that it is counted."
+            )
+        return self._parses._text(file, self._files)
 
     # -- course structure --------------------------------------------------------------------
     #
@@ -751,6 +787,26 @@ class Survey:
     def located_records(self) -> tuple[Finding, ...]:
         return tuple(self._located)
 
+    def question(self, *, code: str, location: Location, because: str) -> None:
+        """Ask the reviewer about one place the detector could not settle (item 106).
+
+        ``because`` says what Sightline could not do, never what is wrong with the place: a limit
+        of the reader is not an observation about the course.
+        """
+        self._questions.append(
+            self.finding(
+                code=code,
+                severity=Severity.ADVISORY,
+                location=location,
+                observed=because,
+                tier=Tier.C,
+            )
+        )
+
+    @property
+    def question_records(self) -> tuple[Finding, ...]:
+        return tuple(self._questions)
+
     # -- acquisition's own record ------------------------------------------------------------
 
     def examinations(self) -> tuple[Examination, ...]:
@@ -896,6 +952,7 @@ class Detector:
 
         stamped = tuple(replace(finding, examined=examined) for finding in findings)
         located = tuple(replace(entry, examined=examined) for entry in survey.located_records)
+        questions = tuple(replace(entry, examined=examined) for entry in survey.question_records)
         return DetectorResult(
             detector=self.id,
             title=self.title,
@@ -908,6 +965,7 @@ class Detector:
             undetermined=survey.undetermined_records,
             unreadable=unreadable,
             located=located,
+            questions=questions,
         )
 
     def _explained_empty(self, survey: Survey) -> str | None:

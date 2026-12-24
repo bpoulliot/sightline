@@ -471,6 +471,13 @@ A:
     - "{code}: of {examined} examined by {checks}, {unreadable}. The row stays at {label} until those are read."
     - "For {code}, {checks} examined {examined} and {unreadable}; the row stays at {label} rather than reading clean."
 
+  # Checks ran and recorded nothing, and Sightline read no text from a file (roadmap item 106):
+  # asked of the reviewer below, so the row is not clean.
+  text_not_read:
+    - "{code}: {checks} examined {examined} and recorded no observation, and Sightline could not read text from {files}. The row stays at {label} while that is open."
+    - "For {code}, {checks} examined {examined} with no observation recorded. Sightline could not read text from {files}, so the row stays at {label}."
+    - "{code} stays at {label}: {checks} examined {examined} and recorded no observation, but Sightline could not read text from {files}."
+
   # A bound check ran over nothing, or could not run at all.
   not_examined:
     - "{code}: {names} examined nothing in this review, so the row stays at {label}."
@@ -726,6 +733,13 @@ C:
     - "{code}: the search for context stopped with an error and examined nothing, so the criterion is your call without it. The error is in the log, not here, because it can quote course content."
     - "{code}: no context was gathered, because the search stopped with an error; the criterion is for the reviewer to decide unaided. The error is in the log rather than here, because it can quote course content."
     - "For {code}, the search for context stopped with an error before examining anything, and the criterion is yours to decide. The error is in the log, not in this review, because it can quote course content."
+  # A file whose text Sightline could not read (roadmap item 106, decided 2026-12-23). {reason} is
+  # the extractor's own. Every variant says what Sightline could not do and what to check; none says
+  # the file is inaccessible or that anything needs fixing, because neither is known.
+  question_file_text:
+    - "Sightline could not read text from {place}: {reason}. Check whether it is a scanned image or uses fonts without a text mapping; what that means for this criterion is your call."
+    - "{place}: Sightline could not read its text ({reason}). Open it and check whether its words can be selected, searched and copied; how that bears on this criterion is for the reviewer to decide."
+    - "No text from {place} was read by Sightline: {reason}. That is a limit of what Sightline reads, so check whether the words can be searched and copied; what follows is yours to decide."
   question_not_run:
     - "{code}: context for this criterion was not gathered in this run, and it is your call."
     - "{code}: this run gathered no context for this criterion; it is for the reviewer to decide."

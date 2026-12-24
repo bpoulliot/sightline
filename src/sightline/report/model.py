@@ -125,6 +125,7 @@ from ..rubric.states import Coverage, Rating
 from ..voice import agreement
 from ..voice.lint import Register, Violation, default_register
 from ..voice.render import (
+    CHECK_QUESTION_SHAPE,
     PASSAGE_REGISTER,
     Piece,
     RenderedRow,
@@ -294,6 +295,9 @@ class CompactLine:
     summary: Text | None = None
     #: The revision suggestions the reviewer accepted (roadmap item 98), each labelled.
     suggestions: tuple[Text, ...] = ()
+    #: What the row's checks ask the reviewer (roadmap item 106), one block in register C with a
+    #: line per file, printed in full: a count alone would not name the file. ``None`` when none.
+    questions: Block | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -507,6 +511,8 @@ class ReportModel:
                     yield f"{line.code} suggestion {index}", text
                 for link in line.links:
                     yield f"{line.code} link", link.label
+                if line.questions is not None:
+                    yield f"{line.code} questions", line.questions.heading
 
     def sentences(self) -> Iterator[tuple[str, Sentence]]:
         """Every rendered sentence the report prints, with a location."""
@@ -522,6 +528,10 @@ class ReportModel:
                 for block in detail.blocks:
                     for sentence in block.sentences:
                         yield f"{detail.code} {sentence.shape}", sentence
+        for section in self.compact:
+            for line in section.lines:
+                for sentence in line.questions.sentences if line.questions else ():
+                    yield f"{line.code} {sentence.shape}", sentence
         for slot in self.narrative:
             yield f"narrative {slot.heading.shape}", slot.heading
             for sentence in slot.sentences:
@@ -568,6 +578,9 @@ class ReportModel:
             for line in section.lines:
                 for link in line.links:
                     yield line.code, link.url
+                for sentence in line.questions.sentences if line.questions else ():
+                    if sentence.link:
+                        yield line.code, sentence.link
 
 
 # ---------------------------------------------------------------------------------------------
@@ -919,7 +932,21 @@ class _Builder:
             ),
             summary=self.saved_summary(row),
             suggestions=self.accepted_suggestions(row),
+            questions=self.check_questions(row, rendered),
         )
+
+    def check_questions(self, row: RowResult, rendered: RenderedRow) -> Block | None:
+        """The files the row's checks ask the reviewer about (item 106), as one block, or None."""
+        asked = tuple(s for s in rendered.sentences if s.shape == CHECK_QUESTION_SHAPE)
+        if len(asked) != len(row.questions):
+            raise ReportError(
+                f"{row.code}: the renderer asked {len(asked)} question(s) about files and the "
+                f"checks hold {len(row.questions)}"
+            )
+        if not asked:
+            return None
+        blocks = blocks_of(asked, self.voice)
+        return blocks[0]
 
     # -- the action plan, by Canvas item (roadmap item 90) ---------------------------------------
 

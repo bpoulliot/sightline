@@ -61,6 +61,8 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "A.findings": ("code", "checks", "examined", "found", "artifacts"),
         "A.findings_partial": ("tags",),
         "A.unreadable": ("code", "checks", "examined", "unreadable", "label"),
+        # A row whose only open matter is a file Sightline read no text from (roadmap item 106).
+        "A.text_not_read": ("code", "checks", "examined", "files", "label"),
         "A.not_examined": ("code", "names", "label"),
         "A.partial": ("code", "tags", "label"),
         "A.check": ("title", "detector", "examined", "subjects", "found"),
@@ -123,6 +125,8 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "C.question_nothing_in_scope": ("code", "scope"),
         "C.question_not_run": ("code",),
         "C.question_crashed": ("code",),
+        # A file whose text Sightline could not read, asked of the reviewer (roadmap item 106).
+        "C.question_file_text": ("place", "reason"),
         "D.limit": ("code", "label"),
         "D.not_yet_implemented": ("code", "tags"),
         "D.no_deterministic_coverage": ("code",),
