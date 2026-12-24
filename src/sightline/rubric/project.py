@@ -620,7 +620,7 @@ def _row(
         for result in results:
             # A locating row's evidence is what was located at the level its criterion names.
             located = (
-                tuple(entry for entry in result.located if entry.context.get("level") == level)
+                tuple(entry for entry in result.located if _at_level(entry, level))
                 if held
                 else result.located
             )
@@ -753,7 +753,13 @@ def _rate(
         return Rating.NO_RESPONSE, None, notes
 
     if locates(criterion.tier, criterion.bindings):
-        return _rate_located(criterion, contributions, notes)
+        locating = [e for e in contributions if e.capability_tag in LOCATING_CAPABILITIES]
+        companions = [e for e in contributions if e.capability_tag not in LOCATING_CAPABILITIES]
+        if locating and not any(e.findings or e.undetermined for e in companions):
+            return _rate_located(criterion, locating, notes, unexamined=unexamined)
+        if any(entry.withheld for entry in locating):
+            # Item 104: a companion's observations band the row below, and D48's search waits.
+            notes.append(PENDING_BESIDE_A_BAND)
 
     unreadable = [entry for entry in contributions if entry.undetermined]
     findings = [finding for entry in contributions for finding in entry.findings]
@@ -838,31 +844,78 @@ PENDING_ROW_PASS = (
     "its quotes; where it quotes none either, the search result is recorded and priced."
 )
 
+#: The same, on a row another bound check has already banded (roadmap item 104).
+PENDING_BESIDE_A_BAND = (
+    "No stated objective was located by a heading, a list under one, a label or an opener. The "
+    "row pass decides whether that is recorded here: only where it quotes no objectives either is "
+    "the search result added to the observations below and priced with them."
+)
+
+#: Where each level's objectives were looked for, and the decision that lets them read clean.
+_LOCATED_AT = {
+    "syllabus": ("stated objective(s) in the syllabus", "2026-12-23 (roadmap item 104)"),
+    "course": ("stated course-level objective(s)", "2026-12-17 (roadmap item 94)"),
+    "module": ("stated module-level objective(s)", "2026-12-17 (roadmap item 94)"),
+}
+
+
+def _at_level(entry: Finding, level: str | None) -> bool:
+    """Whether a located objective is at the level a locating row's criterion names."""
+    if level != "syllabus":
+        return entry.context.get("level") == level
+    from ..detect.objectives import in_the_syllabus  # it reads the extract layer's verb table
+
+    return in_the_syllabus(entry.location)
+
 
 def _rate_located(
-    criterion: Criterion, contributions: Sequence[Contribution], notes: list[str]
+    criterion: Criterion,
+    contributions: Sequence[Contribution],
+    notes: list[str],
+    *,
+    unexamined: Sequence[str] = (),
 ) -> tuple[Rating, float | None, list[str]]:
     """Item 94's rule for RSI 1, COAL 1 and COAL 2: located objectives read Sufficiently Present.
 
     Tier B, and still read clean: the operator's decision of 2026-12-17 overrides item 28 for rows
-    bound only to a locating capability. What was located is the evidence and the wording is the
+    bound to a locating capability. What was located is the evidence and the wording is the
     reviewer's to judge. Nothing located leaves the row at No Response until :func:`settle` has
     the row pass's answer.
+
+    Item 104 (decided 2026-12-23) extends it to GSOV 9, which asks about the syllabus and binds
+    whether there is one as well: ``contributions`` are the locating checks' alone, reached only
+    where that companion recorded nothing. ``unexamined`` names one that did not run, and then the
+    row cannot read clean.
     """
     level = located_level(criterion.text)
     located = [entry for contribution in contributions for entry in contribution.located]
     if located:
         places = len({entry.location.artifact_id for entry in located})
         names = ", ".join(sorted({contribution.detector for contribution in contributions}))
+        what, decided = _LOCATED_AT[level]
+        found = (
+            f"{names} located {len(located)} {what} in {places} place(s). Whether each describes "
+            "a single discrete, measurable behaviour is the reviewer's reading."
+        )
+        if unexamined:
+            notes.append(
+                f"{found} Bound here and examined by nothing in this review: "
+                f"{', '.join(unexamined)}, so the row is left at the instrument's default."
+            )
+            return Rating.NO_RESPONSE, None, notes
         notes.append(
-            f"{names} located {len(located)} stated {level}-level objective(s) in {places} "
-            "place(s). Whether each describes a single discrete, measurable behaviour is the "
-            "reviewer's reading. Located objectives read Sufficiently Present on this Tier B row "
-            "by the operator's decision of 2026-12-17 (roadmap item 94)."
+            f"{found} Located objectives read Sufficiently Present on this Tier B row by the "
+            f"operator's decision of {decided}."
         )
         return Rating.SUFFICIENTLY_PRESENT, 0.0, notes
     if any(contribution.withheld for contribution in contributions):
         notes.append(PENDING_ROW_PASS)
+    elif level == "syllabus":
+        notes.append(
+            "No stated objective was located in the syllabus, and the course states objectives "
+            "elsewhere, so nothing computed settles this row; the passages located for it are its "
+            "evidence."
+        )
     else:
         notes.append(
             f"No stated objective at the {level} level this criterion names was located, so "
@@ -882,6 +935,9 @@ def settle(
     **nothing**, the held observation is put on the row and priced like any other, and the row is
     banded. A row pass that did not run, crashed, or left a passage unread settles nothing.
 
+    A row another bound check has already banded (GSOV 9 with no syllabus, item 104) settles the
+    same way: the held observation joins the ones on it, or the quotes keep it off.
+
     Pure and idempotent: a settled row is left as it is, so settling twice is settling once.
     ``extractions`` are :class:`~sightline.extract.runner.RowExtraction`, read structurally.
     """
@@ -900,9 +956,18 @@ def _settled(
     projection: Projection,
 ) -> RowResult:
     held = [entry for entry in row.contributions if entry.withheld]
-    if not held or row.rating is not Rating.NO_RESPONSE or extraction is None:
+    if not held or extraction is None:
+        return row
+    if row.rating is not Rating.NO_RESPONSE and not row.rating.is_band:
         return row
     result = extraction.result
+    if result.evidence and row.rating.is_band:
+        note = (
+            f"The row pass quoted {len(result.evidence)} passage(s) for this row, so the parser's "
+            "empty search is not recorded on it. The band covers the observations below only."
+        )
+        kept = tuple(entry for entry in row.notes if entry not in (PENDING_BESIDE_A_BAND, note))
+        return replace(row, notes=(*kept, note))
     if result.evidence:
         note = (
             f"The row pass quoted {len(result.evidence)} passage(s) for this row, so it stays at "
@@ -931,7 +996,7 @@ def _settled(
         return row
     band = scale.band_for(hours)
     rating = Rating(band.rating)
-    notes = [entry for entry in row.notes if entry != PENDING_ROW_PASS]
+    notes = [e for e in row.notes if e not in (PENDING_ROW_PASS, PENDING_BESIDE_A_BAND)]
     # Item 100: a scoped row pass names the scope it read, so "quoted none" is never taken for
     # "none in the course".
     from ..extract.scope import describe as describe_scope  # the extract layer imports this one
@@ -940,8 +1005,9 @@ def _settled(
     within = f" in its scope ({describe_scope(scope)})" if scope else ""
     notes.append(
         f"Neither the parser nor the row pass located a stated objective: the row pass read "
-        f"{result.passages} passage(s){within} and quoted none. The search result is the "
-        "observation below, priced like any other."
+        f"{result.passages} passage(s){within} and quoted none. The search result is "
+        + ("among the observations" if row.findings else "the observation")
+        + " below, priced like any other."
     )
     skipped = len(getattr(result, "not_asked", ()) or ())
     if skipped:
@@ -955,7 +1021,7 @@ def _settled(
         notes.append(
             "Some files could not be read, so the rolled-up effort is a floor rather than a total."
         )
-    if not model.calibrated:
+    if not model.calibrated and model.note not in notes:
         notes.append(model.note)
     return replace(
         row,

@@ -278,13 +278,13 @@ def test_a_docx_syllabus_reaches_the_rows_that_read_the_syllabus() -> None:
             for code, r in requests.items()
             if "syllabus" in r.terms or (r.documents and not r.terms)
         }
-        # Before item 95 only the objectives rows read it (item 94).
+        # Without terms, as before item 95, only the locating rows read it (items 94 and 104).
         before = _requests(pack_id, document, files=files, terms=False)
         assert {
             code
             for code, request in before.items()
             if "ENGL 1000 Syllabus Spring.docx" in _reads(document, request, files)
-        } == ({"1"} if pack_id == RSI else {"COAL 1", "COAL 2"})
+        } == ({"1"} if pack_id == RSI else {"COAL 1", "COAL 2", "GSOV 9"})
 
 
 def test_a_file_whose_text_matches_a_term_reaches_the_row_whatever_its_name() -> None:
@@ -501,11 +501,13 @@ def sample_calls(repo_root: Path = REPO) -> dict[str, dict[str, int]]:
 
 #: Measured by :func:`sample_calls` when item 95 was built; ``measurements/95-documents/`` prints
 #: the same figures. A bundle carries no bytes, so no file is ever read and nothing changes.
+#: *Before* was 696 there for the 3.1.3 pack: item 104 made GSOV 9 a locating row, which with no
+#: terms reads all three files. With its terms, as shipped, it reads what it did.
 SAMPLE_CALLS = {
     f"{RSI}/bundle": {"before": 165, "after": 165},
     f"{RSI}/with_files": {"before": 168, "after": 183},
     f"{REFERENCE}/bundle": {"before": 690, "after": 690},
-    f"{REFERENCE}/with_files": {"before": 696, "after": 726},
+    f"{REFERENCE}/with_files": {"before": 699, "after": 726},
 }
 
 

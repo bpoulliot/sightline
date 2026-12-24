@@ -482,7 +482,11 @@ def test_the_objectives_rows_and_only_they_read_documents() -> None:
     assert requests["1"].documents is True
     assert [code for code, r in requests.items() if r.documents] == ["1"]
     reference = {r.criterion: r for r in _requests(REFERENCE, word_syllabus_course())}
-    assert sorted(code for code, r in reference.items() if r.documents) == ["COAL 1", "COAL 2"]
+    assert sorted(code for code, r in reference.items() if r.documents) == [
+        "COAL 1",
+        "COAL 2",
+        "GSOV 9",  # item 104
+    ]
 
 
 def test_a_docx_syllabus_reaches_the_objectives_row_pass_as_passages() -> None:

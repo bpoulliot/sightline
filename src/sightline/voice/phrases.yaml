@@ -553,7 +553,7 @@ B:
     - "For {code}, {checks} examined {examined} with nothing recorded; that leaves the criterion open, and it stays at {label}."
 
   # A row whose check locates what the criterion asks for (roadmap item 94, decided 2026-12-17):
-  # RSI 1, COAL 1 and COAL 2, and D48's stated objectives. Located objectives are proposed
+  # RSI 1, COAL 1 and COAL 2, and GSOV 9 since item 104; D48's stated objectives. Located objectives are proposed
   # Sufficiently Present, each listed with its place, and the wording is handed to the reviewer.
   # None located is not an absence on its own: the located passages decide.
   located:

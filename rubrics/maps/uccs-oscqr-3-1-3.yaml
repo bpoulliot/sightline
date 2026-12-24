@@ -263,10 +263,13 @@ criteria:
     documents:
       terms: [syllabus, contact, email, "e mail", "office hours", phone, "communicat*",
         interaction, department, program, respond, response]
-  GSOV 9:  # D01; D11.
+  GSOV 9:  # D01; D48. Bound to the objectives the syllabus states, not to the Outcomes tool (D11;
+           # operator's decision of 2026-12-23, roadmap item 104). Objectives located in the
+           # syllabus read Sufficiently Present where D01 recorded nothing; "measurable,
+           # student-focused ... prominently" stays the reviewer's reading.
     tier: B
     scope: {kinds: [syllabus, document]}
-    bindings: [syllabus_presence, outcomes_defined]
+    bindings: [syllabus_presence, objectives_stated]
     documents:
       terms: [syllabus, objective, outcome, CLO, SLO, "competenc*", "will be able to",
         "by the end of"]

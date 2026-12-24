@@ -48,7 +48,14 @@ from sightline.rubric.coverage import PackCoverage, pack_coverage
 from sightline.rubric.importer import import_workbook
 from sightline.rubric.mapping import load as load_mapping
 from sightline.rubric.pack import RubricPack
-from sightline.rubric.project import PENDING_ROW_PASS, Projection, RowResult, TagIndex, project
+from sightline.rubric.project import (
+    PENDING_BESIDE_A_BAND,
+    PENDING_ROW_PASS,
+    Projection,
+    RowResult,
+    TagIndex,
+    project,
+)
 from sightline.rubric.routing import locates
 from sightline.rubric.shipped import pack_paths, packs_dir, shipped_pack, shipped_packs
 from sightline.rubric.states import Coverage, Rating
@@ -601,11 +608,19 @@ def test_no_binding_is_a_detector_id() -> None:
                 assert not re.fullmatch(r"[DE]\d{2}", tag)
 
 
-def test_every_capability_in_the_vocabulary_is_bound_by_a_shipped_pack() -> None:
-    """A concept nothing points at is a concept nobody asked for. The reference instrument alone
-    binds all 46, which is a fact about that instrument's breadth rather than a requirement."""
+def _reached(pack: RubricPack) -> set[str]:
+    """The tags a pack points at: its rows' bindings, and its checklists' computed checks."""
+    bound = {tag for criterion in pack.criteria for tag in criterion.bindings}
+    return bound | {c.tag for row in pack.criteria for c in row.checklist if c.tag is not None}
+
+
+def test_every_capability_in_the_vocabulary_is_reached_by_a_shipped_pack() -> None:
+    """A concept nothing points at is a concept nobody asked for. All but one are bound to a row:
+    ``outcomes_defined`` (D11) is only RSI 2's computed check since GSOV 9 stopped binding it
+    (roadmap item 104)."""
+    assert set().union(*(_reached(pack) for pack in both())) == set(vocabulary().tags)
     bound = {tag for pack in both() for criterion in pack.criteria for tag in criterion.bindings}
-    assert bound == set(vocabulary().tags)
+    assert set(vocabulary().tags) - bound == {"outcomes_defined"}
 
 
 def test_tier_d_rows_carry_no_binding() -> None:
@@ -752,6 +767,12 @@ def test_a_row_its_bindings_do_not_settle_cannot_read_clean_and_one_they_do_stil
         for row in found.rows:
             if locates(row.tier, row.bindings):
                 # Its "none found" is held back until the row pass has answered (settle).
+                if len(row.bindings) > 1:
+                    # GSOV 9 (item 104): the syllabus check beside it still bands the row.
+                    assert row.rating.is_band and PENDING_BESIDE_A_BAND in row.notes, row.code
+                    assert row.contributions[0].findings == row.findings, row.code
+                    assert any(entry.withheld for entry in row.contributions), row.code
+                    continue
                 assert (row.rating, row.hours) == (Rating.NO_RESPONSE, None), row.code
                 assert not row.findings and any(entry.withheld for entry in row.contributions)
                 assert PENDING_ROW_PASS in row.notes, row.code
@@ -766,10 +787,11 @@ def test_a_row_its_bindings_do_not_settle_cannot_read_clean_and_one_they_do_stil
     # and binds the tool inventory beside them. The inventory alone, run clean, is not the answer.
     assert (REFERENCE_ID, "ACD 1") in partly_a
     assert fed_b.get(RSI_ID)
-    # Item 94's three rows, and only those, are bound to a locating capability.
+    # Item 94's three rows and item 104's GSOV 9, and only those, are locating rows.
     assert sorted(located_rows) == [
         (REFERENCE_ID, "COAL 1"),
         (REFERENCE_ID, "COAL 2"),
+        (REFERENCE_ID, "GSOV 9"),
         (RSI_ID, "1"),
     ]
     gsov7 = only(project(reference(), _clean_run_of_every_bound_capability(reference())), "GSOV 7")
@@ -1010,8 +1032,7 @@ def test_the_reference_workbook_opens_the_ordinary_way() -> None:
 
 
 def test_the_packs_and_the_detectors_agree_on_what_a_capability_is() -> None:
-    """The joint itself: every tag a detector declares is a tag a pack may bind, and the ten this
-    build implements are all reachable from the reference pack."""
+    """The joint itself: every tag a detector declares is a tag a pack may bind, and those this
+    build implements are all reachable from the shipped packs."""
     index = TagIndex.build()
-    bound = {tag for criterion in reference().criteria for tag in criterion.bindings}
-    assert set(index.detectors_by_tag) <= bound
+    assert set(index.detectors_by_tag) <= set().union(*(_reached(pack) for pack in both()))

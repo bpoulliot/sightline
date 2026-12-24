@@ -264,6 +264,7 @@ each item opening with a task verb. Each is recorded with its place and its leve
 module, as evidence rather than as an observation; when none is found, one observation names what
 was searched. RSI 1, COAL 1 and COAL 2 bind it rather than D11, because a course can state its
 objectives in its syllabus and never open the Outcomes tool (roadmap item 94, SPEC §05 and §07).
+GSOV 9 binds it too, and counts only what the syllabus states (roadmap item 104).
 
 **Some of these answer with an absence, and an absence still has to open somewhere.** A finding
 about the course as a whole is located on the course itself, which `by_id` resolves and

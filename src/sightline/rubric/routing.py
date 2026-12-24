@@ -86,11 +86,22 @@ from .states import Coverage
 #: through a document filter in its pack; a locating row with none reads every file.
 LOCATING_CAPABILITIES: frozenset[str] = frozenset({"objectives_stated"})
 
+#: What a locating row may bind beside its locating capability (roadmap item 104): GSOV 9 asks what
+#: the syllabus features, so it binds whether there is a syllabus too. A companion's observations
+#: are priced on the row as on any other, and the row reads clean only where it recorded none. A
+#: row binding anything else beside a locating capability is not a locating row.
+LOCATING_COMPANIONS: frozenset[str] = frozenset({"syllabus_presence"})
+
 
 def locates(tier: Tier, bindings: Iterable[str]) -> bool:
-    """Whether a row is one of item 94's: Tier B and bound to locating capabilities only."""
-    tags = tuple(bindings)
-    return tier is Tier.B and bool(tags) and all(tag in LOCATING_CAPABILITIES for tag in tags)
+    """Whether a row is a locating row (items 94 and 104): Tier B, bound to a locating capability,
+    and to nothing else but a companion of one."""
+    tags = frozenset(bindings)
+    return (
+        tier is Tier.B
+        and bool(tags & LOCATING_CAPABILITIES)
+        and tags <= LOCATING_CAPABILITIES | LOCATING_COMPANIONS
+    )
 
 
 #: A criterion asking about a module's objectives rather than the course's names the module first:
@@ -98,13 +109,20 @@ def locates(tier: Tier, bindings: Iterable[str]) -> bool:
 #: objectives...".
 _MODULE_LEVEL = re.compile(r"^\W*(?:module|unit|week|lesson)\b", re.IGNORECASE)
 
+#: GSOV 9 reads "Syllabus features ... course objectives prominently": it names the syllabus first,
+#: and an objective stated anywhere else is not its evidence (roadmap item 104).
+_SYLLABUS_LEVEL = re.compile(r"^\W*syllabus\b", re.IGNORECASE)
+
 
 def located_level(text: str) -> str:
     """The level of stated objective a locating row asks about, read off its own first word.
 
-    ``"module"`` for a criterion that opens by naming a module (or unit, week or lesson), and
-    ``"course"`` otherwise. What D48 locates at the other level is not this row's evidence.
+    ``"module"`` for a criterion that opens by naming a module (or unit, week or lesson),
+    ``"syllabus"`` for one that opens by naming the syllabus, and ``"course"`` otherwise. What D48
+    locates elsewhere is not this row's evidence.
     """
+    if _SYLLABUS_LEVEL.match(text or ""):
+        return "syllabus"
     return "module" if _MODULE_LEVEL.match(text or "") else "course"
 
 
@@ -474,6 +492,7 @@ __all__ = [
     "EXPECTATIONS",
     "GUIDANCE_LABEL",
     "LOCATING_CAPABILITIES",
+    "LOCATING_COMPANIONS",
     "ExtractionRequest",
     "RoutingContractError",
     "RoutingManifest",
