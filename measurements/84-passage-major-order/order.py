@@ -376,6 +376,12 @@ def judge(got: dict[tuple[str, int], list[dict]]) -> dict:
         "noise": {title(a, b): entry for (a, b), entry in pairs.items()},
         "passage_against_row": {title(a, b): entry for (a, b), entry in against.items()},
         "passage_against_passage": repeats,
+        "passage_against_row_by_reuse": {
+            f"{'same' if same else 'other'}_reuse": loss(
+                *(spans_of(some) for some in by_reuse(got["row", 1], got["passage", 1], same))
+            )
+            for same in (True, False)
+        },
         "saves_time": max(work[p] for p in passages) < min(work[r] for r in plain),
         "quotes_hold": all(share(e) <= noise for e in against.values()),
         "quotes_hold_on_repeats_alone": all(
@@ -418,16 +424,26 @@ def assess(asked: list[Question], every: dict[tuple[str, int], list[dict]]) -> d
     return entry
 
 
+def by_reuse(some: list[dict], other: list[dict], same: bool) -> tuple[list[dict], list[dict]]:
+    """Two passes' records of the requests where the host reused the same number of prompt tokens
+    in both, or did not."""
+    name = "prompt_eval_cached_count"
+    pairs = zip(by_question(some), by_question(other), strict=True)
+    kept = [(a, b) for a, b in pairs if (a["host"].get(name) == b["host"].get(name)) is same]
+    return [a for a, _ in kept], [b for _, b in kept]
+
+
 def repeats_by_reuse(some: list[dict], other: list[dict]) -> dict:
     """The same requests in two passes: how many generated the same number of tokens, apart for
     those where the host reused the same number of prompt tokens both times (item 82's reading)."""
     entry: Counter = Counter()
-    for one, two in zip(by_question(some), by_question(other), strict=True):
-        name = "prompt_eval_cached_count"
-        where = "same_reuse" if one["host"].get(name) == two["host"].get(name) else "other_reuse"
-        entry[where] += 1
-        same = one["host"].get("eval_count") == two["host"].get("eval_count")
-        entry[f"{where}_same_answer_length"] += same
+    for same, where in ((True, "same_reuse"), (False, "other_reuse")):
+        for one, two in zip(*by_reuse(some, other, same), strict=True):
+            entry[where] += 1
+            entry[f"{where}_same_answer_length"] += one["host"].get("eval_count") == two[
+                "host"
+            ].get("eval_count")
+            entry[f"{where}_same_quotes"] += one["spans"] == two["spans"]
     return dict(entry)
 
 
@@ -689,8 +705,10 @@ def self_test() -> None:
 
     one, two = made("row", 1, 10), made("row", 2, 10)
     one[0]["host"] = one[0]["host"] | {"prompt_eval_cached_count": 5, "eval_count": 9}
-    made_of = {"other_reuse": 1, "other_reuse_same_answer_length": 0}
-    made_of |= {"same_reuse": len(asked) - 1, "same_reuse_same_answer_length": len(asked) - 1}
+    one[0]["spans"] = []
+    made_of = {"other_reuse": 1, "other_reuse_same_answer_length": 0, "other_reuse_same_quotes": 0}
+    rest = ("same_reuse", "same_reuse_same_answer_length", "same_reuse_same_quotes")
+    made_of |= dict.fromkeys(rest, len(asked) - 1)
     check("repeats are told apart by reuse", repeats_by_reuse(one, two) == made_of)
 
     # A pass cut short counts for the rows it finished, and only those.
