@@ -97,7 +97,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **CLOSED** 2026-12-16 — decided (operator): an RSI review uses the RSI wording; already as built | — The RSI map binds from RSI's own text (no crosswalk), and a row pass sends the row's own criterion text |
 | 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | **DONE** — PR #100. `sightline.llm.answers`: kept under `cache/answers/`, keyed on the request as sent plus the host's digest; kept only once parsed; a reused call says `reused` with no latency or tokens; the router bypasses it |
 | 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | **DONE** — PR #101. Per routed row, a passage whose text exactly matches one already answered is not sent; the answer is verified and located in each place; the record's `answer_from` names the first place; `B.quotes_shared` says *asked once*. Pilot: 869 of 8,976 calls a pass (79 of 816 passages) |
-| 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #PRNUM. `measurements/82-short-passages-packed/`. No `k` holds in either run: packs lose 12 to 18 % of the quotes, two one-passage runs at most 11 %. Close, and one row (RSI 17) carries it. At most about 9 % of a pass's time |
+| 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #128. `measurements/82-short-passages-packed/`. No `k` holds in either run: packs lose 12 to 18 % of the quotes, two one-passage runs at most 11 %. Close, and one row (RSI 17) carries it. At most about 9 % of a pass's time |
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
@@ -803,7 +803,7 @@ lost against ground truth beside two ground-truth runs' disagreement (item 68's 
 quotes, calls, completion tokens and wall time, per k and per artifact kind (announcements first). *Outcome:* a
 READY build item at the largest k that loses no more than two ground-truth runs differ by, or closed. Not beside
 a pilot run: the host has one slot.
-*Measured 2026-12-24 (PR #PRNUM): closed, not built.* `measurements/82-short-passages-packed/` (README, harness,
+*Measured 2026-12-24 (PR #128): closed, not built.* `measurements/82-short-passages-packed/` (README, harness,
 counts). `qwen4:35b-a3b-q4_K_M`, thinking on; 37 sampled blocks, 162 of the 772 short questions that can be packed.
 Two one-passage runs lose 7.9 and 11.3 % of each other's quotes. `k` = 2 loses 12.5 and 12.5 % in its two runs, `k` = 4
 18.0 and 12.2 %, `k` = 8 14.8 and 13.6 %, so **none holds**. *It is close:* `k` = 2 holds in 43 and 46 % of resampled
@@ -4843,7 +4843,7 @@ to this.**
 **2026-12-23 — item 106 built (PR #127).** SPEC §05, §06 and §07 amended: a check can ask the reviewer a question, which
 is neither an observation nor priced, and which keeps its row from reading clean.
 
-**2026-12-24 — item 82 measured and closed (PR #PRNUM).** By the entry's outcome rule: no `k` loses as little as two
+**2026-12-24 — item 82 measured and closed (PR #128).** By the entry's outcome rule: no `k` loses as little as two
 one-passage runs differ by. The reference runs first agreed exactly, which the host's prompt cache explains, so the rule
 was moved to runs that can differ, before those runs were read and after the packs' first run was; the README says so.
 Entries 84, 85 and 107 gain a sentence each on it.
