@@ -42,7 +42,8 @@ THE LARGE COURSE'S NOISE is ``row`` 1 against ``nudged``, and it has no ``row`` 
 pass there was started and given up: the host reused the same 48 tokens of every prompt as in the
 first, and its calls came back the same, so it could only have shown a noise of nothing (on the
 small course the number had moved between the two). This was settled after the ``passage`` pass's
-loss on that course had been seen and before any answer of ``nudged`` was; the rule is the one above.
+loss on that course had been seen and before any answer of ``nudged`` was; the rule is
+the one above.
 
 WHAT IS KEPT. ``/out/calls-<digest>.jsonl``, a line per call, resumed by a hash of the exact
 request and its pass: spans, counts, times, row codes, ordinals. Never a quote, a title or an id.
