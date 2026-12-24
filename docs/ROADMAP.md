@@ -121,7 +121,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 103 | Every row's question about one passage, asked in one call: do the quotes hold? | 2 | **CLOSED, not built** — measured 2026-12-23 under the entry's own condition (decided 2026-12-17, operator) | **DONE** — PR #125. `measurements/103-one-call-per-passage/`. Pilot set, both combined runs: 19 and 20 of 30 rows lose more quotes than the reference runs disagree (a repeat per-row run: 5). 237 calls → 21, about 40 % less time |
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **READY** — decided 2026-12-23 (operator, interactive): `objectives_stated` in place of `outcomes_defined`, and item 94's Sufficiently Present exception extends to the row | **DONE** — PR #126. GSOV 9 binds `syllabus_presence` and `objectives_stated`; objectives located in the syllabus read Sufficiently Present where D01 recorded nothing; no row binds D11 now. No other row of either pack moves on the sample course |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
-| 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **NEEDS DECISION** — filed 2026-12-21 (operator), from the v0.3.0 RSI batch; one decision: what a file the row passes could not read becomes on the report | — |
+| 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **READY** — decided 2026-12-23 (operator): ask the reviewer, a Tier C question naming the file and the reason, never priced; measured first | — |
 | 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
 | 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
 | 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
@@ -1084,7 +1084,7 @@ GSOV 9 the row then lists the objectives located in that file and still reads a 
 the Syllabus screen finds nothing there) and names the file beside it. Shares the cause: none — one detector's scope.
 Not queued.
 
-**106 · NEEDS DECISION (filed 2026-12-21 by the operator, interactive). A PDF whose text Sightline cannot extract is
+**106 · READY (filed 2026-12-21 by the operator, interactive; decided 2026-12-23, operator, interactive). A PDF whose text Sightline cannot extract is
 reported only when D30's probe also finds no text layer.** Since item 95 the row passes read PDF and Word files, so a
 file whose text cannot be extracted is now counted on each row that would have read it: pilot course 3 of run
 `a81bbbf4` (`v0.3.0`) recorded **41 passages that could not be read**, against 1 on `v0.2.0`, which read no files.
@@ -1107,6 +1107,10 @@ That turns an extractor's limit into a definite claim, so it would need the prob
 Leave it as now: listed per row as *not read*, absent from the report. *Before any build, measure:* across the batch's
 reviewed courses, in place and counts only, the files the extractor read no text from, by reason, against D30's
 verdict on each. Shares the cause: none (item 95 surfaced it; D30's probe and `pdf_text` answer different questions).
+*Decided 2026-12-23 (operator, interactive; "Ask the reviewer"):* **(a)**, a Tier C question on D30's rows naming the
+file and the extractor's reason, never priced as a fix. The measurement runs first. The wording never claims the
+file is inaccessible: it says what Sightline could not do and what to check. A file D30 already reports is not asked
+about twice.
 
 **105 · READY (filed 2026-12-21 by the operator, interactive; diagnosed and decided the same day). Item 97's check refuses three summary
 drafts in four on a real course.** The first course of the 11-course RSI batch on `v0.3.0` (run `a81bbbf4`, pilot
