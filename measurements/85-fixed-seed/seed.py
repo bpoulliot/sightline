@@ -14,22 +14,31 @@ requests item 68 sent. Nothing reaches Canvas, and nothing is written but ``--ou
 
 THE TWO STATES. Items 82 and 84 found that a request with no seed already repeats exactly while the
 host resumes from the same number of cached prompt tokens, and stops repeating when that number
-changes. Back-to-back repeats alone would therefore say nothing about a seed. So each condition is
-run in both states: ``cold``, after other prompts, where the host resumes from a few leading
-tokens; and ``warm``, straight after the same prompt, where it resumes from the prompt's end. Each
-answer reports the number (``prompt_eval_cached_count``), and the report goes by that number and
-not by the state that was intended.
+changes. Back-to-back repeats would therefore say nothing about a seed. So the same requests are
+sent in two states of the host, set on purpose: ``low``, where it resumes every prompt from its
+first 5 tokens or so, and ``high``, where it resumes from 48. All the requests open with the same
+57 tokens, and the host saves a state 1,024 tokens before a prompt's end (item 84), so a *primer*
+of 1,024 + 48 tokens with the same opening leaves a state at 48 that the next prompts resume from
+and hand on. Ten short foreign prompts (``flush``) push such prompts out of the host's cache.
+Each answer reports the number it resumed from (``prompt_eval_cached_count``), and the report goes
+by that number, not by the state that was meant.
 
-THE RUNS, by two rows (30 questions) at a time, so that a prompt's cold run finds it gone from the
-host's cache:
+An immediate repeat is no third state: it resumes 4 tokens before the prompt's end, from what the
+first ask left there, and does the same arithmetic. It counts as the state of the ask it follows.
 
-* unseeded 1 (cold) and 2 (warm), question by question; seeded 1 (cold) and 2 (warm) likewise;
-  unseeded 3 (cold); seeded 3 (cold). The seeded runs send ``options.seed`` = ``SEEDS[0]``.
-* ``other`` (warm): ``SEEDS[1]`` on every fifth question, straight after its seeded 3. It is read
-  beside seeded 2, the same state with the first seed.
-* ``hot`` runs, on every tenth question, at temperature 1 instead of the shipped 0: the first seed
-  three times (cold, warm, warm), then the second seed (warm). They show whether the host honours
-  a seed at all where it samples, which temperature 0 may not let it.
+THE RUNS, each over all 240 questions unless said:
+
+* ``low``: unseeded 1, seeded 1. ``high``: unseeded 2, seeded 2. ``low`` again: unseeded 3,
+  seeded 3. The seeded runs send ``options.seed`` = ``SEEDS[0]``.
+* ``other``: ``SEEDS[1]`` on every fifth question, straight after its seeded 2.
+* ``hot``, on every tenth question, at temperature 1 instead of the shipped 0: the first seed in
+  ``high`` (1), again straight after (2), and in ``low`` (3); ``hot-other`` is the second seed
+  straight after 2. They show whether the host honours a seed where it samples, which temperature
+  0 may not let it.
+
+CHANGED after the first 24 calls, all unseeded, and before any seeded one: the second state was
+first an immediate repeat, and all 12 came back identical, for the reason above. The rule did not
+change.
 
 THE RULE, written before any call was made. Pinning the seed is a READY build item if all hold:
 
@@ -56,6 +65,7 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -75,7 +85,9 @@ MODEL = "qwen4:35b-a3b-q4_K_M"
 NUM_CTX = 32768
 SEEDS = (85, 1_000_003)
 ROWS = 16
-GROUP = 30
+HIGH = 48
+SAVED_BEFORE_END = 1024
+WORDS = ("red", "blue", "green", "black", "white", "gold", "north", "south")
 CACHED = "prompt_eval_cached_count"
 UNSEEDED, SEEDED = (("unseeded", 1), ("unseeded", 2), ("unseeded", 3)), (
     ("seeded", 1),
@@ -112,7 +124,9 @@ class Ask:
     condition: str
     run: int
     seed: int | None
+    state: str
     temperature: float = 0.0
+    repeat: bool = False  # straight after the same prompt
 
     @property
     def options(self) -> dict[str, int] | None:
@@ -133,24 +147,21 @@ def questions() -> list[Question]:
 def schedule(asked: list[Question]) -> list[Ask]:
     """Every call in the order it is made. See THE RUNS."""
     one, two = SEEDS
-    calls: list[Ask] = []
-    for start in range(0, len(asked), GROUP):
-        group = asked[start : start + GROUP]
-        for q in group:
-            calls += [Ask(q, "unseeded", 1, None), Ask(q, "unseeded", 2, None)]
-        for q in group:
-            calls += [Ask(q, "seeded", 1, one), Ask(q, "seeded", 2, one)]
-        for q in group:
-            calls.append(Ask(q, "unseeded", 3, None))
-        for q in group:
-            calls.append(Ask(q, "seeded", 3, one))
-            if q.number % 5 == 0:
-                calls.append(Ask(q, "other", 1, two))
-        for q in group:
-            if q.number % 10 == 5:
-                calls += [Ask(q, "hot", run, one, 1.0) for run in (1, 2, 3)]
-                calls.append(Ask(q, "hot-other", 1, two, 1.0))
-    return calls
+    hot = [q for q in asked if q.number % 10 == 5]
+    calls = [Ask(q, "unseeded", 1, None, "low") for q in asked]
+    calls += [Ask(q, "seeded", 1, one, "low") for q in asked]
+    calls += [Ask(q, "unseeded", 2, None, "high") for q in asked]
+    for q in asked:
+        calls.append(Ask(q, "seeded", 2, one, "high"))
+        if q.number % 5 == 0:
+            calls.append(Ask(q, "other", 1, two, "high", repeat=True))
+    for q in hot:
+        calls.append(Ask(q, "hot", 1, one, "high", 1.0))
+        calls.append(Ask(q, "hot", 2, one, "high", 1.0, repeat=True))
+        calls.append(Ask(q, "hot-other", 1, two, "high", 1.0, repeat=True))
+    calls += [Ask(q, "unseeded", 3, None, "low") for q in asked]
+    calls += [Ask(q, "seeded", 3, one, "low") for q in asked]
+    return calls + [Ask(q, "hot", 3, one, "low", 1.0) for q in hot]
 
 
 def key_of(ask: Ask, digest: str) -> str:
@@ -202,6 +213,40 @@ class Host(OllamaClient):
         return body
 
 
+async def small(client: Host, card, messages: list[dict]) -> int:
+    """One prompt sent for the state it leaves, its answer cut at one token. Its length."""
+    await client.chat(
+        card,
+        messages,
+        thinking=thinking_for(card),
+        operation="measure.85.primer",
+        options={"num_predict": 1},
+    )
+    return client.figures["prompt_eval_count"]
+
+
+async def flush(client: Host, card) -> None:
+    for n in range(10):
+        text = f"{n} {WORDS[n % len(WORDS)]} " * 40
+        await small(client, card, [{"role": "user", "content": text}])
+
+
+async def prime(client: Host, card, asked: list[Question]) -> None:
+    """Leave a state at token ``HIGH`` of the opening the requests share, and no old prompt."""
+    await flush(client, card)
+    messages = [prompt_for(q.extractor, q.passage, ask=q.extractor.ask) for q in asked]
+    opening = os.path.commonprefix([m[-1]["content"] for m in messages])
+    filler, turn = 900, int(time.time())
+    for n in range(6):
+        # Another word each time, so that no primer resumes from inside the one before it.
+        body = opening + f" {WORDS[(turn + n) % len(WORDS)]}" * filler
+        long = await small(client, card, [*messages[0][:-1], {"role": "user", "content": body}])
+        if long == SAVED_BEFORE_END + HIGH:
+            return
+        filler += SAVED_BEFORE_END + HIGH - long
+    raise SystemExit("no primer of the length wanted")
+
+
 def read(q: Question, content: str) -> dict:
     try:
         findings = parse_response(content, checks=q.extractor.checks)
@@ -223,7 +268,8 @@ async def run(args) -> int:
     out, stop = Path(args.out), Path(args.stop_file) if args.stop_file else None
     done = load(out)
     end = time.monotonic() + args.minutes * 60
-    new = 0
+    new, state, last = 0, None, None
+    asked = [c.question for c in calls if (c.condition, c.run) == UNSEEDED[0]]
     async with Host(args.endpoint, concurrency=1, context_tokens=NUM_CTX, timeout=900.0) as client:
         card = await client.card(MODEL)
         digest = await client.digest(MODEL) or "none"
@@ -236,6 +282,19 @@ async def run(args) -> int:
                     print(f"stopped between calls at {place} of {len(calls)}, {new} new")
                     return 3
                 q = ask.question
+                if ask.repeat and last is not q:
+                    # The ask it follows was in an earlier chunk: leave the same prompt again.
+                    if state != ask.state:
+                        await prime(client, card, asked)
+                        state = ask.state
+                    await small(
+                        client, card, prompt_for(q.extractor, q.passage, ask=q.extractor.ask)
+                    )
+                elif state != ask.state:
+                    await (
+                        prime(client, card, asked) if ask.state == "high" else flush(client, card)
+                    )
+                    state = ask.state
                 started = time.perf_counter()
                 answer = await client.chat(
                     card,
@@ -255,6 +314,8 @@ async def run(args) -> int:
                     "digest": digest,
                     "condition": ask.condition,
                     "run": ask.run,
+                    "state": ask.state,
+                    "repeat": ask.repeat,
                     "question": q.number,
                     "row": q.row,
                     "content": answer.content,
@@ -268,12 +329,22 @@ async def run(args) -> int:
                 done[key] = record
                 handle.write(json.dumps(record) + "\n")
                 handle.flush()
-                new += 1
+                new, last = new + 1, q
+                resumed = client.figures[CACHED]
+                if not ask.repeat and (resumed == HIGH) is not (ask.state == "high"):
+                    state = None  # another client moved it: set it again before the next ask
     print(f"complete, {new} new")
     return 0
 
 
 # -- the report ---------------------------------------------------------------------------------
+
+
+def resumed(record: dict) -> int | str:
+    """The leading tokens the host resumed from; for a repeat, the state it was made in."""
+    if record["repeat"]:
+        return HIGH if record["state"] == "high" else "low"
+    return record["host"][CACHED]
 
 
 def spans_of(records: list[dict]) -> list[Span]:
@@ -322,7 +393,7 @@ def pair(one: dict[int, dict], two: dict[int, dict]) -> dict:
     pairs = [[one[n], two[n]] for n in both]
     entry: dict = {}
     for name, wanted in (("same_cached", True), ("other_cached", False)):
-        some = [p for p in pairs if (p[0]["host"][CACHED] == p[1]["host"][CACHED]) is wanted]
+        some = [p for p in pairs if (resumed(p[0]) == resumed(p[1])) is wanted]
         entry[name] = agreement(some)
     a, b = spans_of([p[0] for p in pairs]), spans_of([p[1] for p in pairs])
     entry["lost_by_second"] = [compare(a, b)["lost"], len(a)]
@@ -382,9 +453,9 @@ def assess(records: list[dict]) -> dict:
             "another_seed_same_state": beside(("seeded", 2), ("other", 1)),
         },
         "temperature_1": {
-            "same_seed_same_state": beside(("hot", 2), ("hot", 3)),
-            "another_seed_same_state": beside(("hot", 3), ("hot-other", 1)),
-            "same_seed_other_state": beside(("hot", 1), ("hot", 2)),
+            "same_seed_same_state": beside(("hot", 1), ("hot", 2)),
+            "another_seed_same_state": beside(("hot", 1), ("hot-other", 1)),
+            "same_seed_other_state": beside(("hot", 1), ("hot", 3)),
         },
     }
     rows = {}
@@ -456,6 +527,8 @@ def made(condition: str, run: int, question: int, answer: str, cached: int, quot
         "failed": 0,
         "done": "stop",
         "host": {CACHED: cached},
+        "state": "high" if cached == HIGH else "low",
+        "repeat": False,
     }
 
 
@@ -470,7 +543,7 @@ def self_test() -> None:
         """Three runs a condition over 20 questions; each answer is ``f(run, question)``."""
         return assess(
             [
-                made(condition, r, q, f(r, q), 9 if r != 2 else 400, count)
+                made(condition, r, q, f(r, q), 5 if r != 2 else HIGH, count)
                 for condition, f, count in (
                     ("unseeded", unseeded, quotes[0]),
                     ("seeded", seeded, quotes[1]),
@@ -518,18 +591,17 @@ def self_test() -> None:
     check(
         "unseeded sends none", all((a.seed is None) == (a.condition == "unseeded") for a in calls)
     )
-    for before, now in zip(calls, calls[1:], strict=False):
-        warm = (now.condition, now.run) in {
-            ("unseeded", 2),
-            ("seeded", 2),
-            ("other", 1),
-            ("hot", 2),
-            ("hot", 3),
-            ("hot-other", 1),
-        }
-        if warm != (before.question == now.question):
-            failed.append(f"state of {now.condition} {now.run}")
-            break
+    held = [n for n, a in enumerate(calls) if a.repeat]
+    check(
+        "a repeat follows its prompt", all(calls[n - 1].question == calls[n].question for n in held)
+    )
+    check("and keeps its state", all(calls[n - 1].state == calls[n].state for n in held))
+    states = {(a.condition, a.run): a.state for a in calls}
+    check(
+        "runs 1 and 3 low, 2 high",
+        [states["seeded", n] for n in (1, 2, 3)] == ["low", "high", "low"],
+    )
+    check("the same for both", all(states["seeded", n] == states["unseeded", n] for n in (1, 2, 3)))
     if failed:
         raise SystemExit(f"self-test failed: {failed}")
 
