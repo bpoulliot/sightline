@@ -1,0 +1,238 @@
+{
+ "before": {
+  "courses": [
+   {
+    "course": 1,
+    "files": 28,
+    "recorded": {
+     ".docx|not_acquired|could_not_read": 4,
+     ".pdf|not_acquired|could_not_read": 24
+    },
+    "reread": {
+     ".docx|not_acquired|could_not_read": 4,
+     ".pdf|not_acquired|could_not_read": 24
+    }
+   },
+   {
+    "course": 2,
+    "files": 40,
+    "recorded": {
+     ".pdf|not_acquired|could_not_read": 40
+    },
+    "reread": {
+     ".pdf|not_acquired|could_not_read": 40
+    }
+   },
+   {
+    "course": 3,
+    "files": 46,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 4,
+    "files": 17,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 5,
+    "files": 8,
+    "recorded": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 1
+    },
+    "reread": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 1
+    }
+   },
+   {
+    "course": 6,
+    "files": 19,
+    "recorded": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 10
+    },
+    "reread": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 10
+    }
+   },
+   {
+    "course": 7,
+    "files": 52,
+    "recorded": {
+     ".pdf|no_text_found|no_text_layer": 13
+    },
+    "reread": {
+     ".pdf|no_text_found|no_text_layer": 13
+    }
+   },
+   {
+    "course": 8,
+    "files": 64,
+    "recorded": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 2,
+     ".pdf|no_text_found|no_text_layer": 6,
+     ".pdf|no_text_found|nothing_about_text": 5
+    },
+    "reread": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 2,
+     ".pdf|no_text_found|no_text_layer": 6,
+     ".pdf|no_text_found|nothing_about_text": 5
+    }
+   },
+   {
+    "course": 9,
+    "files": 16,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 10,
+    "files": 5,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 11,
+    "files": 71,
+    "recorded": {},
+    "reread": {}
+   }
+  ],
+  "no_cached_document": 0,
+  "total": {
+   "files": 366,
+   "recorded": {
+    ".docx|not_acquired|could_not_read": 4,
+    ".pdf|fonts_without_a_map|nothing_about_text": 13,
+    ".pdf|no_text_found|no_text_layer": 19,
+    ".pdf|no_text_found|nothing_about_text": 5,
+    ".pdf|not_acquired|could_not_read": 64
+   },
+   "reread": {
+    ".docx|not_acquired|could_not_read": 4,
+    ".pdf|fonts_without_a_map|nothing_about_text": 13,
+    ".pdf|no_text_found|no_text_layer": 19,
+    ".pdf|no_text_found|nothing_about_text": 5,
+    ".pdf|not_acquired|could_not_read": 64
+   }
+  }
+ },
+ "after": {
+  "courses": [
+   {
+    "course": 1,
+    "files": 28,
+    "recorded": {
+     ".docx|not_acquired|could_not_read": 4,
+     ".pdf|not_acquired|could_not_read": 24
+    },
+    "reread": {
+     ".docx|not_acquired|could_not_read": 4,
+     ".pdf|not_acquired|could_not_read": 24
+    }
+   },
+   {
+    "course": 2,
+    "files": 40,
+    "recorded": {
+     ".pdf|not_acquired|could_not_read": 40
+    },
+    "reread": {
+     ".pdf|not_acquired|could_not_read": 40
+    }
+   },
+   {
+    "course": 3,
+    "files": 46,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 4,
+    "files": 17,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 5,
+    "files": 8,
+    "recorded": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 1
+    },
+    "reread": {
+     ".pdf|fonts_without_a_map|asked": 1
+    }
+   },
+   {
+    "course": 6,
+    "files": 19,
+    "recorded": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 10
+    },
+    "reread": {
+     ".pdf|fonts_without_a_map|asked": 10
+    }
+   },
+   {
+    "course": 7,
+    "files": 52,
+    "recorded": {
+     ".pdf|no_text_found|no_text_layer": 13
+    },
+    "reread": {
+     ".pdf|no_text_found|no_text_layer": 13
+    }
+   },
+   {
+    "course": 8,
+    "files": 64,
+    "recorded": {
+     ".pdf|fonts_without_a_map|nothing_about_text": 2,
+     ".pdf|no_text_found|no_text_layer": 6,
+     ".pdf|no_text_found|nothing_about_text": 5
+    },
+    "reread": {
+     ".pdf|fonts_without_a_map|asked": 2,
+     ".pdf|no_text_found|asked": 5,
+     ".pdf|no_text_found|no_text_layer": 6
+    }
+   },
+   {
+    "course": 9,
+    "files": 16,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 10,
+    "files": 5,
+    "recorded": {},
+    "reread": {}
+   },
+   {
+    "course": 11,
+    "files": 71,
+    "recorded": {},
+    "reread": {}
+   }
+  ],
+  "no_cached_document": 0,
+  "total": {
+   "files": 366,
+   "recorded": {
+    ".docx|not_acquired|could_not_read": 4,
+    ".pdf|fonts_without_a_map|nothing_about_text": 13,
+    ".pdf|no_text_found|no_text_layer": 19,
+    ".pdf|no_text_found|nothing_about_text": 5,
+    ".pdf|not_acquired|could_not_read": 64
+   },
+   "reread": {
+    ".docx|not_acquired|could_not_read": 4,
+    ".pdf|fonts_without_a_map|asked": 13,
+    ".pdf|no_text_found|asked": 5,
+    ".pdf|no_text_found|no_text_layer": 19,
+    ".pdf|not_acquired|could_not_read": 64
+   }
+  }
+ }
+}
