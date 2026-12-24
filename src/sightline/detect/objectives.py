@@ -43,7 +43,7 @@ from dataclasses import dataclass
 from ..extract.bloom import classify
 from ..model import Artifact, ArtifactKind, CourseFile
 from .base import Detector, Finding, Location, Severity, Survey, Tier
-from .doctext import HEADING, ITEM, TEXT, TEXT_EXTENSIONS, DocumentText, TextLine, document_text
+from .doctext import HEADING, ITEM, TEXT, TEXT_EXTENSIONS, DocumentText, TextLine
 from .html_scan import HEADING_TAGS, INLINE_TAGS, Scan, verbatim
 from .structure import matches
 
@@ -387,7 +387,7 @@ class ObjectivesStated(Detector):
 
         documents = 0
         for item in survey.files(*TEXT_EXTENSIONS):
-            text = document_text(survey.read(item), item.extension)
+            text = survey.text(item)
             if not text.readable:
                 survey.undetermined(
                     survey.location(item),

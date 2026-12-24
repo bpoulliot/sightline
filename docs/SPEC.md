@@ -427,6 +427,17 @@ one kind is a finding. An empty module is recorded as not examined, never clean;
 recognised player names counts as an external link, and a module that reads as mixed only because
 of such embeds is recorded as undetermined, saying so.
 
+**As built (item 106): D30 asks about a PDF whose text Sightline cannot read.** Decided 2026-12-23
+(operator). D30's probe looks for the objects a text layer is drawn with; the extractor (§06, Word
+and PDF files) reads the words. A file can satisfy the first and give the second nothing: its fonts
+map no glyph to a character, or its text is drawn where Sightline does not look. That is a limit of
+the reader and not an observation about the file, so D30 records a **question**, apart from its
+findings: Tier C, on D30's rows, naming the file and the extractor's reason, and saying what to
+check. No wording says the file is inaccessible or needs a fix. A file D30 already reports, as a PDF
+with no text layer or as one it could not read, is not asked about. Measured on the 11 courses of
+the first RSI batch (`measurements/106-unread-files/`): of 37 acquired PDFs that gave no text, D30
+reported 19 and was silent on 18, and now asks about those 18.
+
 ### Mobile (item 08)
 
 Section renders only when the rubric pack enables it. Of the nine, four carry real independent
@@ -858,6 +869,7 @@ body; a course's files are read once for every row.
   item 33 warned of, and it ships saying on the row what was not read.
 - **A file that cannot be read is named as unreadable, whatever its name** (item 94's record):
   what its text would have matched is not known, so *no term matched* would claim more than was read.
+  D30 asks the reviewer about a PDF whose text could not be read (§05, item 106).
 - **The locating rows** (items 94 and 104: RSI 1, COAL 1, COAL 2, GSOV 9) read the files their terms send. Where the
   row pass quoted nothing and the parser's observation is priced (`settle`), the row's note says how
   many files the row pass did not read; the parser's own search read every file it could. A row in
@@ -1059,6 +1071,11 @@ bindings settle it *together*: while one of them examined nothing (no detector y
 build, or absent from the run), the others finding nothing leaves it at No Response too. Item 94
 makes the one exception, for a Tier B row bound to a locating capability, and item 104 extends it
 to GSOV 9 (above).
+
+**As built (item 106).** A question a check asks (§05) is never priced: it adds no hours, moves no
+band and is no line of the PDF's action plan. It does keep a row from reading clean. A row whose
+checks recorded nothing and left a question open stays at No Response, saying so, because
+Sufficiently Present is for a row whose checks found nothing they could not account for.
 
 ---
 

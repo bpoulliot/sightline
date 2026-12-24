@@ -182,6 +182,9 @@ class Contribution:
     #: detector's "none found" stands on the row only where the row pass found none either. Their
     #: count; the observations themselves stay in the detection report.
     withheld: int = 0
+    #: What the detector asks the reviewer (item 106): never observations, never priced. A row
+    #: carrying one is not clean. Empty for every detector but D30.
+    questions: tuple[Finding, ...] = ()
 
     @property
     def clean(self) -> bool:
@@ -190,6 +193,7 @@ class Contribution:
             and self.examined > 0
             and not self.findings
             and not self.undetermined
+            and not self.questions
             # A held-back "none found" (item 94) is a pending observation, never a clean check.
             and not self.withheld
         )
@@ -208,6 +212,11 @@ class Contribution:
             # Only when there are any, so every other contribution keeps its bytes.
             **({"located": [entry.to_dict() for entry in self.located]} if self.located else {}),
             **({"withheld": self.withheld} if self.withheld else {}),
+            **(
+                {"questions": [entry.to_dict() for entry in self.questions]}
+                if self.questions
+                else {}
+            ),
         }
 
     @classmethod
@@ -224,6 +233,7 @@ class Contribution:
             unpriced=bool(payload.get("unpriced", False)),
             located=tuple(Finding.from_dict(entry) for entry in payload.get("located", ())),
             withheld=int(payload.get("withheld", 0)),
+            questions=tuple(Finding.from_dict(entry) for entry in payload.get("questions", ())),
         )
 
 
@@ -270,6 +280,13 @@ class RowResult:
     def located(self) -> tuple[Finding, ...]:
         """What the row's locating checks found present (item 94), in contribution order."""
         return tuple(entry for contribution in self.contributions for entry in contribution.located)
+
+    @property
+    def questions(self) -> tuple[Finding, ...]:
+        """What the row's checks ask the reviewer (item 106), in contribution order."""
+        return tuple(
+            entry for contribution in self.contributions for entry in contribution.questions
+        )
 
     @property
     def clean(self) -> bool:
@@ -639,6 +656,7 @@ def _row(
                     unpriced=not model.priced(result.detector),
                     located=located,
                     withheld=len(result.findings) if withhold else 0,
+                    questions=result.questions,
                 )
             )
 
@@ -763,12 +781,27 @@ def _rate(
 
     unreadable = [entry for entry in contributions if entry.undetermined]
     findings = [finding for entry in contributions for finding in entry.findings]
+    asked = sum(len(entry.questions) for entry in contributions)
+    if asked:
+        # Item 106 (decided 2026-12-23): asked of the reviewer, and never priced as a fix.
+        notes.append(
+            f"{asked} file(s) gave Sightline no text it could read. Each is a question for the "
+            "reviewer below, and none is counted as an observation or in the effort."
+        )
 
     if unreadable and not findings:
         count = sum(entry.undetermined for entry in unreadable)
         notes.append(
             f"{count} item(s) could not be read, so an absence of observations here is not "
             "evidence of their absence in the course."
+        )
+        return Rating.NO_RESPONSE, None, notes
+
+    if asked and not findings:
+        # A question is something the checks could not account for, so the row does not read clean.
+        notes.append(
+            "The checks recorded no observation, and that does not establish the row while a "
+            "question is open. It is left at the instrument's default."
         )
         return Rating.NO_RESPONSE, None, notes
 

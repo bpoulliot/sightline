@@ -430,6 +430,7 @@ def _row_sentences(
             )
             yield from _check_lines(row, ctx)
             yield from _finding_lines(row, ctx)
+            yield from _question_lines(row, ctx)
         yield from _evidence(row, ctx, extraction, tier=Tier.C)
         return
 
@@ -439,6 +440,7 @@ def _row_sentences(
         yield from _check_lines(row, ctx)
         yield from _located_lines(row, ctx)
         yield from _finding_lines(row, ctx)
+        yield from _question_lines(row, ctx)
         yield from _reading(row, ctx)
     else:
         yield voice.say("D.held", key, "reading", label=label)
@@ -548,6 +550,18 @@ def _headline(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
             checks=checks,
             examined=examined,
             unreadable=voice.count(unreadable, "unreadable"),
+            label=label,
+        )
+        return
+    if row.tier is Tier.A and row.questions and not _unexamined(row):
+        yield voice.say(
+            "A.text_not_read",
+            key,
+            "headline",
+            code=code,
+            checks=checks,
+            examined=examined,
+            files=voice.count(len(row.questions), "file"),
             label=label,
         )
         return
@@ -672,6 +686,29 @@ def _finding_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
             shape = "A.finding_source"
         yield voice.say(
             shape, key, "finding", location=finding.location, base_url=ctx.base_url, **values
+        )
+
+
+#: The shape of a question a check asks about one file (item 106), so a surface can tell it from a
+#: Tier C row's own question.
+CHECK_QUESTION_SHAPE = "C.question_file_text"
+
+
+def _question_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
+    """Each thing a check asks the reviewer (item 106): the file, and why its text was not read.
+
+    Register C on a row of any tier, so a surface never sets it among the computed observations.
+    """
+    voice = ctx.voice
+    for entry in row.questions:
+        yield voice.say(
+            CHECK_QUESTION_SHAPE,
+            _key(row.code, finding_id(entry)),
+            "question",
+            location=entry.location,
+            base_url=ctx.base_url,
+            place=voice.place(entry.location),
+            reason=verbatim(entry.observed),
         )
 
 
@@ -1114,6 +1151,7 @@ def render_review(
 
 
 __all__ = [
+    "CHECK_QUESTION_SHAPE",
     "PASSAGE_REGISTER",
     "Piece",
     "RenderedGroup",

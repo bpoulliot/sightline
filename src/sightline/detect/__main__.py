@@ -93,6 +93,10 @@ def describe(report: DetectionReport, document: CourseDocument) -> str:
             lines.append(f"      {'':<9} {link}")
         for entry in result.undetermined:
             lines.append(f"      {'not read':<9} {entry.reason}")
+        for entry in result.questions:
+            lines.append(f"      {'question':<9} {entry.code}  ({entry.location.title})")
+            lines.append(f"      {'':<9} {entry.observed}")
+            lines.append(f"      {'':<9} {entry.location.deep_link(document.base_url)}")
 
     if report.not_examined:
         lines += [
