@@ -38,6 +38,10 @@ finished: every loss is over the rows whole in all the passes it compares. ``war
 for the time alone: the requests of ``row`` and ``passage`` with the answer cut at one token, which
 repeats what the order does to prompt evaluation without the hours of generation.
 
+``nudged`` was then left out on the large course, before any of its quotes was looked at: on the
+small one two ``row`` passes already differed as much as ``row`` and ``nudged`` did. That can only
+make the noise allowed for there smaller.
+
 WHAT IS KEPT. ``/out/calls-<digest>.jsonl``, a line per call, resumed by a hash of the exact
 request and its pass: spans, counts, times, row codes, ordinals. Never a quote, a title or an id.
 The report is checked for counts only before it is printed.
@@ -82,7 +86,7 @@ COURSES = {"small": 3, "large": 4}
 PLAN = (
     *(("small", *one) for one in (("row", 1), ("passage", 1), ("nudged", 1), ("row", 2))),
     *(("large", *one) for one in (("warm_row", 1), ("warm_passage", 1), ("row", 1))),
-    *(("large", *one) for one in (("passage", 1), ("nudged", 1), ("row", 2))),
+    *(("large", *one) for one in (("passage", 1), ("row", 2))),
     *((name, *one) for name in COURSES for one in (("warm_row", 2), ("warm_passage", 2))),
 )
 OUT = Path("/out")
