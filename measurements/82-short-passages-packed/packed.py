@@ -39,6 +39,19 @@ made only for a ``k`` that held in the first. Rows and kinds are reported under 
 how often a reference run fails it; a row or kind that holds where the whole does not is no outcome.
 The run ends by the clock, never by what the answers say.
 
+ADDED DURING THE RUN, from its progress lines: inside a block the three reference runs repeat each
+other almost exactly, while item 107 found the same prompts answered differently a week apart. So a
+fourth ``one`` run is made over the answered blocks after the others are done, and judged as a
+``k`` is (``one_4``): what one passage a call itself loses when it is asked again later. It keeps
+the order of the calls, so each still follows the same call. A fifth (``one_5``) sends the same
+requests in reverse order, blocks and calls, so each follows a different one: whether the answers
+repeat because the model is steady or only because the host was in the same state.
+
+THE RULE AGAIN, on runs that differ (``apart``). Written when ``one_4`` had lost 6 % where the runs
+inside a block lose 1 %, and before any answer of ``one_5`` was read. The three reference runs are
+``one_1``, ``one_4`` and ``one_5``; the rule is word for word the one above. This is the fairer
+floor, and it decides: a ``k`` that holds here and not above gets its second run.
+
 WHAT IS KEPT. ``/out/calls-<digest>.jsonl``, a line per call, resumed by a hash of the exact
 request: spans, counts, times, row codes, course ordinals. Never a quote, a title or an id. The
 report is checked for counts only before it is printed.
@@ -81,6 +94,11 @@ CAPS = {"announcement": 64}
 SIZES = {"one": 1, "k2": 2, "k4": 4, "k8": 8}
 #: The order within a block: the reference runs are apart, so none repeats the call before it.
 FIRST = (("one", 1), ("k2", 1), ("k4", 1), ("one", 2), ("k8", 1), ("one", 3))
+REFERENCE = (("one", 1), ("one", 2), ("one", 3))
+#: One passage a call again, hours after the block's other calls, judged as a ``k`` is.
+APART = ("one", 4)
+#: The same requests with every block's calls, and the blocks, in reverse order.
+REVERSED = ("one", 5)
 OUT = Path("/out")
 
 
@@ -328,8 +346,11 @@ async def ask(client, card, block: Block, call: tuple[int, ...]) -> dict:
 
 async def run(args) -> int:
     settings = get_settings()
-    blocks = sample(survey()[0])
+    blocks = sample(survey()[0])[: args.first]
     plan = [(args.arm, args.run)] if args.arm else FIRST
+    backwards = plan == [REVERSED]
+    if backwards:
+        blocks.reverse()
     stop_at = time.monotonic() + args.minutes * 60
     async with OllamaClient(
         settings.ollama_base_url, concurrency=1, context_tokens=args.num_ctx, timeout=900.0
@@ -344,7 +365,8 @@ async def run(args) -> int:
                     return 3
                 quotes, seconds = Counter(), Counter()
                 for arm, repeat in plan:
-                    for call in block.calls(arm):
+                    calls = block.calls(arm)
+                    for call in reversed(calls) if backwards else calls:
                         key = key_of(block, arm, repeat, call, digest)
                         if key not in done:
                             record = await ask(client, card, block, call)
@@ -368,7 +390,12 @@ async def run(args) -> int:
 def loss(candidate: list[Span], references: list[list[Span]]) -> dict:
     """What ``candidate`` lost of the reference runs' quotes, and gained on them, summed."""
     made = [compare(reference, candidate) for reference in references]
-    return {name: sum(one[name] for one in made) for name in ("reference", "lost", "gained")}
+    entry = {name: sum(one[name] for one in made) for name in ("reference", "lost", "gained")}
+    # Passages a reference run quoted from, and those of them the candidate quotes nothing in.
+    here = {s.passage for s in candidate}
+    quoted = [{s.passage for s in reference} for reference in references]
+    entry["places"] = sum(map(len, quoted))
+    return entry | {"places_emptied": sum(len(places - here) for places in quoted)}
 
 
 def share(entry: dict) -> float:
@@ -388,9 +415,16 @@ def judge(candidate: list[Span], references: list[list[Span]]) -> dict:
     return entry | {"quotes": len(candidate), "outcome": outcome}
 
 
+def waited(record: dict) -> bool:
+    """Whether the host spent far longer on a call than its tokens take: queued behind another
+    client. The host generates a token in about 25 ms and does not report the wait apart."""
+    return record["host_ms"] > 5000 + 60 * record["completion_tokens"]
+
+
 def cost(records: list[dict]) -> dict:
     return {
         "calls": len(records),
+        "waited": sum(map(waited, records)),
         "wall_s": round(sum(r["wall_ms"] for r in records) / 1000),
         "host_s": round(sum(r["host_ms"] for r in records) / 1000),
         "prompt_tokens": sum(r["prompt_tokens"] for r in records),
@@ -431,17 +465,27 @@ def tabulate(blocks: list[Block], got: dict) -> dict:
                 else "holds" if mine <= limit else "loses"
             )
         for arm, number in got:
-            if arm != "one" and all(b.name in got[(arm, number)] for b in some):
+            if (arm, number) in REFERENCE:
+                continue
+            if all(b.name in got[(arm, number)] for b in some):
                 made[f"{arm}_{number}"] = judge(spans(arm, number, some), refs)
         return made
 
     everything = part(blocks)
     refs = [spans("one", n, blocks) for n in (1, 2, 3)]
+    quiet = {
+        b.name for b in blocks if not any(waited(r) for a in got for r in got[a].get(b.name, ()))
+    }
+    everything["quiet_blocks"] = len(quiet)
     for arm, number in got:
         name = f"{arm}_{number}"
         if name not in everything:
             continue
         everything[name]["cost"] = cost([r for b in blocks for r in got[(arm, number)][b.name]])
+        # Times that compare: the blocks where no call of the first pass waited, in any arm.
+        everything[name]["cost_quiet"] = cost(
+            [r for b in blocks if b.name in quiet for r in got[(arm, number)][b.name]]
+        )
         if arm != "one":
             for how in ("strict", "everywhere"):
                 everything[name][how] = judge(spans(arm, number, blocks, how), refs)
@@ -486,7 +530,7 @@ def report(args) -> int:
     blocks = sample(every)
     calls = load_calls(args.digest)
     got: dict = {}
-    for arm, number in [*FIRST, ("k2", 2), ("k4", 2), ("k8", 2)]:
+    for arm, number in [*FIRST, APART, REVERSED, ("k2", 2), ("k4", 2), ("k8", 2)]:
         for block in blocks:
             keys = [key_of(block, arm, number, call, args.digest) for call in block.calls(arm)]
             if all(key in calls for key in keys):
@@ -508,6 +552,10 @@ def report(args) -> int:
             "full_blocks_answered": sum(len(b.passages) == BLOCK for b in answered),
         },
     } | tabulate(answered, got)
+    if all(b.name in got.get(arm, {}) for b in answered for arm in (APART, REVERSED)):
+        others = {arm: held for arm, held in got.items() if arm[0] != "one"}
+        three = zip(REFERENCE, (REFERENCE[0], APART, REVERSED), strict=True)
+        payload["apart"] = tabulate(answered, {name: got[run] for name, run in three} | others)
     counts_only(payload)
     print(json.dumps(payload, indent=1))
     return 0
@@ -647,6 +695,8 @@ def self_test() -> None:
         figures += (paid["discarded"], paid["failed_passages"])
         check(f"{change.__name__}: {figures}", figures == expected)
         check(change.__name__, entry["outcome"] == ("loses" if expected[0] else "holds"))
+        want = {swap: 0, stray: 12}.get(change, 3)
+        check("the passages left with no quote", entry["places_emptied"] == want)
         check("the other row is untouched", made["by_row"]["2"]["k4_1"]["lost"] == 0)
         check("and the changed one is seen", made["by_kind"]["page"]["k4_1"]["lost"] == expected[0])
     broken = read(blocks[0], (0, 1), '{"D1": {"findings": [')
@@ -682,7 +732,8 @@ def main() -> int:
         command.add_argument("--num-ctx", type=int, default=32768)
     commands.choices["run"].add_argument("--minutes", type=float, required=True)
     commands.choices["run"].add_argument("--arm", choices=list(SIZES), help="One arm alone.")
-    commands.choices["run"].add_argument("--run", type=int, choices=(1, 2, 3), default=2)
+    commands.choices["run"].add_argument("--run", type=int, choices=(2, 4, 5), default=2)
+    commands.choices["run"].add_argument("--first", type=int, help="Only the first N blocks.")
     commands.choices["report"].add_argument("--digest", required=True)
     args = parser.parse_args()
     configure_logging(level="ERROR", fmt="json", stream=sys.stderr)
