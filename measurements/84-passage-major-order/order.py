@@ -38,9 +38,11 @@ finished: every loss is over the rows whole in all the passes it compares. ``war
 for the time alone: the requests of ``row`` and ``passage`` with the answer cut at one token, which
 repeats what the order does to prompt evaluation without the hours of generation.
 
-``nudged`` was then left out on the large course, before any of its quotes was looked at: on the
-small one two ``row`` passes already differed as much as ``row`` and ``nudged`` did. That can only
-make the noise allowed for there smaller.
+THE LARGE COURSE'S NOISE is ``row`` 1 against ``nudged``, and it has no ``row`` 2. A second ``row``
+pass there was started and given up: the host reused the same 48 tokens of every prompt as in the
+first, and its calls came back the same, so it could only have shown a noise of nothing (on the
+small course the number had moved between the two). This was settled after the ``passage`` pass's
+loss on that course had been seen and before any answer of ``nudged`` was; the rule is the one above.
 
 WHAT IS KEPT. ``/out/calls-<digest>.jsonl``, a line per call, resumed by a hash of the exact
 request and its pass: spans, counts, times, row codes, ordinals. Never a quote, a title or an id.
@@ -86,8 +88,7 @@ COURSES = {"small": 3, "large": 4}
 PLAN = (
     *(("small", *one) for one in (("row", 1), ("passage", 1), ("nudged", 1), ("row", 2))),
     *(("large", *one) for one in (("warm_row", 1), ("warm_passage", 1), ("row", 1))),
-    *(("large", *one) for one in (("passage", 1), ("row", 2))),
-    *((name, *one) for name in COURSES for one in (("warm_row", 2), ("warm_passage", 2))),
+    *(("large", *one) for one in (("passage", 1), ("nudged", 1))),
 )
 OUT = Path("/out")
 
@@ -155,7 +156,9 @@ def read_course(name: str) -> list[Question]:
 
 
 def shipped_stops() -> dict:
-    return {r.criterion: r.stop for r in routed_requests((PACKS[0],)).values()}
+    """Each routed row's stop, read from the pack: ``routed_requests`` carries none."""
+    stops = shipped_pack(PACKS[0]).stops()
+    return {request.criterion: stops.get(request.criterion) for request in requests()}
 
 
 def asked_with_stops(document, files, asked: list[Question], stops: dict, quoted: set) -> set:
@@ -313,8 +316,9 @@ def cost(records: list[dict]) -> dict:
     waited = total("total_duration") - total("load_duration") - prompt - generated
     entry = {
         "calls": len(records),
-        "failed": sum(r["failed"] for r in records),
-        "discarded": sum(r["discarded"] for r in records),
+        # A ``warm`` pass reads no answer, so its records hold neither.
+        "failed": sum(r.get("failed", 0) for r in records),
+        "discarded": sum(r.get("discarded", 0) for r in records),
         "not_finished": sum(r["done"] != "stop" for r in records),
         "prompt_tokens": total("prompt_eval_count"),
         "prompt_ms": ms(prompt),
@@ -376,14 +380,11 @@ def judge(got: dict[tuple[str, int], list[dict]]) -> dict:
         "quotes_hold_on_repeats_alone": all(
             share(e) <= max(same_order, default=0.0) for e in against.values()
         ),
-        "same_token_count": {
-            title(a, b): sum(
-                one["host"].get("eval_count") == other["host"].get("eval_count")
-                for one, other in zip(by_question(got[a]), by_question(got[b]), strict=True)
-            )
+        "repeats": {
+            title(a, b): repeats_by_reuse(got[a], got[b])
             for a in got
             for b in got
-            if list(got).index(a) < list(got).index(b)
+            if list(got).index(a) < list(got).index(b) and "nudged" not in (a[0], b[0])
         },
     }
 
@@ -414,6 +415,19 @@ def assess(asked: list[Question], every: dict[tuple[str, int], list[dict]]) -> d
         if rows:
             entry |= judge({n: [r for r in s if r["row"] in rows] for n, s in read_passes.items()})
     return entry
+
+
+def repeats_by_reuse(some: list[dict], other: list[dict]) -> dict:
+    """The same requests in two passes: how many generated the same number of tokens, apart for
+    those where the host reused the same number of prompt tokens both times (item 82's reading)."""
+    entry: Counter = Counter()
+    for one, two in zip(by_question(some), by_question(other), strict=True):
+        name = "prompt_eval_cached_count"
+        where = "same_reuse" if one["host"].get(name) == two["host"].get(name) else "other_reuse"
+        entry[where] += 1
+        same = one["host"].get("eval_count") == two["host"].get("eval_count")
+        entry[f"{where}_same_answer_length"] += same
+    return dict(entry)
 
 
 def with_stops(got: dict, left: set) -> dict:
@@ -459,6 +473,7 @@ def host_view(records: list[dict], lines: list[dict]) -> dict:
             for line in lines
             if abs(seconds(line["at"]) - ended) <= 3
             and line["generated"] == record["host"].get("eval_count")
+            and line["prompt"] == record["host"].get("prompt_eval_count")
         ]
         if len(near) != 1:
             entry["unmatched"] += 1
@@ -671,8 +686,18 @@ def self_test() -> None:
     check("a loss within the noise holds", within["quotes_hold"])
     check("and is told apart from repeats", not within["quotes_hold_on_repeats_alone"])
 
+    one, two = made("row", 1, 10), made("row", 2, 10)
+    one[0]["host"] = one[0]["host"] | {"prompt_eval_cached_count": 5, "eval_count": 9}
+    made_of = {"other_reuse": 1, "other_reuse_same_answer_length": 0}
+    made_of |= {"same_reuse": len(asked) - 1, "same_reuse_same_answer_length": len(asked) - 1}
+    check("repeats are told apart by reuse", repeats_by_reuse(one, two) == made_of)
+
     # A pass cut short counts for the rows it finished, and only those.
-    whole = {(o, 1): made(o, 1, 10) for o in ("row", "passage", "warm_row")}
+    whole = {(o, 1): made(o, 1, 10) for o in ("row", "passage")}
+    unread = ("spans", "discarded", "failed")
+    whole["warm_row", 1] = [
+        {k: v for k, v in r.items() if k not in unread} for r in made("warm_row", 1, 10)
+    ]
     entire = assess(asked, whole)
     check("whole passes compare every row", entire["questions_compared"] == len(asked))
     check("a warm pass is timed, not read", "warm_row_1" in entire["whole_passes"])
@@ -683,6 +708,8 @@ def self_test() -> None:
     check("a row left open is not compared", cut["questions_compared"] == left)
     check("in any pass", cut["cost"]["row_1"]["calls"] == cut["cost"]["nudged_1"]["calls"] == left)
     check("nor is its pass whole", "nudged_1" not in cut["whole_passes"])
+
+    check("some shipped rows stop, and not all", 0 < sum(map(bool, shipped_stops().values())) < 11)
 
     # Row stops: none asks everything; one place asks until the first quote, in one place.
     every = {(q.row, q.place) for q in asked}
@@ -704,6 +731,7 @@ def self_test() -> None:
     line = {"at": "2026-12-24T00:00:02", "generated": 3, "prompt": 1500}
     line |= {"shared": 900, "reused": 476, "evaluated": 1024}
     record = made("row", 1, 10)[:1]
+    record[0]["host"] = record[0]["host"] | {"prompt_eval_count": 1500}
     view = host_view(record, [line])
     check("a call is matched", (view["matched"], view["reused_tokens"]) == (1, 476))
     check("two candidates are none", host_view(record, [line, line])["unmatched"] == 1)
