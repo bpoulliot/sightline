@@ -1,0 +1,40 @@
+{
+ "reviews": 11,
+ "short_words": 200,
+ "total": {
+  "timed": 3541,
+  "timed_ms": 31214232,
+  "short": 535,
+  "short_ms": 5675904,
+  "short_silent": 340,
+  "long": 3006,
+  "long_ms": 25538328,
+  "shared_or_reused": 642
+ },
+ "short_by_kind": {
+  "announcement": {
+   "calls": 58,
+   "ms": 650030
+  },
+  "assignment": {
+   "calls": 216,
+   "ms": 2861369
+  },
+  "file": {
+   "calls": 47,
+   "ms": 145433
+  },
+  "page": {
+   "calls": 103,
+   "ms": 889744
+  },
+  "quiz": {
+   "calls": 76,
+   "ms": 992734
+  },
+  "syllabus": {
+   "calls": 35,
+   "ms": 136594
+  }
+ }
+}

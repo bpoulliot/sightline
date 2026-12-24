@@ -97,7 +97,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 79 | An RSI row read through a 3.1.3 crosswalk is an estimate: say so, or bind RSI on its own text | 2 | **CLOSED** 2026-12-16 — decided (operator): an RSI review uses the RSI wording; already as built | — The RSI map binds from RSI's own text (no crosswalk), and a row pass sends the row's own criterion text |
 | 80 | Keep each model call's answer, so a resumed or re-run course pays only for calls it has not made | 1 | **READY** — filed and decided 2026-12-16 (operator) | **DONE** — PR #100. `sightline.llm.answers`: kept under `cache/answers/`, keyed on the request as sent plus the host's digest; kept only once parsed; a reused call says `reused` with no latency or tokens; the router bypasses it |
 | 81 | Ask a routed row about identical passage text once, however many places hold it | 1 | **READY** — decided 2026-12-16 (operator): reuse on identical text although the headers differ; after 80 | **DONE** — PR #101. Per routed row, a passage whose text exactly matches one already answered is not sent; the answer is verified and located in each place; the record's `answer_from` names the first place; `B.quotes_shared` says *asked once*. Pilot: 869 of 8,976 calls a pass (79 of 816 passages) |
-| 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); after the pilot's RSI test run, not beside it | — |
+| 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #PRNUM. `measurements/82-short-passages-packed/`. No `k` holds in either run: packs lose 12 to 18 % of the quotes, two one-passage runs at most 11 %. Close, and one row (RSI 17) carries it. At most about 9 % of a pass's time |
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
 | 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
@@ -803,6 +803,19 @@ lost against ground truth beside two ground-truth runs' disagreement (item 68's 
 quotes, calls, completion tokens and wall time, per k and per artifact kind (announcements first). *Outcome:* a
 READY build item at the largest k that loses no more than two ground-truth runs differ by, or closed. Not beside
 a pilot run: the host has one slot.
+*Measured 2026-12-24 (PR #PRNUM): closed, not built.* `measurements/82-short-passages-packed/` (README, harness,
+counts). `qwen4:35b-a3b-q4_K_M`, thinking on; 37 sampled blocks, 162 of the 772 short questions that can be packed.
+Two one-passage runs lose 7.9 and 11.3 % of each other's quotes. `k` = 2 loses 12.5 and 12.5 % in its two runs, `k` = 4
+18.0 and 12.2 %, `k` = 8 14.8 and 13.6 %, so **none holds**. *It is close:* `k` = 2 holds in 43 and 46 % of resampled
+draws, and without RSI 17 (6 passages) `k` = 2 and `k` = 8 would hold. Assignments lose in all six packed runs (33 to 47 %
+against 23 %); pages and quizzes stay within the difference in 11 of 12. Announcements lost none of 5 quotes, too few to
+say. No quote was attributed to a passage that does not hold it. *Cost:* 162 calls → 87, 51 and 37; about 14 to 28 % less
+time at `k` = 2 and half at `k` = 8; one `k` = 4 call ran away until the window was full (747 s). *The most it could
+save:* short passages take 18 % of a pilot pass's model time, so half of that is 9 %. *Found on the way:* the same
+request gets the same answer while the host reuses the same number of leading prompt tokens from its cache, and another
+answer when that number changes (5 to 17 at 00:55 that night, by its log). Back-to-back repeats therefore understate how
+much an answer varies; the reference here is one run and one with a newline more. *Not determined:* whether the lost
+quotes are ones a reviewer wants (88).
 
 **83–92 · FILED 2026-12-16 by the operator (interactive), from a review of where the pilot's time and
 ratings go.** Counts from the seven reviewed RSI pilot courses, read in place: **58 of 126 row ratings (46 %)
@@ -833,10 +846,15 @@ prefix, but the extract stage goes row by row across passages, so each call eval
 Measure row-major against passage-major on two cached pilot courses: prompt-evaluation time, cached tokens,
 wall time, and verified quotes beside two same-order runs. *Outcome:* the order is built only if it saves time
 and changes no answer beyond run-to-run variation.
+*From item 82 (2026-12-24):* answers changed when the number of leading prompt tokens the host reuses changed, and another
+order changes that number. Two same-order runs can agree exactly and still understate the variation.
 
 **85 · NEEDS MEASUREMENT.** Thinking on is not repeatable (68: 76/76 and 75/78 quotes on reruns). Measure
 whether a fixed `seed` makes item 68's requests repeat byte for byte and by quotes, and whether the host honours
 it. *Outcome:* pin it (and add it to 80's key) if it does, with no quotes lost; else close.
+*From item 82 (2026-12-24):* without a seed, requests already repeat exactly (162 of 162 token counts) while the host
+reuses the same number of leading prompt tokens, and stop when that changes. A seed has to be tested across such a change
+(the host's log prints `cached n_tokens`), not by back-to-back repeats.
 
 **86 · READY (decided 2026-12-16): drafted in a PR, the operator approves.** A pack row may carry a
 `checklist`: observable facts in plain words, each computed (a capability tag) or a narrow question for the row
@@ -1588,7 +1606,9 @@ that the host repeats itself, and three of the nine drafts lost no more than an 
 103's harness does, so a rule's own failure rate is printed beside a candidate's; (b) whether item 87's nine drafts are
 judged again on that basis or stay off. *Recommended:* (a) yes, about 75 minutes of host time for the pilot set as item 103
 asked it; (b) only after the gold set (88) says whether the quotes the drafts drop are wanted, since a draft written to
-exclude a quote is counted as losing it. Item 85 (a fixed seed) bears on both. Shares the cause: none — the frozen
+exclude a quote is counted as losing it. Item 85 (a fixed seed) bears on both. *From item 82 (2026-12-24):* the likely reason two runs
+agree is that the host reused the same number of leading prompt tokens in both; one newline more in the system message
+gives a run that can differ. Shares the cause: none — the frozen
 sets are this project's own.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
@@ -4822,6 +4842,11 @@ to this.**
 
 **2026-12-23 — item 106 built (PR #127).** SPEC §05, §06 and §07 amended: a check can ask the reviewer a question, which
 is neither an observation nor priced, and which keeps its row from reading clean.
+
+**2026-12-24 — item 82 measured and closed (PR #PRNUM).** By the entry's outcome rule: no `k` loses as little as two
+one-passage runs differ by. The reference runs first agreed exactly, which the host's prompt cache explains, so the rule
+was moved to runs that can differ, before those runs were read and after the packs' first run was; the README says so.
+Entries 84, 85 and 107 gain a sentence each on it.
 
 **2026-12-23 — item 104 built (PR #126); 108 and 109 filed.** SPEC §05 said D11 stays bound to GSOV 9; no row binds it
 now. SPEC §07's item 94 note keeps its *bound only* wording for the rows it was written for, and an *As built (item

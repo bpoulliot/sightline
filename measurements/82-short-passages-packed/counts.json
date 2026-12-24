@@ -1,0 +1,3434 @@
+{
+ "format": "sightline-82/1",
+ "model": "qwen4:35b-a3b-q4_K_M",
+ "model_digest": "2590105c1e3f",
+ "context_tokens": 32768,
+ "short_words": 200,
+ "survey": {
+  "courses": 12,
+  "questions": 4326,
+  "short": 829,
+  "in_blocks": 772,
+  "short_by_kind": {
+   "announcement": 160,
+   "assignment": 295,
+   "file": 64,
+   "page": 180,
+   "quiz": 91,
+   "syllabus": 39
+  }
+ },
+ "sample": {
+  "blocks": 108,
+  "passages": 492,
+  "blocks_answered": 37,
+  "full_blocks_answered": 9
+ },
+ "in_block": {
+  "passages": 162,
+  "one_1": {
+   "reference": 332,
+   "lost": 0,
+   "gained": 4,
+   "places": 130,
+   "places_emptied": 0,
+   "quotes": 168
+  },
+  "one_2": {
+   "reference": 334,
+   "lost": 2,
+   "gained": 0,
+   "places": 131,
+   "places_emptied": 1,
+   "quotes": 166
+  },
+  "one_3": {
+   "reference": 334,
+   "lost": 2,
+   "gained": 0,
+   "places": 131,
+   "places_emptied": 1,
+   "quotes": 166
+  },
+  "k2_1": {
+   "reference": 500,
+   "lost": 51,
+   "gained": 83,
+   "places": 196,
+   "places_emptied": 9,
+   "quotes": 170,
+   "outcome": "loses"
+  },
+  "k4_1": {
+   "reference": 500,
+   "lost": 81,
+   "gained": 59,
+   "places": 196,
+   "places_emptied": 6,
+   "quotes": 161,
+   "outcome": "loses"
+  },
+  "k8_1": {
+   "reference": 500,
+   "lost": 66,
+   "gained": 59,
+   "places": 196,
+   "places_emptied": 6,
+   "quotes": 177,
+   "outcome": "loses"
+  },
+  "one_4": {
+   "reference": 500,
+   "lost": 32,
+   "gained": 36,
+   "places": 196,
+   "places_emptied": 7,
+   "quotes": 166,
+   "outcome": "loses"
+  },
+  "one_5": {
+   "reference": 500,
+   "lost": 32,
+   "gained": 36,
+   "places": 196,
+   "places_emptied": 7,
+   "quotes": 166,
+   "outcome": "loses"
+  },
+  "k2_2": {
+   "reference": 500,
+   "lost": 54,
+   "gained": 98,
+   "places": 196,
+   "places_emptied": 12,
+   "quotes": 174,
+   "outcome": "loses"
+  },
+  "one_6": {
+   "reference": 500,
+   "lost": 57,
+   "gained": 46,
+   "places": 196,
+   "places_emptied": 15,
+   "quotes": 177,
+   "outcome": "loses"
+  },
+  "k4_2": {
+   "reference": 500,
+   "lost": 48,
+   "gained": 95,
+   "places": 196,
+   "places_emptied": 12,
+   "quotes": 176,
+   "outcome": "loses"
+  },
+  "k8_2": {
+   "reference": 500,
+   "lost": 54,
+   "gained": 47,
+   "places": 196,
+   "places_emptied": 15,
+   "quotes": 164,
+   "outcome": "loses"
+  }
+ },
+ "apart": {
+  "passages": 162,
+  "one_1": {
+   "reference": 332,
+   "lost": 24,
+   "gained": 24,
+   "places": 134,
+   "places_emptied": 8,
+   "quotes": 168
+  },
+  "one_4": {
+   "reference": 334,
+   "lost": 12,
+   "gained": 12,
+   "places": 133,
+   "places_emptied": 3,
+   "quotes": 166
+  },
+  "one_5": {
+   "reference": 334,
+   "lost": 12,
+   "gained": 12,
+   "places": 133,
+   "places_emptied": 3,
+   "quotes": 166
+  },
+  "k2_1": {
+   "reference": 500,
+   "lost": 55,
+   "gained": 85,
+   "places": 200,
+   "places_emptied": 11,
+   "quotes": 170,
+   "outcome": "loses"
+  },
+  "k4_1": {
+   "reference": 500,
+   "lost": 81,
+   "gained": 57,
+   "places": 200,
+   "places_emptied": 6,
+   "quotes": 161,
+   "outcome": "loses"
+  },
+  "one_2": {
+   "reference": 500,
+   "lost": 26,
+   "gained": 20,
+   "places": 200,
+   "places_emptied": 9,
+   "quotes": 166,
+   "outcome": "holds"
+  },
+  "k8_1": {
+   "reference": 500,
+   "lost": 66,
+   "gained": 59,
+   "places": 200,
+   "places_emptied": 6,
+   "quotes": 177,
+   "outcome": "loses"
+  },
+  "one_3": {
+   "reference": 500,
+   "lost": 26,
+   "gained": 20,
+   "places": 200,
+   "places_emptied": 9,
+   "quotes": 166,
+   "outcome": "holds"
+  },
+  "k2_2": {
+   "reference": 500,
+   "lost": 56,
+   "gained": 94,
+   "places": 200,
+   "places_emptied": 14,
+   "quotes": 174,
+   "outcome": "loses"
+  },
+  "one_6": {
+   "reference": 500,
+   "lost": 63,
+   "gained": 62,
+   "places": 200,
+   "places_emptied": 17,
+   "quotes": 177,
+   "outcome": "loses"
+  },
+  "k4_2": {
+   "reference": 500,
+   "lost": 50,
+   "gained": 93,
+   "places": 200,
+   "places_emptied": 12,
+   "quotes": 176,
+   "outcome": "loses"
+  },
+  "k8_2": {
+   "reference": 500,
+   "lost": 56,
+   "gained": 45,
+   "places": 200,
+   "places_emptied": 15,
+   "quotes": 164,
+   "outcome": "loses"
+  }
+ },
+ "nudged": {
+  "all": {
+   "passages": 162,
+   "one_1": {
+    "reference": 177,
+    "lost": 14,
+    "gained": 19,
+    "places": 65,
+    "places_emptied": 4,
+    "quotes": 168
+   },
+   "one_6": {
+    "reference": 168,
+    "lost": 19,
+    "gained": 14,
+    "places": 66,
+    "places_emptied": 5,
+    "quotes": 177
+   },
+   "k2_1": {
+    "reference": 345,
+    "lost": 43,
+    "gained": 61,
+    "places": 131,
+    "places_emptied": 5,
+    "quotes": 170,
+    "outcome": "loses"
+   },
+   "k4_1": {
+    "reference": 345,
+    "lost": 62,
+    "gained": 43,
+    "places": 131,
+    "places_emptied": 3,
+    "quotes": 161,
+    "outcome": "loses"
+   },
+   "one_2": {
+    "reference": 345,
+    "lost": 18,
+    "gained": 19,
+    "places": 131,
+    "places_emptied": 6,
+    "quotes": 166,
+    "outcome": "holds"
+   },
+   "k8_1": {
+    "reference": 345,
+    "lost": 51,
+    "gained": 44,
+    "places": 131,
+    "places_emptied": 3,
+    "quotes": 177,
+    "outcome": "loses"
+   },
+   "one_3": {
+    "reference": 345,
+    "lost": 18,
+    "gained": 19,
+    "places": 131,
+    "places_emptied": 6,
+    "quotes": 166,
+    "outcome": "holds"
+   },
+   "one_4": {
+    "reference": 345,
+    "lost": 36,
+    "gained": 34,
+    "places": 131,
+    "places_emptied": 7,
+    "quotes": 166,
+    "outcome": "holds"
+   },
+   "one_5": {
+    "reference": 345,
+    "lost": 36,
+    "gained": 34,
+    "places": 131,
+    "places_emptied": 7,
+    "quotes": 166,
+    "outcome": "holds"
+   },
+   "k2_2": {
+    "reference": 345,
+    "lost": 43,
+    "gained": 62,
+    "places": 131,
+    "places_emptied": 7,
+    "quotes": 174,
+    "outcome": "loses"
+   },
+   "k4_2": {
+    "reference": 345,
+    "lost": 42,
+    "gained": 63,
+    "places": 131,
+    "places_emptied": 7,
+    "quotes": 176,
+    "outcome": "loses"
+   },
+   "k8_2": {
+    "reference": 345,
+    "lost": 47,
+    "gained": 33,
+    "places": 131,
+    "places_emptied": 8,
+    "quotes": 164,
+    "outcome": "loses"
+   }
+  },
+  "placing": {
+   "strict": {
+    "k2_1": {
+     "reference": 345,
+     "lost": 43,
+     "gained": 61,
+     "places": 131,
+     "places_emptied": 5,
+     "quotes": 170,
+     "outcome": "loses"
+    },
+    "k4_1": {
+     "reference": 345,
+     "lost": 62,
+     "gained": 43,
+     "places": 131,
+     "places_emptied": 3,
+     "quotes": 161,
+     "outcome": "loses"
+    },
+    "k8_1": {
+     "reference": 345,
+     "lost": 51,
+     "gained": 44,
+     "places": 131,
+     "places_emptied": 3,
+     "quotes": 177,
+     "outcome": "loses"
+    },
+    "k2_2": {
+     "reference": 345,
+     "lost": 43,
+     "gained": 62,
+     "places": 131,
+     "places_emptied": 7,
+     "quotes": 174,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 345,
+     "lost": 42,
+     "gained": 63,
+     "places": 131,
+     "places_emptied": 7,
+     "quotes": 176,
+     "outcome": "loses"
+    },
+    "k8_2": {
+     "reference": 345,
+     "lost": 47,
+     "gained": 33,
+     "places": 131,
+     "places_emptied": 8,
+     "quotes": 164,
+     "outcome": "loses"
+    }
+   },
+   "everywhere": {
+    "k2_1": {
+     "reference": 345,
+     "lost": 43,
+     "gained": 68,
+     "places": 131,
+     "places_emptied": 5,
+     "quotes": 190,
+     "outcome": "loses"
+    },
+    "k4_1": {
+     "reference": 345,
+     "lost": 62,
+     "gained": 50,
+     "places": 131,
+     "places_emptied": 3,
+     "quotes": 213,
+     "outcome": "loses"
+    },
+    "k8_1": {
+     "reference": 345,
+     "lost": 51,
+     "gained": 51,
+     "places": 131,
+     "places_emptied": 3,
+     "quotes": 255,
+     "outcome": "loses"
+    },
+    "k2_2": {
+     "reference": 345,
+     "lost": 43,
+     "gained": 70,
+     "places": 131,
+     "places_emptied": 7,
+     "quotes": 196,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 345,
+     "lost": 42,
+     "gained": 77,
+     "places": 131,
+     "places_emptied": 7,
+     "quotes": 248,
+     "outcome": "loses"
+    },
+    "k8_2": {
+     "reference": 345,
+     "lost": 47,
+     "gained": 37,
+     "places": 131,
+     "places_emptied": 8,
+     "quotes": 228,
+     "outcome": "loses"
+    }
+   }
+  },
+  "cost": {
+   "one_1": {
+    "calls": 162,
+    "waited": 0,
+    "wall_s": 1836,
+    "host_s": 1836,
+    "prompt_tokens": 85280,
+    "completion_tokens": 69110,
+    "longest_s": 64,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 172,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "k2_1": {
+    "calls": 87,
+    "waited": 0,
+    "wall_s": 1317,
+    "host_s": 1317,
+    "prompt_tokens": 61356,
+    "completion_tokens": 52222,
+    "longest_s": 83,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 172,
+    "misattributed": 0,
+    "discarded": 2
+   },
+   "k4_1": {
+    "calls": 51,
+    "waited": 0,
+    "wall_s": 968,
+    "host_s": 968,
+    "prompt_tokens": 45927,
+    "completion_tokens": 39456,
+    "longest_s": 51,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 161,
+    "misattributed": 0,
+    "discarded": 0
+   },
+   "one_2": {
+    "calls": 162,
+    "waited": 0,
+    "wall_s": 1749,
+    "host_s": 1748,
+    "prompt_tokens": 85280,
+    "completion_tokens": 68422,
+    "longest_s": 64,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 170,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "k8_1": {
+    "calls": 37,
+    "waited": 0,
+    "wall_s": 929,
+    "host_s": 929,
+    "prompt_tokens": 39798,
+    "completion_tokens": 39068,
+    "longest_s": 97,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 177,
+    "misattributed": 0,
+    "discarded": 0
+   },
+   "one_3": {
+    "calls": 162,
+    "waited": 2,
+    "wall_s": 2394,
+    "host_s": 2393,
+    "prompt_tokens": 85280,
+    "completion_tokens": 68422,
+    "longest_s": 551,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 170,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "one_4": {
+    "calls": 162,
+    "waited": 0,
+    "wall_s": 1877,
+    "host_s": 1877,
+    "prompt_tokens": 85280,
+    "completion_tokens": 72060,
+    "longest_s": 64,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 170,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "one_5": {
+    "calls": 162,
+    "waited": 10,
+    "wall_s": 2376,
+    "host_s": 2376,
+    "prompt_tokens": 85280,
+    "completion_tokens": 72060,
+    "longest_s": 73,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 170,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "k2_2": {
+    "calls": 87,
+    "waited": 1,
+    "wall_s": 1535,
+    "host_s": 1535,
+    "prompt_tokens": 61443,
+    "completion_tokens": 58789,
+    "longest_s": 59,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 184,
+    "misattributed": 0,
+    "discarded": 10
+   },
+   "one_6": {
+    "calls": 162,
+    "waited": 1,
+    "wall_s": 1816,
+    "host_s": 1816,
+    "prompt_tokens": 85442,
+    "completion_tokens": 68412,
+    "longest_s": 59,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 182,
+    "misattributed": 0,
+    "discarded": 5
+   },
+   "k4_2": {
+    "calls": 51,
+    "waited": 0,
+    "wall_s": 1835,
+    "host_s": 1835,
+    "prompt_tokens": 45978,
+    "completion_tokens": 76596,
+    "longest_s": 747,
+    "not_finished": 1,
+    "failed_passages": 4,
+    "returned": 177,
+    "misattributed": 0,
+    "discarded": 1
+   },
+   "k8_2": {
+    "calls": 37,
+    "waited": 0,
+    "wall_s": 894,
+    "host_s": 893,
+    "prompt_tokens": 39835,
+    "completion_tokens": 37585,
+    "longest_s": 68,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 165,
+    "misattributed": 0,
+    "discarded": 1
+   }
+  },
+  "quiet_blocks": 30,
+  "cost_quiet": {
+   "one_1": {
+    "calls": 134,
+    "waited": 0,
+    "wall_s": 1590,
+    "host_s": 1589,
+    "prompt_tokens": 71445,
+    "completion_tokens": 59737,
+    "longest_s": 64,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 161,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "k2_1": {
+    "calls": 72,
+    "waited": 0,
+    "wall_s": 1149,
+    "host_s": 1148,
+    "prompt_tokens": 51167,
+    "completion_tokens": 45597,
+    "longest_s": 83,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 157,
+    "misattributed": 0,
+    "discarded": 2
+   },
+   "k4_1": {
+    "calls": 42,
+    "waited": 0,
+    "wall_s": 836,
+    "host_s": 836,
+    "prompt_tokens": 38053,
+    "completion_tokens": 34257,
+    "longest_s": 51,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 145,
+    "misattributed": 0,
+    "discarded": 0
+   },
+   "one_2": {
+    "calls": 134,
+    "waited": 0,
+    "wall_s": 1519,
+    "host_s": 1518,
+    "prompt_tokens": 71445,
+    "completion_tokens": 59345,
+    "longest_s": 64,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 159,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "k8_1": {
+    "calls": 30,
+    "waited": 0,
+    "wall_s": 807,
+    "host_s": 807,
+    "prompt_tokens": 32701,
+    "completion_tokens": 34132,
+    "longest_s": 97,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 163,
+    "misattributed": 0,
+    "discarded": 0
+   },
+   "one_3": {
+    "calls": 134,
+    "waited": 0,
+    "wall_s": 1561,
+    "host_s": 1560,
+    "prompt_tokens": 71445,
+    "completion_tokens": 59345,
+    "longest_s": 78,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 159,
+    "misattributed": 0,
+    "discarded": 4
+   },
+   "one_4": {
+    "calls": 134,
+    "waited": 0,
+    "wall_s": 1601,
+    "host_s": 1601,
+    "prompt_tokens": 71445,
+    "completion_tokens": 61509,
+    "longest_s": 64,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 151,
+    "misattributed": 0,
+    "discarded": 3
+   },
+   "one_5": {
+    "calls": 134,
+    "waited": 0,
+    "wall_s": 1700,
+    "host_s": 1699,
+    "prompt_tokens": 71445,
+    "completion_tokens": 61509,
+    "longest_s": 73,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 151,
+    "misattributed": 0,
+    "discarded": 3
+   },
+   "k2_2": {
+    "calls": 72,
+    "waited": 0,
+    "wall_s": 1305,
+    "host_s": 1304,
+    "prompt_tokens": 51239,
+    "completion_tokens": 51808,
+    "longest_s": 47,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 170,
+    "misattributed": 0,
+    "discarded": 10
+   },
+   "one_6": {
+    "calls": 134,
+    "waited": 0,
+    "wall_s": 1521,
+    "host_s": 1520,
+    "prompt_tokens": 71579,
+    "completion_tokens": 58964,
+    "longest_s": 46,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 162,
+    "misattributed": 0,
+    "discarded": 5
+   },
+   "k4_2": {
+    "calls": 42,
+    "waited": 0,
+    "wall_s": 1709,
+    "host_s": 1709,
+    "prompt_tokens": 38095,
+    "completion_tokens": 71674,
+    "longest_s": 747,
+    "not_finished": 1,
+    "failed_passages": 4,
+    "returned": 162,
+    "misattributed": 0,
+    "discarded": 1
+   },
+   "k8_2": {
+    "calls": 30,
+    "waited": 0,
+    "wall_s": 760,
+    "host_s": 760,
+    "prompt_tokens": 32731,
+    "completion_tokens": 32161,
+    "longest_s": 68,
+    "not_finished": 0,
+    "failed_passages": 0,
+    "returned": 151,
+    "misattributed": 0,
+    "discarded": 1
+   }
+  },
+  "cost_by_kind": {
+   "announcement": {
+    "one_1": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 71,
+     "host_s": 71,
+     "prompt_tokens": 5632,
+     "completion_tokens": 2562,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k2_1": {
+     "calls": 5,
+     "waited": 0,
+     "wall_s": 60,
+     "host_s": 60,
+     "prompt_tokens": 3672,
+     "completion_tokens": 2280,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k4_1": {
+     "calls": 3,
+     "waited": 0,
+     "wall_s": 29,
+     "host_s": 29,
+     "prompt_tokens": 2636,
+     "completion_tokens": 1141,
+     "longest_s": 15,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 5,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_2": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 69,
+     "host_s": 69,
+     "prompt_tokens": 5632,
+     "completion_tokens": 2562,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k8_1": {
+     "calls": 2,
+     "waited": 0,
+     "wall_s": 25,
+     "host_s": 25,
+     "prompt_tokens": 2118,
+     "completion_tokens": 1069,
+     "longest_s": 21,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 5,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_3": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 69,
+     "host_s": 69,
+     "prompt_tokens": 5632,
+     "completion_tokens": 2562,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "one_4": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 65,
+     "host_s": 65,
+     "prompt_tokens": 5632,
+     "completion_tokens": 2320,
+     "longest_s": 15,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "one_5": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 65,
+     "host_s": 65,
+     "prompt_tokens": 5632,
+     "completion_tokens": 2320,
+     "longest_s": 15,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k2_2": {
+     "calls": 5,
+     "waited": 0,
+     "wall_s": 53,
+     "host_s": 53,
+     "prompt_tokens": 3677,
+     "completion_tokens": 1969,
+     "longest_s": 14,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 5,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_6": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 66,
+     "host_s": 66,
+     "prompt_tokens": 5642,
+     "completion_tokens": 2387,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 6,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k4_2": {
+     "calls": 3,
+     "waited": 0,
+     "wall_s": 36,
+     "host_s": 36,
+     "prompt_tokens": 2639,
+     "completion_tokens": 1429,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 5,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k8_2": {
+     "calls": 2,
+     "waited": 0,
+     "wall_s": 25,
+     "host_s": 25,
+     "prompt_tokens": 2120,
+     "completion_tokens": 1027,
+     "longest_s": 20,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 5,
+     "misattributed": 0,
+     "discarded": 0
+    }
+   },
+   "assignment": {
+    "one_1": {
+     "calls": 31,
+     "waited": 0,
+     "wall_s": 473,
+     "host_s": 473,
+     "prompt_tokens": 17358,
+     "completion_tokens": 18396,
+     "longest_s": 64,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 35,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k2_1": {
+     "calls": 17,
+     "waited": 0,
+     "wall_s": 278,
+     "host_s": 278,
+     "prompt_tokens": 13116,
+     "completion_tokens": 11037,
+     "longest_s": 38,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 25,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k4_1": {
+     "calls": 11,
+     "waited": 0,
+     "wall_s": 202,
+     "host_s": 202,
+     "prompt_tokens": 10638,
+     "completion_tokens": 7985,
+     "longest_s": 35,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 22,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_2": {
+     "calls": 31,
+     "waited": 0,
+     "wall_s": 456,
+     "host_s": 455,
+     "prompt_tokens": 17358,
+     "completion_tokens": 18396,
+     "longest_s": 64,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 35,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k8_1": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 217,
+     "host_s": 217,
+     "prompt_tokens": 10152,
+     "completion_tokens": 8819,
+     "longest_s": 46,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 22,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_3": {
+     "calls": 31,
+     "waited": 2,
+     "wall_s": 1063,
+     "host_s": 1063,
+     "prompt_tokens": 17358,
+     "completion_tokens": 18396,
+     "longest_s": 551,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 35,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_4": {
+     "calls": 31,
+     "waited": 0,
+     "wall_s": 513,
+     "host_s": 513,
+     "prompt_tokens": 17358,
+     "completion_tokens": 19959,
+     "longest_s": 64,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 33,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_5": {
+     "calls": 31,
+     "waited": 3,
+     "wall_s": 714,
+     "host_s": 714,
+     "prompt_tokens": 17358,
+     "completion_tokens": 19959,
+     "longest_s": 73,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 33,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k2_2": {
+     "calls": 17,
+     "waited": 1,
+     "wall_s": 347,
+     "host_s": 347,
+     "prompt_tokens": 13133,
+     "completion_tokens": 11519,
+     "longest_s": 59,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 24,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_6": {
+     "calls": 31,
+     "waited": 1,
+     "wall_s": 513,
+     "host_s": 513,
+     "prompt_tokens": 17389,
+     "completion_tokens": 17978,
+     "longest_s": 59,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 41,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k4_2": {
+     "calls": 11,
+     "waited": 0,
+     "wall_s": 261,
+     "host_s": 261,
+     "prompt_tokens": 10649,
+     "completion_tokens": 10513,
+     "longest_s": 69,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 30,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k8_2": {
+     "calls": 10,
+     "waited": 0,
+     "wall_s": 231,
+     "host_s": 231,
+     "prompt_tokens": 10162,
+     "completion_tokens": 9577,
+     "longest_s": 68,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 27,
+     "misattributed": 0,
+     "discarded": 0
+    }
+   },
+   "file": {
+    "one_1": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 46,
+     "host_s": 46,
+     "prompt_tokens": 9737,
+     "completion_tokens": 1217,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 0,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k2_1": {
+     "calls": 9,
+     "waited": 0,
+     "wall_s": 46,
+     "host_s": 46,
+     "prompt_tokens": 7462,
+     "completion_tokens": 1453,
+     "longest_s": 21,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k4_1": {
+     "calls": 6,
+     "waited": 0,
+     "wall_s": 37,
+     "host_s": 37,
+     "prompt_tokens": 6143,
+     "completion_tokens": 1212,
+     "longest_s": 20,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_2": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 33,
+     "host_s": 33,
+     "prompt_tokens": 9737,
+     "completion_tokens": 1217,
+     "longest_s": 15,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 0,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k8_1": {
+     "calls": 5,
+     "waited": 0,
+     "wall_s": 33,
+     "host_s": 33,
+     "prompt_tokens": 5813,
+     "completion_tokens": 1246,
+     "longest_s": 20,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_3": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 33,
+     "host_s": 33,
+     "prompt_tokens": 9737,
+     "completion_tokens": 1217,
+     "longest_s": 15,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 0,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_4": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 47,
+     "host_s": 47,
+     "prompt_tokens": 9737,
+     "completion_tokens": 1295,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 0,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_5": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 47,
+     "host_s": 47,
+     "prompt_tokens": 9737,
+     "completion_tokens": 1295,
+     "longest_s": 16,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 0,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k2_2": {
+     "calls": 9,
+     "waited": 0,
+     "wall_s": 37,
+     "host_s": 37,
+     "prompt_tokens": 7471,
+     "completion_tokens": 1086,
+     "longest_s": 14,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_6": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 37,
+     "host_s": 37,
+     "prompt_tokens": 9753,
+     "completion_tokens": 944,
+     "longest_s": 12,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k4_2": {
+     "calls": 6,
+     "waited": 0,
+     "wall_s": 30,
+     "host_s": 30,
+     "prompt_tokens": 6149,
+     "completion_tokens": 1014,
+     "longest_s": 13,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k8_2": {
+     "calls": 5,
+     "waited": 0,
+     "wall_s": 26,
+     "host_s": 26,
+     "prompt_tokens": 5818,
+     "completion_tokens": 1024,
+     "longest_s": 13,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 1,
+     "misattributed": 0,
+     "discarded": 0
+    }
+   },
+   "page": {
+    "one_1": {
+     "calls": 54,
+     "waited": 0,
+     "wall_s": 460,
+     "host_s": 460,
+     "prompt_tokens": 29000,
+     "completion_tokens": 16944,
+     "longest_s": 48,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 70,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k2_1": {
+     "calls": 29,
+     "waited": 0,
+     "wall_s": 384,
+     "host_s": 384,
+     "prompt_tokens": 20555,
+     "completion_tokens": 15473,
+     "longest_s": 53,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 70,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k4_1": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 327,
+     "host_s": 327,
+     "prompt_tokens": 14810,
+     "completion_tokens": 13546,
+     "longest_s": 51,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 74,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_2": {
+     "calls": 54,
+     "waited": 0,
+     "wall_s": 429,
+     "host_s": 429,
+     "prompt_tokens": 29000,
+     "completion_tokens": 16256,
+     "longest_s": 59,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 68,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k8_1": {
+     "calls": 11,
+     "waited": 0,
+     "wall_s": 300,
+     "host_s": 300,
+     "prompt_tokens": 12535,
+     "completion_tokens": 12893,
+     "longest_s": 51,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 72,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_3": {
+     "calls": 54,
+     "waited": 0,
+     "wall_s": 467,
+     "host_s": 467,
+     "prompt_tokens": 29000,
+     "completion_tokens": 16256,
+     "longest_s": 78,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 68,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "one_4": {
+     "calls": 54,
+     "waited": 0,
+     "wall_s": 443,
+     "host_s": 443,
+     "prompt_tokens": 29000,
+     "completion_tokens": 16935,
+     "longest_s": 30,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 69,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "one_5": {
+     "calls": 54,
+     "waited": 4,
+     "wall_s": 618,
+     "host_s": 618,
+     "prompt_tokens": 29000,
+     "completion_tokens": 16935,
+     "longest_s": 57,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 69,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k2_2": {
+     "calls": 29,
+     "waited": 0,
+     "wall_s": 451,
+     "host_s": 451,
+     "prompt_tokens": 20584,
+     "completion_tokens": 17880,
+     "longest_s": 42,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 70,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "one_6": {
+     "calls": 54,
+     "waited": 0,
+     "wall_s": 441,
+     "host_s": 440,
+     "prompt_tokens": 29054,
+     "completion_tokens": 16930,
+     "longest_s": 38,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 69,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k4_2": {
+     "calls": 16,
+     "waited": 0,
+     "wall_s": 1030,
+     "host_s": 1030,
+     "prompt_tokens": 14826,
+     "completion_tokens": 43726,
+     "longest_s": 747,
+     "not_finished": 1,
+     "failed_passages": 4,
+     "returned": 57,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k8_2": {
+     "calls": 11,
+     "waited": 0,
+     "wall_s": 289,
+     "host_s": 289,
+     "prompt_tokens": 12546,
+     "completion_tokens": 12294,
+     "longest_s": 44,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 68,
+     "misattributed": 0,
+     "discarded": 0
+    }
+   },
+   "quiz": {
+    "one_1": {
+     "calls": 51,
+     "waited": 0,
+     "wall_s": 787,
+     "host_s": 787,
+     "prompt_tokens": 23553,
+     "completion_tokens": 29991,
+     "longest_s": 45,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 61,
+     "misattributed": 0,
+     "discarded": 2
+    },
+    "k2_1": {
+     "calls": 27,
+     "waited": 0,
+     "wall_s": 549,
+     "host_s": 549,
+     "prompt_tokens": 16551,
+     "completion_tokens": 21979,
+     "longest_s": 83,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 70,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "k4_1": {
+     "calls": 15,
+     "waited": 0,
+     "wall_s": 373,
+     "host_s": 373,
+     "prompt_tokens": 11700,
+     "completion_tokens": 15572,
+     "longest_s": 44,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 59,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_2": {
+     "calls": 51,
+     "waited": 0,
+     "wall_s": 762,
+     "host_s": 762,
+     "prompt_tokens": 23553,
+     "completion_tokens": 29991,
+     "longest_s": 45,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 61,
+     "misattributed": 0,
+     "discarded": 2
+    },
+    "k8_1": {
+     "calls": 9,
+     "waited": 0,
+     "wall_s": 353,
+     "host_s": 352,
+     "prompt_tokens": 9180,
+     "completion_tokens": 15041,
+     "longest_s": 97,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 77,
+     "misattributed": 0,
+     "discarded": 0
+    },
+    "one_3": {
+     "calls": 51,
+     "waited": 0,
+     "wall_s": 762,
+     "host_s": 762,
+     "prompt_tokens": 23553,
+     "completion_tokens": 29991,
+     "longest_s": 45,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 61,
+     "misattributed": 0,
+     "discarded": 2
+    },
+    "one_4": {
+     "calls": 51,
+     "waited": 0,
+     "wall_s": 809,
+     "host_s": 809,
+     "prompt_tokens": 23553,
+     "completion_tokens": 31551,
+     "longest_s": 45,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 62,
+     "misattributed": 0,
+     "discarded": 2
+    },
+    "one_5": {
+     "calls": 51,
+     "waited": 3,
+     "wall_s": 932,
+     "host_s": 931,
+     "prompt_tokens": 23553,
+     "completion_tokens": 31551,
+     "longest_s": 56,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 62,
+     "misattributed": 0,
+     "discarded": 2
+    },
+    "k2_2": {
+     "calls": 27,
+     "waited": 0,
+     "wall_s": 647,
+     "host_s": 647,
+     "prompt_tokens": 16578,
+     "completion_tokens": 26335,
+     "longest_s": 47,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 84,
+     "misattributed": 0,
+     "discarded": 9
+    },
+    "one_6": {
+     "calls": 51,
+     "waited": 0,
+     "wall_s": 760,
+     "host_s": 760,
+     "prompt_tokens": 23604,
+     "completion_tokens": 30173,
+     "longest_s": 46,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 65,
+     "misattributed": 0,
+     "discarded": 3
+    },
+    "k4_2": {
+     "calls": 15,
+     "waited": 0,
+     "wall_s": 478,
+     "host_s": 478,
+     "prompt_tokens": 11715,
+     "completion_tokens": 19914,
+     "longest_s": 67,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 84,
+     "misattributed": 0,
+     "discarded": 1
+    },
+    "k8_2": {
+     "calls": 9,
+     "waited": 0,
+     "wall_s": 322,
+     "host_s": 322,
+     "prompt_tokens": 9189,
+     "completion_tokens": 13663,
+     "longest_s": 60,
+     "not_finished": 0,
+     "failed_passages": 0,
+     "returned": 64,
+     "misattributed": 0,
+     "discarded": 1
+    }
+   }
+  },
+  "by_kind": {
+   "announcement": {
+    "passages": 10,
+    "one_1": {
+     "reference": 5,
+     "lost": 0,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 5
+    },
+    "one_6": {
+     "reference": 5,
+     "lost": 0,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 5
+    },
+    "k2_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    }
+   },
+   "assignment": {
+    "passages": 31,
+    "one_1": {
+     "reference": 41,
+     "lost": 6,
+     "gained": 8,
+     "places": 12,
+     "places_emptied": 1,
+     "quotes": 35
+    },
+    "one_6": {
+     "reference": 35,
+     "lost": 8,
+     "gained": 6,
+     "places": 12,
+     "places_emptied": 1,
+     "quotes": 41
+    },
+    "k2_1": {
+     "reference": 76,
+     "lost": 25,
+     "gained": 5,
+     "places": 24,
+     "places_emptied": 2,
+     "quotes": 25,
+     "outcome": "loses"
+    },
+    "k4_1": {
+     "reference": 76,
+     "lost": 33,
+     "gained": 7,
+     "places": 24,
+     "places_emptied": 2,
+     "quotes": 22,
+     "outcome": "loses"
+    },
+    "one_2": {
+     "reference": 76,
+     "lost": 6,
+     "gained": 8,
+     "places": 24,
+     "places_emptied": 1,
+     "quotes": 35,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 76,
+     "lost": 36,
+     "gained": 7,
+     "places": 24,
+     "places_emptied": 2,
+     "quotes": 22,
+     "outcome": "loses"
+    },
+    "one_3": {
+     "reference": 76,
+     "lost": 6,
+     "gained": 8,
+     "places": 24,
+     "places_emptied": 1,
+     "quotes": 35,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 76,
+     "lost": 22,
+     "gained": 20,
+     "places": 24,
+     "places_emptied": 3,
+     "quotes": 33,
+     "outcome": "loses"
+    },
+    "one_5": {
+     "reference": 76,
+     "lost": 22,
+     "gained": 20,
+     "places": 24,
+     "places_emptied": 3,
+     "quotes": 33,
+     "outcome": "loses"
+    },
+    "k2_2": {
+     "reference": 76,
+     "lost": 31,
+     "gained": 10,
+     "places": 24,
+     "places_emptied": 5,
+     "quotes": 24,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 76,
+     "lost": 33,
+     "gained": 7,
+     "places": 24,
+     "places_emptied": 5,
+     "quotes": 30,
+     "outcome": "loses"
+    },
+    "k8_2": {
+     "reference": 76,
+     "lost": 33,
+     "gained": 6,
+     "places": 24,
+     "places_emptied": 5,
+     "quotes": 27,
+     "outcome": "loses"
+    }
+   },
+   "file": {
+    "passages": 16,
+    "one_1": {
+     "reference": 1,
+     "lost": 1,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 1,
+     "quotes": 0
+    },
+    "one_6": {
+     "reference": 0,
+     "lost": 0,
+     "gained": 1,
+     "places": 0,
+     "places_emptied": 0,
+     "quotes": 1
+    },
+    "k2_1": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 1,
+     "lost": 1,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 1,
+     "quotes": 0,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 1,
+     "lost": 1,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 1,
+     "quotes": 0,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 1,
+     "lost": 1,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 1,
+     "quotes": 0,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 1,
+     "lost": 1,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 1,
+     "quotes": 0,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    }
+   },
+   "page": {
+    "passages": 54,
+    "one_1": {
+     "reference": 68,
+     "lost": 1,
+     "gained": 8,
+     "places": 20,
+     "places_emptied": 0,
+     "quotes": 69
+    },
+    "one_6": {
+     "reference": 69,
+     "lost": 8,
+     "gained": 1,
+     "places": 21,
+     "places_emptied": 1,
+     "quotes": 68
+    },
+    "k2_1": {
+     "reference": 137,
+     "lost": 9,
+     "gained": 23,
+     "places": 41,
+     "places_emptied": 2,
+     "quotes": 69,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 137,
+     "lost": 10,
+     "gained": 14,
+     "places": 41,
+     "places_emptied": 0,
+     "quotes": 74,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 137,
+     "lost": 5,
+     "gained": 8,
+     "places": 41,
+     "places_emptied": 2,
+     "quotes": 67,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 137,
+     "lost": 10,
+     "gained": 14,
+     "places": 41,
+     "places_emptied": 0,
+     "quotes": 72,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 137,
+     "lost": 5,
+     "gained": 8,
+     "places": 41,
+     "places_emptied": 2,
+     "quotes": 67,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 137,
+     "lost": 6,
+     "gained": 10,
+     "places": 41,
+     "places_emptied": 2,
+     "quotes": 68,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 137,
+     "lost": 6,
+     "gained": 10,
+     "places": 41,
+     "places_emptied": 2,
+     "quotes": 68,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 137,
+     "lost": 6,
+     "gained": 13,
+     "places": 41,
+     "places_emptied": 0,
+     "quotes": 69,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 137,
+     "lost": 6,
+     "gained": 5,
+     "places": 41,
+     "places_emptied": 0,
+     "quotes": 57,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 137,
+     "lost": 6,
+     "gained": 5,
+     "places": 41,
+     "places_emptied": 0,
+     "quotes": 68,
+     "outcome": "holds"
+    }
+   },
+   "quiz": {
+    "passages": 51,
+    "one_1": {
+     "reference": 62,
+     "lost": 6,
+     "gained": 3,
+     "places": 28,
+     "places_emptied": 2,
+     "quotes": 59
+    },
+    "one_6": {
+     "reference": 59,
+     "lost": 3,
+     "gained": 6,
+     "places": 29,
+     "places_emptied": 3,
+     "quotes": 62
+    },
+    "k2_1": {
+     "reference": 121,
+     "lost": 9,
+     "gained": 32,
+     "places": 57,
+     "places_emptied": 1,
+     "quotes": 70,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 121,
+     "lost": 19,
+     "gained": 21,
+     "places": 57,
+     "places_emptied": 1,
+     "quotes": 59,
+     "outcome": "loses"
+    },
+    "one_2": {
+     "reference": 121,
+     "lost": 6,
+     "gained": 3,
+     "places": 57,
+     "places_emptied": 2,
+     "quotes": 59,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 121,
+     "lost": 5,
+     "gained": 22,
+     "places": 57,
+     "places_emptied": 1,
+     "quotes": 77,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 121,
+     "lost": 6,
+     "gained": 3,
+     "places": 57,
+     "places_emptied": 2,
+     "quotes": 59,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 121,
+     "lost": 7,
+     "gained": 4,
+     "places": 57,
+     "places_emptied": 1,
+     "quotes": 60,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 121,
+     "lost": 7,
+     "gained": 4,
+     "places": 57,
+     "places_emptied": 1,
+     "quotes": 60,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 121,
+     "lost": 6,
+     "gained": 38,
+     "places": 57,
+     "places_emptied": 2,
+     "quotes": 75,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 121,
+     "lost": 3,
+     "gained": 50,
+     "places": 57,
+     "places_emptied": 2,
+     "quotes": 83,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 121,
+     "lost": 8,
+     "gained": 21,
+     "places": 57,
+     "places_emptied": 3,
+     "quotes": 63,
+     "outcome": "holds"
+    }
+   }
+  },
+  "by_row": {
+   "1": {
+    "passages": 13,
+    "one_1": {
+     "reference": 27,
+     "lost": 0,
+     "gained": 0,
+     "places": 7,
+     "places_emptied": 0,
+     "quotes": 27
+    },
+    "one_6": {
+     "reference": 27,
+     "lost": 0,
+     "gained": 0,
+     "places": 7,
+     "places_emptied": 0,
+     "quotes": 27
+    },
+    "k2_1": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 14,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 31,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 2,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 25,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 16,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 54,
+     "lost": 0,
+     "gained": 0,
+     "places": 14,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    }
+   },
+   "2": {
+    "passages": 20,
+    "one_1": {
+     "reference": 22,
+     "lost": 2,
+     "gained": 5,
+     "places": 11,
+     "places_emptied": 1,
+     "quotes": 27
+    },
+    "one_6": {
+     "reference": 27,
+     "lost": 5,
+     "gained": 2,
+     "places": 10,
+     "places_emptied": 0,
+     "quotes": 22
+    },
+    "k2_1": {
+     "reference": 49,
+     "lost": 8,
+     "gained": 7,
+     "places": 21,
+     "places_emptied": 0,
+     "quotes": 20,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 49,
+     "lost": 21,
+     "gained": 7,
+     "places": 21,
+     "places_emptied": 0,
+     "quotes": 15,
+     "outcome": "loses"
+    },
+    "one_2": {
+     "reference": 49,
+     "lost": 2,
+     "gained": 5,
+     "places": 21,
+     "places_emptied": 1,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 49,
+     "lost": 19,
+     "gained": 7,
+     "places": 21,
+     "places_emptied": 0,
+     "quotes": 18,
+     "outcome": "loses"
+    },
+    "one_3": {
+     "reference": 49,
+     "lost": 2,
+     "gained": 5,
+     "places": 21,
+     "places_emptied": 1,
+     "quotes": 27,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 49,
+     "lost": 6,
+     "gained": 1,
+     "places": 21,
+     "places_emptied": 1,
+     "quotes": 19,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 49,
+     "lost": 6,
+     "gained": 1,
+     "places": 21,
+     "places_emptied": 1,
+     "quotes": 19,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 49,
+     "lost": 10,
+     "gained": 8,
+     "places": 21,
+     "places_emptied": 0,
+     "quotes": 20,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 49,
+     "lost": 8,
+     "gained": 12,
+     "places": 21,
+     "places_emptied": 0,
+     "quotes": 32,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 49,
+     "lost": 8,
+     "gained": 7,
+     "places": 21,
+     "places_emptied": 0,
+     "quotes": 27,
+     "outcome": "holds"
+    }
+   },
+   "3": {
+    "passages": 9,
+    "one_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 4,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 14
+    },
+    "one_6": {
+     "reference": 14,
+     "lost": 4,
+     "gained": 0,
+     "places": 5,
+     "places_emptied": 1,
+     "quotes": 10
+    },
+    "k2_1": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 6,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 14,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 12,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 16,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 4,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 14,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 12,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 16,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 4,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 14,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 5,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 14,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 5,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 14,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 10,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 17,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 4,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 13,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 24,
+     "lost": 0,
+     "gained": 4,
+     "places": 9,
+     "places_emptied": 0,
+     "quotes": 13,
+     "outcome": "holds"
+    }
+   },
+   "4": {
+    "passages": 6,
+    "one_1": {
+     "reference": 24,
+     "lost": 1,
+     "gained": 4,
+     "places": 6,
+     "places_emptied": 0,
+     "quotes": 22
+    },
+    "one_6": {
+     "reference": 22,
+     "lost": 4,
+     "gained": 1,
+     "places": 6,
+     "places_emptied": 0,
+     "quotes": 24
+    },
+    "k2_1": {
+     "reference": 46,
+     "lost": 7,
+     "gained": 2,
+     "places": 12,
+     "places_emptied": 2,
+     "quotes": 18,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 46,
+     "lost": 8,
+     "gained": 2,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 25,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 46,
+     "lost": 1,
+     "gained": 4,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 22,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 46,
+     "lost": 8,
+     "gained": 2,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 25,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 46,
+     "lost": 1,
+     "gained": 4,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 22,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 46,
+     "lost": 0,
+     "gained": 5,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 23,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 46,
+     "lost": 0,
+     "gained": 5,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 23,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 46,
+     "lost": 4,
+     "gained": 1,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 22,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 46,
+     "lost": 4,
+     "gained": 1,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 24,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 46,
+     "lost": 4,
+     "gained": 1,
+     "places": 12,
+     "places_emptied": 0,
+     "quotes": 24,
+     "outcome": "holds"
+    }
+   },
+   "12": {
+    "passages": 20,
+    "one_1": {
+     "reference": 5,
+     "lost": 0,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 5
+    },
+    "one_6": {
+     "reference": 5,
+     "lost": 0,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 5
+    },
+    "k2_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 10,
+     "lost": 0,
+     "gained": 0,
+     "places": 8,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "holds"
+    }
+   },
+   "13": {
+    "passages": 11,
+    "one_1": {
+     "reference": 2,
+     "lost": 0,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 2
+    },
+    "one_6": {
+     "reference": 2,
+     "lost": 0,
+     "gained": 0,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 2
+    },
+    "k2_1": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 4,
+     "lost": 4,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 2,
+     "quotes": 0,
+     "outcome": "loses"
+    },
+    "k8_1": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 4,
+     "lost": 4,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 2,
+     "quotes": 0,
+     "outcome": "loses"
+    },
+    "one_4": {
+     "reference": 4,
+     "lost": 4,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 2,
+     "quotes": 0,
+     "outcome": "loses"
+    },
+    "one_5": {
+     "reference": 4,
+     "lost": 4,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 2,
+     "quotes": 0,
+     "outcome": "loses"
+    },
+    "k2_2": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 1,
+     "outcome": "holds"
+    }
+   },
+   "14": {
+    "passages": 21,
+    "one_1": {
+     "reference": 6,
+     "lost": 1,
+     "gained": 0,
+     "places": 3,
+     "places_emptied": 1,
+     "quotes": 4
+    },
+    "one_6": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 1,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 6
+    },
+    "k2_1": {
+     "reference": 10,
+     "lost": 2,
+     "gained": 2,
+     "places": 5,
+     "places_emptied": 0,
+     "quotes": 6,
+     "outcome": "loses"
+    },
+    "k4_1": {
+     "reference": 10,
+     "lost": 2,
+     "gained": 1,
+     "places": 5,
+     "places_emptied": 0,
+     "quotes": 6,
+     "outcome": "loses"
+    },
+    "one_2": {
+     "reference": 10,
+     "lost": 1,
+     "gained": 0,
+     "places": 5,
+     "places_emptied": 1,
+     "quotes": 4,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 10,
+     "lost": 2,
+     "gained": 1,
+     "places": 5,
+     "places_emptied": 0,
+     "quotes": 4,
+     "outcome": "loses"
+    },
+    "one_3": {
+     "reference": 10,
+     "lost": 1,
+     "gained": 0,
+     "places": 5,
+     "places_emptied": 1,
+     "quotes": 4,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 10,
+     "lost": 3,
+     "gained": 0,
+     "places": 5,
+     "places_emptied": 1,
+     "quotes": 4,
+     "outcome": "loses"
+    },
+    "one_5": {
+     "reference": 10,
+     "lost": 3,
+     "gained": 0,
+     "places": 5,
+     "places_emptied": 1,
+     "quotes": 4,
+     "outcome": "loses"
+    },
+    "k2_2": {
+     "reference": 10,
+     "lost": 2,
+     "gained": 1,
+     "places": 5,
+     "places_emptied": 0,
+     "quotes": 5,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 10,
+     "lost": 2,
+     "gained": 1,
+     "places": 5,
+     "places_emptied": 0,
+     "quotes": 4,
+     "outcome": "loses"
+    },
+    "k8_2": {
+     "reference": 10,
+     "lost": 2,
+     "gained": 1,
+     "places": 5,
+     "places_emptied": 0,
+     "quotes": 4,
+     "outcome": "loses"
+    }
+   },
+   "15": {
+    "passages": 20,
+    "one_1": {
+     "reference": 43,
+     "lost": 2,
+     "gained": 3,
+     "places": 18,
+     "places_emptied": 0,
+     "quotes": 45
+    },
+    "one_6": {
+     "reference": 45,
+     "lost": 3,
+     "gained": 2,
+     "places": 19,
+     "places_emptied": 1,
+     "quotes": 43
+    },
+    "k2_1": {
+     "reference": 88,
+     "lost": 9,
+     "gained": 5,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 42,
+     "outcome": "loses"
+    },
+    "k4_1": {
+     "reference": 88,
+     "lost": 2,
+     "gained": 5,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 44,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 88,
+     "lost": 2,
+     "gained": 3,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 45,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 88,
+     "lost": 3,
+     "gained": 6,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 54,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 88,
+     "lost": 2,
+     "gained": 3,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 45,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 88,
+     "lost": 2,
+     "gained": 3,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 46,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 88,
+     "lost": 2,
+     "gained": 3,
+     "places": 37,
+     "places_emptied": 0,
+     "quotes": 46,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 88,
+     "lost": 2,
+     "gained": 9,
+     "places": 37,
+     "places_emptied": 1,
+     "quotes": 47,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 88,
+     "lost": 3,
+     "gained": 6,
+     "places": 37,
+     "places_emptied": 1,
+     "quotes": 45,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 88,
+     "lost": 3,
+     "gained": 2,
+     "places": 37,
+     "places_emptied": 1,
+     "quotes": 40,
+     "outcome": "holds"
+    }
+   },
+   "16": {
+    "passages": 15,
+    "one_1": {
+     "reference": 1,
+     "lost": 0,
+     "gained": 1,
+     "places": 1,
+     "places_emptied": 0,
+     "quotes": 2
+    },
+    "one_6": {
+     "reference": 2,
+     "lost": 1,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 1,
+     "quotes": 1
+    },
+    "k2_1": {
+     "reference": 3,
+     "lost": 1,
+     "gained": 6,
+     "places": 3,
+     "places_emptied": 1,
+     "quotes": 4,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 3,
+     "lost": 1,
+     "gained": 2,
+     "places": 3,
+     "places_emptied": 1,
+     "quotes": 2,
+     "outcome": "holds"
+    },
+    "one_2": {
+     "reference": 3,
+     "lost": 0,
+     "gained": 1,
+     "places": 3,
+     "places_emptied": 0,
+     "quotes": 2,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 3,
+     "lost": 1,
+     "gained": 2,
+     "places": 3,
+     "places_emptied": 1,
+     "quotes": 2,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 3,
+     "lost": 0,
+     "gained": 1,
+     "places": 3,
+     "places_emptied": 0,
+     "quotes": 2,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 3,
+     "lost": 0,
+     "gained": 1,
+     "places": 3,
+     "places_emptied": 0,
+     "quotes": 2,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 3,
+     "lost": 0,
+     "gained": 1,
+     "places": 3,
+     "places_emptied": 0,
+     "quotes": 2,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 3,
+     "lost": 2,
+     "gained": 13,
+     "places": 3,
+     "places_emptied": 2,
+     "quotes": 7,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 3,
+     "lost": 2,
+     "gained": 13,
+     "places": 3,
+     "places_emptied": 2,
+     "quotes": 7,
+     "outcome": "loses"
+    },
+    "k8_2": {
+     "reference": 3,
+     "lost": 3,
+     "gained": 2,
+     "places": 3,
+     "places_emptied": 3,
+     "quotes": 1,
+     "outcome": "loses"
+    }
+   },
+   "17": {
+    "passages": 6,
+    "one_1": {
+     "reference": 18,
+     "lost": 3,
+     "gained": 0,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 4
+    },
+    "one_6": {
+     "reference": 4,
+     "lost": 0,
+     "gained": 3,
+     "places": 2,
+     "places_emptied": 0,
+     "quotes": 18
+    },
+    "k2_1": {
+     "reference": 22,
+     "lost": 15,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 2,
+     "quotes": 3,
+     "outcome": "loses"
+    },
+    "k4_1": {
+     "reference": 22,
+     "lost": 15,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 2,
+     "quotes": 3,
+     "outcome": "loses"
+    },
+    "one_2": {
+     "reference": 22,
+     "lost": 3,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 4,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 22,
+     "lost": 15,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 2,
+     "quotes": 3,
+     "outcome": "loses"
+    },
+    "one_3": {
+     "reference": 22,
+     "lost": 3,
+     "gained": 0,
+     "places": 4,
+     "places_emptied": 0,
+     "quotes": 4,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 22,
+     "lost": 15,
+     "gained": 14,
+     "places": 4,
+     "places_emptied": 2,
+     "quotes": 9,
+     "outcome": "loses"
+    },
+    "one_5": {
+     "reference": 22,
+     "lost": 15,
+     "gained": 14,
+     "places": 4,
+     "places_emptied": 2,
+     "quotes": 9,
+     "outcome": "loses"
+    },
+    "k2_2": {
+     "reference": 22,
+     "lost": 22,
+     "gained": 2,
+     "places": 4,
+     "places_emptied": 4,
+     "quotes": 1,
+     "outcome": "loses"
+    },
+    "k4_2": {
+     "reference": 22,
+     "lost": 22,
+     "gained": 2,
+     "places": 4,
+     "places_emptied": 4,
+     "quotes": 1,
+     "outcome": "loses"
+    },
+    "k8_2": {
+     "reference": 22,
+     "lost": 22,
+     "gained": 2,
+     "places": 4,
+     "places_emptied": 4,
+     "quotes": 1,
+     "outcome": "loses"
+    }
+   },
+   "18": {
+    "passages": 21,
+    "one_1": {
+     "reference": 19,
+     "lost": 5,
+     "gained": 2,
+     "places": 8,
+     "places_emptied": 2,
+     "quotes": 16
+    },
+    "one_6": {
+     "reference": 16,
+     "lost": 2,
+     "gained": 5,
+     "places": 8,
+     "places_emptied": 2,
+     "quotes": 19
+    },
+    "k2_1": {
+     "reference": 35,
+     "lost": 1,
+     "gained": 19,
+     "places": 16,
+     "places_emptied": 0,
+     "quotes": 26,
+     "outcome": "holds"
+    },
+    "k4_1": {
+     "reference": 35,
+     "lost": 13,
+     "gained": 14,
+     "places": 16,
+     "places_emptied": 0,
+     "quotes": 17,
+     "outcome": "loses"
+    },
+    "one_2": {
+     "reference": 35,
+     "lost": 5,
+     "gained": 2,
+     "places": 16,
+     "places_emptied": 2,
+     "quotes": 16,
+     "outcome": "holds"
+    },
+    "k8_1": {
+     "reference": 35,
+     "lost": 3,
+     "gained": 14,
+     "places": 16,
+     "places_emptied": 0,
+     "quotes": 22,
+     "outcome": "holds"
+    },
+    "one_3": {
+     "reference": 35,
+     "lost": 5,
+     "gained": 2,
+     "places": 16,
+     "places_emptied": 2,
+     "quotes": 16,
+     "outcome": "holds"
+    },
+    "one_4": {
+     "reference": 35,
+     "lost": 6,
+     "gained": 5,
+     "places": 16,
+     "places_emptied": 1,
+     "quotes": 17,
+     "outcome": "holds"
+    },
+    "one_5": {
+     "reference": 35,
+     "lost": 6,
+     "gained": 5,
+     "places": 16,
+     "places_emptied": 1,
+     "quotes": 17,
+     "outcome": "holds"
+    },
+    "k2_2": {
+     "reference": 35,
+     "lost": 1,
+     "gained": 16,
+     "places": 16,
+     "places_emptied": 0,
+     "quotes": 24,
+     "outcome": "holds"
+    },
+    "k4_2": {
+     "reference": 35,
+     "lost": 1,
+     "gained": 24,
+     "places": 16,
+     "places_emptied": 0,
+     "quotes": 28,
+     "outcome": "holds"
+    },
+    "k8_2": {
+     "reference": 35,
+     "lost": 5,
+     "gained": 14,
+     "places": 16,
+     "places_emptied": 0,
+     "quotes": 21,
+     "outcome": "holds"
+    }
+   }
+  },
+  "holds_in_1000_draws": {
+   "k2_1": 433,
+   "k4_1": 123,
+   "k8_1": 247,
+   "k2_2": 456,
+   "k4_2": 481,
+   "k8_2": 389
+  }
+ },
+ "same_token_count": {
+  "1_and_2": 151,
+  "1_and_3": 151,
+  "1_and_4": 75,
+  "1_and_5": 75,
+  "1_and_6": 11,
+  "2_and_3": 162,
+  "2_and_4": 80,
+  "2_and_5": 80,
+  "2_and_6": 10,
+  "3_and_4": 80,
+  "3_and_5": 80,
+  "3_and_6": 10,
+  "4_and_5": 162,
+  "4_and_6": 14,
+  "5_and_6": 14
+ }
+}

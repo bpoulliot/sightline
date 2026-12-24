@@ -678,6 +678,10 @@ well beyond two identical runs' disagreement with each other:
   in scope (item 100) in each call: on the pilot prompt set 19 and 20 of 30 rows lost more quotes than
   two reference runs disagree, where a repeat of the one-row calls failed 5. It was faster this time,
   by about 40 %, and it is still not built (`measurements/103-one-call-per-passage/`).
+- **Several short passages for one row per call** (item 82, 2026-12-24, the same model, passages of at
+  most 200 words) lost 12 to 18 % of the quotes at 2, 4 and 8 passages a call, where two one-passage
+  runs lose at most 11 % of each other's. It is close, and it is not built: short passages take 18 % of a
+  pass's model time, and a call of 8 halves that (`measurements/82-short-passages-packed/`).
 - **A word-overlap pre-filter** and **embedding similarity** narrow a row's corpus, and a row whose
   evidence is spread across the course — a Tier C row such as "varied types of activities" had
   quotes in 12 of 15 passages — loses it wherever the filter looked away. Keeping two thirds of the
