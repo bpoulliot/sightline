@@ -560,8 +560,11 @@ def test_a_form_post_without_its_token_is_refused_with_a_page_that_says_to_reloa
 def test_a_wrong_token_and_a_token_without_its_cookie_are_refused(mode) -> None:
     client, headers = mode
     token = hidden_token(client.get("/settings", headers=headers).text)
+    # Wrong by construction: a fixed replacement can be what the token already holds (item 93).
+    wrong_token = ("B" if token[0] == "A" else "A") + token[1:]
+    assert wrong_token != token
     wrong = client.post(
-        "/settings/export", data={FIELD: token[:-2] + "AA"}, headers=headers, follow_redirects=False
+        "/settings/export", data={FIELD: wrong_token}, headers=headers, follow_redirects=False
     )
     assert wrong.status_code == 403
     client.cookies.clear()
