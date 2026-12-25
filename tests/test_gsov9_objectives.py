@@ -224,7 +224,9 @@ def test_a_word_syllabus_counts_as_the_syllabus(sample: CourseDocument) -> None:
 def test_the_syllabus_checks_observation_still_bands_the_row(sample: CourseDocument) -> None:
     """D01 stays bound. With no syllabus the row carries D01's observation, and D48's waits for the
     row pass: added and priced where it quotes none, kept off where it quotes something."""
-    report, projection = projected(varied(sample, syllabus=None))
+    # The sample course carries a printable copy named as the syllabus, which would satisfy D01.
+    document = dataclasses.replace(varied(sample, syllabus=None), files=())
+    report, projection = projected(document)
     row = the_row(projection)
     assert row.rating.is_band and [f.code for f in row.findings] == ["syllabus_absent"]
     assert PENDING_BESIDE_A_BAND in row.notes and row.hours is not None
@@ -243,9 +245,10 @@ def test_the_syllabus_checks_observation_still_bands_the_row(sample: CourseDocum
     assert settle(kept, report, [answered(evidence=[object()])]) == kept
 
 
-def test_an_observation_on_the_row_is_never_read_clean(sample: CourseDocument) -> None:
-    """Objectives in a Word syllabus, and nothing on the Syllabus screen: D01's observation stands
-    beside the located objectives, and the row reads its band."""
+def test_a_word_syllabus_satisfies_the_syllabus_check_with_a_note(sample: CourseDocument) -> None:
+    """Objectives in a Word syllabus, and nothing on the Syllabus screen. Until roadmap item 109
+    (decided 2026-12-24) D01's observation banded this row; the file now satisfies D01, which says
+    so in a note, and the located objectives read Sufficiently Present."""
     name = "Syllabus.docx"
     document = dataclasses.replace(
         varied(sample, syllabus=None), files=(fx.course_file("5902", name),)
@@ -255,8 +258,20 @@ def test_an_observation_on_the_row_is_never_read_clean(sample: CourseDocument) -
     )
     report = run_detectors(document, files=MappingFileSource({name: data}))
     row = the_row(project(shipped_pack(REFERENCE), report))
+    assert (row.rating, row.hours, row.findings) == (Rating.SUFFICIENTLY_PRESENT, 0.0, ())
+    assert len(row.located) == 1 and [entry.location.title for entry in row.stated] == [name]
+
+
+def test_an_observation_on_the_row_is_never_read_clean(sample: CourseDocument) -> None:
+    """Objectives on a page named as the syllabus, and nothing on the Syllabus screen: a page does
+    not satisfy D01, so its observation stands beside the located objectives and bands the row."""
+    page = fx.page("syllabus", STATED, title="Syllabus")
+    document = dataclasses.replace(
+        varied(sample, syllabus=None), pages=(*sample.pages, page), files=()
+    )
+    row = the_row(projected(document)[1])
     assert row.rating.is_band and [f.code for f in row.findings] == ["syllabus_absent"]
-    assert len(row.located) == 1
+    assert len(row.located) == 2 and row.stated == ()
 
 
 def test_a_syllabus_check_that_did_not_run_leaves_the_row_open(sample: CourseDocument) -> None:

@@ -298,6 +298,9 @@ class CompactLine:
     #: What the row's checks ask the reviewer (roadmap item 106), one block in register C with a
     #: line per file, printed in full: a count alone would not name the file. ``None`` when none.
     questions: Block | None = None
+    #: What the row's checks state beside being satisfied (roadmap item 109), one block in register
+    #: A with a line per place, printed in full so the place is named. ``None`` when none.
+    stated: Block | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -513,6 +516,8 @@ class ReportModel:
                     yield f"{line.code} link", link.label
                 if line.questions is not None:
                     yield f"{line.code} questions", line.questions.heading
+                if line.stated is not None:
+                    yield f"{line.code} stated", line.stated.heading
 
     def sentences(self) -> Iterator[tuple[str, Sentence]]:
         """Every rendered sentence the report prints, with a location."""
@@ -530,8 +535,9 @@ class ReportModel:
                         yield f"{detail.code} {sentence.shape}", sentence
         for section in self.compact:
             for line in section.lines:
-                for sentence in line.questions.sentences if line.questions else ():
-                    yield f"{line.code} {sentence.shape}", sentence
+                for block in (line.stated, line.questions):
+                    for sentence in block.sentences if block else ():
+                        yield f"{line.code} {sentence.shape}", sentence
         for slot in self.narrative:
             yield f"narrative {slot.heading.shape}", slot.heading
             for sentence in slot.sentences:
@@ -578,9 +584,10 @@ class ReportModel:
             for line in section.lines:
                 for link in line.links:
                     yield line.code, link.url
-                for sentence in line.questions.sentences if line.questions else ():
-                    if sentence.link:
-                        yield line.code, sentence.link
+                for block in (line.stated, line.questions):
+                    for sentence in block.sentences if block else ():
+                        if sentence.link:
+                            yield line.code, sentence.link
 
 
 # ---------------------------------------------------------------------------------------------
@@ -933,7 +940,18 @@ class _Builder:
             summary=self.saved_summary(row),
             suggestions=self.accepted_suggestions(row),
             questions=self.check_questions(row, rendered),
+            stated=self.stated_facts(row, rendered),
         )
+
+    def stated_facts(self, row: RowResult, rendered: RenderedRow) -> Block | None:
+        """What the row's checks state beside being satisfied (item 109), as one block, or None."""
+        stated = rendered.by_role("stated")
+        if len(stated) != len(row.stated):
+            raise ReportError(
+                f"{row.code}: the renderer stated {len(stated)} fact(s) and the checks hold "
+                f"{len(row.stated)}"
+            )
+        return blocks_of(stated, self.voice)[0] if stated else None
 
     def check_questions(self, row: RowResult, rendered: RenderedRow) -> Block | None:
         """The files the row's checks ask the reviewer about (item 106), as one block, or None."""

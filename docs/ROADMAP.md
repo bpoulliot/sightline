@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **113** (111 and 112 filed 2026-12-24 by item 107's session; 110 filed 2026-12-24 by item 85's session; 108 and 109 filed 2026-12-23 by item 104's session; 107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **116** (113–115 filed 2026-12-24 by item 109's session; 111 and 112 filed 2026-12-24 by item 107's session; 110 filed 2026-12-24 by item 85's session; 108 and 109 filed 2026-12-23 by item 104's session; 107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -124,10 +124,13 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **READY** — decided 2026-12-23 (operator): ask the reviewer, a Tier C question naming the file and the reason, never priced; measured first | **DONE** — PR #127. Measured on the batch's 11 courses: 37 acquired PDFs gave no text, D30 reported 19 and said nothing of 18; it now asks about those 18 |
 | 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **READY** — decided 2026-12-24 (operator, interactive): (a) yes, a third reference run reported as a control; (b) not now, item 87's nine drafts stay off until the gold set (88) says whether the quotes they drop are wanted | **DONE** — PR #131. `promptset reference` records three runs; `run` judges the third as it judges the candidate and names both lists of rows, with how many of the control's calls the host resumed from another state. On a quiet host that is none, so the control shows nothing there (111). The pilot reference has to be recorded again |
 | 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
-| 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
+| 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **READY** — decided 2026-12-24 (operator, interactive): a file named as the syllabus satisfies D01, with a note | **DONE** — PR #132. Where the Syllabus screen is empty, a document named as the syllabus satisfies D01; each of GSOV 7–10 says the screen is empty and names the file, and none is charged. A course with neither reads as it did |
 | 110 | The three-run router's runs send one request three times at temperature 0, so they mostly cannot differ | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 85's session | — |
 | 111 | Reference runs made back to back on a quiet host cannot differ, so the control shows nothing | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 107's session | — |
 | 112 | `promptset reference` finds a mismatched recorded reference only after making every call | 3 | **READY** — filed 2026-12-24 by item 107's session | — |
+| 113 | A page named as the syllabus, or a pointer to the file on the Syllabus screen, is still priced on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-24 by item 109's session | — |
+| 114 | D01 records *no syllabus* when acquisition could not read the Syllabus screen and the course has a page | 1 | **READY** — filed 2026-12-24 by item 109's session | — |
+| 115 | D48 does not read a file named with underscores (`SYN_1010_Syllabus.docx`) as the syllabus | 1 | **READY** — filed 2026-12-24 by item 109's session | — |
 
 ---
 
@@ -1129,7 +1132,7 @@ between runs, as `measurements/85-fixed-seed/seed.py` does, or one newline more,
 and decide before anything renders its flag (item 16's note). Shares the cause: none — no other project's process compares
 repeat runs of this router. Not queued.
 
-**109 · NEEDS DECISION (filed 2026-12-23 by item 104's session). A course whose syllabus is a Word or PDF file is priced
+**109 · DONE (PR #132; filed 2026-12-23 by item 104's session; decided 2026-12-24, operator, interactive). A course whose syllabus is a Word or PDF file is priced
 for having no syllabus.** D01 (`syllabus_presence`) reads the Syllabus screen's body and counts pages named like a
 syllabus; it does not look at files. A course with an empty Syllabus screen and its syllabus posted as a file (the shape
 item 94 records for the first reviewed RSI course) gets `syllabus_absent` or `syllabus_empty` on GSOV 7, 8, 9 and 10. On
@@ -1137,7 +1140,44 @@ GSOV 9 the row then lists the objectives located in that file and still reads a 
 (`tests/test_gsov9_objectives.py::test_an_observation_on_the_row_is_never_read_clean` holds this as built).
 *Decision needed:* whether a file named as the syllabus satisfies D01, or D01 keeps its observation (a learner who opens
 the Syllabus screen finds nothing there) and names the file beside it. Shares the cause: none — one detector's scope.
-Not queued.
+*Decided 2026-12-24 (operator, interactive):* **a file named as the syllabus satisfies D01, with a note.** The report says
+that the Syllabus screen is empty and names the file. No revision hours are charged on GSOV 7 to 10 for a missing
+syllabus in that case. A course with neither still reads as it does today.
+*Built (PR #132).* `DetectorResult.stated` is a fourth kind of record beside findings, located and questions: a fact with
+its place, never priced, asked or planned, and no bar to `clean`. D01 states one for each such file, and the report (in
+full and in one line), the workbook's evidence cell and the review screen print it under each of the four rows.
+*Readings taken:* (1) the name is matched by the words D01 reads in a page's name, in the file's title or filename, with an
+underscore read as a space, because filenames join words with it where page addresses use hyphens. (2) Documents only, by
+the extensions D02 already takes as a printable syllabus, so `syllabus.png` is not one. (3) A Syllabus screen holding a few
+words keeps its *shorter than a syllabus* observation: the decision is about an empty screen (113). (4) Files are looked up
+by name and only a match is counted, so with neither, D01's whole result is equal to the one with no file, its count of
+artifacts included. *Changed on purpose:* `test_an_observation_on_the_row_is_never_read_clean` held the old behaviour with
+a Word syllabus; that case is now `test_a_word_syllabus_satisfies_the_syllabus_check_with_a_note` (Sufficiently Present,
+0 h), and the rule the old name states is held with a page named as the syllabus, which still does not satisfy D01.
+*Evidence:* `tests/test_syllabus_file.py`. SPEC §05 and §07 amended.
+
+**113 · NEEDS DECISION (filed 2026-12-24 by item 109's session). Two more shapes of a course with a syllabus are priced for
+it.** Item 109 covers a file and an empty Syllabus screen. Measured on synthetic courses: (a) an empty screen and a
+**page** named *Syllabus* that holds the whole text still gets `syllabus_absent`, which counts the page in its own sentence
+and is priced on GSOV 7–10; (b) a screen reading only *See the file*, with the file present, still gets
+`syllabus_shorter_than_a_syllabus`, priced on the same rows. *Decision needed:* whether each satisfies D01 with a note, as a
+file does. *Recommended:* both, for the reason 109 was decided. Shares the cause: none — one detector's scope. Not queued.
+
+**114 · READY (filed 2026-12-24 by item 109's session). D01 says a course has no syllabus when it could not read the Syllabus
+screen.** Where acquisition records the syllabus as refused or skipped and the course has a page, D01 examines the page and
+records `syllabus_absent` (*no syllabus body on the course's Syllabus screen*), priced on GSOV 7–10. Measured on a synthetic
+course: syllabus refused with a 403, one page, one observation. With no page it correctly reads as not examined
+(`test_d01_reports_a_refused_syllabus_rather_than_a_missing_one` covers only that case). A refusal is not an absence (SPEC
+§11). *Fix:* where the syllabus examination is not usable and no file stands in, record it as undetermined with
+acquisition's reason, never as an observation; test it with a page present. Shares the cause: other detectors that read
+several collections with one refused were not checked; the fix should look. Not queued.
+
+**115 · READY (filed 2026-12-24 by item 109's session). D48 does not read `SYN_1010_Syllabus.docx` as the syllabus.** Its
+`_SYLLABUS_NAME` needs a word boundary and an underscore is not one, so objectives in that file are recorded at module
+level and not in the syllabus, and GSOV 9 says none was located there. Measured on synthetic files: the same document named
+with spaces is course level and in the syllabus. D01 reads the underscore as a space since item 109, so the two checks now
+disagree about the file. *Fix:* one shared reading of the name for both, in `ObjectivesStated._record` and
+`in_the_syllabus`; it moves RSI 1, COAL 1, COAL 2 and GSOV 9 on such courses. Shares the cause: none — one pattern. Not queued.
 
 **106 · DONE (PR #127; filed 2026-12-21 by the operator, interactive; decided 2026-12-23, operator, interactive). A PDF whose text Sightline cannot extract is
 reported only when D30's probe also finds no text layer.** Since item 95 the row passes read PDF and Word files, so a
@@ -4913,6 +4953,9 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-24 — item 109 built (PR #132); 113, 114 and 115 filed.** SPEC §05 and §07 amended: a check can state a fact beside
+being satisfied, which is neither an observation nor a question and is never priced.
 
 **2026-12-24 — item 107 built (PR #131); 111 and 112 filed.** SPEC §06 said a prompt set's reference is two runs; it is three, and
 the third is reported as a control. The entry's (a) took a third run to give the rule's failure rate; on a quiet host it cannot,

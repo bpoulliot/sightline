@@ -185,6 +185,9 @@ class Contribution:
     #: What the detector asks the reviewer (item 106): never observations, never priced. A row
     #: carrying one is not clean. Empty for every detector but D30.
     questions: tuple[Finding, ...] = ()
+    #: What the detector states beside a check it holds satisfied (item 109): never observations,
+    #: never priced, and no bar to a clean check. Empty for every detector but D01.
+    stated: tuple[Finding, ...] = ()
 
     @property
     def clean(self) -> bool:
@@ -217,6 +220,7 @@ class Contribution:
                 if self.questions
                 else {}
             ),
+            **({"stated": [entry.to_dict() for entry in self.stated]} if self.stated else {}),
         }
 
     @classmethod
@@ -234,6 +238,7 @@ class Contribution:
             located=tuple(Finding.from_dict(entry) for entry in payload.get("located", ())),
             withheld=int(payload.get("withheld", 0)),
             questions=tuple(Finding.from_dict(entry) for entry in payload.get("questions", ())),
+            stated=tuple(Finding.from_dict(entry) for entry in payload.get("stated", ())),
         )
 
 
@@ -287,6 +292,14 @@ class RowResult:
         return tuple(
             entry for contribution in self.contributions for entry in contribution.questions
         )
+
+    @property
+    def stated(self) -> tuple[Finding, ...]:
+        """What the row's checks state beside being satisfied (item 109), in contribution order.
+
+        Not :attr:`notes`, which are this module's own sentences about the reading.
+        """
+        return tuple(entry for contribution in self.contributions for entry in contribution.stated)
 
     @property
     def clean(self) -> bool:
@@ -657,6 +670,7 @@ def _row(
                     located=located,
                     withheld=len(result.findings) if withhold else 0,
                     questions=result.questions,
+                    stated=result.stated,
                 )
             )
 

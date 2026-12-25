@@ -531,6 +531,13 @@ A:
     - "{place} — {observed}. Source: “{evidence}”."
     - "In {place}: {observed}. The course reads “{evidence}”."
 
+  # A fact stated beside a check that is satisfied (roadmap item 109, decided 2026-12-24): the
+  # Syllabus screen is empty and a file is named as the syllabus. Never priced, never a question.
+  stated:
+    - "{place}: {observed}. No revision effort is counted for it."
+    - "At {place}: {observed}. It adds nothing to the estimated effort."
+    - "{place} — {observed}. No revision effort is counted for this."
+
   # The proposed band, and the hours behind it. While the cost table is uncalibrated, every variant
   # says the figure comes from a placeholder (roadmap items 12a and 12b).
   reading_placeholder:
