@@ -208,6 +208,10 @@ class ChatResult:
     #: The key this request was looked up under, when an answer store was consulted. ``None`` when
     #: none was, which is also what tells a caller there is nothing to keep it under.
     request_key: str | None = None
+    #: How many of the prompt's leading tokens the host took from its cache
+    #: (``prompt_eval_cached_count``). ``None`` when the host did not say. At temperature 0 a
+    #: request repeats its answer while this stays the same, and may not when it moves (item 85).
+    cached_prompt_tokens: int | None = None
 
     @property
     def total_tokens(self) -> int | None:
@@ -829,6 +833,7 @@ class OllamaClient:
                 done_reason=_text_or_none(body.get("done_reason")),
                 thinking_pinned=think,
                 context_tokens=window,
+                cached_prompt_tokens=_int(body.get("prompt_eval_cached_count")),
             )
 
     # -- install -----------------------------------------------------------------------------

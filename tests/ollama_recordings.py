@@ -143,6 +143,7 @@ def chat_response(
     thinking: str | None = None,
     prompt_eval_count: int | None = 32,
     eval_count: int | None = 12,
+    prompt_eval_cached_count: int | None = None,
     done_reason: str = "stop",
 ) -> dict[str, Any]:
     """A ``/api/chat`` body of the shape the recorded host returns."""
@@ -164,6 +165,8 @@ def chat_response(
         body["prompt_eval_count"] = prompt_eval_count
     if eval_count is not None:
         body["eval_count"] = eval_count
+    if prompt_eval_cached_count is not None:
+        body["prompt_eval_cached_count"] = prompt_eval_cached_count
     return body
 
 

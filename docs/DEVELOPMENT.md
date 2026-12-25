@@ -61,8 +61,9 @@ course exports or credentials. Changes to other projects' processes are out of s
 
 A change to the row pass's prompt, the model or a host setting is judged on the frozen prompt
 test sets (roadmap item 89, `python -m sightline.promptset`), never on whichever course is to
-hand. The host is not deterministic at temperature 0, so a difference is read beside the two
-reference runs' disagreement, and a difference no larger than that is not evidence.
+hand. The host is not deterministic at temperature 0, so a difference is read beside the
+disagreement of reference runs 1 and 2, and a difference no larger than that is not evidence.
+Reference run 3 is the control: the same prompt, judged as the candidate is.
 
 - **The synthetic set** is committed at `src/sightline/promptset/synthetic.yaml`: invented
   passages for every row the shipped packs route, the quotes each must yield, and readings every
@@ -72,7 +73,7 @@ reference runs' disagreement, and a difference no larger than that is not eviden
 - **The pilot set** lives only in the data volume (`runs/prompt-set/pilot/`). It is a fixed
   sample of the cached pilot courses' passages, chosen by the committed rule in
   `sightline.promptset.pilot` and recorded by identifier and hash, never text. Its reference is
-  the current prompt's answers, recorded twice. Never copy anything from
+  the first of the current prompt's three recorded runs. Never copy anything from
   `runs/prompt-set/` into the repository except a counts file.
 
 The commands. `check` needs no model host. `reference` and `run` refuse while a Sightline run is
@@ -98,11 +99,19 @@ not in that image. Build its branch (`docker build --target dev -t sightline:can
 run that image with the app's data volume mounted at `/data`, `SIGHTLINE_DATA_DIR=/data` and
 `OLLAMA_BASE_URL` set. Answers keep spans and never quote text. `run` prints, per row, the
 quotes kept, gained and lost against the reference, with the reference runs' own disagreement
-beside them, plus the candidate's discards and unreadable passages. `--json` prints the same
+and the control's figures beside them, plus the candidate's discards and unreadable passages. `--json` prints the same
 figures as JSON (logs and progress go to stderr) for the item to commit under
 `measurements/<item>-<slug>/`. The same file is kept under `runs/prompt-set/<set>/`, and it is
 checked for counts only before it is printed or kept. Running either set against the host is the operator's
 call, made when the shared host is quiet; a build session does not do it unasked.
+
+Under the table, `run` names the rows where the candidate, and then the control, lose more than
+reference runs 1 and 2 lose of each other. Read the candidate's list against the control's. Then
+read the line after them: how many of the control's calls the host resumed from another number of
+cached prompt tokens. With none, the control could hardly have differed, and its empty list is not
+evidence that the rule never picks out an unchanged prompt. Three runs made back to back on a quiet
+host come out that way (roadmap items 85 and 111). A reference recorded before item 107 holds two runs and is
+refused; record it again with `--replace`.
 
 ## How the queue runs
 

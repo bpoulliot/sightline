@@ -6,7 +6,7 @@ Labels: **READY** · **NEEDS DISCUSSION** · **NEEDS MEASUREMENT** · **BLOCKED*
 Nothing unready enters the queue. One item per conversation, one PR per item.
 
 Queue lives at `~/docker/overnight/projects/sightline/` (moved from `~/docker/overnight-sightline/`
-on 2026-09-22). Next free item number: **111** (110 filed 2026-12-24 by item 85's session; 108 and 109 filed 2026-12-23 by item 104's session; 107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
+on 2026-09-22). Next free item number: **113** (111 and 112 filed 2026-12-24 by item 107's session; 110 filed 2026-12-24 by item 85's session; 108 and 109 filed 2026-12-23 by item 104's session; 107 filed 2026-12-23 by item 103's session; 105 and 106 filed 2026-12-21 by the operator; 104 filed 2026-12-17 by item 94's session; 94–103 filed 2026-12-17 by the operator, interactive, from the first reviewed RSI course; 79–92 filed 2026-12-16 by the operator; 77–78 filed 2026-12-15 by item 73's session, from its pilot measurement; 73–76 filed 2026-12-15 by the operator, from the pilot's first course reports; 72 filed 2026-12-15 by the operator, from the pilot; 69–71 filed 2026-12-14 by the operator; 67–68 filed 2026-12-14 by the operator; 63–66 filed 2026-12-14 by the operator; 62 filed 2026-12-14 by the operator; 61 filed 2026-12-14 by the operator's decision; 60 filed 2026-11-30 by item 59's measurement; 59 filed 2026-11-30; 54–58 filed 2026-11-27; 53 filed 2026-11-21; 51–52 filed 2026-11-04; 48–50 filed 2026-11-02; 41 was filed by PR #40; 42 and 43 were filed
 by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 
 ---
@@ -122,10 +122,12 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **READY** — decided 2026-12-23 (operator, interactive): `objectives_stated` in place of `outcomes_defined`, and item 94's Sufficiently Present exception extends to the row | **DONE** — PR #126. GSOV 9 binds `syllabus_presence` and `objectives_stated`; objectives located in the syllabus read Sufficiently Present where D01 recorded nothing; no row binds D11 now. No other row of either pack moves on the sample course |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **READY** — decided 2026-12-23 (operator): ask the reviewer, a Tier C question naming the file and the reason, never priced; measured first | **DONE** — PR #127. Measured on the batch's 11 courses: 37 acquired PDFs gave no text, D30 reported 19 and said nothing of 18; it now asks about those 18 |
-| 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
+| 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **READY** — decided 2026-12-24 (operator, interactive): (a) yes, a third reference run reported as a control; (b) not now, item 87's nine drafts stay off until the gold set (88) says whether the quotes they drop are wanted | **DONE** — PR #131. `promptset reference` records three runs; `run` judges the third as it judges the candidate and names both lists of rows, with how many of the control's calls the host resumed from another state. On a quiet host that is none, so the control shows nothing there (111). The pilot reference has to be recorded again |
 | 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
 | 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
 | 110 | The three-run router's runs send one request three times at temperature 0, so they mostly cannot differ | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 85's session | — |
+| 111 | Reference runs made back to back on a quiet host cannot differ, so the control shows nothing | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 107's session | — |
+| 112 | `promptset reference` finds a mismatched recorded reference only after making every call | 3 | **READY** — filed 2026-12-24 by item 107's session | — |
 
 ---
 
@@ -1630,7 +1632,7 @@ be read, one of them in a call that ran away until the context window was full (
 70 calls on bodies. *Not determined:* whether the lost quotes are ones a reviewer wants (88), and whether another
 wording of the combined prompt would lose fewer.
 
-**107 · NEEDS DECISION (filed 2026-12-23 by item 103's session). The frozen sets' reference runs do not always agree,
+**107 · READY (decided 2026-12-24, operator, interactive; filed 2026-12-23 by item 103's session). The frozen sets' reference runs do not always agree,
 and item 87 judged its drafts against a noise floor of zero.** Item 87's two unguided runs were span-identical, so a
 draft that lost one quote was left off: nine of eleven. Item 103 asked the same pilot set with the same model digest and
 window a week later. Its first two per-row runs disagree on 87 of 325 quotes (scoped pairs) and 20 of 175 (RSI rows).
@@ -1648,6 +1650,40 @@ host's answer says, per call, whether two runs could have differed. *From item 8
 same number does not quite mean they could not (about 3 % did). Its harness sets two states on purpose, which gives a reference
 pair that can differ with no word of the prompt changed. Shares the cause: none — the frozen
 sets are this project's own.
+*Decided 2026-12-24 (operator, interactive):* **(a) yes:** `promptset` records a third reference run and reports it as
+a control, so a rule's own failure rate is beside a candidate's. **(b) not now:** item 87's nine drafts stay off until
+the gold set (88) says whether the quotes they drop are wanted.
+*Built (PR #131), DONE.* `reference` records three runs (`reference/2`); a two-run file is refused before any call and
+replaced with `--replace`, so **the pilot reference has to be recorded again**. `run` reports the third run as
+`control_*`, judged as the candidate is. `core.beyond` is the rule of items 87 and 103: a row is *beyond* when the run loses
+more of run 1's quotes than run 2 does, or more of run 2's than run 1 does. The report names the candidate's rows beyond it and
+the control's. Reports are `counts/2`; committed `counts/1` ones still pass the counts check. *From item 85:* a
+repeat proves something only where the host's state moved, so each answer keeps the host's `prompt_eval_cached_count`
+per call, and the report counts the control's calls resumed from another number than in both other runs. With none it says the
+control does not show how often the rule picks out an unchanged prompt. *Checked on the host, 2026-12-24* (`qwen4:35b-a3b-q4_K_M`,
+Ollama 0.40.21, `num_ctx` 32768, a scratch data root): the synthetic set's 11 RSI rows, 44 calls a run. All 132 calls resumed from
+token 5 and the three runs' quotes were identical, so the control there shows nothing, and the report said so; that is 111. *Not
+done:* the pilot set was not asked (the operator's call); `measurements/87-row-guidance/decide.py` reads a two-run file and is
+left as item 87's record. SPEC §06 *The frozen prompt test sets*; `tests/test_promptset.py`.
+
+**111 · NEEDS DECISION (filed 2026-12-24 by item 107's session). Reference runs made back to back cannot differ.** Item 107
+records three runs in a row. On a quiet host each prompt follows the same prompt in every run, so the host resumes it from the
+same place and answers alike: 132 of 132 calls from token 5 and identical quotes in all three runs (synthetic set, 11 RSI rows).
+Item 87's two identical runs fit the same reading, and its noise floor of zero with them. The report now says when a control
+could not have differed, but it still has no failure rate to print then. *Decision needed:* (a) leave it, and record a
+reference again when the report says so; (b) have `reference` move the host's state between runs, as
+`measurements/85-fixed-seed/seed.py` does with primer prompts, no word of the prompt changed; or (c) add one newline to the system message
+of runs 2 and 3 (item 82), which is cheap but asks a prompt nobody ships. *Recommended:* (b), before the pilot reference is
+recorded again, so that it is recorded once. Its cost is a few short calls a run; its risk is that the primers are fitted to one
+model's cache, so the report's count of moved calls has to stay the check. Shares the cause: none — no other project's process
+compares repeat runs of a prompt set. Not queued.
+
+**112 · READY (filed 2026-12-24 by item 107's session). A mismatched reference is found only after every call.**
+`promptset reference` without `--replace` refuses to merge into a recorded reference made with another set, model, digest or
+context window, but checks this in `_write_reference`, after the runs. The answers are then dropped: about 85 minutes of host time
+for the RSI rows of the pilot set at item 87's 28 minutes a run. *Fix:* compare the recorded file with the loaded set, the
+card, the digest and the window before the first call, and test that no call is made. Shares the cause: none — one
+command's order of checks. Not queued.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
@@ -4877,6 +4913,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-24 — item 107 built (PR #131); 111 and 112 filed.** SPEC §06 said a prompt set's reference is two runs; it is three, and
+the third is reported as a control. The entry's (a) took a third run to give the rule's failure rate; on a quiet host it cannot,
+because the host repeats itself, and the report says so. (b) stays closed until the gold set (88).
 
 **2026-12-24 — item 85 measured and closed (PR #130); 110 filed.** By the entry's outcome rule: seeded runs do not agree where
 unseeded ones differ. The entry's *thinking on is not repeatable* is the host's prompt-cache state, not sampling. Items 82 and 84
