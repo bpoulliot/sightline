@@ -122,7 +122,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 104 | GSOV 9 still binds `outcomes_defined`, so an empty Outcomes tool still prices it | 1 | **READY** — decided 2026-12-23 (operator, interactive): `objectives_stated` in place of `outcomes_defined`, and item 94's Sufficiently Present exception extends to the row | **DONE** — PR #126. GSOV 9 binds `syllabus_presence` and `objectives_stated`; objectives located in the syllabus read Sufficiently Present where D01 recorded nothing; no row binds D11 now. No other row of either pack moves on the sample course |
 | 105 | Item 97's summary drafts are refused three in four on real courses: the model writes source ids, and the check misreads punctuation | 1 | **READY** — decided 2026-12-21 (operator, interactive): fix the ids in the prompt; diagnosed on two pilot courses | **DONE** — PR #123. The digest names every place by its title, ids apart under a `sources` label; the id rule beside the JSON example and again after the evidence. The check: figures end at their digits, a number in a name the evidence holds verbatim is not a figure, a quote matches without one closing punctuation mark or up to the cut mark; the RSI code `1` no longer masks the 1 of `186` (the `86` refusal). Re-check (no model) and re-draft harnesses committed; both on the batch and the host are the operator's |
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **READY** — decided 2026-12-23 (operator): ask the reviewer, a Tier C question naming the file and the reason, never priced; measured first | **DONE** — PR #127. Measured on the batch's 11 courses: 37 acquired PDFs gave no text, D30 reported 19 and said nothing of 18; it now asks about those 18 |
-| 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
+| 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **READY** — decided 2026-12-24 (operator, interactive): (a) yes, a third reference run reported as a control; (b) not now, item 87's nine drafts stay off until the gold set (88) says whether the quotes they drop are wanted | — |
 | 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
 | 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
 | 110 | The three-run router's runs send one request three times at temperature 0, so they mostly cannot differ | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 85's session | — |
@@ -1630,7 +1630,7 @@ be read, one of them in a call that ran away until the context window was full (
 70 calls on bodies. *Not determined:* whether the lost quotes are ones a reviewer wants (88), and whether another
 wording of the combined prompt would lose fewer.
 
-**107 · NEEDS DECISION (filed 2026-12-23 by item 103's session). The frozen sets' reference runs do not always agree,
+**107 · READY (decided 2026-12-24, operator, interactive; filed 2026-12-23 by item 103's session). The frozen sets' reference runs do not always agree,
 and item 87 judged its drafts against a noise floor of zero.** Item 87's two unguided runs were span-identical, so a
 draft that lost one quote was left off: nine of eleven. Item 103 asked the same pilot set with the same model digest and
 window a week later. Its first two per-row runs disagree on 87 of 325 quotes (scoped pairs) and 20 of 175 (RSI rows).
@@ -1648,6 +1648,9 @@ host's answer says, per call, whether two runs could have differed. *From item 8
 same number does not quite mean they could not (about 3 % did). Its harness sets two states on purpose, which gives a reference
 pair that can differ with no word of the prompt changed. Shares the cause: none — the frozen
 sets are this project's own.
+*Decided 2026-12-24 (operator, interactive):* **(a) yes:** `promptset` records a third reference run and reports it as
+a control, so a rule's own failure rate is beside a candidate's. **(b) not now:** item 87's nine drafts stay off until
+the gold set (88) says whether the quotes they drop are wanted.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
 fast?** After 73's grouping, near-repeats remain: the same sentence with a word changed, and a short quote
