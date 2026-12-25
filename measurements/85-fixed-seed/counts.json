@@ -1,0 +1,950 @@
+{
+ "item": 85,
+ "model": "qwen4:35b-a3b-q4_K_M",
+ "digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+ "num_ctx": 32768,
+ "seeds": [
+  85,
+  1000003
+ ],
+ "asked_again": 9,
+ "first": "2026-12-24T14:42:36",
+ "last": "2026-12-24T17:52:28",
+ "runs": {
+  "hot_1": {
+   "calls": 24,
+   "quotes": 3,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 7817,
+   "host_seconds": 226,
+   "cached_tokens": {
+    "48": 24
+   }
+  },
+  "hot_2": {
+   "calls": 24,
+   "quotes": 3,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 7817,
+   "host_seconds": 209,
+   "cached_tokens": {
+    "363": 3,
+    "434": 3,
+    "765": 2,
+    "775": 2
+   }
+  },
+  "hot_3": {
+   "calls": 24,
+   "quotes": 4,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 6947,
+   "host_seconds": 202,
+   "cached_tokens": {
+    "5": 24
+   }
+  },
+  "hot-other_1": {
+   "calls": 24,
+   "quotes": 1,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 5817,
+   "host_seconds": 152,
+   "cached_tokens": {
+    "363": 3,
+    "434": 3,
+    "765": 2,
+    "775": 2
+   }
+  },
+  "other_1": {
+   "calls": 48,
+   "quotes": 22,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 12620,
+   "host_seconds": 308,
+   "cached_tokens": {
+    "374": 3,
+    "434": 3,
+    "445": 3,
+    "775": 3
+   }
+  },
+  "seeded_1": {
+   "calls": 240,
+   "quotes": 90,
+   "discarded": 2,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 57922,
+   "host_seconds": 1570,
+   "cached_tokens": {
+    "5": 240
+   }
+  },
+  "seeded_2": {
+   "calls": 240,
+   "quotes": 79,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 56594,
+   "host_seconds": 1528,
+   "cached_tokens": {
+    "48": 240
+   }
+  },
+  "seeded_3": {
+   "calls": 240,
+   "quotes": 89,
+   "discarded": 1,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 57634,
+   "host_seconds": 1563,
+   "cached_tokens": {
+    "5": 240
+   }
+  },
+  "unseeded_1": {
+   "calls": 240,
+   "quotes": 90,
+   "discarded": 2,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 57399,
+   "host_seconds": 1557,
+   "cached_tokens": {
+    "5": 240
+   }
+  },
+  "unseeded_2": {
+   "calls": 240,
+   "quotes": 79,
+   "discarded": 0,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 56855,
+   "host_seconds": 1534,
+   "cached_tokens": {
+    "48": 240
+   }
+  },
+  "unseeded_3": {
+   "calls": 240,
+   "quotes": 90,
+   "discarded": 2,
+   "failed": 0,
+   "not_finished": 0,
+   "completion_tokens": 57706,
+   "host_seconds": 1565,
+   "cached_tokens": {
+    "5": 240
+   }
+  }
+ },
+ "rule": {
+  "questions": 240,
+  "three_identical": {
+   "unseeded": {
+    "questions": 240,
+    "content": 200,
+    "content_and_thinking": 14,
+    "quotes": 220
+   },
+   "seeded": {
+    "questions": 240,
+    "content": 200,
+    "content_and_thinking": 14,
+    "quotes": 222
+   }
+  },
+  "unseeded_differ": 40,
+  "of_those_seeded_identical": 0,
+  "quotes": {
+   "unseeded": [
+    90,
+    79,
+    90
+   ],
+   "seeded": [
+    90,
+    79,
+    89
+   ]
+  },
+  "repeats": false,
+  "loses_nothing": true,
+  "build": false
+ },
+ "within": {
+  "unseeded_1_and_2": {
+   "same_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "other_cached": {
+    "questions": 240,
+    "content": 200,
+    "content_and_thinking": 14,
+    "quotes": 221
+   },
+   "lost_by_second": [
+    15,
+    90
+   ],
+   "lost_by_first": [
+    8,
+    79
+   ]
+  },
+  "unseeded_1_and_3": {
+   "same_cached": {
+    "questions": 240,
+    "content": 237,
+    "content_and_thinking": 227,
+    "quotes": 239
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    0,
+    90
+   ],
+   "lost_by_first": [
+    0,
+    90
+   ]
+  },
+  "unseeded_2_and_3": {
+   "same_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "other_cached": {
+    "questions": 240,
+    "content": 200,
+    "content_and_thinking": 14,
+    "quotes": 220
+   },
+   "lost_by_second": [
+    8,
+    79
+   ],
+   "lost_by_first": [
+    15,
+    90
+   ]
+  },
+  "seeded_1_and_2": {
+   "same_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "other_cached": {
+    "questions": 240,
+    "content": 200,
+    "content_and_thinking": 14,
+    "quotes": 223
+   },
+   "lost_by_second": [
+    14,
+    90
+   ],
+   "lost_by_first": [
+    7,
+    79
+   ]
+  },
+  "seeded_1_and_3": {
+   "same_cached": {
+    "questions": 240,
+    "content": 233,
+    "content_and_thinking": 227,
+    "quotes": 239
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    1,
+    90
+   ],
+   "lost_by_first": [
+    0,
+    89
+   ]
+  },
+  "seeded_2_and_3": {
+   "same_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "other_cached": {
+    "questions": 240,
+    "content": 200,
+    "content_and_thinking": 14,
+    "quotes": 222
+   },
+   "lost_by_second": [
+    8,
+    79
+   ],
+   "lost_by_first": [
+    14,
+    89
+   ]
+  }
+ },
+ "seeded_against_unseeded": {
+  "run_1": {
+   "same_cached": {
+    "questions": 240,
+    "content": 236,
+    "content_and_thinking": 234,
+    "quotes": 238
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    1,
+    90
+   ],
+   "lost_by_first": [
+    1,
+    90
+   ]
+  },
+  "run_2": {
+   "same_cached": {
+    "questions": 240,
+    "content": 237,
+    "content_and_thinking": 237,
+    "quotes": 240
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    0,
+    79
+   ],
+   "lost_by_first": [
+    0,
+    79
+   ]
+  },
+  "run_3": {
+   "same_cached": {
+    "questions": 240,
+    "content": 236,
+    "content_and_thinking": 233,
+    "quotes": 238
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    1,
+    90
+   ],
+   "lost_by_first": [
+    0,
+    89
+   ]
+  }
+ },
+ "temperature_0": {
+  "another_seed_same_state": {
+   "same_cached": {
+    "questions": 48,
+    "content": 48,
+    "content_and_thinking": 48,
+    "quotes": 48
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    0,
+    22
+   ],
+   "lost_by_first": [
+    0,
+    22
+   ]
+  }
+ },
+ "temperature_1": {
+  "same_seed_same_state": {
+   "same_cached": {
+    "questions": 24,
+    "content": 24,
+    "content_and_thinking": 24,
+    "quotes": 24
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    0,
+    3
+   ],
+   "lost_by_first": [
+    0,
+    3
+   ]
+  },
+  "another_seed_same_state": {
+   "same_cached": {
+    "questions": 24,
+    "content": 23,
+    "content_and_thinking": 0,
+    "quotes": 23
+   },
+   "other_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "lost_by_second": [
+    2,
+    3
+   ],
+   "lost_by_first": [
+    0,
+    1
+   ]
+  },
+  "same_seed_other_state": {
+   "same_cached": {
+    "questions": 0,
+    "content": 0,
+    "content_and_thinking": 0,
+    "quotes": 0
+   },
+   "other_cached": {
+    "questions": 24,
+    "content": 20,
+    "content_and_thinking": 0,
+    "quotes": 20
+   },
+   "lost_by_second": [
+    2,
+    3
+   ],
+   "lost_by_first": [
+    3,
+    4
+   ]
+  }
+ },
+ "rows": {
+  "uccs-oscqr-rsi:1": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 0,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 0,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     0,
+     0,
+     0
+    ],
+    "seeded": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:2": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 2,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 2,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     0,
+     0,
+     0
+    ],
+    "seeded": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:3": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 12,
+     "content_and_thinking": 2,
+     "quotes": 12
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 12,
+     "content_and_thinking": 2,
+     "quotes": 12
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     1,
+     3,
+     1
+    ],
+    "seeded": [
+     1,
+     3,
+     1
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:4": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 6,
+     "content_and_thinking": 0,
+     "quotes": 10
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 6,
+     "content_and_thinking": 0,
+     "quotes": 10
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     30,
+     26,
+     30
+    ],
+    "seeded": [
+     30,
+     26,
+     30
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:12": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 0,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 0,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     0,
+     0,
+     0
+    ],
+    "seeded": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:13": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 12,
+     "content_and_thinking": 1,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 12,
+     "content_and_thinking": 1,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     5,
+     5,
+     5
+    ],
+    "seeded": [
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:14": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 14,
+     "content_and_thinking": 4,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 14,
+     "content_and_thinking": 4,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     1,
+     1,
+     1
+    ],
+    "seeded": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:15": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 7,
+     "content_and_thinking": 0,
+     "quotes": 13
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 7,
+     "content_and_thinking": 0,
+     "quotes": 14
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     15,
+     13,
+     15
+    ],
+    "seeded": [
+     14,
+     13,
+     14
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:16": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 11,
+     "content_and_thinking": 1,
+     "quotes": 13
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 11,
+     "content_and_thinking": 1,
+     "quotes": 13
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     5,
+     5,
+     5
+    ],
+    "seeded": [
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:17": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 9,
+     "content_and_thinking": 1,
+     "quotes": 12
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 9,
+     "content_and_thinking": 1,
+     "quotes": 12
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     18,
+     17,
+     18
+    ],
+    "seeded": [
+     18,
+     17,
+     18
+    ]
+   }
+  },
+  "uccs-oscqr-rsi:18": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 2,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 2,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     0,
+     0,
+     0
+    ],
+    "seeded": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "uccs-oscqr-3-1-3:COAL 2": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 13,
+     "content_and_thinking": 0,
+     "quotes": 13
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 13,
+     "content_and_thinking": 0,
+     "quotes": 14
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     13,
+     4,
+     13
+    ],
+    "seeded": [
+     13,
+     4,
+     13
+    ]
+   }
+  },
+  "uccs-oscqr-3-1-3:COAL 3": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 14,
+     "content_and_thinking": 1,
+     "quotes": 14
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 14,
+     "content_and_thinking": 1,
+     "quotes": 14
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     1,
+     2,
+     1
+    ],
+    "seeded": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "uccs-oscqr-3-1-3:COAL 4": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 14,
+     "content_and_thinking": 0,
+     "quotes": 14
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 14,
+     "content_and_thinking": 0,
+     "quotes": 14
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     0,
+     1,
+     0
+    ],
+    "seeded": [
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  "uccs-oscqr-3-1-3:COAL 6": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 13,
+     "content_and_thinking": 0,
+     "quotes": 14
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 13,
+     "content_and_thinking": 0,
+     "quotes": 14
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     1,
+     2,
+     1
+    ],
+    "seeded": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "uccs-oscqr-3-1-3:COAL 7": {
+   "questions": 15,
+   "three_identical": {
+    "unseeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 0,
+     "quotes": 15
+    },
+    "seeded": {
+     "questions": 15,
+     "content": 15,
+     "content_and_thinking": 0,
+     "quotes": 15
+    }
+   },
+   "quotes": {
+    "unseeded": [
+     0,
+     0,
+     0
+    ],
+    "seeded": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}
