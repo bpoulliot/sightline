@@ -124,7 +124,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 106 | A PDF whose text Sightline cannot extract is reported only when D30's probe also finds no text layer | 2 | **READY** — decided 2026-12-23 (operator): ask the reviewer, a Tier C question naming the file and the reason, never priced; measured first | **DONE** — PR #127. Measured on the batch's 11 courses: 37 acquired PDFs gave no text, D30 reported 19 and said nothing of 18; it now asks about those 18 |
 | 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **READY** — decided 2026-12-24 (operator, interactive): (a) yes, a third reference run reported as a control; (b) not now, item 87's nine drafts stay off until the gold set (88) says whether the quotes they drop are wanted | **DONE** — PR #131. `promptset reference` records three runs; `run` judges the third as it judges the candidate and names both lists of rows, with how many of the control's calls the host resumed from another state. On a quiet host that is none, so the control shows nothing there (111). The pilot reference has to be recorded again |
 | 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
-| 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
+| 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **READY** — decided 2026-12-24 (operator, interactive): a file named as the syllabus satisfies D01, with a note | — |
 | 110 | The three-run router's runs send one request three times at temperature 0, so they mostly cannot differ | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 85's session | — |
 | 111 | Reference runs made back to back on a quiet host cannot differ, so the control shows nothing | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 107's session | — |
 | 112 | `promptset reference` finds a mismatched recorded reference only after making every call | 3 | **READY** — filed 2026-12-24 by item 107's session | — |
@@ -1129,7 +1129,7 @@ between runs, as `measurements/85-fixed-seed/seed.py` does, or one newline more,
 and decide before anything renders its flag (item 16's note). Shares the cause: none — no other project's process compares
 repeat runs of this router. Not queued.
 
-**109 · NEEDS DECISION (filed 2026-12-23 by item 104's session). A course whose syllabus is a Word or PDF file is priced
+**109 · READY (filed 2026-12-23 by item 104's session; decided 2026-12-24, operator, interactive). A course whose syllabus is a Word or PDF file is priced
 for having no syllabus.** D01 (`syllabus_presence`) reads the Syllabus screen's body and counts pages named like a
 syllabus; it does not look at files. A course with an empty Syllabus screen and its syllabus posted as a file (the shape
 item 94 records for the first reviewed RSI course) gets `syllabus_absent` or `syllabus_empty` on GSOV 7, 8, 9 and 10. On
@@ -1137,7 +1137,9 @@ GSOV 9 the row then lists the objectives located in that file and still reads a 
 (`tests/test_gsov9_objectives.py::test_an_observation_on_the_row_is_never_read_clean` holds this as built).
 *Decision needed:* whether a file named as the syllabus satisfies D01, or D01 keeps its observation (a learner who opens
 the Syllabus screen finds nothing there) and names the file beside it. Shares the cause: none — one detector's scope.
-Not queued.
+*Decided 2026-12-24 (operator, interactive):* **a file named as the syllabus satisfies D01, with a note.** The report says
+that the Syllabus screen is empty and names the file. No revision hours are charged on GSOV 7 to 10 for a missing
+syllabus in that case. A course with neither still reads as it does today.
 
 **106 · DONE (PR #127; filed 2026-12-21 by the operator, interactive; decided 2026-12-23, operator, interactive). A PDF whose text Sightline cannot extract is
 reported only when D30's probe also finds no text layer.** Since item 95 the row passes read PDF and Word files, so a
