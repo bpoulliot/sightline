@@ -26,14 +26,21 @@ from sightline.promptset import pilot, synthetic
 from sightline.promptset.core import (
     ANSWERS_FORMAT,
     COUNTS_FORMAT,
+    COUNTS_FORMAT_1,
+    REFERENCE_FORMAT,
     ROW_FIGURES,
+    ROW_FIGURES_1,
     PromptSet,
     PromptSetError,
+    RowAnswer,
     Span,
     ask_of,
     ask_set,
     assert_counts_only,
+    beyond,
     compare,
+    moved,
+    render,
     report,
     routed_requests,
     score_self_test,
@@ -56,8 +63,10 @@ Plan = Callable[[tuple[str, ...], str, list[str]], "list[str] | str"]
 class FakeModel:
     """Reads the passage and the criterion out of each prompt and answers as the plan says."""
 
-    def __init__(self, prompt_set: PromptSet, plan: Plan) -> None:
+    def __init__(self, prompt_set: PromptSet, plan: Plan, cached: int | None = None) -> None:
         self.plan = plan
+        #: How many leading prompt tokens every answer says came from the host's cache.
+        self.cached = cached
         self.prompt_set = prompt_set
         self.by_text = {passage.text: key for key, passage in prompt_set.passages.items()}
         # Keyed on the whole ask, not the criterion text: two rows with the same text send
@@ -99,15 +108,17 @@ class FakeModel:
             content = json.dumps(
                 {"findings": [{"quote": q, "location": "here", **extra} for q in reply]}
             )
-        return httpx.Response(200, json=chat_response(MODEL, content))
+        return httpx.Response(
+            200, json=chat_response(MODEL, content, prompt_eval_cached_count=self.cached)
+        )
 
 
 def perfect(_rows: tuple[str, ...], _key: str, quotes: list[str]) -> list[str]:
     return quotes
 
 
-def ask(prompt_set: PromptSet, plan: Plan, **kwargs: Any) -> Any:
-    fake = FakeModel(prompt_set, plan)
+def ask(prompt_set: PromptSet, plan: Plan, cached: int | None = None, **kwargs: Any) -> Any:
+    fake = FakeModel(prompt_set, plan, cached)
 
     async def go() -> Any:
         async with OllamaClient(EXAMPLE_ENDPOINT, transport=fake.transport()) as client:
@@ -152,6 +163,15 @@ def second_reference_plan(rows: tuple[str, ...], key: str, quotes: list[str]) ->
         return quotes[:1]
     if OREP2 in rows and key == "organization":
         return [*quotes, "Your account in iNaturalist is separate from your campus account."]
+    return quotes
+
+
+def control_plan(rows: tuple[str, ...], key: str, quotes: list[str]) -> list[str]:
+    """Reference run 3. It loses on RSI 12 what run 2 loses, and on GSOV 3 what no run does."""
+    if RSI12 in rows and key == "meet-instructor":
+        return quotes[:1]
+    if GSOV3 in rows and key == "start-here":
+        return []
     return quotes
 
 
@@ -209,35 +229,64 @@ def test_the_scoring_self_test_passes_and_compares_both_ways() -> None:
 
 def test_the_synthetic_runner_scores_a_planted_fake_model_exactly() -> None:
     found = synthetic.load()
-    first = ask(found, perfect)
-    second = ask(found, second_reference_plan)
+    # Every call of run 3 is resumed from another number of cached tokens than in runs 1 and 2.
+    first = ask(found, perfect, cached=5)
+    second = ask(found, second_reference_plan, cached=5)
+    third = ask(found, control_plan, cached=48)
     candidate = ask(found, candidate_plan)
-    counts = report(found, reference_runs=(first, second), candidate=candidate)
+    counts = report(found, reference_runs=(first, second, third), candidate=candidate)
 
-    def row(reference: int, **changes: int) -> dict[str, int]:
+    def row(name: str, reference: int, **changes: int) -> dict[str, int]:
         base = dict.fromkeys(ROW_FIGURES, 0)
+        calls = first.rows[name].calls
         base.update(reference=reference, candidate=reference, kept=reference)
+        base.update(measurable=1, control_calls=calls, control_moved=calls)
         base.update(changes)
         return base
+
+    start_here = sum(span.passage == "start-here" for span in (found.expected or {})[GSOV3])
+    assert start_here
 
     planted = {
         # GSOV 1 and ENIN 1 repeat RSI 3's and RSI 12's criteria, but since item 86 the RSI rows
         # also ask their checklist's questions, so the four are asked apart and the plans below,
         # which name the RSI rows, reach only those.
-        RSI3: row(2, candidate=1, kept=1, lost=1),
-        RSI4: row(2, candidate=3, gained=1),
-        "uccs-oscqr-3-1-3:GSOV 4": row(2, candidate=3, gained=1),
-        COAL4: row(1, candidate=2, gained=1),
-        GSOV3: row(3, discarded=1),
-        MOB9: row(1, candidate=0, kept=0, lost=1, failed=1),
-        RSI12: row(2, noise_lost=1),
-        OREP2: row(1, noise_gained=1),
+        RSI3: row(RSI3, 2, candidate=1, kept=1, lost=1, lost_1=1, lost_2=1, candidate_beyond=1),
+        RSI4: row(RSI4, 2, candidate=3, gained=1),
+        "uccs-oscqr-3-1-3:GSOV 4": row("uccs-oscqr-3-1-3:GSOV 4", 2, candidate=3, gained=1),
+        COAL4: row(COAL4, 1, candidate=2, gained=1),
+        # The control loses here what neither reference run loses: the rule picks it out.
+        GSOV3: row(
+            GSOV3,
+            3,
+            discarded=1,
+            control_lost=start_here,
+            control_lost_1=start_here,
+            control_lost_2=start_here,
+            control_beyond=1,
+        ),
+        MOB9: row(
+            MOB9,
+            1,
+            candidate=0,
+            kept=0,
+            lost=1,
+            failed=1,
+            lost_1=1,
+            lost_2=1,
+            candidate_beyond=1,
+        ),
+        # The control loses here only what run 2 loses, so the rule does not.
+        RSI12: row(RSI12, 2, noise_lost=1, control_lost=1, control_lost_1=1),
+        # Run 2's extra quote is one every other run is without, run 1 included.
+        OREP2: row(OREP2, 1, noise_gained=1, lost_2=1, control_lost_2=1, noise_lost_2=1),
     }
     expected = found.expected or {}
     assert set(counts["rows"]) == set(found.rows)
     for name, figures in counts["rows"].items():
-        assert figures == planted.get(name, row(len(expected[name]))), name
+        assert figures == planted.get(name, row(name, len(expected[name]))), name
     total = sum(len(spans) for spans in expected.values())
+    calls = sum(answer.calls for answer in third.rows.values())
     assert counts["totals"] == {
         "reference": total,
         "candidate": total + 1,
@@ -248,7 +297,24 @@ def test_the_synthetic_runner_scores_a_planted_fake_model_exactly() -> None:
         "failed": 1,
         "noise_lost": 1,
         "noise_gained": 1,
+        "control_lost": 1 + start_here,
+        "control_gained": 0,
+        "lost_1": 2,
+        "lost_2": 3,
+        "control_lost_1": 1 + start_here,
+        "control_lost_2": 1 + start_here,
+        "noise_lost_2": 1,
+        "measurable": len(found.rows),
+        "candidate_beyond": 2,
+        "control_beyond": 1,
+        "control_calls": calls,
+        "control_moved": calls,
     }
+    printed = render(counts)
+    assert f"  candidate 2 ({RSI3}, {MOB9})" in printed
+    assert f"  control   1 ({GSOV3})" in printed
+    assert f"The host resumed {calls} of the control's {calls} comparable call(s)" in printed
+    assert "does not show how often" not in printed
     assert counts["reference"] == "expected quotes"
     assert (counts["model"], counts["model_digest"]) == (MODEL, DIGEST)
     # Rows with the same prompt are asked once: one call per passage of each distinct prompt.
@@ -269,7 +335,41 @@ def test_a_reference_for_another_set_is_refused() -> None:
     first = ask(found, perfect, rows=[RSI3])
     first.set_digest = "0" * 64
     with pytest.raises(PromptSetError, match="different synthetic set"):
-        report(found, reference_runs=(first, first), candidate=first)
+        report(found, reference_runs=(first, first, first), candidate=first)
+
+
+def test_the_rule_reads_both_reference_runs() -> None:
+    a, b = Span("p", 0, 10), Span("p", 20, 30)
+    assert beyond([a, b], [a], [a]) is False  # loses what run 2 loses
+    assert beyond([a, b], [a, b], [a]) is True
+    assert beyond([], [], [a]) is None
+    # Run 1's one quote covers both of run 2's: only run 2's side shows the loss.
+    whole = Span("p", 0, 30)
+    assert beyond([whole], [a, b], [a]) is True
+    assert beyond([whole], [a, b], [a, b]) is False
+
+
+def test_a_control_call_counts_as_moved_only_where_neither_other_run_resumed() -> None:
+    def answer(*resumed: tuple[str, int | None]) -> RowAnswer:
+        return RowAnswer(resumed=list(resumed))
+
+    one = answer(("x", 5), ("y", 5), ("z", 5), ("x", 9))
+    two = answer(("x", 5), ("y", 48), ("z", None), ("x", 9))
+    # x moved the first time it was asked and not the second, y is where run 2 was, z cannot be
+    # placed because run 2's host did not say, and w was not asked in the other runs.
+    assert moved(one, two, answer(("x", 48), ("y", 48), ("z", 7), ("x", 9), ("w", 1))) == (3, 1)
+    assert moved(one, two, answer(("x", None))) == (0, 0)
+
+
+def test_a_control_that_could_not_differ_is_said_to_show_nothing() -> None:
+    found = synthetic.load()
+    same = ask(found, perfect, cached=5, rows=[RSI3])
+    silent = ask(found, perfect, rows=[RSI3])
+    printed = render(report(found, reference_runs=(same, same, same), candidate=same))
+    assert "The host resumed 0 of the control's" in printed
+    assert "does not show how often the rule picks out an unchanged prompt" in printed
+    printed = render(report(found, reference_runs=(same, same, silent), candidate=same))
+    assert "no cached-token numbers to compare" in printed
 
 
 def test_only_the_asked_rows_are_answered() -> None:
@@ -314,6 +414,10 @@ def test_the_command_records_a_reference_and_writes_counts_only(
     rows = ["--rows", RSI3, MOB9]
     fake_client(monkeypatch, found, [perfect])
     assert cli.main(["reference", "--set", "synthetic", *host, *rows]) == 0
+    recorded = json.loads(
+        (cli_root / "runs" / "prompt-set" / "synthetic" / "reference.json").read_text("utf-8")
+    )
+    assert recorded["format"] == REFERENCE_FORMAT and len(recorded["runs"]) == 3
     fake_client(monkeypatch, found, [candidate_plan])
     capsys.readouterr()
     assert cli.main(["run", "--set", "synthetic", *host, *rows]) == 0
@@ -327,6 +431,31 @@ def test_the_command_records_a_reference_and_writes_counts_only(
     written = sorted(p.name for p in (cli_root / "runs" / "prompt-set" / "synthetic").iterdir())
     assert written[0].startswith("candidate-") and written[-1] == "reference.json"
     assert any(name.startswith("counts-") for name in written)
+
+
+def test_a_two_run_reference_is_refused_before_any_call_and_can_be_replaced(
+    cli_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    found = synthetic.load()
+    paths = DataPaths.from_setting(cli_root).ensure()
+    old = ask(found, perfect, rows=[RSI3]).to_dict()
+    del old["rows"][RSI3]["resumed"]  # as item 89 wrote it
+    paths.save_text(
+        *("runs", "prompt-set", "synthetic", "reference.json"),
+        text=json.dumps({"format": "sightline-prompt-set/reference/1", "runs": [old, old]}),
+    )
+    fake_client(monkeypatch, found, [perfect])
+    host = ["--set", "synthetic", "--model", MODEL, "--endpoint", EXAMPLE_ENDPOINT]
+    for command in ("run", "reference"):
+        assert cli.main([command, *host, "--rows", RSI3]) == 2
+        err = capsys.readouterr().err
+        assert "does not hold three reference runs" in err and "--replace" in err
+        assert "calls a run at most" not in err  # refused before anything is asked
+    assert cli.main(["reference", *host, "--rows", RSI3, "--replace"]) == 0
+    assert cli.main(["run", *host, "--rows", RSI3]) == 0
+    # A second partial recording merges into all three runs.
+    assert cli.main(["reference", *host, "--rows", MOB9]) == 0
+    assert all(set(run.rows) == {RSI3, MOB9} for run in cli.read_reference(paths, found))
 
 
 def test_the_command_refuses_while_a_run_is_active(
@@ -499,8 +628,14 @@ def test_the_sample_rule_is_a_hash_of_identifiers(cli_root: Path) -> None:
 def test_a_report_with_text_in_it_is_refused() -> None:
     found = synthetic.load()
     first = ask(found, perfect, rows=[RSI3])
-    payload = report(found, reference_runs=(first, first), candidate=first)
+    payload = report(found, reference_runs=(first, first, first), candidate=first)
     assert_counts_only(payload)
+    # A report made before item 107 is still counts only, with the figures it had and no others.
+    old = {name: payload["totals"][name] for name in ROW_FIGURES_1}
+    before = {**payload, "format": COUNTS_FORMAT_1, "rows": {RSI3: old}, "totals": old}
+    assert_counts_only(before)
+    with pytest.raises(PromptSetError, match="counts only"):
+        assert_counts_only({**payload, "format": COUNTS_FORMAT_1})
     for change in (
         {"quote": "You will need a computer with a webcam."},
         {"model": "a sentence from a course page"},
@@ -540,7 +675,10 @@ def test_no_committed_file_holds_pilot_text() -> None:
         if not isinstance(marker, str) or not marker.startswith("sightline-prompt-set/"):
             continue
         seen += 1
-        assert marker == COUNTS_FORMAT, f"{path.relative_to(REPO)} is a {marker} file"
+        assert marker in (
+            COUNTS_FORMAT,
+            COUNTS_FORMAT_1,
+        ), f"{path.relative_to(REPO)} is a {marker} file"
         assert_counts_only(payload)
 
     root = os.environ.get("SIGHTLINE_PROMPTSET_SCAN_DATA_DIR")

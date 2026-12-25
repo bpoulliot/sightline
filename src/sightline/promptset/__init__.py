@@ -14,7 +14,7 @@ This package fixes the passages and the reference answers, and reports the diffe
   with a fake model to prove the harness: the scoring, the quote check and the report.
 * **The pilot set** (:mod:`sightline.promptset.pilot`) lives only in the data volume. A fixed sample
   of the cached pilot courses' passages, chosen by a committed rule and recorded by identifier and
-  hash, never by text. Its reference is the current prompt's answers, run twice.
+  hash, never by text. Its reference is the current prompt's answers, the first of three runs.
 
 **What a run is.** Each routed row is asked over the set's passages through the shipped call path,
 :func:`sightline.extract.runner.answer_request`: the row's own ask, the thinking pin the model's
@@ -25,7 +25,8 @@ identical over the same passages are asked once and the answer counted for each 
 **What is kept, and where.** An answer is a set of spans per passage (start and end offsets), never
 the quoted text. Reference and candidate answers are written under the data root
 (``runs/prompt-set/<set>/``), and the report is counts only: per row, quotes kept, gained and lost
-against the reference, beside the two reference runs' disagreement with each other.
+against the reference, beside the first two reference runs' disagreement with each other and the
+third's figures as a control (item 107), the reference prompt judged as a candidate is.
 :func:`~sightline.promptset.core.assert_counts_only` refuses anything else before a report is
 printed or written, so the report is what a later item commits and nothing else is.
 

@@ -15,13 +15,19 @@ recorded, loads it and checks its hashes.
 courses cached in the data root and records it there. Run it where the pilot courses are: inside
 the app container, ``docker compose exec sightline python -m sightline.promptset select``.
 
-``reference`` records the current prompt's answers twice, in the data root. ``run`` asks the set
-once with whatever the code, ``--model`` and ``--num-ctx`` now are, and prints per row the quotes
-kept, gained and lost against the reference (the synthetic set's expected quotes, or the pilot
-set's reference run 1), beside the two reference runs' disagreement. Both refuse while a Sightline
-run is active, since the set would share the model host with it, and both print how many calls
-they will make before making any. ``--json`` prints the report as JSON for a later item to commit
-(the same file is kept under the data root); it holds counts only and is checked so first.
+``reference`` records the current prompt's answers three times, in the data root. ``run`` asks the
+set once with whatever the code, ``--model`` and ``--num-ctx`` now are, and prints per row the
+quotes kept, gained and lost against the reference (the synthetic set's expected quotes, or the
+pilot set's reference run 1), beside the first two reference runs' disagreement. Both refuse while
+a Sightline run is active, since the set would share the model host with it, and both print how
+many calls they will make before making any. ``--json`` prints the report as JSON for a later item
+to commit (the same file is kept under the data root); it holds counts only and is checked so
+first.
+
+Reference run 3 is the control (roadmap item 107). It is judged as the candidate is, so the rows
+the rule picks out when nothing changed are printed beside the candidate's. The report also counts
+the control's calls that the host resumed from another number of cached prompt tokens than in the
+other two runs: with none, the control could hardly have differed, and its agreement says little.
 
 The model host is ``OLLAMA_BASE_URL`` (or ``--endpoint``). The data root is ``SIGHTLINE_DATA_DIR``;
 answers are written under ``runs/prompt-set/<set>/`` and never hold a quote's text.
@@ -55,6 +61,7 @@ from . import pilot, synthetic
 from .core import (
     GUIDANCE_MODES,
     REFERENCE_FORMAT,
+    REFERENCE_RUNS,
     Answers,
     PromptSet,
     PromptSetError,
@@ -78,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     choose.add_argument("--per-course", type=int, default=pilot.PER_COURSE)
     choose.add_argument("--replace", action="store_true", help="Replace a recorded pilot set.")
     for name, text in (
-        ("reference", "Record the current prompt's answers twice."),
+        ("reference", "Record the current prompt's answers three times."),
         ("run", "Ask the set once and compare with the reference."),
     ):
         command = commands.add_parser(name, help=text)
@@ -177,7 +184,11 @@ def _answers_parts(name: str, file: str) -> tuple[str, ...]:
     return ("runs", "prompt-set", name, file)
 
 
-def read_reference(paths: DataPaths, prompt_set: PromptSet) -> tuple[Answers, Answers]:
+def _reference_file(paths: DataPaths, prompt_set: PromptSet) -> bool:
+    return paths.resolve(*_answers_parts(prompt_set.name, "reference.json")).is_file()
+
+
+def read_reference(paths: DataPaths, prompt_set: PromptSet) -> tuple[Answers, Answers, Answers]:
     target = paths.resolve(*_answers_parts(prompt_set.name, "reference.json"))
     if not target.is_file():
         raise PromptSetError(
@@ -185,10 +196,15 @@ def read_reference(paths: DataPaths, prompt_set: PromptSet) -> tuple[Answers, An
             f"python -m sightline.promptset reference --set {prompt_set.name} --model <model>"
         )
     payload = json.loads(target.read_text(encoding="utf-8"))
-    if payload.get("format") != REFERENCE_FORMAT or len(payload.get("runs") or []) != 2:
-        raise PromptSetError(f"The {prompt_set.name} reference file is not two reference runs.")
-    first, second = (Answers.from_dict(run) for run in payload["runs"])
-    return first, second
+    held = payload.get("runs") or []
+    if payload.get("format") != REFERENCE_FORMAT or len(held) != REFERENCE_RUNS:
+        raise PromptSetError(
+            f"The {prompt_set.name} reference file does not hold three reference runs. One made "
+            "before roadmap item 107 holds two and no control. Record it again: python -m "
+            f"sightline.promptset reference --set {prompt_set.name} --model <model> --replace"
+        )
+    first, second, third = (Answers.from_dict(run) for run in held)
+    return first, second, third
 
 
 async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
@@ -200,6 +216,8 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
     rows = args.rows
     prompt_set.chosen(rows)  # an unknown row is refused before anything else
     reference = read_reference(paths, prompt_set) if args.command == "run" else None
+    if args.command == "reference" and not args.replace and _reference_file(paths, prompt_set):
+        read_reference(paths, prompt_set)  # one this could not merge into is refused before a call
     paths.ensure_writable()
     busy = active_runs(paths)
     if busy:
@@ -207,7 +225,7 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
             f"{busy} Sightline run(s) are active or waiting. The set is not run beside them: it "
             "would share the model host, and both would be measured slower than they are."
         )
-    runs = 2 if args.command == "reference" else 1
+    runs = REFERENCE_RUNS if args.command == "reference" else 1
     print(
         f"{prompt_set.name} set: {prompt_set.calls(rows)} calls a run at most, {runs} run(s).",
         file=sys.stderr,
@@ -239,8 +257,8 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
             )
 
     if args.command == "reference":
-        _write_reference(paths, prompt_set, answered[0], answered[1], replace=args.replace)
-        print(f"Reference recorded: {len(answered[0].rows)} row(s), two runs.")
+        _write_reference(paths, prompt_set, answered, replace=args.replace)
+        print(f"Reference recorded: {len(answered[0].rows)} row(s), three runs.")
         return 0
 
     assert reference is not None
@@ -258,31 +276,33 @@ async def _host_command(args: argparse.Namespace, paths: DataPaths) -> int:
 
 
 def _write_reference(
-    paths: DataPaths, prompt_set: PromptSet, first: Answers, second: Answers, *, replace: bool
+    paths: DataPaths, prompt_set: PromptSet, runs: Sequence[Answers], *, replace: bool
 ) -> None:
-    """Record two runs. A partial (``--rows``) reference merges into one made the same way."""
+    """Record three runs. A partial (``--rows``) reference merges into one made the same way.
+
+    ``replace`` never reads the recorded file, so one in an older format can be replaced.
+    """
     parts = _answers_parts(prompt_set.name, "reference.json")
-    target = paths.resolve(*parts)
-    if target.is_file():
-        old_first, old_second = read_reference(paths, prompt_set)
+    if not replace and _reference_file(paths, prompt_set):
+        recorded = read_reference(paths, prompt_set)
         same = all(
             (old.set_digest, old.model, old.model_digest, old.context_tokens)
             == (new.set_digest, new.model, new.model_digest, new.context_tokens)
-            for old, new in ((old_first, first), (old_second, second))
+            for old, new in zip(recorded, runs, strict=True)
         )
-        if same and not replace:
-            for old, new in ((old_first, first), (old_second, second)):
+        if same:
+            for old, new in zip(recorded, runs, strict=True):
                 # A row recorded again takes the new run's guidance with its answer (item 87).
                 kept = [row for row in old.guided if row not in new.rows]
                 old.rows.update(new.rows)
                 old.guided = tuple(row for row in old.rows if row in {*kept, *new.guided})
-            first, second = old_first, old_second
-        elif not replace:
+            runs = recorded
+        else:
             raise PromptSetError(
                 "A reference made with another set, model, digest or context window is "
                 "recorded. Pass --replace to record this one in its place."
             )
-    payload = {"format": REFERENCE_FORMAT, "runs": [first.to_dict(), second.to_dict()]}
+    payload = {"format": REFERENCE_FORMAT, "runs": [run.to_dict() for run in runs]}
     paths.save_text(*parts, text=json.dumps(payload, indent=2) + "\n")
 
 
