@@ -803,7 +803,8 @@ numbers and titles, so item 81 asks each. Decided 2026-12-17 (operator).
   courses' passages, chosen by a committed rule: per course, the newest cached document, and its
   artifacts ranked by a hash of identifiers, never of text. It records each passage by identifier
   and the SHA-256 of its text. A passage that no longer matches its hash refuses the set, and a
-  missing set file is an error, never an empty pass. Its reference is the current prompt, run twice.
+  missing set file is an error, never an empty pass. Its reference is the current prompt's first
+  recorded run.
 - **Every call goes through the shipped row pass** (`answer_request`), with the thinking pin the
   model's capabilities choose. No kept answer is read (item 80), because a reference run answered
   from the other's answers would report agreement nobody measured. Rows whose prompts are
@@ -811,12 +812,22 @@ numbers and titles, so item 81 asks each. Decided 2026-12-17 (operator).
 - **Answers are spans and the report is counts.** An answer keeps each verified quote as a
   passage and offsets, never the text. Per row, the report gives quotes kept, gained and lost
   against the reference (item 33's overlap rule), plus discards and unreadable passages. Beside
-  them it puts the two reference runs' disagreement with each other, since a smaller difference
+  them it puts reference runs 1 and 2's disagreement with each other, since a smaller difference
   is not a difference between prompts (§01, item 10). The report is checked for counts only
   before it is printed or written, and it is the only output a later item commits. Nothing here
   rates a row, a prompt or a model.
 - **It refuses to run beside a Sightline run** that is going or waiting, since both would share
   the model host.
+- **A third reference run is the control** (*as built, item 107, 2026-12-24*). `reference` records the
+  current prompt three times. A run is *beyond* the reference runs' disagreement on a row when it loses
+  more of run 1's quotes than run 2 does, or more of run 2's than run 1 does (the rule of items 87 and
+  103). Run 3 is put through that rule in the candidate's place, and the report names the candidate's
+  rows and the control's side by side: the control's are what the rule picks out when nothing changed.
+- **The report says whether the control could have differed.** At temperature 0 a request repeats its
+  answer while the host resumes it from the same number of cached prompt tokens (items 82, 84, 85). Each
+  answer keeps that number per call (`prompt_eval_cached_count`), with a hash of the prompt. The
+  report counts the control's calls resumed from another number than in both other runs. With
+  none, it says that the control does not show how often the rule picks out an unchanged prompt.
 
 ### Per-row search guidance, built 2026-12-16 (item 87)
 
@@ -844,7 +855,9 @@ pilot prompt test set before it reaches a prompt.
 - **How a draft is switched on.** `python -m sightline.promptset run --guidance drafts` asks the
   pilot set with every draft against a reference recorded with `--guidance none`. A row is
   switched on only where its guided run loses no more of the reference's quotes than the second
-  reference run loses against the first (item 89's yardstick).
+  reference run loses against the first (item 89's yardstick). Item 87 had no control beside that
+  figure; a reference recorded since item 107 has one. The nine drafts left off stay off until the
+  gold set (item 88) says whether the quotes they drop are wanted (operator, 2026-12-24).
 
 ### Word and PDF files, chosen by keyword, built 2026-12-17 (item 95)
 
