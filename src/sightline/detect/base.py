@@ -40,6 +40,7 @@ them has to be crosswalked to another.
 from __future__ import annotations
 
 import enum
+import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
@@ -307,6 +308,11 @@ class DetectorResult:
     #: nothing here is priced or listed as something to change. Tier C whatever the detector's own
     #: tier is. Only D30 asks any; every other detector's file shape does not change.
     questions: tuple[Finding, ...] = ()
+    #: What the detector states about the course beside a check it holds satisfied (roadmap item
+    #: 109): each one place, and in ``observed`` the fact. **Never an observation**: nothing here
+    #: is priced, asked, counted against ``clean`` or listed as something to change. Only D01
+    #: states any; every other detector's file shape does not change.
+    stated: tuple[Finding, ...] = ()
 
     @property
     def clean(self) -> bool:
@@ -361,6 +367,8 @@ class DetectorResult:
             payload["located"] = [entry.to_dict() for entry in self.located]
         if self.questions:
             payload["questions"] = [entry.to_dict() for entry in self.questions]
+        if self.stated:
+            payload["stated"] = [entry.to_dict() for entry in self.stated]
         return payload
 
     @classmethod
@@ -385,6 +393,7 @@ class DetectorResult:
             crashed=payload.get("crashed"),
             located=tuple(Finding.from_dict(entry) for entry in payload.get("located", ())),
             questions=tuple(Finding.from_dict(entry) for entry in payload.get("questions", ())),
+            stated=tuple(Finding.from_dict(entry) for entry in payload.get("stated", ())),
         )
 
 
@@ -486,6 +495,7 @@ class Survey:
         self._undetermined: list[Undetermined] = []
         self._located: list[Finding] = []
         self._questions: list[Finding] = []
+        self._stated: list[Finding] = []
         self._files_by_key: dict[str, CourseFile] | None = None
 
     # -- what was examined -------------------------------------------------------------------
@@ -554,6 +564,25 @@ class Survey:
             self._examined.add(artifact.id)
             if not wanted or artifact.extension in wanted:
                 yield artifact
+
+    def files_named(self, pattern: re.Pattern[str], *extensions: str) -> tuple[CourseFile, ...]:
+        """Course files whose name matches ``pattern``, in id order; only these are counted.
+
+        A lookup by name, as :meth:`find_file` is, and not the walk :meth:`files` is: a detector
+        that asks whether one file stands in for a screen has not examined every file in the
+        course, and must not report that it did. A file's name often joins its words with
+        underscores where a page's address uses hyphens, so an underscore is read as a space.
+        """
+        wanted = {f".{extension.lstrip('.').lower()}" for extension in extensions}
+        found = []
+        for artifact in self._document.files:
+            if wanted and artifact.extension not in wanted:
+                continue
+            names = (artifact.title, artifact.filename)
+            if any(pattern.search(name.replace("_", " ")) for name in names if name):
+                self._examined.add(artifact.id)
+                found.append(artifact)
+        return tuple(sorted(found, key=lambda item: item.id))
 
     def container_of(self, embed: Embed) -> Artifact | None:
         """The artifact an embed was found inside.
@@ -807,6 +836,18 @@ class Survey:
     def question_records(self) -> tuple[Finding, ...]:
         return tuple(self._questions)
 
+    def state(self, *, code: str, location: Location, observed: str) -> None:
+        """State a fact beside a check that is satisfied (item 109). Never priced, never asked."""
+        self._stated.append(
+            self.finding(
+                code=code, severity=Severity.ADVISORY, location=location, observed=observed
+            )
+        )
+
+    @property
+    def stated_records(self) -> tuple[Finding, ...]:
+        return tuple(self._stated)
+
     # -- acquisition's own record ------------------------------------------------------------
 
     def examinations(self) -> tuple[Examination, ...]:
@@ -953,6 +994,7 @@ class Detector:
         stamped = tuple(replace(finding, examined=examined) for finding in findings)
         located = tuple(replace(entry, examined=examined) for entry in survey.located_records)
         questions = tuple(replace(entry, examined=examined) for entry in survey.question_records)
+        stated = tuple(replace(entry, examined=examined) for entry in survey.stated_records)
         return DetectorResult(
             detector=self.id,
             title=self.title,
@@ -966,6 +1008,7 @@ class Detector:
             unreadable=unreadable,
             located=located,
             questions=questions,
+            stated=stated,
         )
 
     def _explained_empty(self, survey: Survey) -> str | None:

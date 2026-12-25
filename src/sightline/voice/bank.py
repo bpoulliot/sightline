@@ -82,6 +82,8 @@ SHAPES: Mapping[str, frozenset[str]] = {
         "A.check_crashed": ("title", "detector"),
         "A.finding": ("place", "observed"),
         "A.finding_source": ("place", "observed", "evidence"),
+        # A fact stated beside a satisfied check, naming its place (roadmap item 109).
+        "A.stated": ("place", "observed"),
         "A.reading_placeholder": ("label", "hours"),
         "A.reading_calibrated": ("label", "hours"),
         "A.reading_clean": ("label",),

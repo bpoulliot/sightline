@@ -438,6 +438,15 @@ with no text layer or as one it could not read, is not asked about. Measured on 
 the first RSI batch (`measurements/106-unread-files/`): of 37 acquired PDFs that gave no text, D30
 reported 19 and was silent on 18, and now asks about those 18.
 
+**As built (item 109): a file named as the syllabus satisfies D01.** Decided 2026-12-24 (operator).
+Where the Syllabus screen has no body or an empty one, D01 looks for a document (`.pdf`, `.doc`,
+`.docx`, `.odt`, `.rtf`) whose name carries the words it already reads in a page's name, *syllabus*
+or *course information*, with an underscore read as a space. Where there is one, D01 records no
+observation and **states** a fact, apart from its findings and its questions: the Syllabus screen is
+empty, and this file is named as the syllabus. Where acquisition could not read the screen, the
+statement says so rather than calling it empty. The name is all that is read: whether the file is
+the syllabus is for the reviewer to see, one link away. A course with neither reads as before.
+
 ### Mobile (item 08)
 
 Section renders only when the rubric pack enables it. Of the nine, four carry real independent
@@ -1045,8 +1054,8 @@ locating row may therefore bind a syllabus check beside its locating capability
 objective located **in the syllabus** is its evidence: the Syllabus screen's body, or a page or
 file named as the syllabus. One stated on another page, *CLO 3:* included, leaves it at No
 Response. Located objectives read Sufficiently Present only where D01 recorded nothing: with an
-observation of D01's the row is banded from it, as before, with the located objectives listed
-beside it. Where D48 located none anywhere, its observation waits for the row pass as on the other
+observation of D01's (none is recorded where a file is named as the syllabus, item 109) the row is
+banded from it, as before, with the located objectives listed beside it. Where D48 located none anywhere, its observation waits for the row pass as on the other
 three rows, and joins D01's on a row already banded.
 
 Action-plan ordering is two-axis: the `Essential`/`Important` flag crossed with the computed band.
@@ -1088,6 +1097,11 @@ bindings settle it *together*: while one of them examined nothing (no detector y
 build, or absent from the run), the others finding nothing leaves it at No Response too. Item 94
 makes the one exception, for a Tier B row bound to a locating capability, and item 104 extends it
 to GSOV 9 (above).
+
+**As built (item 109).** A fact a check states (§05) is never priced and is no line of the action
+plan, and it does not keep the check from being clean, because the check is satisfied. It is
+printed under each of the check's rows on every surface, in register A with the place linked. So
+GSOV 7, 8 and 10 stay at No Response with their located passages, and GSOV 9 reads its objectives.
 
 **As built (item 106).** A question a check asks (§05) is never priced: it adds no hours, moves no
 band and is no line of the PDF's action plan. It does keep a row from reading clean. A row whose

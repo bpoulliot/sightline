@@ -236,7 +236,7 @@ These read what the API knows about a course's *shape* rather than the markup in
 
 | | |
 |---|---|
-| D01 | no syllabus at all, an empty one, or one short enough to be a pointer — with the length measured |
+| D01 | no syllabus at all, an empty one, or one short enough to be a pointer — with the length measured. Where the screen is empty and a file is named as the syllabus, a note naming the file instead |
 | D02 | a syllabus with no headings to divide it, and an attached printable copy carrying neither tags nor an outline |
 | D03 | modules with no item named as an overview, introduction or objectives listing |
 | D04 | no schedule anywhere, or a schedule with no calendar dates written on it |

@@ -141,6 +141,14 @@ _PLACEHOLDER_WORDS = 40
 
 
 class SyllabusPresence(Detector):
+    """D01. A file named as the syllabus satisfies it where the Syllabus screen holds no text
+    (roadmap item 109, decided 2026-12-24): a note then says the screen is empty and names the
+    file, and nothing is recorded to price.
+
+    Files are looked up by name (:meth:`Survey.files_named`), not walked, so they are not among
+    ``collections``: a course with no such file is examined, and reads, exactly as it was before.
+    """
+
     id = "D01"
     title = "Whether the course has a syllabus, and whether it says anything"
     tier = Tier.A
@@ -157,6 +165,23 @@ class SyllabusPresence(Detector):
             page for page in survey.pages() if matches(_SYLLABUS_PAGE, page.title, page.slug)
         ]
         survey.counted(1 if syllabus is not None else 0)
+
+        if syllabus is None or not survey.parse(syllabus).text:
+            files = survey.files_named(_SYLLABUS_PAGE, *_PRINTABLE)
+            if files:
+                # Acquisition that could not read the screen does not know that it is empty.
+                unread = syllabus is None and any(
+                    entry.collection == "syllabus" for entry in survey.unreadable()
+                )
+                screen = "was not read" if unread else "is empty"
+                for item in files:
+                    survey.state(
+                        code="syllabus_in_a_file",
+                        location=survey.location(item),
+                        observed=f"the Syllabus screen {screen}, and this file is named as the "
+                        "syllabus",
+                    )
+                return
 
         if syllabus is None:
             observed = (

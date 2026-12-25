@@ -114,8 +114,8 @@ class Sentence:
     """One rendered sentence, and everything a surface needs to lay it out and to check it.
 
     ``role`` is what the sentence is doing in the row — ``coverage``, ``headline``, ``check``,
-    ``finding``, ``reading``, ``evidence``, ``quote``, ``question`` or ``narrative`` — so a
-    surface can give Tier A findings and Tier C questions different visual channels (SPEC §02)
+    ``stated``, ``finding``, ``reading``, ``evidence``, ``quote``, ``question`` or ``narrative`` —
+    so a surface can give Tier A findings and Tier C questions different visual channels (SPEC §02)
     without parsing text. ``register`` is the tier whose register the words are in.
     """
 
@@ -429,6 +429,7 @@ def _row_sentences(
                 unreadable_count=voice.count(unreadable, "item"),
             )
             yield from _check_lines(row, ctx)
+            yield from _stated_lines(row, ctx)
             yield from _finding_lines(row, ctx)
             yield from _question_lines(row, ctx)
         yield from _evidence(row, ctx, extraction, tier=Tier.C)
@@ -438,6 +439,7 @@ def _row_sentences(
     if row.contributions:
         yield from _headline(row, ctx)
         yield from _check_lines(row, ctx)
+        yield from _stated_lines(row, ctx)
         yield from _located_lines(row, ctx)
         yield from _finding_lines(row, ctx)
         yield from _question_lines(row, ctx)
@@ -653,6 +655,24 @@ def _check_lines(row: RowResult, ctx: _Context, *, condensed: bool = False) -> I
             yield voice.say("A.check_unreadable", key, "check", **values)
         else:
             yield voice.say("A.check", key, "check", **values)
+
+
+def _stated_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
+    """Each fact a check states beside being satisfied (item 109): the place, and the fact.
+
+    Its own role, so no surface lists it as an observation, a fix or a question.
+    """
+    voice = ctx.voice
+    for entry in row.stated:
+        yield voice.say(
+            "A.stated",
+            _key(row.code, f"stated|{finding_id(entry)}"),
+            "stated",
+            location=entry.location,
+            base_url=ctx.base_url,
+            place=voice.place(entry.location),
+            observed=verbatim(entry.observed),
+        )
 
 
 def _located_lines(row: RowResult, ctx: _Context) -> Iterable[Sentence]:
