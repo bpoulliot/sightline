@@ -100,7 +100,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 82 | Several short passages for one row in one call: do the quotes hold, and how much time does it save? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #128. `measurements/82-short-passages-packed/`. No `k` holds in either run: packs lose 12 to 18 % of the quotes, two one-passage runs at most 11 %. Close, and one row (RSI 17) carries it. At most about 9 % of a pass's time |
 | 83 | One broken model call aborts the batch, and its message says nothing answered | 0 | **READY** — filed and decided 2026-12-16 (operator): 3 retries after 30 s, 2 min, 5 min | **DONE** — PR #99. A dropped connection or a 5xx is retried 3× (30 s, 2 min, 5 min; `RETRY_WAITS`), logged and shown as the course's step; a read timeout and a 4xx are not; the abort names refused/dropped, answered with an error, or no answer within the limit; a cancel interrupts a wait; a 5xx that outlasts its retries now ends the run |
 | 84 | Ask every routed row about one passage in a row: does the host's prompt cache save time? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #129. `measurements/84-passage-major-order/`. The order cuts prompt evaluation 13 to 17 %, which is 1.2 and 1.4 % of a pass; the large course's pass was not faster. Quotes stay within the variation |
-| 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **NEEDS MEASUREMENT** — filed 2026-12-16 (operator); not beside a pilot run | — |
+| 85 | Does a fixed `seed` make qwen4 with thinking on repeat its answers? | 2 | **CLOSED, not built** — measured 2026-12-24 under the entry's own outcome rule (filed 2026-12-16, operator) | **DONE** — PR #NNN. `measurements/85-fixed-seed/`. No: at temperature 0 the seed changes nothing (0 of 40 differing questions repaired; a seeded answer is the unseeded one). The host's prompt-cache state is what moves answers |
 | 86 | A checklist of observable facts on the RSI rows that end in No Response (2, 3, 12, 13) | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; no rating follows from it here | **DONE** — PR #107; the drafted checklists approved as written by the operator 2026-12-17. The `checklist` key, both kinds of check on the review screen and in the workbook, and drafts for RSI 2, 3, 12 and 13 |
 | 87 | Per-row search guidance in the pack, measured before it reaches a prompt | 2 | **READY** — decided 2026-12-16 (operator): drafted in a PR, the operator approves; after 89 | **DONE** — PR #108; the drafts, the measurement and the per-row switches approved as written by the operator 2026-12-17. Drafts for the 11 routed RSI rows; on the pilot set (17 passages) two unguided runs were span-identical, and guidance lost no quote only on RSI 1 and 15, so those two are switched on and nine stay off. In the row pass's ask the checklist's questions (item 86) come first and the guidance last |
 | 88 | The gold set: the operator's hand review of three pilot RSI courses, and the counts-only comparison | 1 | **READY** — decided 2026-12-16 (operator): three courses; the reviews are the operator's | **DONE** — PR #103. `docs/GOLD-SET.md`; minutes per course on the review index (`review_minutes`); `python -m sightline.goldset` (counts and row codes only, run in place). **Remaining: the operator's three reviews** on the pilot host, on a release that includes this |
@@ -125,6 +125,7 @@ by item 36's session, PR #43; 44–47 split from item 40 on 2026-10-30).
 | 107 | The frozen sets' reference runs do not always agree, and item 87 judged its drafts against a noise floor of zero | 2 | **NEEDS DECISION** — filed 2026-12-23 by item 103's session | — |
 | 108 | Settling a row twice repeats its *row pass quoted* note, and a run settles twice | 2 | **READY** — filed 2026-12-23 by item 104's session | — |
 | 109 | A course whose syllabus is a Word or PDF file is priced for having no syllabus on GSOV 7–10 | 1 | **NEEDS DECISION** — filed 2026-12-23 by item 104's session | — |
+| 110 | The three-run router's runs send one request three times at temperature 0, so they mostly cannot differ | 2 | **NEEDS DECISION** — filed 2026-12-24 by item 85's session | — |
 
 ---
 
@@ -860,7 +861,7 @@ to one, since a plain repeat there came back identical). *Found on the way:* whe
 orders, all 318 answers were identical; where it did not, 54 of 417 quotes were lost. *Not determined:* another host or
 model, or the question placed before the passage.
 
-**85 · NEEDS MEASUREMENT.** Thinking on is not repeatable (68: 76/76 and 75/78 quotes on reruns). Measure
+**85 · CLOSED, not built (measured 2026-12-24).** Thinking on is not repeatable (68: 76/76 and 75/78 quotes on reruns). Measure
 whether a fixed `seed` makes item 68's requests repeat byte for byte and by quotes, and whether the host honours
 it. *Outcome:* pin it (and add it to 80's key) if it does, with no quotes lost; else close.
 *From item 82 (2026-12-24):* without a seed, requests already repeat exactly (162 of 162 token counts) while the host
@@ -869,6 +870,15 @@ reuses the same number of leading prompt tokens, and stop when that changes. A s
 *From item 84 (2026-12-24):* confirmed call by call: 318 of 319 requests answered identically where the host reused the same
 number of prompt tokens, 12 of 133 with the same length where it did not. Each answer reports that number
 (`prompt_eval_cached_count`), and asking in passage order changes it for long passages, which is a ready test for a seed.
+*Measured 2026-12-24 (PR #NNN).* `measurements/85-fixed-seed/` (README, harness, counts). Item 68's 240 requests, three runs
+without a seed and three with one; runs 1 and 3 with the host resuming each prompt from token 5, run 2 from 48. *The seed does
+nothing at temperature 0:* all three answers identical for 200 of 240 questions without it and 200 with it, and for none of the
+40 that differed without it. In one state a seeded answer is the unseeded one to the last byte, reasoning included, 704 times in
+720. Quotes 90 / 79 / 90 against 90 / 79 / 89. *The host honours a seed where it samples:* at temperature 1 the same seed repeated
+24 of 24 and another seed 0 of 24, but not across a change of state. *What moves answers is the host's state:* same state, 239
+of 240 with the same quotes; other state, 221, with 15 of 90 and 8 of 79 quotes lost. The resumed number alone does not make a
+state: three ways of leaving one at 48 gave one question three answers. *Not determined:* why about 3 % of same-state pairs
+differ in some byte, and whether the host can be made to start every prompt from one state.
 
 **86 · READY (decided 2026-12-16): drafted in a PR, the operator approves.** A pack row may carry a
 `checklist`: observable facts in plain words, each computed (a capability tag) or a narrow question for the row
@@ -1105,6 +1115,17 @@ it again. Measured on the sample course with one quote on COAL 1 and on GSOV 9: 
 each row carries the note twice. No rating, hours or observation changes. *Fix:* leave the note once, and test the
 quoted case, as `tests/test_objectives_stated.py` tests only the case that quotes nothing. Shares the cause: none — one
 function's own note handling. Not queued.
+
+**110 · NEEDS DECISION (filed 2026-12-24 by item 85's session). The three-run router's runs mostly cannot differ.** Item 11's
+router (`sightline.extract.router`, run by `python -m sightline.extract --runs 3`; no batch runs it) sends the same request three
+times at temperature 0 and marks a subject where the runs quote different text. Item 85 measured what makes such runs differ:
+the state of the host's prompt cache. In one state 239 of 240 questions had the same quotes; after a change of state, 221. So the
+flag mostly records whether another client or another prompt moved the host between runs, and three runs on a quiet host cost
+three times one and flag almost nothing. The router never reads agreement as a sign of being right, so nothing it says is false;
+it says little. *Decision needed:* leave it as a tool nobody's review depends on; make its runs able to differ (a state set
+between runs, as `measurements/85-fixed-seed/seed.py` does, or one newline more, item 82); or retire it. *Recommended:* leave it,
+and decide before anything renders its flag (item 16's note). Shares the cause: none — no other project's process compares
+repeat runs of this router. Not queued.
 
 **109 · NEEDS DECISION (filed 2026-12-23 by item 104's session). A course whose syllabus is a Word or PDF file is priced
 for having no syllabus.** D01 (`syllabus_presence`) reads the Syllabus screen's body and counts pages named like a
@@ -1620,10 +1641,12 @@ that the host repeats itself, and three of the nine drafts lost no more than an 
 103's harness does, so a rule's own failure rate is printed beside a candidate's; (b) whether item 87's nine drafts are
 judged again on that basis or stay off. *Recommended:* (a) yes, about 75 minutes of host time for the pilot set as item 103
 asked it; (b) only after the gold set (88) says whether the quotes the drafts drop are wanted, since a draft written to
-exclude a quote is counted as losing it. Item 85 (a fixed seed) bears on both. *From item 82 (2026-12-24):* the likely reason two runs
+exclude a quote is counted as losing it. *From item 85 (2026-12-24):* a fixed seed does not help; it changes nothing at temperature 0. *From item 82 (2026-12-24):* the likely reason two runs
 agree is that the host reused the same number of leading prompt tokens in both; one newline more in the system message
 gives a run that can differ. *From item 84 (2026-12-24):* so it was for 318 of 319 requests; `prompt_eval_cached_count` in the
-host's answer says, per call, whether two runs could have differed. Shares the cause: none — the frozen
+host's answer says, per call, whether two runs could have differed. *From item 85:* a different number means they could; the
+same number does not quite mean they could not (about 3 % did). Its harness sets two states on purpose, which gives a reference
+pair that can differ with no word of the prompt changed. Shares the cause: none — the frozen
 sets are this project's own.
 
 **74 · FILED 2026-12-15 (operator). MEASURED 2026-12-16 (PR #92); the outcome waits on the operator's marks. Do embeddings group paraphrased passages correctly, and how
@@ -4854,6 +4877,10 @@ to this.**
   something credential-shaped" rather than dropped.
 
 ## Corrections log
+
+**2026-12-24 — item 85 measured and closed (PR #NNN); 110 filed.** By the entry's outcome rule: seeded runs do not agree where
+unseeded ones differ. The entry's *thinking on is not repeatable* is the host's prompt-cache state, not sampling. Items 82 and 84
+read that state as the number of prompt tokens reused; the number is not all of it, and entry 107 says so now.
 
 **2026-12-24 — item 84 measured and closed (PR #129).** By the entry's outcome rule: the order saves about 1 % of a pass
 and the large course's pass was not faster. The newline pass was dropped for the large course and put back once a plain
